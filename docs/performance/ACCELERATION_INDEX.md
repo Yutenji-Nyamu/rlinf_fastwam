@@ -4,6 +4,8 @@
 
 [Dojo 仿真并行实测与 RT2 分进程对照](DOJO_PARALLELISM.md)覆盖两卡重叠、物理取回结果、场景通知和 RoboScope 控制短测。
 
+[Dojo 仿真进程数、显存上限与正式整轮验证](DOJO_PROCESS_SCALING.md)。
+
 [Dojo 两进程、物理回写与投瓶判定实测](DOJO_SPEED_TRIAL.md)。包括真实动作回放、冻结策略整局对照和可复用的测试代码。
 
 | 卡在哪里 | 已采用的做法 | 实测结果及范围 | 找实现、数据 |

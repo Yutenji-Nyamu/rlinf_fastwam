@@ -438,9 +438,11 @@ class NativeLoop:
                                 "num_envs": self.env.num_envs,
                             }
                         elif op == "reset":
-                            if self.mode is not None and self.cfg.get(
-                                "fresh_process_per_wave"
-                            ):
+                            fresh = self.cfg.get("fresh_process_per_wave")
+                            split_first_train = self.cfg.get("train_sim_processes", 1) > 1 and request["mode"] == "train"
+                            if fresh and (self.mode is not None or split_first_train):
+                                from native_shards import remember_mode
+                                remember_mode(self.cfg, request["mode"])
                                 connection.send({"ok": False, "restart_native": True})
                                 recycle = True
                                 break
@@ -479,6 +481,8 @@ class NativeLoop:
 def main():
     faulthandler.register(signal.SIGUSR1, all_threads=True)
     cfg = json.loads(Path(os.environ["DOJO_GRPO_NATIVE_CONFIG"]).read_text())
+    from native_shards import launch_if_requested
+    launch_if_requested(cfg, Path(__file__).resolve())
     from dojo_reset_pair import maybe_run, run_in_shadow
     try:
         maybe_run(cfg, Path(__file__).resolve())
