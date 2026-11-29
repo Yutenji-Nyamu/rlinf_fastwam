@@ -1,6 +1,8 @@
 # 训练加速索引 · RoboTwin 2.0 和 RoboDojo
 
-按花时间的地方查。表中标明测量单位，同一行内的前后值可直接对照。当前 5、6 卡的 Dojo 丢瓶子 GRPO 用到前两项。历史数据来自深圳系列实验，截至 2026-11-29。[成功实验、配置和权重索引](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/codex/rlt-trials-20261119/experiments/success-registry/README.md)
+**已复现的整轮加速**　[Dojo 丢瓶子四进程，37.9 → 16.2 分钟](DOJO_BOTTLE_SPEED.md)。含正式配置、普通轮与独评计时、并行取舍及回滚入口。
+
+按花时间的地方查。表中标明测量单位，同一行内的前后值可直接对照。历史数据来自深圳系列实验，截至 2026-11-29。[成功实验、配置和权重索引](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/codex/rlt-trials-20261119/experiments/success-registry/README.md)
 
 [Dojo 仿真并行实测与 RT2 分进程对照](DOJO_PARALLELISM.md)覆盖两卡重叠、物理取回结果、场景通知和 RoboScope 控制短测。
 

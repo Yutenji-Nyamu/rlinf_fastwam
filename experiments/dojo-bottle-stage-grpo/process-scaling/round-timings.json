@@ -1,0 +1,184 @@
+{
+  "as_of": "2026-11-29T21:57+08:00",
+  "task": "put_bottles_into_dustbin",
+  "checkpoint_at_observation": 4,
+  "units": "wall-clock seconds unless specified",
+  "settings": {
+    "train_sim_processes_per_gpu": 4,
+    "train_envs_per_process": 8,
+    "train_trajectories_per_round": 128,
+    "episode_action_limit": 700,
+    "actions_per_policy_query": 50,
+    "grpo_group": 8,
+    "physical_gpus": [
+      5,
+      6
+    ],
+    "eval_processes_per_gpu": 1,
+    "eval_env_capacity_per_gpu": 32,
+    "eval_scored_per_gpu": 16,
+    "train_midchunk_render": false,
+    "eval_midchunk_render": true,
+    "midchunk_observations_copied_to_policy": false,
+    "geometry_projection_reuse_train_eval": true,
+    "static_box_cache_train": true,
+    "static_box_cache_eval": false
+  },
+  "one_process_reference": {
+    "rounds": [
+      6,
+      7,
+      8
+    ],
+    "wall_s": [
+      2298.46,
+      2271.29,
+      2265.72
+    ],
+    "median_s": 2271.29
+  },
+  "four_process_rounds": [
+    {
+      "round": 1,
+      "trajectories": 128,
+      "successes": 26,
+      "rollout_s": 904.02,
+      "wall_s": 974.46,
+      "eval_s": 0,
+      "wall_breakdown_s": {
+        "physics_engine": 345.88,
+        "reset": 227.53,
+        "launch_until_reset": 86.5,
+        "action_control_residual": 84.19,
+        "reward_checks": 54.11,
+        "camera_sync_while_acting": 23.01,
+        "policy_forward": 28.27,
+        "parameter_update": 41.51,
+        "remaining": 83.46
+      },
+      "nested_detail_s": {
+        "physics_write": 7.78,
+        "physics_update": 2.19,
+        "interpolation": 7.54
+      }
+    },
+    {
+      "round": 2,
+      "trajectories": 128,
+      "successes": 18,
+      "rollout_s": 898.89,
+      "wall_s": 2824.41,
+      "eval_s": 1828.16,
+      "wall_breakdown_s": {
+        "physics_engine": 341.49,
+        "reset": 230.17,
+        "launch_until_reset": 84.49,
+        "action_control_residual": 82.58,
+        "reward_checks": 59.21,
+        "camera_sync_while_acting": 19.24,
+        "policy_forward": 27.29,
+        "parameter_update": 40.79,
+        "remaining": 111.0
+      },
+      "nested_detail_s": {
+        "physics_write": 7.71,
+        "physics_update": 2.32,
+        "interpolation": 7.44
+      }
+    },
+    {
+      "round": 3,
+      "trajectories": 128,
+      "successes": 35,
+      "rollout_s": 892.04,
+      "wall_s": 963.69,
+      "eval_s": 0,
+      "wall_breakdown_s": {
+        "physics_engine": 336.59,
+        "reset": 230.65,
+        "launch_until_reset": 84.28,
+        "action_control_residual": 81.76,
+        "reward_checks": 48.67,
+        "camera_sync_while_acting": 19.35,
+        "policy_forward": 21.41,
+        "parameter_update": 40.75,
+        "remaining": 100.24
+      },
+      "nested_detail_s": {
+        "physics_write": 7.79,
+        "physics_update": 2.15,
+        "interpolation": 7.42
+      }
+    },
+    {
+      "round": 4,
+      "trajectories": 128,
+      "successes": 35,
+      "rollout_s": 896.51,
+      "wall_s": 973.43,
+      "eval_s": 0,
+      "wall_breakdown_s": {
+        "physics_engine": 349.35,
+        "reset": 227.3,
+        "launch_until_reset": 88.18,
+        "action_control_residual": 82.41,
+        "reward_checks": 60.01,
+        "camera_sync_while_acting": 14.0,
+        "policy_forward": 21.37,
+        "parameter_update": 40.93,
+        "remaining": 89.88
+      },
+      "nested_detail_s": {
+        "physics_write": 7.75,
+        "physics_update": 2.11,
+        "interpolation": 7.6
+      }
+    }
+  ],
+  "native_evaluations": [
+    {
+      "policy": "base",
+      "episodes": 32,
+      "successes": 19,
+      "bottles": 108,
+      "wall_s": 1817.57,
+      "rendering_s": 1000.42,
+      "physics_engine_s": 461.02,
+      "reset_s": 180.28,
+      "reward_checks_s": 71.32
+    },
+    {
+      "policy": "after_round_2",
+      "episodes": 32,
+      "successes": 18,
+      "bottles": 109,
+      "wall_s": 1828.16,
+      "rendering_s": 993.35,
+      "physics_engine_s": 463.65,
+      "reset_s": 168.49,
+      "reward_checks_s": 70.73
+    }
+  ],
+  "regular_mean_s": 970.53,
+  "regular_median_s": 973.43,
+  "regular_mean_breakdown_s": {
+    "physics_engine": 343.94,
+    "reset": 228.49,
+    "launch_until_reset": 86.32,
+    "action_control_residual": 82.79,
+    "reward_checks": 54.26,
+    "camera_sync_while_acting": 18.79,
+    "policy_forward": 23.68,
+    "parameter_update": 41.06,
+    "remaining": 91.19
+  },
+  "nested_regular_means_s": {
+    "physics_write": 7.77,
+    "physics_update": 2.15,
+    "interpolation": 7.52
+  },
+  "training_peak_device_GiB": {
+    "5": 72.42,
+    "6": 72.75
+  }
+}

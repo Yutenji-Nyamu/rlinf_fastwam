@@ -17,3 +17,5 @@
 把 `train_sim_processes` 改为 1 即可恢复原生单进程。已跑过的单进程实验保留自己的目录、曲线和最后完整检查点。
 
 CPU 上执行 `test_shards.py` 和 `test_shards_rpc.py`，可核对分组、真实套接字合并、逐步奖励、终止掩码与切回独立评估。正式训练的验收数据见性能报告。
+
+[正式效果、训练与独评差异及分项计时](../../../docs/performance/DOJO_BOTTLE_SPEED.md)。
