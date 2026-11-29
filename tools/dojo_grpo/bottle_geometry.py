@@ -1,0 +1,106 @@
+"""Reuse the two native projections within one bottle-in-bin test."""
+import json
+import os
+from time import perf_counter
+
+import numpy as np
+
+
+def reuse_bottom(parser, args, project):
+    layout = parser.layout_manager
+    index = args["env_idx"]
+    names = [layout.get_instance_name(label=args[key], env_idx=index) for key in ("label_A", "label_B")]
+    if any(name is None for name in names):
+        return 0.0
+    shapes = []
+    for name in names:
+        pos, rot = layout.get_instance_pose(inst_name=name, env_idx=index)
+        box = layout.get_instance_bbox_vertices(inst_name=name, env_idx=index)
+        if pos is None or rot is None or box is None:
+            return 0.0
+        pose = np.concatenate((np.asarray(pos, dtype=float).reshape(-1)[:3],
+                               np.asarray(rot, dtype=float).reshape(-1)[:4]))
+        shapes.append(project(origin_pose=pose, origin_bbox_points=np.asarray(box, dtype=float).reshape(-1, 3)))
+    (bottle, lower, upper), (bin_outline, floor, rim) = shapes
+    return float(args.get("min_z_gap", 0.) <= lower - floor <= args["max_z_gap"]
+                 and bin_outline.contains(bottle) and upper < rim and lower > floor - 0.03)
+
+
+def configure(loop):
+    """Original is authoritative on the baseline; subsequent training opts in after the paired check."""
+    from pathlib import Path
+    from utils.transformer import calc_polygon
+    parser = loop.env.reward_manager.func_parser
+    original = type(parser).is_A_on_B_bottom.__get__(parser)
+    root = loop.output.parent
+    rollback = root / "geometry-use-original"
+    mode = "original"
+    cfg = loop.cfg
+    def fast(args):
+        return reuse_bottom(parser, args, calc_polygon)
+    paired = loop.mode == "eval" and not (loop.output / "geometry-baseline.json").exists() and not rollback.exists()
+    trial_wave = None
+    if not paired and cfg["bottle_geometry"] == "trial_reuse" and not rollback.exists():
+        passed = []
+        for gpu in (5, 6):
+            receipt = root / f"native-g{gpu}" / "geometry-baseline.json"
+            if receipt.exists():
+                sample = json.loads(receipt.read_text())
+                passed.append(sample["pairs"] > 0 and sample["mismatches"] == 0 and sample["positive"] > 0)
+        if len(passed) == 2 and all(passed):
+            mode = "reuse"
+            if loop.mode == "train" and not (loop.output / "geometry-train-2.json").is_file():
+                trial_wave = 2 if (loop.output / "geometry-train-1.json").is_file() else 1
+                optimized = (cfg["gpu"] == 6) == (trial_wave == 1)
+                mode = "reuse" if optimized else "original"
+    data = dict(mode="paired_original" if paired else mode, pairs=0, positive=0, mismatches=0,
+                measured_original_seconds=0., measured_reuse_seconds=0.)
+    if trial_wave is not None:
+        data.update(trial_wave=trial_wave, predicate_calls=0, predicate_seconds=0.)
+    if paired:
+        calls = 0
+        def check(args):
+            nonlocal calls
+            calls += 1
+            if calls % 47:
+                return original(args)
+            # Alternate which implementation reads the live state first.
+            times = {}
+            values = {}
+            functions = (("original", original), ("reuse", fast))
+            for key, fn in (functions if data["pairs"] % 2 else reversed(functions)):
+                tick = perf_counter()
+                values[key] = fn(args)
+                times[key] = perf_counter() - tick
+            data["pairs"] += 1
+            data["positive"] += int(bool(values["original"]))
+            data["measured_original_seconds"] += times["original"]
+            data["measured_reuse_seconds"] += times["reuse"]
+            if values["reuse"] != values["original"]:
+                data["mismatches"] += 1
+                if not rollback.exists():
+                    rollback.write_text("Different decisions in the paired native comparison\n")
+            return values["original"]
+        parser.is_A_on_B_bottom = check
+    elif trial_wave is not None:
+        selected = fast if mode == "reuse" else original
+        def timed(args):
+            start = perf_counter()
+            value = selected(args)
+            data["predicate_calls"] += 1
+            data["predicate_seconds"] += perf_counter() - start
+            return value
+        parser.is_A_on_B_bottom = timed
+    else:
+        parser.is_A_on_B_bottom = fast if mode == "reuse" else original
+    loop.geometry_receipt = data
+
+
+def finish_wave(loop):
+    data = loop.geometry_receipt
+    if data["mode"] == "paired_original" or "trial_wave" in data:
+        name = "geometry-baseline.json" if data["mode"] == "paired_original" else f"geometry-train-{data['trial_wave']}.json"
+        dest = loop.output / name
+        tmp = dest.with_suffix(".pending")
+        tmp.write_text(json.dumps(data))
+        os.replace(tmp, dest)

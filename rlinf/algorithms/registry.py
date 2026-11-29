@@ -103,6 +103,11 @@ def calculate_adv_and_returns(**kwargs) -> tuple[torch.Tensor, Optional[torch.Te
 
     task_type = kwargs["task_type"]
     if task_type == "embodied":
+        if adv_type == "grpo" and kwargs.get("advantage_mode") == "bottle_stages":
+            from .bottle_stages import stage_advantages
+            adv, mixed = stage_advantages(kwargs["rewards"], kwargs["loss_mask"], kwargs["group_size"])
+            print("BOTTLE_STAGE mixed_groups=" + str(mixed.tolist()), flush=True)
+            return {"advantages": adv}
         if adv_type == "opd":
             advantages, returns = fn(**kwargs)
             res = {"advantages": advantages}

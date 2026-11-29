@@ -270,7 +270,7 @@ class NativeLoop:
         if not all(registered):
             raise RuntimeError("Native task has no registered success conditions")
         self.bottles = None
-        if self.cfg.get("training_reward") in ("bottle_quarters", "bottle_official"):
+        if self.cfg.get("training_reward") in ("bottle_quarters", "bottle_official", "bottle_stages"):
             if self.cfg["task"] != "put_bottles_into_dustbin" or any(
                 len(manager.score_list[i]) != 4 for i in range(self.n)
             ):
@@ -280,6 +280,12 @@ class NativeLoop:
         self.wave_layouts = [pool[i]["source_layout_id"] for i in ids]
         self.wave_recorded = False
         self.trial_profile.clear()
+        if self.cfg.get("bottle_geometry"):
+            from bottle_geometry import configure
+            configure(self)
+        if self.cfg.get("profile_physics_parts"):
+            from render_profile import instrument_physics_parts
+            instrument_physics_parts(self)
         prompts = self.last_obs["task_descriptions"]
         if any(len(set(prompts[j:j+group])) != 1 for j in range(0, self.n, group)):
             raise RuntimeError("Instructions differ within a GRPO layout group")
@@ -367,6 +373,7 @@ class NativeLoop:
                 increments[:, t] = self.bottles.advance(
                     self.env.reward_manager.score_completed_count[: self.n],
                     success[:, t], active_before_action, self.env.take_action_cnt[: self.n],
+                    stage_credit=self.mode == "train" and self.cfg.get("training_reward") == "bottle_stages",
                 )
         if not capture_every_action:
             self.last_obs = self.observations()
@@ -391,8 +398,13 @@ class NativeLoop:
                     row.update(self.bottles.episode(i))
             with (self.output / "completed-waves.jsonl").open("a") as stream:
                 stream.write(json.dumps(record) + "\n")
+            geometry = {}
+            if self.cfg.get("bottle_geometry"):
+                from bottle_geometry import finish_wave
+                finish_wave(self)
+                geometry["bottle_geometry"] = self.geometry_receipt.copy()
             with (self.output / "timing.jsonl").open("a") as stream:
-                stream.write(json.dumps({"event":"wave_complete", "time":time.time(), "mode":self.mode, "timed_operations":dict(self.trial_profile), **self.totals})+"\n")
+                stream.write(json.dumps({"event":"wave_complete", "time":time.time(), "mode":self.mode, "timed_operations":dict(self.trial_profile), **geometry, **self.totals})+"\n")
             self.wave_recorded = True
         self.progress("chunk_complete", successes=int(success[:, -1].sum()))
         return {

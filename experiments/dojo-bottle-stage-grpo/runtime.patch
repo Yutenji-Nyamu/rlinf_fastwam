@@ -1,0 +1,137 @@
+--- a/tools/dojo_grpo/bottle_progress.py
++++ b/tools/dojo_grpo/bottle_progress.py
+@@ -1,15 +1,19 @@
+ """One quarter of a training point per first attained native bottle milestone."""
+ import numpy as np
++
++
++OFFICIAL_PARTIAL_SCORES = np.array([0., .10, .25, .40], dtype=np.float32)
+ 
+ 
+ class BottleProgress:
+     def __init__(self, num_envs):
+         self.count = np.zeros(num_envs, dtype=np.int32)
++        self.official_return = np.zeros(num_envs, dtype=np.float32)
+         self.levels = np.arange(1, 5, dtype=np.int32)
+         self.first_steps = np.full((num_envs, 4), -1, dtype=np.int32)
+         self.episode_return = np.zeros(num_envs, dtype=np.float32)
+ 
+-    def advance(self, native_stages, success, active, action_steps):
++    def advance(self, native_stages, success, active, action_steps, *, stage_credit=False):
+         # Official success already verifies all four bottles and both arms home.
+         # Its detector can fire before the consecutive stage counter catches up.
+         reached = np.where(success, 4, np.asarray(native_stages, dtype=np.int32))
+@@ -18,6 +22,12 @@
+         np.copyto(self.first_steps, np.asarray(action_steps, dtype=np.int32)[:, None], where=crossed)
+         increments = (reached - self.count).astype(np.float32) * 0.25
+         self.count = reached
++        if stage_credit:
++            # Official success additionally requires both arms home.
++            target = np.where(success, np.float32(1.), OFFICIAL_PARTIAL_SCORES[np.minimum(reached, 3)])
++            target = np.where(active, np.maximum(target, self.official_return), self.official_return)
++            increments = target - self.official_return
++            self.official_return = target
+         return increments
+ 
+     def episode(self, env_index):
+--- a/tools/dojo_grpo/native_entry.py
++++ b/tools/dojo_grpo/native_entry.py
+@@ -279,7 +279,7 @@
+         if not all(registered):
+             raise RuntimeError("Native task has no registered success conditions")
+         self.bottles = None
+-        if self.cfg.get("training_reward") in ("bottle_quarters", "bottle_official"):
++        if self.cfg.get("training_reward") in ("bottle_quarters", "bottle_official", "bottle_stages"):
+             if self.cfg["task"] != "put_bottles_into_dustbin" or any(
+                 len(manager.score_list[i]) != 4 for i in range(self.n)
+             ):
+@@ -289,6 +289,12 @@
+         self.wave_layouts = [pool[i]["source_layout_id"] for i in ids]
+         self.wave_recorded = False
+         self.trial_profile.clear()
++        if self.cfg.get("bottle_geometry"):
++            from bottle_geometry import configure
++            configure(self)
++        if self.cfg.get("profile_physics_parts"):
++            from render_profile import instrument_physics_parts
++            instrument_physics_parts(self)
+         prompts = self.last_obs["task_descriptions"]
+         if any(len(set(prompts[j:j+group])) != 1 for j in range(0, self.n, group)):
+             raise RuntimeError("Instructions differ within a GRPO layout group")
+@@ -376,6 +382,7 @@
+                 increments[:, t] = self.bottles.advance(
+                     self.env.reward_manager.score_completed_count[: self.n],
+                     success[:, t], active_before_action, self.env.take_action_cnt[: self.n],
++                    stage_credit=self.mode == "train" and self.cfg.get("training_reward") == "bottle_stages",
+                 )
+         if not capture_every_action:
+             self.last_obs = self.observations()
+@@ -400,8 +407,13 @@
+                     row.update(self.bottles.episode(i))
+             with (self.output / "completed-waves.jsonl").open("a") as stream:
+                 stream.write(json.dumps(record) + "\n")
++            geometry = {}
++            if self.cfg.get("bottle_geometry"):
++                from bottle_geometry import finish_wave
++                finish_wave(self)
++                geometry["bottle_geometry"] = self.geometry_receipt.copy()
+             with (self.output / "timing.jsonl").open("a") as stream:
+-                stream.write(json.dumps({"event":"wave_complete", "time":time.time(), "mode":self.mode, "timed_operations":dict(self.trial_profile), **self.totals})+"\n")
++                stream.write(json.dumps({"event":"wave_complete", "time":time.time(), "mode":self.mode, "timed_operations":dict(self.trial_profile), **geometry, **self.totals})+"\n")
+             self.wave_recorded = True
+         self.progress("chunk_complete", successes=int(success[:, -1].sum()))
+         return {
+--- a/rlinf/algorithms/registry.py
++++ b/rlinf/algorithms/registry.py
+@@ -103,6 +103,11 @@
+ 
+     task_type = kwargs["task_type"]
+     if task_type == "embodied":
++        if adv_type == "grpo" and kwargs.get("advantage_mode") == "bottle_stages":
++            from .bottle_stages import stage_advantages
++            adv, mixed = stage_advantages(kwargs["rewards"], kwargs["loss_mask"], kwargs["group_size"])
++            print("BOTTLE_STAGE mixed_groups=" + str(mixed.tolist()), flush=True)
++            return {"advantages": adv}
+         if adv_type == "opd":
+             advantages, returns = fn(**kwargs)
+             res = {"advantages": advantages}
+--- a/rlinf/workers/env/env_worker.py
++++ b/rlinf/workers/env/env_worker.py
+@@ -1647,6 +1647,7 @@
+             "reward_type": self.cfg.algorithm.reward_type,
+             "loss_mask": rollout_batch.get("loss_mask", None),
+             "loss_mask_sum": rollout_batch.get("loss_mask_sum", None),
++            "advantage_mode": self.cfg.algorithm.get("advantage_mode", None),
+             "normalize_advantages": self.cfg.algorithm.get("normalize_advantages", True)
+             and not self.use_training_pipeline,
+         }
+--- a/tools/dojo_grpo/render_profile.py
++++ b/tools/dojo_grpo/render_profile.py
+@@ -18,3 +18,27 @@
+             return measured
+         setattr(obj,name,wrap(original,label))
+ 
++
++def instrument_physics_parts(loop):
++    # Dojo constructs the Isaac scene during reset. These times are nested in physics.
++    coordinator = loop.env.sim
++    scene = getattr(coordinator, "scene", None)
++    if scene is None or getattr(loop, "_physics_profile_scene", None) is scene:
++        return
++    loop._physics_profile_scene = scene
++    def timed(function, name):
++        @wraps(function)
++        def call(*args, **kwargs):
++            start = perf_counter()
++            try:
++                return function(*args, **kwargs)
++            finally:
++                loop.trial_profile[name] = loop.trial_profile.get(name, 0.) + perf_counter() - start
++        return call
++    for obj, method, name in ((scene, "write_data_to_sim", "physics_write"),
++                              (getattr(coordinator, "sim", None), "step", "physics_step"),
++                              (scene, "update", "physics_update")):
++        function = getattr(obj, method, None)
++        if callable(function):
++            setattr(obj, method, timed(function, name))
++

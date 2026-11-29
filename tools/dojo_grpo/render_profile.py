@@ -18,3 +18,27 @@ def instrument(loop):
             return measured
         setattr(obj,name,wrap(original,label))
 
+
+def instrument_physics_parts(loop):
+    # Dojo constructs the Isaac scene during reset. These times are nested in physics.
+    coordinator = loop.env.sim
+    scene = getattr(coordinator, "scene", None)
+    if scene is None or getattr(loop, "_physics_profile_scene", None) is scene:
+        return
+    loop._physics_profile_scene = scene
+    def timed(function, name):
+        @wraps(function)
+        def call(*args, **kwargs):
+            start = perf_counter()
+            try:
+                return function(*args, **kwargs)
+            finally:
+                loop.trial_profile[name] = loop.trial_profile.get(name, 0.) + perf_counter() - start
+        return call
+    for obj, method, name in ((scene, "write_data_to_sim", "physics_write"),
+                              (getattr(coordinator, "sim", None), "step", "physics_step"),
+                              (scene, "update", "physics_update")):
+        function = getattr(obj, method, None)
+        if callable(function):
+            setattr(obj, method, timed(function, name))
+
