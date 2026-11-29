@@ -11,10 +11,15 @@ from omegaconf import OmegaConf
 from openpi.models.model import Observation
 from rlinf.models.embodiment.openpi import get_model
 
-def main(formal, box, address, keyfile):
+def main(formal, box, address, keyfile, checkpoint=None):
     case=json.loads((box/"case.json").read_text())
     seeds=case["lanes"]
-    model=get_model(OmegaConf.load(formal/"config/formal.yaml").actor.model).cuda().eval()
+    model=get_model(OmegaConf.load(formal/"config/formal.yaml").actor.model)
+    if checkpoint is not None:
+        weights=torch.load(checkpoint, map_location="cpu", weights_only=True, mmap=True)
+        model.load_state_dict(weights, strict=True)
+        del weights
+    model=model.cuda().eval()
     model.requires_grad_(False)
     authkey=keyfile.read_bytes()
     def call(op,**data):
@@ -71,4 +76,4 @@ def main(formal, box, address, keyfile):
     save("result.json",dict(label=case["label"],fast=case["fast"],gpu=case["gpu"],layouts=audit["layout_ids"],requested=audit["requested_layout_ids"],digests=audit["layouts"],prompts=prompts,reset_s=tic-first,act_s=end-tic,wall_s=end-case["start"],rows=rows,timing=timing))
 
 if __name__=="__main__":
-    main(*map(Path, sys.argv[1:5]))
+    main(*map(Path, sys.argv[1:]))
