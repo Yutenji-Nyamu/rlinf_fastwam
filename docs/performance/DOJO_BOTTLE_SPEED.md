@@ -41,3 +41,5 @@
 
 - [分进程实现](../../tools/dojo_grpo/native_shards.py) · [训练与独评路由](../../tools/dojo_grpo/native_entry.py) · [GRPO 训练配置](../../experiments/dojo-bottle-stage-grpo/formal.yaml) · [仿真配置覆盖项](../../experiments/dojo-bottle-stage-grpo/process-scaling/native-overrides.json)
 - [对照脚本、启动和回滚](../../experiments/dojo-bottle-stage-grpo/process-scaling/README.md) · [逐配置数据](DOJO_PROCESS_SCALING_DATA.json) · [训练加速总索引](ACCELERATION_INDEX.md)。将 `train_sim_processes` 改回 1 可恢复单进程采样。
+
+[独立评估、Fabric、开局预热与投瓶判定的配对实测](DOJO_BOTTLE_FAST_EVAL.md)。

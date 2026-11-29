@@ -42,3 +42,5 @@
 | Filtered BC 整批 K、附录用逐轮数据 | `codex/teacher-eval-20261117` · [固定数据版本 4c2f865](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/4c2f8658b3c209ec06ae628fad4f60f40ac61b27/research/full_batch_k_20261118/README.md) |
 | EXPO 候选在卡间分摊，历史 B64 实测双卡可用 | `codex/expo-parallel-20261006` · [容量测试与正式恢复](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/0272e47d29b1486b398062bcf7f44224ae39cffe/docs/methods/expo-ft/PARALLEL_TRIAL_20261006.md) |
 | 相邻的 π0.5 蒸馏项目，CPU 图像解码、预取及评估耗时调查 | `codex/dmd-alignment-speed-fql-smoke-20261026` · [阶段计时与待测方案](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/acbd2ee0d0a3ddfb95fc6e73ad78596327cc5610/docs/pi05_distillation/56_TRAINING_TIME_AND_SPEED_PLAN_20261026.md) |
+
+[Dojo 丢瓶子的三路相机、动作、逐局评分和 Fabric 实测](DOJO_BOTTLE_FAST_EVAL.md)。

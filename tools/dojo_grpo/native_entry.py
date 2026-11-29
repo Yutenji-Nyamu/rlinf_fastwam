@@ -198,7 +198,7 @@ class NativeLoop:
         if self.train_renderer not in ("native","chunk"):
             raise ValueError("Unknown train renderer")
         with (self.output/"requested-layouts.jsonl").open("a") as stream:
-            stream.write(json.dumps(dict(time=time.time(),mode=self.mode,requested=requested_ids,renderer=self.train_renderer if self.mode=="train" else "native"))+"\n")
+            stream.write(json.dumps(dict(time=time.time(),mode=self.mode,requested=requested_ids,renderer=self.train_renderer if self.mode=="train" else self.cfg.get("eval_renderer", "native")))+"\n")
         self.progress("reset_started", mode=self.mode, layout_ids=ids)
         start = time.monotonic()
         from initial_state import audit_objects
@@ -328,7 +328,7 @@ class NativeLoop:
         if self.mode == "train":
             skip = self.train_renderer == "chunk"
         else:
-            skip = False
+            skip = self.cfg.get("eval_renderer", "native") == "chunk"
         step_start = time.monotonic()
         before = np.asarray(self.env.end_flag[: self.n], dtype=bool).copy()
         dones = np.zeros((self.n, horizon), bool)
@@ -439,8 +439,8 @@ class NativeLoop:
                             }
                         elif op == "reset":
                             fresh = self.cfg.get("fresh_process_per_wave")
-                            split_first_train = self.cfg.get("train_sim_processes", 1) > 1 and request["mode"] == "train"
-                            if fresh and (self.mode is not None or split_first_train):
+                            shard_first_wave = self.cfg.get(request["mode"] + "_sim_processes", 1) > 1
+                            if fresh and (self.mode is not None or shard_first_wave):
                                 from native_shards import remember_mode
                                 remember_mode(self.cfg, request["mode"])
                                 connection.send({"ok": False, "restart_native": True})

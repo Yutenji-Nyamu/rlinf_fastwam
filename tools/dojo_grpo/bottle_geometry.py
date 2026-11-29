@@ -56,7 +56,8 @@ def configure(loop):
     rollback = root / "geometry-use-original"
     mode = "original"
     cfg = loop.cfg
-    paired = loop.mode == "eval" and not (loop.output / "geometry-baseline.json").exists() and not rollback.exists()
+    aligned_eval = loop.mode == "eval" and cfg.get("eval_renderer") == "chunk"
+    paired = loop.mode == "eval" and not aligned_eval and not (loop.output / "geometry-baseline.json").exists() and not rollback.exists()
     trial_wave = None
     if not paired and cfg["bottle_geometry"] == "trial_reuse" and not rollback.exists():
         passed = []
@@ -71,7 +72,7 @@ def configure(loop):
                 trial_wave = 2 if (loop.output / "geometry-train-1.json").is_file() else 1
                 optimized = (cfg["gpu"] == 6) == (trial_wave == 1)
                 mode = "reuse" if optimized else "original"
-    cache_shapes = (loop.mode == "train" and mode == "reuse" and trial_wave is None
+    cache_shapes = ((loop.mode == "train" or aligned_eval) and mode == "reuse" and trial_wave is None
                     and cfg.get("cache_static_bottle_boxes", False)
                     and not (root / "geometry-no-static-cache").exists())
     read_box = static_box_reader(parser.layout_manager) if cache_shapes else None

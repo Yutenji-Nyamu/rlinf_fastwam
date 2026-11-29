@@ -71,7 +71,7 @@ def parts(request, widths):
     return result
 
 
-def merge_reset(replies, group, requested):
+def merge_reset(replies, group, requested, mode="train"):
     obs = pack([r["obs"] for r in replies])
     audits = [r["audit"] for r in replies]
     merged = {field:pack([a[field] for a in audits]) for field in ("layout_ids","layouts","registered_success_conditions","physical_reset_replacements")}
@@ -88,7 +88,7 @@ def merge_reset(replies, group, requested):
     if retry != ids:
         return None, retry
     states = obs["states"].reshape(-1,group,14)
-    merged.update(mode="train",group_size=group,requested_layout_ids=list(requested),
+    merged.update(mode=mode,group_size=group,requested_layout_ids=list(requested),
                   group_state_max_abs=float(np.abs(states-states[:,:1]).max()),objects=[a.get("objects") for a in audits])
     return {"obs":obs,"audit":merged}, None
 
@@ -100,14 +100,15 @@ def merge_step(replies):
     return merged
 
 
-def spawn(cfg, script, tempdir, index, size):
+def spawn(cfg, script, tempdir, index, size, mode):
     root = Path(cfg["output"])
-    out = root.with_name(f"{root.name}-p{index}")
+    suffix = "p" if mode == "train" else "eval-p"
+    out = root.with_name(f"{root.name}-{suffix}{index}")
     out.mkdir(exist_ok=True)
     private = tempdir / str(index)
     private.mkdir()
     socket = private / "env.sock"
-    shadow = dict(cfg, output=str(out), socket=str(socket), num_envs=size, train_sim_processes=1)
+    shadow = dict(cfg, output=str(out), socket=str(socket), num_envs=size, train_sim_processes=1, eval_sim_processes=1)
     write_json(private / "config.json",shadow)
     argv = list(sys.argv[1:])
     argv[argv.index("--num_envs")+1] = str(size)
@@ -115,7 +116,7 @@ def spawn(cfg, script, tempdir, index, size):
     pos = argv.index("--kit_args")+1
     opts = [f"--/app/userConfigPath={private}/user.config.json" if s.startswith("--/app/userConfigPath=") else s for s in argv[pos].split()]
     argv[pos] = " ".join(opts+[f"--/log/file={private}/kit.log"])
-    env = dict(os.environ, DOJO_GRPO_NATIVE_CONFIG=str(private/"config.json"), ROBODOJO_RUN_ID=f"{os.environ.get('ROBODOJO_RUN_ID','dojo')}-p{index}")
+    env = dict(os.environ, DOJO_SHARD_PARENT_PID=str(os.getpid()), DOJO_GRPO_NATIVE_CONFIG=str(private/"config.json"), ROBODOJO_RUN_ID=f"{os.environ.get('ROBODOJO_RUN_ID','dojo')}-p{index}")
     with (out/"simulator.log").open("w") as log:
         proc = subprocess.Popen([sys.executable, "-uB", str(script), *argv],env=env,stdout=log,stderr=subprocess.STDOUT)
     return proc, socket, out
@@ -153,11 +154,13 @@ def stop(children):
             proc.wait()
 
 
-def serve(cfg, script):
+def serve(cfg, script, mode="train"):
     start = time.time()
     out = Path(cfg["output"])
-    n = int(cfg["train_sim_processes"])
-    widths = widths_for(cfg["num_envs"],n,cfg.get("training_group_size",8))
+    n = int(cfg[mode + "_sim_processes"])
+    total = cfg["num_envs"] if mode == "train" else cfg["eval_envs_per_card"]
+    group = cfg.get("training_group_size", 8) if mode == "train" else 1
+    widths = widths_for(total, n, group)
     key = Path(cfg["authkey"]).read_bytes()
     address = cfg["socket"]
     workers = []
@@ -171,12 +174,12 @@ def serve(cfg, script):
     with tempfile.TemporaryDirectory(prefix=f"dojo-g{cfg['gpu']}-") as folder, ThreadPoolExecutor(n) as pool:
         try:
             for i,width in enumerate(widths):
-                workers.append(spawn(cfg,script,Path(folder),i,width))
+                workers.append(spawn(cfg,script,Path(folder),i,width,mode))
             def call(messages):
                 return list(pool.map(lambda pair:exchange(*pair,key), zip(workers,messages)))
             def progress(phase, **extra):
-                write_json(out/"progress.json", dict(time=time.time(),mode="train",phase=phase,processes=n,**extra))
-            probes=call([{"op":"describe","mode":"train"}]*n)
+                write_json(out/"progress.json", dict(time=time.time(),mode=mode,phase=phase,processes=n,**extra))
+            probes=call([{"op":"describe","mode":mode}]*n)
             pools=probes[0]["value"]["pools"]
             if not all(x.get("ok") and x["value"]=={"pools":pools,"num_envs":width} for x,width in zip(probes,widths)):
                 raise ValueError("Simulator shard capacities or layout pools differ")
@@ -196,7 +199,7 @@ def serve(cfg, script):
                                 conn.send(dict(ok=True,value=None))
                                 graceful=True
                                 return 0
-                            elif op=="reset" and (reset_done or msg["mode"]!="train"):
+                            elif op=="reset" and (reset_done or msg["mode"]!=mode):
                                 remember_mode(cfg,msg["mode"])
                                 conn.send(dict(ok=False,restart_native=True))
                                 graceful=True
@@ -205,7 +208,7 @@ def serve(cfg, script):
                                 value={"capture_every_action":bool(msg["capture_every_action"])}
                             elif op in ("reset","step","set_capture_mode"):
                                 original=msg
-                                pending=out/"retry-layouts.json"
+                                pending=out/("retry-layouts.json" if mode=="train" else "eval-retry-layouts.json")
                                 if op=="reset":
                                     request_time=time.time()
                                     if pending.is_file():
@@ -214,7 +217,7 @@ def serve(cfg, script):
                                             msg=dict(msg,layout_ids=saved["layout_ids"])
                                 replies=call(parts(msg,widths))
                                 if any(p.get("restart_native") for p in replies):
-                                    remember_mode(cfg,"train")
+                                    remember_mode(cfg,mode)
                                     conn.send(dict(ok=False,restart_native=True))
                                     return 75
                                 for reply in replies:
@@ -222,10 +225,10 @@ def serve(cfg, script):
                                         raise RuntimeError(reply.get("error","Native shard error"))
                                 vals=[p["value"] for p in replies]
                                 if op=="reset":
-                                    value,retry=merge_reset(vals,msg["group_size"],msg["layout_ids"])
+                                    value,retry=merge_reset(vals,msg["group_size"],msg["layout_ids"],mode)
                                     if retry:
                                         write_json(pending,dict(request_id=msg["request_id"],layout_ids=retry))
-                                        remember_mode(cfg,"train")
+                                        remember_mode(cfg,mode)
                                         conn.send(dict(ok=False,restart_native=True))
                                         return 75
                                     value["audit"]["requested_layout_ids"]=list(original["layout_ids"])
@@ -255,8 +258,9 @@ def serve(cfg, script):
                                             raise RuntimeError("Incomplete native episode count")
                                         stamp=time.time()
                                         slow=max(durations,key=lambda t:t["action_seconds"]+t["observation_seconds"])
-                                        append(out/"completed-waves.jsonl",dict(time=stamp,mode="train",rows=rows))
-                                        append(out/"timing.jsonl",dict(slow,event="wave_complete",time=stamp,mode="train",processes=n,lanes_per_process=widths,reset_wall_s=wave_start-request_time,rollout_seconds=stamp-wave_start,seconds_with_startup=stamp-start))
+                                        context={"renderer":cfg.get("eval_renderer","native")} if mode=="eval" else {}
+                                        append(out/"completed-waves.jsonl",dict(time=stamp,mode=mode,rows=rows,**context))
+                                        append(out/"timing.jsonl",dict(slow,event="wave_complete",time=stamp,mode=mode,**context,processes=n,lanes_per_process=widths,reset_wall_s=wave_start-request_time,rollout_seconds=stamp-wave_start,seconds_with_startup=stamp-start))
                                         recorded=True
                                 else:
                                     value=vals[0]
@@ -286,13 +290,22 @@ def close_worker(worker,key):
 
 
 def launch_if_requested(cfg, script):
+    parent = os.environ.pop("DOJO_SHARD_PARENT_PID", None)
+    if parent:
+        # Linux simulation workers own GPU contexts. Release them even if the supervisor is killed.
+        import ctypes
+        libc = ctypes.CDLL(None, use_errno=True)
+        if libc.prctl(1, signal.SIGKILL, 0, 0, 0) != 0:  # PR_SET_PDEATHSIG
+            raise OSError(ctypes.get_errno(), "Could not link simulator lifetime to its supervisor")
+        if os.getppid() != int(parent):
+            raise SystemExit(0)
     n = int(cfg.get("train_sim_processes",1))
     hint = Path(cfg["output"]) / "next-mode.json"
     if n <= 1 or not hint.is_file():
         return
     mode = json.loads(hint.read_text())
     hint.unlink()
-    if mode == "train":
+    if mode == "train" or (mode == "eval" and cfg.get("eval_sim_processes", 1) > 1):
         if os.environ.get("DOJO_PRIVATE_GPU_VIEW") != cfg["device_view"]["uuid"]:
             raise RuntimeError("Train simulators need the parent's private physical device")
-        raise SystemExit(serve(cfg, script))
+        raise SystemExit(serve(cfg, script, mode))
