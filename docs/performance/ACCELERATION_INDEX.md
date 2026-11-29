@@ -4,6 +4,8 @@
 
 [Dojo 仿真并行实测与 RT2 分进程对照](DOJO_PARALLELISM.md)覆盖两卡重叠、物理取回结果、场景通知和 RoboScope 控制短测。
 
+[Dojo 两进程、物理回写与投瓶判定实测](DOJO_SPEED_TRIAL.md)。包括真实动作回放、冻结策略整局对照和可复用的测试代码。
+
 | 卡在哪里 | 已采用的做法 | 实测结果及范围 | 找实现、数据 |
 |---|---|---|---|
 | Dojo 训练时反复画模型不看的画面 | 训练每 50 个动作在下一次模型取图时渲染，保留终止点的必要同步；固定评估沿用逐步渲染。 | **倒液体整轮 69.8 → 51.9 分钟，少 25.6%**，两版各从原模型做一次真实的 128 局更新，动作数 50,130 / 50,131。更新后独评 7/32、5/32，原模型 6/32。当前丢瓶子沿用该开关。 | [两版配置与原始计时](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/4762c5dd53825250003202d7b572e813acc5b874/experiments/dojo-pour-render-ab/measured.md) · [实现](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/4762c5dd53825250003202d7b572e813acc5b874/experiments/dojo-pour-render-ab/pilot_hooks.py) |
