@@ -16,6 +16,8 @@
 
 ## 复核入口
 
+首轮真实更新完成，128 局训练成功 21 局，第 1 轮完整检查点的三个动作专家张量抽查均有变化。原模型固定独评为 20/32，30/32 投进前三瓶，平均 3.56 瓶。比较学习效果请看同组固定评估的后续轮次。[逐轮独评和训练记录](results.json) · [本项目现在与历次加速总索引](../../docs/performance/ACCELERATION_INDEX.md)
+
 [几何、计时与回滚](PERFORMANCE.md) · [实际验证与训练回执](results.json) · [正式配置](formal.yaml) · [环境与动作块接入补丁](runtime.patch) · [阶段优势](../../rlinf/algorithms/bottle_stages.py) · [投瓶判定](../../tools/dojo_grpo/bottle_geometry.py)
 
 历史复核在实验机上完成，逐局输入沿用旧版前 27 轮的结束步、前三次里程碑和官方分数。测试沿正式算法入口计算优势，另按动作步区间和样本标准差逐块独立复算。公开样例使用手工构造的一组四阶段轨迹，可直接运行。[独立小测试](test_bottle_stage_example.py) · [历史复核脚本](test_bottle_stage_grpo.py)

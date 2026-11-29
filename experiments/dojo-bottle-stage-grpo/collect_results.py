@@ -71,15 +71,33 @@ def collect(directory, dispatcher):
                                sum(t[k] for k in ("reset_seconds","action_seconds","observation_seconds")),
                                "reset_s":t["reset_seconds"],"parts_s":t["timed_operations"]})
             if mode=="eval":
-                evals[g].append(w["rows"])
+                evals[g].append(w)
         by_gpu[str(g)]=waves
-    together = [episode_summary(a+b) for a,b in zip(evals[5],evals[6])]
+    together = []
+    previous = 0
+    for evaluation in rows(directory/"evaluations.jsonl"):
+        end = evaluation["time"]
+        batches = [[w for w in evals[g] if previous < w["time"] <= end] for g in (5,6)]
+        previous = end
+        if not all(batches):
+            raise ValueError("Missing completed native evaluation wave")
+        selected = [row for waves in batches for row in waves[-1]["rows"]]
+        item = episode_summary(selected)
+        recorded = evaluation.get("successes")
+        if recorded is None:
+            recorded = round(evaluation["metrics"]["eval/success_once"] * item["episodes"])
+        if len({r["layout"] for r in selected}) != 32 or item["wins"] != recorded:
+            raise ValueError("Native fixed-layout success disagrees with evaluation")
+        together.append(dict(round=evaluation["round"], **item))
     base=read(directory/"initial-evaluation.json")
     publication = dict(time=datetime.now().astimezone().isoformat(timespec="seconds"),task=plan["task"],
         cards=plan["gpus"],from_original=True,target=plan["rounds"],trajectories_per_round=128,group_size=8,
         cpu=read(directory/"cpu-validation.json"),synthetic_geometry=read(directory/"geometry-cpu.json"),
         original_geometry_forced=(directory/"geometry-use-original").exists(),initial={k:base[k] for k in ("round","episodes","successes","seconds") if k in base},
         completed_checkpoints=cp,scalars=scalar,evals=together,paired_geometry=paired,crossover=trials,waves=by_gpu)
+    weights = read(directory / "weights-confirmed.json")
+    if weights:
+        publication["sampled_weights"] = weights
     log=dispatcher/"formal-driver.log"
     if log.exists():
         with log.open("rb") as trace:

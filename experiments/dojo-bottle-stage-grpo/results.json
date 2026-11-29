@@ -1,5 +1,5 @@
 {
-  "time": "2026-11-29T12:27:50+08:00",
+  "time": "2026-11-29T14:06:03+08:00",
   "task": "put_bottles_into_dustbin",
   "cards": [
     5,
@@ -35,15 +35,371 @@
     "reuse_projections": 1728
   },
   "original_geometry_forced": false,
-  "initial": {},
-  "completed_checkpoints": [],
-  "scalars": {},
-  "evals": [],
-  "paired_geometry": [],
-  "crossover": [],
-  "waves": {
-    "5": [],
-    "6": []
+  "initial": {
+    "round": 0,
+    "episodes": 32,
+    "successes": 20,
+    "seconds": 1841.1900737285614
   },
-  "actor_mixed_by_local_group": []
+  "completed_checkpoints": [
+    {
+      "step": 1,
+      "complete": true,
+      "shard_bytes": [
+        10150818027,
+        10150818027
+      ]
+    }
+  ],
+  "scalars": {
+    "eval/success_once": {
+      "0": 0.625
+    },
+    "env/success_once": {
+      "0": 0.1640625
+    },
+    "time/sync_weights": {
+      "0": 1.6365149021148682
+    },
+    "time/generate_rollouts": {
+      "0": 2304.553466796875
+    },
+    "time/cal_adv_and_returns": {
+      "0": 0.03508615493774414
+    },
+    "time/actor_training": {
+      "0": 41.928565979003906
+    },
+    "time/step": {
+      "0": 2374.354248046875
+    },
+    "time/rollout/predict": {
+      "0": 28.35059356689453
+    }
+  },
+  "evals": [
+    {
+      "round": 0,
+      "episodes": 32,
+      "wins": 20,
+      "three_bottles": 30,
+      "finish_given_three": 0.6666666666666666,
+      "mean_bottles": 3.5625,
+      "active_actions": 19201
+    }
+  ],
+  "paired_geometry": [
+    {
+      "card": 5,
+      "mode": "paired_original",
+      "pairs": 844,
+      "positive": 262,
+      "mismatches": 0,
+      "measured_original_seconds": 1.6376404970069416,
+      "measured_reuse_seconds": 1.3460765649360837
+    },
+    {
+      "card": 6,
+      "mode": "paired_original",
+      "pairs": 988,
+      "positive": 367,
+      "mismatches": 0,
+      "measured_original_seconds": 2.0054706361406716,
+      "measured_reuse_seconds": 1.582584129049792
+    }
+  ],
+  "crossover": [
+    {
+      "card": 5,
+      "mode": "original",
+      "pairs": 0,
+      "positive": 0,
+      "mismatches": 0,
+      "measured_original_seconds": 0.0,
+      "measured_reuse_seconds": 0.0,
+      "trial_wave": 1,
+      "predicate_calls": 92279,
+      "predicate_seconds": 155.188166335196,
+      "episodes": 32,
+      "wins": 7,
+      "three_bottles": 21,
+      "finish_given_three": 0.3333333333333333,
+      "mean_bottles": 2.75,
+      "active_actions": 21150,
+      "wall_reset_actions_observations_s": 1053.4179136218008,
+      "reset_s": 174.32258744598948,
+      "parts_s": {
+        "interpolation": 14.764280736548244,
+        "physics_write": 5.562717622800847,
+        "physics_step": 529.589152366636,
+        "physics_update": 1.79862584680086,
+        "physics": 537.3540244699834,
+        "reward": 161.52559735396062,
+        "termination": 0.774699049667106,
+        "render": 30.991301404079422
+      }
+    },
+    {
+      "card": 5,
+      "mode": "reuse",
+      "pairs": 0,
+      "positive": 0,
+      "mismatches": 0,
+      "measured_original_seconds": 0.0,
+      "measured_reuse_seconds": 0.0,
+      "trial_wave": 2,
+      "predicate_calls": 99834,
+      "predicate_seconds": 138.097977515994,
+      "episodes": 32,
+      "wins": 11,
+      "three_bottles": 27,
+      "finish_given_three": 0.4074074074074074,
+      "mean_bottles": 3.21875,
+      "active_actions": 19925,
+      "wall_reset_actions_observations_s": 1008.1895588180487,
+      "reset_s": 178.9920119360031,
+      "parts_s": {
+        "interpolation": 13.657573564589256,
+        "physics_write": 5.4620344449649565,
+        "physics_step": 506.4659482194693,
+        "physics_update": 1.732838419120526,
+        "physics": 514.0687466860545,
+        "reward": 145.2800337560766,
+        "termination": 0.8987070380680962,
+        "render": 35.21881018303975
+      }
+    },
+    {
+      "card": 6,
+      "mode": "reuse",
+      "pairs": 0,
+      "positive": 0,
+      "mismatches": 0,
+      "measured_original_seconds": 0.0,
+      "measured_reuse_seconds": 0.0,
+      "trial_wave": 1,
+      "predicate_calls": 111235,
+      "predicate_seconds": 157.15546799953154,
+      "episodes": 32,
+      "wins": 0,
+      "three_bottles": 10,
+      "finish_given_three": 0.0,
+      "mean_bottles": 2,
+      "active_actions": 22400,
+      "wall_reset_actions_observations_s": 1075.1183467509109,
+      "reset_s": 172.28876244199637,
+      "parts_s": {
+        "interpolation": 14.944958622116246,
+        "physics_write": 5.803414217400132,
+        "physics_step": 555.1479946161853,
+        "physics_update": 1.8235712037567282,
+        "physics": 563.183143419621,
+        "reward": 163.78208147610712,
+        "termination": 0.29773007609765045,
+        "render": 21.305355061005685
+      }
+    },
+    {
+      "card": 6,
+      "mode": "original",
+      "pairs": 0,
+      "positive": 0,
+      "mismatches": 0,
+      "measured_original_seconds": 0.0,
+      "measured_reuse_seconds": 0.0,
+      "trial_wave": 2,
+      "predicate_calls": 108751,
+      "predicate_seconds": 186.90397198977007,
+      "episodes": 32,
+      "wins": 3,
+      "three_bottles": 15,
+      "finish_given_three": 0.2,
+      "mean_bottles": 2.375,
+      "active_actions": 22153,
+      "wall_reset_actions_observations_s": 1094.2286961112259,
+      "reset_s": 171.90500137799245,
+      "parts_s": {
+        "interpolation": 14.934218878610409,
+        "physics_write": 5.5571217604592675,
+        "physics_step": 545.8950734738319,
+        "physics_update": 1.7596880847413559,
+        "physics": 553.6223956779577,
+        "reward": 193.3709169481881,
+        "termination": 0.4183614289504476,
+        "render": 25.459142171006533
+      }
+    }
+  ],
+  "waves": {
+    "5": [
+      {
+        "mode": "eval",
+        "time": 1795928161.0209606,
+        "geometry": "paired_original",
+        "episodes": 16,
+        "wins": 11,
+        "three_bottles": 15,
+        "finish_given_three": 0.7333333333333333,
+        "mean_bottles": 3.625,
+        "active_actions": 9522
+      },
+      {
+        "mode": "train",
+        "time": 1795929316.9642365,
+        "geometry": "original",
+        "episodes": 32,
+        "wins": 7,
+        "three_bottles": 21,
+        "finish_given_three": 0.3333333333333333,
+        "mean_bottles": 2.75,
+        "active_actions": 21150
+      },
+      {
+        "mode": "train",
+        "time": 1795930388.2987316,
+        "geometry": "reuse",
+        "episodes": 32,
+        "wins": 11,
+        "three_bottles": 27,
+        "finish_given_three": 0.4074074074074074,
+        "mean_bottles": 3.21875,
+        "active_actions": 19925
+      },
+      {
+        "mode": "train",
+        "time": 1795931576.2222023,
+        "geometry": "reuse",
+        "episodes": 32,
+        "wins": 12,
+        "three_bottles": 21,
+        "finish_given_three": 0.5714285714285714,
+        "mean_bottles": 3,
+        "active_actions": 19157
+      }
+    ],
+    "6": [
+      {
+        "mode": "eval",
+        "time": 1795928199.5306299,
+        "geometry": "paired_original",
+        "episodes": 16,
+        "wins": 9,
+        "three_bottles": 15,
+        "finish_given_three": 0.6,
+        "mean_bottles": 3.5,
+        "active_actions": 9679
+      },
+      {
+        "mode": "train",
+        "time": 1795929339.919922,
+        "geometry": "reuse",
+        "episodes": 32,
+        "wins": 0,
+        "three_bottles": 10,
+        "finish_given_three": 0.0,
+        "mean_bottles": 2,
+        "active_actions": 22400
+      },
+      {
+        "mode": "train",
+        "time": 1795930496.4542,
+        "geometry": "original",
+        "episodes": 32,
+        "wins": 3,
+        "three_bottles": 15,
+        "finish_given_three": 0.2,
+        "mean_bottles": 2.375,
+        "active_actions": 22153
+      },
+      {
+        "mode": "train",
+        "time": 1795931657.4309723,
+        "geometry": "reuse",
+        "episodes": 32,
+        "wins": 4,
+        "three_bottles": 15,
+        "finish_given_three": 0.26666666666666666,
+        "mean_bottles": 2.375,
+        "active_actions": 21979
+      }
+    ]
+  },
+  "sampled_weights": {
+    "step": 1,
+    "delta_against_base": {
+      "action_out_proj.weight": {
+        "elements": 8192,
+        "changed": 8192,
+        "mean_abs_delta": 3.503991365505499e-06
+      },
+      "action_in_proj.weight": {
+        "elements": 1024,
+        "changed": 1024,
+        "mean_abs_delta": 7.985943739186041e-06
+      },
+      "time_mlp_out.weight": {
+        "elements": 8192,
+        "changed": 8192,
+        "mean_abs_delta": 8.086788511718623e-06
+      }
+    }
+  },
+  "actor_mixed_by_local_group": [
+    [
+      0,
+      3,
+      6,
+      6
+    ],
+    [
+      2,
+      6,
+      8,
+      2
+    ]
+  ],
+  "paired_summary": {
+    "pairs": 1832,
+    "positive": 629,
+    "mismatches": 0,
+    "original_s": 3.643111133147613,
+    "reuse_s": 2.9286606939858757,
+    "reduction_fraction": 0.19610997662441854
+  },
+  "crossover_summary": {
+    "original": {
+      "predicate_seconds": 342.0921383249661,
+      "calls": 201030,
+      "mean_us": 1701.6969523203804,
+      "mean_s_per_wave": 1073.8233048665134,
+      "mean_active_actions": 21651.5,
+      "mean_parts_s": {
+        "interpolation": 14.849249807579326,
+        "physics_write": 5.559919691630057,
+        "physics_step": 537.7421129202339,
+        "physics_update": 1.779156965771108,
+        "physics": 545.4882100739705,
+        "reward": 177.44825715107436,
+        "termination": 0.5965302393087768,
+        "render": 28.225221787542978
+      }
+    },
+    "reuse": {
+      "predicate_seconds": 295.2534455155255,
+      "calls": 211069,
+      "mean_us": 1398.8479858033418,
+      "mean_s_per_wave": 1041.6539527844798,
+      "mean_active_actions": 21162.5,
+      "mean_parts_s": {
+        "interpolation": 14.301266093352751,
+        "physics_write": 5.632724331182544,
+        "physics_step": 530.8069714178273,
+        "physics_update": 1.778204811438627,
+        "physics": 538.6259450528378,
+        "reward": 154.53105761609186,
+        "termination": 0.5982185570828733,
+        "render": 28.262082622022717
+      }
+    }
+  }
 }
