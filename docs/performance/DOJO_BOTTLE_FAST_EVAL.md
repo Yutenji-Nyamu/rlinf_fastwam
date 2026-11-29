@@ -28,6 +28,8 @@
 | 逐步渲染，第 200 步原地多取三次画面 | 0.74 / 1.63 / 1.30 | 0.59° |
 | 按块渲染，第 200 步原地多取三次画面 | 1.70 / 3.49 / 2.64 | 1.67° |
 
+按布局分别取中位数，4 个独立布局中有 3 个在切换渲染节奏时的动作变化大于同设置重跑。一个布局的多次查询属于同一段轨迹。
+
 只换头部图是 0.99°，只换腕部图是 1.06°，只换关节输入是 0.00°。同输入同噪声重复推理的最大差为 0.000°，同一画面换一份高斯噪声的中位差为 5.00°。重复取图前后四个瓶子的位置最大差 0.000 毫米，关节状态最大差 0.000000。每次首次入桶的动作步、奖励与终止标记是否逐步对应，以及每种条件的夹爪差异都在数据表中。独立仿真重放中物体接触仍可能产生轨迹分歧，因此另设了同设置重复和静止重复取图两组对照。[ManiSkill 的动作回放与状态回放](https://maniskill.readthedocs.io/en/latest/user_guide/datasets/replay.html)
 
 [本次三相机、像素差和动作曲线](../../experiments/dojo-bottle-stage-grpo/process-scaling/eval-view/camera-action.png) · [全部布局与时刻的网页，下载后打开](../../experiments/dojo-bottle-stage-grpo/process-scaling/eval-view/index.html) · [逐例数值](../../experiments/dojo-bottle-stage-grpo/process-scaling/direct-effects.json)
@@ -41,8 +43,13 @@
 | 倒液体按块渲染 | 三个布局重放相同动作，开局关节对齐，机器人还未运动时腕部画面已有约 11–13 灰度级的均方根差。另完成两版各一轮 128 局真实更新。|
 | 丢瓶子复用几何投影 | 在同一仿真状态同时调用新旧判定，1,832 个样本含 629 个阳性，判定逐例一致。|
 | 丢瓶子缓存瓶、桶自身的形状 | 另做了 1,544 次同姿态对照，40 次为入桶，新旧结果逐次一致。单项判定用时从 1.758 秒降至 1.231 秒。|
+| DSRL 的 SAC 更新 | 同一回放连续更新 105 次，在相同观测和噪声下比较小策略输出。入选组合在 RT2 / Dojo 的均方根差分别为 0.000686 / 0.000230，使用模型原生输出单位。另一个 CNN 内存布局候选没通过输出检查，已撤下。|
+| EXPO 回放缓存 | 用真实的 A、B、A 三次读取，与无缓存版本核对训练窗口的内容。第三次读取 132 → 0.185 毫秒，内容一致。|
+| 早期 RT2 clean RLT 仿真分进程 | 相邻训练段记录到采样 18.8 → 10.0 分钟，主要证据是吞吐、并发数和显存。这组材料里未找到逐图、同噪声的动作对照。|
 
 [以前的原图和动作](../../experiments/dojo-bottle-stage-grpo/process-scaling/eval-view/history.png) · [分进程原报告](DOJO_SPEED_TRIAL.md) · [进程数实测](DOJO_PROCESS_SCALING.md) · [倒液体渲染对照](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/4762c5dd53825250003202d7b572e813acc5b874/experiments/dojo-pour-render-ab/measured.md)
+
+[DSRL 的数值和数据流验收](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/4fbe8b6fe697fed5b5d48030eef043de98041a3c/docs/dojo_rl/24_DSRL_FP32_ACCEL_20261105.md) · [EXPO 读取测试](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/3685f54dfb8c5e2191dce02583c4cedac60a3237/docs/methods/expo-ft/REPLAY_CACHE_REVIEW_20261008.md) · [RT2 clean RLT 计时](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/dbf2e488f41ba9ffe1489b653d1f7a0f0e1ecd83/experiments/rt2-fastwam-switch-192/microbatch-resume/rlt-exploration.json)
 
 ## 普通训练轮还可以省什么
 
@@ -67,3 +74,5 @@ Fabric 的同步路径参见 [Isaac Lab](https://isaac-sim.github.io/IsaacLab/v2
 独评入口为 [native_entry.py](../../tools/dojo_grpo/native_entry.py) 和 [native_shards.py](../../tools/dojo_grpo/native_shards.py)。快版配置为 `eval_renderer=chunk`、`eval_sim_processes=2`、`eval_envs_per_card=16`。移除这三个独评覆盖项后，下次独评即恢复逐步渲染和单进程。训练参数独立设置。[冻结策略配对脚本](../../experiments/dojo-bottle-stage-grpo/process-scaling/policy_eval.py) · [物理回放与开局计时](../../experiments/dojo-bottle-stage-grpo/process-scaling/worker_probe.py) · [双进程评估与训练切回测试](../../experiments/dojo-bottle-stage-grpo/process-scaling/test_eval_rpc.py)
 
 本次第二批快版首次测试在读取查询时触发测试脚本的连接参数错误，这次未计分。正式训练随后记录一项仿真进程重置超时，退出的父进程留下八个本任务的仿真子进程，堵住了续训。清除残留后从完整第 7 轮恢复。已加了一项子进程退出测试：独立仿真进程在自己的调度进程被终止后自动退出，释放它持有的设备。包含额外对照或恢复的训练轮不计入常规训练速度。
+
+恢复后已核对第 8 轮的新更新，2026-11-29 23:59:53 +0800 写完两份可续训分片。
