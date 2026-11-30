@@ -17,6 +17,17 @@ def compact(source):
     learned = read(source/"learning.json")
     systems = read(source/"systems.json")
     live = read(source/"collect.json")
+    # Latest two full checkpoints bound one learner round, including a handoff
+    # immediately after saving and before the learner flushes TensorBoard.
+    checkpoints = {v["step"]:v["time"] for v in [*learned["checkpoint"], *live["checkpoint"]]}
+    training = {v["round"]: v for v in learned["train_scalar"]}
+    for step, end in sorted(checkpoints.items()):
+        if step in training or step - 1 not in checkpoints:
+            continue
+        start = checkpoints[step - 1]
+        batches = [[v for v in c["waves"] if v["mode"] == "train" and start < v["time"] <= end] for c in live["cards"].values()]
+        if len(batches) == 2 and all(len(b) == 2 and all(len(x["rows"]) == 32 for x in b) for b in batches):
+            training[step] = dict(round=step, won=sum(row["success"] for b in batches for wave in b for row in wave["rows"]), source="native")
     oracle = read(source/"poll.json")["sampler"]
     pool = len(systems["pools"]["train"])
     groups = systems["groups"]
@@ -40,8 +51,8 @@ def compact(source):
     stage = lambda r: {k:r[k] for k in ("round","success","n","at","bottles","standard25","paired","time_after_third")}
     p_keys = ("rounds","success","n","bottles","at","groups","mixed","chunks","signal_chunks","final_groups_per_round","avg_abs_wave_rate_gap")
     history = learned["history"]
-    return dict(checkpoint=learned["checkpoint"][-1]["step"],training=learned["train_scalar"],evals=list(map(stage,learned["eval"])),
-        missing=learned["missing_success_rounds"],round_s=learned["current_cost"],early={k:learned["periods"]["early"][k] for k in p_keys},
+    return dict(checkpoint=max(checkpoints),training=[training[k] for k in sorted(training)],evals=list(map(stage,learned["eval"])),
+        missing=[i for i in range(1,max(checkpoints)+1) if i not in training],round_s=learned["current_cost"],early={k:learned["periods"]["early"][k] for k in p_keys},
         late={k:learned["periods"]["late"][k] for k in p_keys},
         past={k:history[k] for k in ("terminal","terminal_frozen_repeats","quarter","official_whole")},
         rt={k:history[k]["eval"] for k in ("rt128","rt256")},
@@ -126,7 +137,7 @@ def render(d):
     <p class="note">前 25 局是上述 32 局的子集。按布局重采样，原模型至第 {last_round} 轮的成功率差值区间约 {ci[0]*100:+.1f} 至 {ci[1]*100:+.1f} 个百分点（95%）。该估计只涉及这批布局，评估进程设置的变化另行记录。</p></details>
     <h3>训练 · 每组同布局 8 局，每轮 128 局</h3>{trainplot}
     <p>前、后各 10 个可核对轮次分别成功 {early['success']}/{early['n']}（{rate(early['success'],early['n'])}）、{late['success']}/{late['n']}（{rate(late['success'],late['n'])}）。平均投瓶 {early['bottles']:.2f} → {late['bottles']:.2f}。训练采用分组布局、探索噪声和按动作块渲染，分数宜沿本条曲线比较。</p>
-    <p class="note">逐轮记录来自学习器标量，5 点均线只平均有记录的轮次。此快照缺第 {gaps} 轮训练标量，相应轮次没有补点。</p></section>
+    <p class="note">逐轮记录来自学习器。存盘后立即切卡的轮次，可用相邻完整检查点之间两卡各两批、共 128 局的原始回执还原；这些点在下载数据中标为 native。5 点均线只平均有记录的轮次。缺少完整记录的轮次为 {gaps}。</p></section>
     <section id="stages"><h2>做到哪一步了？</h2>{stage_table}<p>第 {last_round} 轮，投到第三瓶的 {last['at'][2]} 局里有 {last['success']} 局最终成功。{ends}。这个关联提示应同时观察前三瓶的完成速度和第四瓶成功率。</p></section>
     <section id="history"><h2>同任务历史独评</h2>{histplot}
     <p>整局只看成败的旧版到第 80 轮为 11/32。每瓶给 0.25 时第 60 轮为 20/32，到第 90 轮为 17/32。改用官方累计进度分、仍按整局更新时，第 20 轮为 16/32。本次按阶段比较，前中段也有回落；第 50、60 轮连续 21/32。各版起点、布局采样和部分渲染设置有差异，比较以各自原模型为基准。</p></section>
