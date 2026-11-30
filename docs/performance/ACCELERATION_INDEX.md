@@ -48,3 +48,5 @@
 [5、6 卡每轮耗时与训练后相机对照](DOJO_BOTTLE_ROUND_TIMING.md)。
 
 [第 49 轮训练与独评曲线、开局与物理耗时拆解](../../experiments/dojo-bottle-stage-grpo/process-scaling/nov30/anatomy/README.md)。
+
+[关闭 cuRobo 预热与场景树的对照、三路画面和逐局结果](../../experiments/dojo-bottle-stage-grpo/process-scaling/planner-stage/README.md)。
