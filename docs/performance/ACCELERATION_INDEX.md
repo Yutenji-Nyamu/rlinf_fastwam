@@ -46,3 +46,5 @@
 [Dojo 丢瓶子的三路相机、动作、逐局评分和 Fabric 实测](DOJO_BOTTLE_FAST_EVAL.md)。
 
 [5、6 卡每轮耗时与训练后相机对照](DOJO_BOTTLE_ROUND_TIMING.md)。
+
+[第 49 轮训练与独评曲线、开局与物理耗时拆解](../../experiments/dojo-bottle-stage-grpo/process-scaling/nov30/anatomy/README.md)。

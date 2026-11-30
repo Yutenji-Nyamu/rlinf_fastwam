@@ -62,3 +62,5 @@
 
 - **让重置与模型更新同时进行。** RLinf 已有 `runner.overlap_env_bootstrap`，当前关闭。本次训练环境关闭了 offload，满足框架启用条件。由于更新只有 41 秒，即使完全重叠，普通轮的上限也约为 41 秒（4.1%）。实际代码先缓存下轮训练的第一份观测，再进入可能发生的独评；本接入在同卡共用一个训练／独评仿真服务。因此需要先验证跨独评时，缓存的首帧还能与当前场景对应。这个开关排在直接压缩开局耗时之后。[RLinf 配置说明](https://rlinf.readthedocs.io/en/latest/rst_source/guides/embodiment_config.html) · [框架实现](https://github.com/RLinf/RLinf/blob/main/rlinf/runners/embodied_runner.py)
 - **缩短每局步数。** 这 1,024 局中有 263 局完整成功，85 局在第 600 步以后才成功，最晚到第 700 步。若把上限从 700 改成 600，按本次已有轨迹，相当于丢掉约三分之一的成功样本。保留现有动作预算，优先加快每一步。
+
+[第 49 轮训练与独评曲线、开局与物理耗时拆解](../../experiments/dojo-bottle-stage-grpo/process-scaling/nov30/anatomy/README.md)。
