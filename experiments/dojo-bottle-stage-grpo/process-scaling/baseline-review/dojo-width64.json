@@ -1,16 +1,38 @@
 {
-  "state": "短测已排队，等待原训练完整存盘和最佳归档",
+  "state": "正式训练采用 32 路",
   "episodes_per_update": 256,
   "policy_microbatch": 32,
   "narrow_per_gpu": 32,
   "wide_per_gpu": 64,
-  "narrow": {},
+  "narrow": {
+    "step": 2,
+    "episodes": 256,
+    "successes": 49,
+    "sampling_s": 1275.7,
+    "through_checkpoint_s": 1410.5,
+    "eval_excluded_s": 804.4,
+    "peak_used_gib": {
+      "5": 63.57,
+      "6": 63.97
+    },
+    "peak_sample_period_s": 15,
+    "min_free_gib": {},
+    "executed_actions": 170183
+  },
   "wide": {},
   "after_checkpoint": 2,
-  "prior_narrow_reference": {
-    "step": 1,
-    "through_checkpoint_s": 1470.0,
-    "successes": 47,
-    "episodes": 256
+  "decision": "kept_32",
+  "partial_peak_gib": {
+    "5": 76.86,
+    "6": 77.23
+  },
+  "partial_min_free_gib": {
+    "5": 2.32,
+    "6": 1.95
+  },
+  "reason": "运行中至少一张卡的可用显存低于 2 GiB",
+  "stopped_min_free_gib": {
+    "5": 2.32,
+    "6": 1.95
   }
 }
