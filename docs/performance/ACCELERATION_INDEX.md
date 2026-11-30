@@ -12,6 +12,7 @@
 
 | 卡在哪里 | 已采用的做法 | 实测结果及范围 | 找实现、数据 |
 |---|---|---|---|
+| Dojo 丢瓶子开局等待三相机交付画面 | 训练每 200 个预热物理步取帧 40 → 10 次，策略首帧仍等新画面。 | 两卡的单批重置从 116–117 秒降至 69 秒。固定动作的 32 局逐瓶时刻全部相同。 | [开局相机预热 40 次与 10 次对照、300/100 步计时、物理热点](../../experiments/dojo-bottle-stage-grpo/process-scaling/camera-warmup/README.md) |
 | Dojo 训练时反复画模型不看的画面 | 训练每 50 个动作在下一次模型取图时渲染，保留终止点的必要同步；固定评估沿用逐步渲染。 | **倒液体整轮 69.8 → 51.9 分钟，少 25.6%**，两版各从原模型做一次真实的 128 局更新，动作数 50,130 / 50,131。更新后独评 7/32、5/32，原模型 6/32。当前丢瓶子沿用该开关。 | [两版配置与原始计时](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/4762c5dd53825250003202d7b572e813acc5b874/experiments/dojo-pour-render-ab/measured.md) · [实现](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/4762c5dd53825250003202d7b572e813acc5b874/experiments/dojo-pour-render-ab/pilot_hooks.py) |
 | Dojo 每步判断瓶子是否入桶 | 在同一次判定中复用已算好的瓶、桶轮廓与高度，下一步由新位姿重新算。 | **1,832 次真实同状态配对，耗时少 19.6%，判定差异 0 次**。首轮交换两卡，原版和复用版每次分别 1.70、1.40 毫秒。训练已启用，可按批回滚。 | [投瓶源码](../../tools/dojo_grpo/bottle_geometry.py) · [实测与回滚](../../experiments/dojo-bottle-stage-grpo/PERFORMANCE.md) · [计时数据](../../experiments/dojo-bottle-stage-grpo/results.json) |
 | RT2 clean RLT 的采样与独评 | 训练、独评各 48 个环境，分别分到 4 个仿真进程，每进程 12 环境。 | 移罐入锅相邻训练段，采样中位 **18.8 → 10.0 分钟**，独评 **24.8 → 12.1 分钟**。任务和批量一致，训练阶段与机器负载有差异。48 并行曾到 69.1 GiB；RT2 拨开关 64 并行曾耗尽显存。 | [各代配置、分项计时与显存](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/dbf2e488f41ba9ffe1489b653d1f7a0f0e1ecd83/experiments/rt2-fastwam-switch-192/microbatch-resume/rlt-exploration.json) |

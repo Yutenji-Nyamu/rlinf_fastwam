@@ -66,6 +66,18 @@ class NativeLoop:
         self.pools = layout_pools(cfg["layout_root"], cfg["task"])
         self.n = 0
         self.mode = None
+        if "train_reset_camera_stride" in cfg or "eval_reset_camera_stride" in cfg:
+            from camera_warmup import setup_scene
+            native_setup = env.setup_scene
+
+            def prepare_scene():
+                stride = cfg.get(f"{self.mode}_reset_camera_stride", 5)
+                if stride == 5:
+                    return native_setup()
+                print(f"[dojo-grpo] {self.mode} reset camera stride={stride}", flush=True)
+                return setup_scene(env, stride)
+
+            env.setup_scene = prepare_scene
         self.last_obs = None
         self.output = Path(cfg["output"])
         self.output.mkdir(parents=True, exist_ok=True)
