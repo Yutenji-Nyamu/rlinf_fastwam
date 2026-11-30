@@ -64,3 +64,5 @@
 - **缩短每局步数。** 这 1,024 局中有 263 局完整成功，85 局在第 600 步以后才成功，最晚到第 700 步。若把上限从 700 改成 600，按本次已有轨迹，相当于丢掉约三分之一的成功样本。保留现有动作预算，优先加快每一步。
 
 [第 49 轮训练与独评曲线、开局与物理耗时拆解](../../experiments/dojo-bottle-stage-grpo/process-scaling/nov30/anatomy/README.md)。
+
+[丢瓶子正式训练关闭关节路径规划器、开局稳定检查与整轮计时](../../experiments/dojo-bottle-stage-grpo/process-scaling/settle-planner/README.md)。

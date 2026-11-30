@@ -510,7 +510,13 @@ def main():
 
     def serve(config, app, **kwargs):
         print("[dojo-grpo] constructing native environments", flush=True)
+        if cfg.get("need_planner") is False:
+            from omegaconf import OmegaConf
+            for robot in config.robot.robots:
+                OmegaConf.update(robot, "need_planner", False, force_add=True)
         env = factory(config, app, **kwargs)
+        if cfg.get("need_planner") is False:
+            print(f"[dojo-grpo] joint policy, active cuRobo planners={len(env.robot_manager.planner)}", flush=True)
         try:
             loop = NativeLoop(env, cfg)
             if os.environ.get("DOJO_RESET_PAIR_CHILD"):
