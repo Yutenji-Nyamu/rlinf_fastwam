@@ -31,6 +31,10 @@ def compare(fresh, reused):
         with np.load(x, allow_pickle=False) as x, np.load(y, allow_pickle=False) as y:
             images = {name: round(float(np.abs(x[name].astype(np.int16)-y[name]).mean()), 4)
                       for name in ("head", "wrists", "head_after", "wrists_after")}
+            for name in ("wrists","wrists_after"):
+                delta = np.abs(x[name].astype(np.int16)-y[name])
+                for i in range(delta.shape[1]):
+                    images[f"{name}_{i}"] = round(float(delta[:,i].mean()),4)
             states = {name: float(np.max(np.abs(x[name]-y[name]))) for name in ("state", "state_after")}
             outcomes = {name: bool(np.array_equal(x[name], y[name]))
                         for name in ("counts", "terminations", "truncations", "success", "rewards")}

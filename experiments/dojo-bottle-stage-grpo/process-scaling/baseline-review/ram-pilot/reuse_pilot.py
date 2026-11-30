@@ -26,6 +26,7 @@ def run_waves(loop, layouts, take_wave):
 def run_native_pilot(loop):
     init_seconds = perf_counter() - START
     import numpy as np
+    import resource
 
     settings = loop.cfg["ram_reuse_pilot"]
     tape = np.load(settings["action_tape"], allow_pickle=False)
@@ -34,15 +35,28 @@ def run_native_pilot(loop):
     actions = tape[:8]
     def replay(loop, layout, reset, close_time, reset_time):
         before = reset["obs"]
+        context = loop.env.physics_context
+        pose, velocity, local = context.get_physx_update_transformations_settings()
         step_at = perf_counter()
         after = loop.step(dict(mode="train", actions=actions, capture_every_action=False))
         step_time = perf_counter() - step_at
+        # The formal fast path applies only after reset; a fresh process starts
+        # the next camera warmup with the original velocity-writeback setting.
+        if layout != settings["layout_ids"][-1]:
+            context.set_physx_update_transformations_settings(update_velocities_to_usd=velocity)
+        import torch
+        free, total = torch.cuda.mem_get_info()
         record = dict(layout=layout, source_layouts=reset["audit"]["layouts"], pid=os.getpid(),
+                      completed_action_steps=int(np.asarray(after["counts"]).sum()),
+                      after_reset_pose_velocity_local=[bool(pose),bool(velocity),bool(local)],
                       close_s=close_time, reset_s=reset_time, fixed_50_actions_s=step_time,
+                      process_max_rss_gib=resource.getrusage(resource.RUSAGE_SELF).ru_maxrss / 2**20,
+                      gpu_used_after_step_gib=(total-free) / 2**30,
                       native_startup_s=init_seconds if layout == settings["layout_ids"][0] else 0.0)
         # Persist actual pixel and joint arrays; a difference in closed-loop actions can then be checked offline.
         with (loop.output / f"layout-{layout}.npz").open("xb") as stream:
             np.savez(stream, head=before["main_images"], wrists=before["wrist_images"], state=before["states"],
+                     task_descriptions=np.asarray(before["task_descriptions"], dtype=str),
                      head_after=after["obs"]["main_images"], wrists_after=after["obs"]["wrist_images"],
                      state_after=after["obs"]["states"], rewards=after["rewards"], success=after["success"],
                      terminations=after["terminations"], truncations=after["truncations"],

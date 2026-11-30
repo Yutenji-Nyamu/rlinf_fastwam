@@ -1,0 +1,193 @@
+{
+  "states": 256,
+  "outputs_and_query_orders_matched": 256,
+  "by_stage": [
+    {
+      "next_bottle": 1,
+      "states": 64,
+      "calls": 180,
+      "with_step_cache": 148
+    },
+    {
+      "next_bottle": 2,
+      "states": 64,
+      "calls": 284,
+      "with_step_cache": 172
+    },
+    {
+      "next_bottle": 3,
+      "states": 64,
+      "calls": 298,
+      "with_step_cache": 164
+    },
+    {
+      "next_bottle": 4,
+      "states": 64,
+      "calls": 180,
+      "with_step_cache": 120
+    }
+  ],
+  "calls": 942,
+  "with_step_cache": 604,
+  "examples": [
+    {
+      "stage_before": 2,
+      "inside": [
+        0,
+        1
+      ],
+      "grippers_open": false,
+      "arms_home": false,
+      "calls": 3,
+      "with_step_cache": 3,
+      "order": [
+        "bottle0",
+        "bottle1",
+        "bottle2"
+      ],
+      "stage_after": 2,
+      "reward": 0.0,
+      "score": 25.0
+    },
+    {
+      "stage_before": 2,
+      "inside": [
+        0,
+        1
+      ],
+      "grippers_open": true,
+      "arms_home": false,
+      "calls": 13,
+      "with_step_cache": 4,
+      "order": [
+        "bottle0",
+        "bottle1",
+        "bottle2",
+        "bottle0",
+        "bottle1",
+        "bottle2",
+        "bottle0",
+        "bottle1",
+        "bottle3",
+        "bottle0",
+        "bottle2",
+        "bottle1",
+        "bottle2"
+      ],
+      "stage_after": 2,
+      "reward": 0.0,
+      "score": 25.0
+    },
+    {
+      "stage_before": 2,
+      "inside": [
+        0,
+        1,
+        2
+      ],
+      "grippers_open": false,
+      "arms_home": false,
+      "calls": 4,
+      "with_step_cache": 4,
+      "order": [
+        "bottle0",
+        "bottle1",
+        "bottle2",
+        "bottle3"
+      ],
+      "stage_after": 2,
+      "reward": 0.0,
+      "score": 25.0
+    },
+    {
+      "stage_before": 2,
+      "inside": [
+        0,
+        1,
+        2
+      ],
+      "grippers_open": true,
+      "arms_home": false,
+      "calls": 7,
+      "with_step_cache": 4,
+      "order": [
+        "bottle0",
+        "bottle1",
+        "bottle2",
+        "bottle3",
+        "bottle0",
+        "bottle1",
+        "bottle2"
+      ],
+      "stage_after": 3,
+      "reward": 0.0,
+      "score": 40.0
+    },
+    {
+      "stage_before": 3,
+      "inside": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "grippers_open": false,
+      "arms_home": true,
+      "calls": 4,
+      "with_step_cache": 4,
+      "order": [
+        "bottle0",
+        "bottle1",
+        "bottle2",
+        "bottle3"
+      ],
+      "stage_after": 3,
+      "reward": 1.0,
+      "score": 40.0
+    },
+    {
+      "stage_before": 3,
+      "inside": [
+        0,
+        1,
+        2,
+        3
+      ],
+      "grippers_open": true,
+      "arms_home": true,
+      "calls": 8,
+      "with_step_cache": 4,
+      "order": [
+        "bottle0",
+        "bottle1",
+        "bottle2",
+        "bottle3",
+        "bottle0",
+        "bottle1",
+        "bottle2",
+        "bottle3"
+      ],
+      "stage_after": 4,
+      "reward": 1.0,
+      "score": 100.0
+    }
+  ],
+  "deployed_geometry": {
+    "static_box_store": true,
+    "pose_reads": true,
+    "shape_projection": true,
+    "recomputes_contains": true,
+    "configurations": [
+      {
+        "gpu": 5,
+        "cache_static_bottle_boxes": true,
+        "bottle_geometry": "trial_reuse"
+      },
+      {
+        "gpu": 6,
+        "cache_static_bottle_boxes": true,
+        "bottle_geometry": "trial_reuse"
+      }
+    ]
+  }
+}

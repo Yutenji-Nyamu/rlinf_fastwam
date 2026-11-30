@@ -55,3 +55,7 @@
 [丢瓶子正式训练关闭关节路径规划器、开局稳定检查与整轮计时](../../experiments/dojo-bottle-stage-grpo/process-scaling/settle-planner/README.md)。
 
 [Dojo 丢瓶子物理时间线、线程与主存实测、基线曲线](../../experiments/dojo-bottle-stage-grpo/process-scaling/baseline-review/README.md)。
+
+[同一动作步内的重复投瓶几何判定](../../experiments/dojo-bottle-stage-grpo/process-scaling/reward-step-reuse/README.md)。
+
+[Dojo 256 局正式采样的控制与速度写回优化](../../experiments/dojo-bottle-stage-grpo/process-scaling/training-control-velocity/README.md)。
