@@ -48,12 +48,27 @@ def install(loop):
     if variant=="repeat":
         from gripper_probe import install as shadow_control
         shadow_control(loop)
-    if variant=="short150":
+    misses=[]
+    if variant in ("short150","repeat"):
         native=type(layout).check_layout_stability
         source=dedent(inspect.getsource(native))
         assert source.count("maxstep = 300")==1 and "window = 100" in source
-        namespace={}
-        exec(compile(source.replace("maxstep = 300","maxstep = 150"),inspect.getfile(native),"exec"),native.__globals__,namespace)
+        if variant=="short150":source=source.replace("maxstep = 300","maxstep = 150")
+        def record_miss(i,step,actor,reason,angle,p,q,prev_p,prev_q):
+            import numpy as np
+            u=np.asarray(q,dtype=float);v=np.asarray(prev_q,dtype=float)
+            rot=abs(np.dot(u,v))/(np.linalg.norm(u)*np.linalg.norm(v))
+            misses.append(dict(pool_id=int(env.env_seeds[i]),lane=int(i),tick=step+1,bottle=str(actor),reason=reason,
+                          max_axis_mm=float(1000*np.max(np.abs(p-prev_p))),angle_deg=float(np.rad2deg(2*np.arccos(np.clip(rot,0,1)))),
+                          allowed_deg=angle))
+            return False
+        for condition,why in (("if rot_diff(prev_rot, cur_rot) > angle:","rotation"),("if any(delta > eps):","translation"),
+                ('if cur_pos[2] < self.table_info[env_idx].get("height", 0.765) - 0.05:',"below_table")):
+            target=condition+"\n            return False"
+            if target not in source:raise ValueError(condition)
+            source=source.replace(target,condition+"\n            return record_miss(env_idx, step, actor, "+repr(why)+", angle, cur_pos, cur_rot, prev_pos, prev_rot)")
+        namespace={**native.__globals__,"record_miss":record_miss}
+        exec(compile(source,inspect.getfile(native),"exec"),namespace)
         layout.check_layout_stability=MethodType(namespace["check_layout_stability"],layout)
     elif variant=="zero":
         # Isolated ablation; pre-existing layout and reset validity flags still apply.
@@ -64,14 +79,17 @@ def install(loop):
     seconds={}
     physical={}
     camera_samples={}
-    def snapshot(label):
+    warm_trace=[]
+    def bottle_poses():
         import numpy as np
         frames=[]
         for idx in range(loop.n):
             for j in range(4):
                 p,q=layout.get_instance_pose(env_idx=idx,label=f"bottle{j}")
                 frames.append(np.r_[p,q])
-        physical[label]=np.asarray(frames).reshape(loop.n,4,7)
+        return np.asarray(frames).reshape(loop.n,4,7)
+    def snapshot(label):
+        physical[label]=bottle_poses()
     def charge(name,dt):
         calls[name]=calls.get(name,0)+1
         seconds[name]=seconds.get(name,0.)+dt
@@ -115,6 +133,10 @@ def install(loop):
             charge(key,perf_counter()-tick)
             if key=="step_stability" and calls[key] in (50,150,300):
                 snapshot(str(calls[key]))
+            if key=="step_camera_setup" and variant=="zero":
+                begin=perf_counter()
+                warm_trace.append(bottle_poses())
+                charge("shadow_pose_overhead",perf_counter()-begin)
     env.sim_step=count_step
     reset=loop.reset
     def reset_metrics(*a,**kw):
@@ -122,6 +144,7 @@ def install(loop):
         seconds.clear()
         physical.clear()
         camera_samples.clear()
+        warm_trace.clear()
         active[0]=True
         start=perf_counter()
         try:return reset(*a,**kw)
@@ -131,6 +154,7 @@ def install(loop):
             receipt=dict(variant=variant,wall_s=duration,seconds=seconds,calls=calls,
                          unstable=sorted(getattr(env,"unstable_envs",[])))
             receipt["camera_calls"]=camera_samples
+            receipt["rejections_detail"]=misses
             context=getattr(env.sim,"sim",None)
             if hasattr(context,"get_physics_dt"):receipt["physics_dt"]=float(context.get_physics_dt())
             if "start" in physical:
@@ -148,6 +172,22 @@ def install(loop):
                               below_table=int((values[:,:,2]<limits).sum()),beyond_4cm=int((shift>.04).sum()),
                               beyond_30deg=int((angle>30).sum()))
                 receipt["bottles_from_placement"]=summaries
+                if len(warm_trace)==200:
+                    # Independent shadow calculation; nothing here sets simulator validity.
+                    trace=np.asarray(warm_trace,dtype=float)
+                    dist=type(layout).check_layout_stability.__globals__["cal_quat_dis"]
+                    failed={}
+                    for tick,frame in enumerate(trace):
+                        for lane in range(loop.n):
+                            if lane in failed:continue
+                            for bottle in range(4):
+                                cur=frame[lane,bottle]
+                                refs=[(trace[0,lane,bottle],30)]
+                                if tick>=100:refs.append((trace[100,lane,bottle],10))
+                                if any(abs(dist(ref[3:],cur[3:]))*180/np.pi>angle or np.max(np.abs(cur[:3]-ref[:3]))>.04 or cur[2]<limits[lane,0] for ref,angle in refs):
+                                    failed[lane]=dict(tick=tick+1,bottle=bottle)
+                                    break
+                    receipt["gate_during_camera_preheat"]=dict(ticks=200,lanes=loop.n,failed=failed)
                 if "150" in physical and "300" in physical:
                     left,right=physical["150"].astype(float),physical["300"].astype(float)
                     dot=np.sum(left[:,:,3:]*right[:,:,3:],axis=-1)
