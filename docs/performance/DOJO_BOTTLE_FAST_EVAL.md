@@ -1,5 +1,7 @@
 # Dojo 丢瓶子的独立评估与 Fabric 实测
 
+**11 月 30 日更正。** 第 10 轮权重当晚已留存，旧启动器漏接了两种渲染的配对评估。第 20、30 轮正式独评仍是每卡一个 32 槽进程，各计分 16 局。修正实际入口后，第 10 轮权重在同一批布局上的逐步、按块渲染分别为 13/32、15/32。第 40 轮正式独评已实跑每卡两个 8 局进程，逐步渲染，19/32，耗时 14.1 分钟，完整检查点已保存。[本次实测](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/codex/dojo-bottle-stage-grpo-20261129/docs/performance/DOJO_BOTTLE_ROUND_TIMING.md)
+
 独评设置：**每卡 2×8，逐动作渲染**。正式训练每卡 4 个仿真进程、每进程 8 局。独评每卡只需 16 局，快版用 2 个进程、每进程 8 局。策略每 50 个动作看一次三相机图，仿真逐动作控制和判分，最多 700 个动作。独评每组 1 局，使用固定评估布局、原生成功条件。[训练设置和此前实测](DOJO_BOTTLE_SPEED.md)
 
 ## 同一模型的独评
@@ -82,3 +84,5 @@ Fabric 的同步路径参见 [Isaac Lab](https://isaac-sim.github.io/IsaacLab/v2
 第 10 轮完成后预留同一份策略权重。两种渲染各跑同样的 32 个评估布局，每卡两个进程各带 8 局。两边都使用原生物理、同一套投瓶判定、相同指令和逐布局噪声。前 16 局与后 16 局交换两卡的渲染设置。在五个查询时刻留存三路画面和预测动作，逐局记录投瓶数和成败。对照完成后接回原正式训练，并记录下一份成功写成的检查点。
 
 这组对照用于判断渲染设置是否改变训练前后提升的判断。逐步渲染和按块渲染分别与同渲染的原模型成绩比较。原模型的完整回合对照中，按块版还使用了经同姿态对照的固定形状缓存；训练后这次两边统一用原生几何判定。[双卡交叉对照代码](../../experiments/dojo-bottle-stage-grpo/process-scaling/trained_pair.py) · [队列参数](../../experiments/dojo-bottle-stage-grpo/process-scaling/trained-pair-plan.json)
+
+[5、6 卡每轮耗时与训练后相机对照](DOJO_BOTTLE_ROUND_TIMING.md)。

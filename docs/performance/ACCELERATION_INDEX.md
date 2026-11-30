@@ -44,3 +44,5 @@
 | 相邻的 π0.5 蒸馏项目，CPU 图像解码、预取及评估耗时调查 | `codex/dmd-alignment-speed-fql-smoke-20261026` · [阶段计时与待测方案](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/acbd2ee0d0a3ddfb95fc6e73ad78596327cc5610/docs/pi05_distillation/56_TRAINING_TIME_AND_SPEED_PLAN_20261026.md) |
 
 [Dojo 丢瓶子的三路相机、动作、逐局评分和 Fabric 实测](DOJO_BOTTLE_FAST_EVAL.md)。
+
+[5、6 卡每轮耗时与训练后相机对照](DOJO_BOTTLE_ROUND_TIMING.md)。
