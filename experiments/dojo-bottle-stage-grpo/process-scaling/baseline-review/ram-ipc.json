@@ -1,0 +1,45 @@
+{
+  "sampling_memory": {
+    "time": "2026-11-30T21:21:15+08:00",
+    "phase": "formal GRPO sampling",
+    "unit": "GiB",
+    "host_total": 2015.51,
+    "host_available": 1643.14,
+    "host_cached": 1362.89,
+    "swap_used": 0.0,
+    "job_process_groups": {
+      "simulator_and_helpers": {"processes": 12, "pss": 67.31},
+      "actor": {"processes": 2, "pss": 29.15},
+      "rollout": {"processes": 2, "pss": 8.29},
+      "environment_worker": {"processes": 2, "pss": 4.46}
+    },
+    "sum_job_group_pss": 109.21
+  },
+  "transport_probe": {
+    "scope": "CPU, one eight-environment native worker, three RGB views and joint state per environment; receiver owns a NumPy copy in both modes",
+    "bytes_per_request": 22118848,
+    "address_family": "AF_UNIX",
+    "warmups_per_mode_per_run": 2,
+    "timed_requests_per_mode_per_run": 24,
+    "correctness_check": "array_equal for every output field on the first warm-up request of each mode in each run",
+    "run_1": {
+      "source_precision": "rounded medians saved in the experiment handoff",
+      "socket_median_ms": 44.9,
+      "shared_memory_median_ms": 4.32,
+      "correct_socket": true,
+      "correct_shared_memory": true
+    },
+    "run_2": {
+      "socket_median_ms": 42.63010248541832,
+      "shared_memory_median_ms": 5.228579510003328,
+      "socket_p90_ms": 55.74390099791344,
+      "shared_memory_p90_ms": 10.205693397438154,
+      "correct_socket": true,
+      "correct_shared_memory": true
+    },
+    "whole_round_extrapolation": {
+      "assumptions": "two waves, up to one reset plus 14 decisions per wave, one measured eight-lane transfer on the critical path per decision",
+      "seconds_saved_by_measured_transfer": [1.12, 1.22]
+    }
+  }
+}

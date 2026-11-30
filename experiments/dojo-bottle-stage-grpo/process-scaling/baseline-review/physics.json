@@ -1,0 +1,423 @@
+{
+  "regular_round": {
+    "rounds": [
+      63,
+      64
+    ],
+    "parts_s": {
+      "physics": 367.63849,
+      "reset": 136.39875,
+      "boot": 39.22761,
+      "judge": 58.449,
+      "state_io": 11.28121,
+      "control": 94.66776,
+      "render": 17.8241,
+      "update": 41.44518,
+      "inference": 21.96781
+    },
+    "mean_wall_s": 884.25937,
+    "sample_s": 802.35907
+  },
+  "cases": {
+    "threads32": {
+      "timing": {
+        "5": {
+          "wall_s": 402.91494607925415,
+          "action_s": 277.20053601264954,
+          "reset_s": 68.27714109420776,
+          "physics_by_fixed_shard_s": [
+            168.68745685217436,
+            171.44473356896196
+          ]
+        },
+        "6": {
+          "wall_s": 401.2292959690094,
+          "action_s": 278.6339774131775,
+          "reset_s": 68.48696279525757,
+          "physics_by_fixed_shard_s": [
+            171.35305433528265,
+            173.74508528286242
+          ]
+        }
+      },
+      "critical_wall_s": 402.91494607925415,
+      "workers_read": 8,
+      "settings": {
+        "/plugins/carb.tasking.plugin/threadCount": [
+          32
+        ],
+        "/plugins/omni.tbb.globalcontrol/maxThreadCount": [
+          32
+        ],
+        "/persistent/physics/numThreads": [
+          8
+        ],
+        "pxr": [
+          "32"
+        ],
+        "openblas": [
+          "32"
+        ]
+      },
+      "closed_loop": {
+        "n": 32,
+        "success": 11,
+        "bottles": 3.3125
+      },
+      "fixed_replay": {
+        "n": 32,
+        "success": 17,
+        "bottles": 3.46875
+      }
+    },
+    "threads16": {
+      "timing": {
+        "5": {
+          "wall_s": 401.7241222858429,
+          "action_s": 275.99971103668213,
+          "reset_s": 68.3912980556488,
+          "physics_by_fixed_shard_s": [
+            165.8748773363768,
+            168.6134880516911
+          ]
+        },
+        "6": {
+          "wall_s": 400.97822642326355,
+          "action_s": 277.127281665802,
+          "reset_s": 68.90886855125427,
+          "physics_by_fixed_shard_s": [
+            171.9410393163853,
+            173.0398982402403
+          ]
+        }
+      },
+      "critical_wall_s": 401.7241222858429,
+      "workers_read": 8,
+      "settings": {
+        "/plugins/carb.tasking.plugin/threadCount": [
+          16
+        ],
+        "/plugins/omni.tbb.globalcontrol/maxThreadCount": [
+          16
+        ],
+        "/persistent/physics/numThreads": [
+          8
+        ],
+        "pxr": [
+          "32"
+        ],
+        "openblas": [
+          "32"
+        ]
+      },
+      "closed_loop": {
+        "n": 32,
+        "success": 14,
+        "bottles": 3.34375
+      },
+      "fixed_replay": {
+        "n": 32,
+        "success": 17,
+        "bottles": 3.46875
+      }
+    },
+    "repeat32": {
+      "timing": {
+        "5": {
+          "wall_s": 418.7151508331299,
+          "action_s": 291.31163454055786,
+          "reset_s": 69.1468780040741,
+          "physics_by_fixed_shard_s": [
+            170.7357443550718,
+            168.88288227186422
+          ]
+        },
+        "6": {
+          "wall_s": 412.6127805709839,
+          "action_s": 283.29503774642944,
+          "reset_s": 71.43556189537048,
+          "physics_by_fixed_shard_s": [
+            175.2390953101276,
+            179.6034708209918
+          ]
+        }
+      },
+      "critical_wall_s": 418.7151508331299,
+      "workers_read": 8,
+      "settings": {
+        "/plugins/carb.tasking.plugin/threadCount": [
+          32
+        ],
+        "/plugins/omni.tbb.globalcontrol/maxThreadCount": [
+          32
+        ],
+        "/persistent/physics/numThreads": [
+          8
+        ],
+        "pxr": [
+          "32"
+        ],
+        "openblas": [
+          "32"
+        ]
+      },
+      "closed_loop": {
+        "n": 32,
+        "success": 15,
+        "bottles": 3.34375
+      },
+      "fixed_replay": {
+        "n": 32,
+        "success": 17,
+        "bottles": 3.46875
+      }
+    }
+  },
+  "paired_to_32": {
+    "threads16": {
+      "fixed_trials": 32,
+      "identical_fixed": 32,
+      "pose_samples": 620,
+      "max_pose_mm": 0.0,
+      "max_angle_deg": 0.0,
+      "max_initial_state_diff": 0.0,
+      "pixel_diff": [
+        {
+          "n": 32,
+          "median": 0.6334651692708333,
+          "max": 2.4636968315972223
+        },
+        {
+          "n": 32,
+          "median": 0.5869449869791666,
+          "max": 0.7800086805555555
+        },
+        {
+          "n": 32,
+          "median": 0.6145817057291667,
+          "max": 0.8862163628472223
+        }
+      ],
+      "action_rms_deg": {
+        "n": 32,
+        "median": 0.18784085661172867,
+        "max": 1.2912843227386475
+      }
+    },
+    "repeat32": {
+      "fixed_trials": 32,
+      "identical_fixed": 32,
+      "pose_samples": 620,
+      "max_pose_mm": 0.0,
+      "max_angle_deg": 0.0,
+      "max_initial_state_diff": 0.0,
+      "pixel_diff": [
+        {
+          "n": 32,
+          "median": 0.6680322265625,
+          "max": 2.397265625
+        },
+        {
+          "n": 32,
+          "median": 0.5921299913194444,
+          "max": 1.6747677951388888
+        },
+        {
+          "n": 32,
+          "median": 0.5919276258680556,
+          "max": 1.626828342013889
+        }
+      ],
+      "action_rms_deg": {
+        "n": 32,
+        "median": 0.14636416733264923,
+        "max": 1.4531726837158203
+      }
+    }
+  },
+  "traces": {
+    "kineto": {
+      "steps": 50,
+      "wall_ms": 1134.362888671875,
+      "kernel_union_ms": 136.866611328125,
+      "copy_union_ms": 7.80865625,
+      "gpu_union_ms": 142.5024072265625,
+      "clipped_kernel_events": 17150,
+      "categories": {
+        "cpu_op": 1915598,
+        "kernel": 208502,
+        "cuda_driver": 208499,
+        "gpu_memcpy": 39525,
+        "gpu_memset": 8000,
+        "user_annotation": 50,
+        "overhead": 31,
+        "cuda_runtime": 30,
+        "Trace": 1
+      },
+      "top_kernel_ms": [
+        [
+          "solveStaticBlockTGS",
+          41.610328125,
+          850
+        ],
+        [
+          "artiSolveInternalConstraintsTGS1T",
+          22.9622744140625,
+          850
+        ],
+        [
+          "solveBlockUnified",
+          11.724396484375,
+          1768
+        ],
+        [
+          "stepArticulation1TTGS",
+          9.8284677734375,
+          800
+        ],
+        [
+          "artiPropagateRigidImpulsesAndSolveSelfConstraintsTGS1T",
+          4.827962890625,
+          850
+        ],
+        [
+          "computeAverageSolverBodyVelocityTGS",
+          4.57304296875,
+          850
+        ],
+        [
+          "artiPropagateImpulses2TGS",
+          4.4236435546875,
+          1717
+        ],
+        [
+          "artiPropagateVelocityTGS",
+          3.8797578125,
+          1717
+        ],
+        [
+          "doSelfCollision",
+          3.386490234375,
+          50
+        ],
+        [
+          "markActiveSlabTGS",
+          2.9323212890625,
+          850
+        ]
+      ],
+      "top_api_ms": [
+        [
+          "cuLaunchKernel",
+          60.1798623046875
+        ]
+      ]
+    },
+    "tracy_capture_bytes": 12991033,
+    "g5-repeat32": {
+      "wall_s": 1.7447545849718153,
+      "main_cpu_s": 1.556842607,
+      "functions": [
+        {
+          "file": "~",
+          "func": "<built-in method omni.physx.bindings._physx.fetch_results>",
+          "calls": 50,
+          "inclusive_s": 1.0386528050000001,
+          "own_s": 0.7823876030000001
+        },
+        {
+          "file": "robot_manager.py",
+          "func": "get_end_effector_real_val",
+          "calls": 3360,
+          "inclusive_s": 0.26883268400000004,
+          "own_s": 0.055507395
+        },
+        {
+          "file": "utils.py",
+          "func": "_on_usd_changed",
+          "calls": 150,
+          "inclusive_s": 0.149440198,
+          "own_s": 0.08953507100000001
+        }
+      ]
+    },
+    "g6-repeat32": {
+      "wall_s": 1.9188302020193078,
+      "main_cpu_s": 1.689415891000003,
+      "functions": [
+        {
+          "file": "~",
+          "func": "<built-in method omni.physx.bindings._physx.fetch_results>",
+          "calls": 50,
+          "inclusive_s": 1.2389279670000002,
+          "own_s": 1.000570945
+        },
+        {
+          "file": "robot_manager.py",
+          "func": "get_end_effector_real_val",
+          "calls": 3360,
+          "inclusive_s": 0.249089838,
+          "own_s": 0.050236452
+        },
+        {
+          "file": "utils.py",
+          "func": "_on_usd_changed",
+          "calls": 150,
+          "inclusive_s": 0.137735305,
+          "own_s": 0.080296368
+        }
+      ]
+    },
+    "tracy_zones": {
+      "exporter": "Tracy v0.11.1 csvexport, CPU zones",
+      "selection": "last 50 complete paired fetches, excluding open tail",
+      "thread_id": 33,
+      "start_s": 153.853603278,
+      "end_s": 155.705252767,
+      "fetch_span": {
+        "count": 50,
+        "total_ms": 1380.197546,
+        "median_ms": 26.129381000000002,
+        "mean_ms": 27.60395092
+      },
+      "wait": {
+        "count": 50,
+        "total_ms": 340.22709299999997,
+        "median_ms": 6.0041245,
+        "mean_ms": 6.80454186
+      },
+      "render_transforms": {
+        "count": 50,
+        "total_ms": 1039.84794,
+        "median_ms": 18.8453935,
+        "mean_ms": 20.7969588
+      },
+      "inside_render_transforms": {
+        "updateRenderTransforms::USDWrite": {
+          "count": 50,
+          "total_ms": 177.116824,
+          "median_ms": 3.3427995,
+          "mean_ms": 3.54233648
+        },
+        "UsdContext::UsdNoticeListener::handleNotice": {
+          "count": 50,
+          "total_ms": 120.562759,
+          "median_ms": 2.0772955,
+          "mean_ms": 2.41125518
+        },
+        "ParseAttribChanged": {
+          "count": 50,
+          "total_ms": 130.413954,
+          "median_ms": 2.346349,
+          "mean_ms": 2.60827908
+        },
+        "FabricHierarchy updateWorldXforms": {
+          "count": 50,
+          "total_ms": 80.841039,
+          "median_ms": 1.508372,
+          "mean_ms": 1.61682078
+        }
+      }
+    }
+  }
+}
