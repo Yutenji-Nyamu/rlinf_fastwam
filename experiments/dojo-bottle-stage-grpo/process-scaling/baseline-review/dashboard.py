@@ -144,7 +144,7 @@ def render(d):
     <section id="sampler"><h2>先把断点后的布局接对</h2><p>训练池有 {s['pool']} 个独立布局。每张卡一个批次抽 4 个布局，每个布局跑 8 局。两卡各取前 130 批，共 1,040 个布局组，实际覆盖 <b>{act}/{s['pool']}</b>；在 CPU 上按相同种子和同样抽取次数连续运行，覆盖 <b>{ideal}/{s['pool']}</b>。</p>{sampler_table}
     <p>真实索引含布局种子，两个布局同名时仍分开计数。只看能匹配训练标量的 {s['logged_rounds']} 轮，覆盖 {s['logged_coverage']} 个布局。每轮 16 个组，对应 {int(s['per_round'][0])}–{int(s['per_round'][2])} 个不同布局。重启后采样器反复回到序列开头，这会改变布局被抽中的次数；它对成功率的影响仍待同预算训练验证。</p>
     <h3>每轮该采 128 还是 256 局？</h3>
-    <p>目前每轮 16 组，最近 10 个可核对轮次平均每轮有 {late['mixed'][3]/len(late['rounds']):.1f} 组能区分收尾成功和失败。改成 256 局，每轮可看 32 组，同时每次更新需等待两倍采样。先修采样器恢复，再用相同环境交互量比较，两种设置都从原始权重起跑。</p>
+    <p>目前每轮 16 组，最近 10 个可核对轮次平均每轮有 {late['mixed'][3]/len(late['rounds']):.1f} 组能区分收尾成功和失败。改成 256 局，每轮可看 32 组，同时每次更新需等待两倍采样。256 局正式版从原模型起跑，沿用 128 局的布局抽样方式。比较时按相同累计轨迹数对齐，并记录重启次数。</p>
     {rt_table}<p class="note">两条历史运行属于 RT2 移药瓶。表格按累计轨迹数对齐，种子、运行条件和评估仍有差异。Dojo 是否受益于 256 局需要独立实测。</p></section>
     <footer><a href="metrics.json">下载曲线与分阶段统计</a> · <a href="https://github.com/RLinf/RLinf/blob/main/examples/embodiment/config/libero_spatial_grpo_openpi_pi05.yaml">RLinf π0.5 GRPO 配置</a> · <a href="https://arxiv.org/abs/2608.13026">Temporal GRPO</a></footer></main></html>'''
     return markup

@@ -40,3 +40,5 @@
 本机标准 Runner 先启动模型更新与预取，等待两者后才检查独评。Dojo 增设的第 2 轮独评也在这一步触发。训练和独评的首帧各有自己的通道，两者却共用同一张卡的原生仿真服务。需要让 Runner 在已排定独评或交接时跳过本次预取；单纯清除缓存变量仍会在训练通道留下已发送的首帧。最省事的实机 A/B 是相邻两个普通轮，保留同一模型和布局，核验首帧、同步新权重后的第一组动作、显存峰值，以及从上一轮进入更新到下一轮拿到首组动作的墙钟时间。
 
 同一轮连续使用 Isaac 的参考项目和本机均用 Isaac Sim 5.1、RoboDojo 的 EvalEnv。对方实际在 H100、Charliecloud、驱动 580.95.05 上验证，分组为 1 或 10 个评测环境，其接口按评测布局顺序跳过失败场景。本机训练还要保留八局同布局和阶段记录，可直接借鉴的部分是：固定创建线程、批间关闭场景、保持 SimulationApp 存活；不能将对方的整套评测调度器作为现成 GRPO 训练组件。对方 35 次稳定重置的任务是盖积木；丢瓶子的速度与行为需要本机对照。[参考实现的生命周期](https://github.com/worv-ai/vla-evaluation-harness-public/blob/main/src/vla_eval/benchmarks/robodojo/benchmark.py#L509-L516) · [作者逐项测试](https://github.com/worv-ai/vla-evaluation-harness-public/blob/main/docs/reproductions/robodojo.md#integration-findings-validated-empirically)
+
+另已实现独立八局的[四批复用试验](ram-pilot/reuse_pilot.py)。[CPU 对照](ram-pilot/cpu-result.json)通过四次清场、重建及最终释放。GPU 净收益要把批间清场算进墙钟，并核对首帧、同动作下的状态以及显存峰值。[同布局比较脚本](ram-pilot/compare.py)
