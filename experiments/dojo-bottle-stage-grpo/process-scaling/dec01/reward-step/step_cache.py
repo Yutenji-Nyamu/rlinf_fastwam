@@ -1,0 +1,25 @@
+"""Reuse the bottle-in-bin predicate within one native RewardManager.step call."""
+
+
+def cached_reward_step(manager):
+    original_step = manager.step
+
+    def step(*args, **kwargs):
+        parser = manager.func_parser
+        native_predicate = parser.is_A_on_B_bottom
+        answers = {}
+
+        def bottle_in_bin(query):
+            key = (query["env_idx"], query["label_A"], query["label_B"],
+                   query["min_z_gap"], query["max_z_gap"])
+            if key not in answers:
+                answers[key] = native_predicate(query)
+            return answers[key]
+
+        parser.is_A_on_B_bottom = bottle_in_bin
+        try:
+            return original_step(*args, **kwargs)
+        finally:
+            parser.is_A_on_B_bottom = native_predicate
+
+    return step
