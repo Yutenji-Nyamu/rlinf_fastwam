@@ -23,3 +23,20 @@ def cached_reward_step(manager):
             parser.is_A_on_B_bottom = native_predicate
 
     return step
+
+
+def set_train_step_cache(manager, enabled):
+    """Install once per manager, allowing reused environments to switch to evaluation."""
+    if not hasattr(manager, "_dojo_reuse_bottle_step"):
+        if not enabled:
+            return False
+        original = manager.step
+        cached = cached_reward_step(manager)
+
+        def step(*args, **kwargs):
+            selected = cached if manager._dojo_reuse_bottle_step else original
+            return selected(*args, **kwargs)
+
+        manager.step = step
+    manager._dojo_reuse_bottle_step = enabled
+    return enabled

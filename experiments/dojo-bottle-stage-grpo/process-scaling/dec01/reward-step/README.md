@@ -1,13 +1,15 @@
-# 单个动作步只判断一次同一瓶子
+# Dojo 丢瓶子 · 正式训练复用当步投瓶判定
 
-一个训练轮采 256 局。最近的 24 个普通轮，投瓶与成功判定平均花 1 分 48 秒。一局有四只瓶子，Dojo 在每个动作步会先问“全进桶了吗”，随后又问“达到下一阶段了吗”。例如前两瓶刚入桶、夹爪已张开，当前实现可能询问 13 次，实际涉及 4 只瓶子。每次都需读瓶子和桶的位姿、做投影和包含判断。
+机器人执行一个动作后，官方任务既要判断整局是否完成，也要给当前阶段评分。两处可能询问同一只瓶子是否落在桶内。正式训练现在用第一次的答案回答同一步中完全相同的询问。下一个动作重新读位姿。场景、瓶子、垃圾桶和上下高度阈值共同决定两个询问是否相同。[原生任务](https://github.com/RoboDojo-Benchmark/RoboDojo/blob/main/task/RoboDojo/tasks/put_bottles_into_dustbin.py) · [复用实现](step_cache.py)
 
-[step_cache.py](step_cache.py) 仅在一次 `RewardManager.step` 调用期间复用相同问题的答案。键包含场景、瓶子、桶、上下两个高度阈值；下一步重新读位姿。原任务继续逐步判定并按原顺序检查夹爪、双臂和阶段。配置位置是 `NativeLoop.reset` 调用 `bottle_geometry.configure` 之后。单个短测进程安装 `manager.step = cached_reward_step(manager)` 即用，原生代码和任务参数均沿用原版。
+第 10 轮独评期间接入正式训练。下一批新建的训练仿真进程会加载此开关。
 
-## 验证
+## 同动作对照
 
-CPU 用服务器实际安装的 `env/reward_manager/reward_manager.py` 和 `task/RoboDojo/tasks/put_bottles_into_dustbin.py` 运行 [check_cache.py](check_cache.py)。测试执行这两个文件中的真实任务注册、条件与阶段逻辑，离散输入给出瓶子进桶与否、夹爪和双臂状态。单场景比较 256 种状态下的成功、进度分和阶段，第二组用两个环境和相邻两步互换的瓶子状态检验缓存生命周期。
+两卡各用 16 路，回放相同的 700 个动作步并交换开关顺序。每卡的几何计算从 40,970 次降至 29,015 次，判分时间在 5 卡由 39.9 降至 28.7 秒，在 6 卡由 39.5 降至 28.6 秒，平均少 27.8%。逐步奖励、四瓶入桶时刻、最终成败和结束步均一致。服务器另用官方任务和奖励管理器做了 256 组单环境及 256 组跨环境、跨步对照，奖励、阶段和成功标记逐项一致。[逐卡数据](../space-speed/reward-measured.json) · [CPU 复核](check_cache.py)
 
-GPU 短测可复用此前 [16 个场景的固定动作回放](../physx/physx_native.py)。保持相同物理容量、布局 102/106 和同一份 14×50 步动作带，测试入口调用 `native_probe.replay(loop, record, cache=...)`。其中 `record` 是原有 PhysX 回放函数。两卡交叉顺序运行开/关两版，比较每卡 `reward-step-metrics.json` 中真正执行几何计算的次数、判分秒数，以及 `physx-result.json` 的动作执行墙钟。原有轨迹已记录每个动作的奖励、逐瓶入桶时刻、成败、结束步与画面，可直接逐项比对。线下枚举的 35.9% 是少做的几何计算次数，整轮收益需用真实轨迹和计时估计。
+## 生效范围与回滚
 
-RoboDojo 的四阶段和阈值来自[任务源码](https://github.com/RoboDojo-Benchmark/RoboDojo/blob/main/task/RoboDojo/tasks/put_bottles_into_dustbin.py)。ManiSkill 的叠方块环境先在 `evaluate` 判断两个方块的位置关系，随后在 `compute_dense_reward` 直接使用当步已有的结果。[ManiSkill 实现](https://maniskill.readthedocs.io/en/latest/_modules/mani_skill/envs/tasks/tabletop/stack_cube.html)
+仿真在每批重置时读取 `train-reuse-bottle-step`。训练使用该开关，独评使用原判定。移除部署目录里的这一个标记，下一批训练即恢复原判定。[接入与安装](install_formal.py)
+
+每轮用两卡采两批，每卡每批 4 个仿真进程，每进程 16 局。服务器原生日志记录每个进程的开关和判分用时。整轮从首批启动到完整权重和两份续训分片写完。每批取最后结束的卡，判分用时取该卡动作与观测最慢的进程。另给出所有进程判分用时之和除以总动作数，便于比较每千个动作的开销。[读取原生日志](collect_formal.py) · [整轮复算](summarize_formal.py)

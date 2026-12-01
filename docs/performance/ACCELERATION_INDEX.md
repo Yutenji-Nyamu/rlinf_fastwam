@@ -1,5 +1,20 @@
 # 训练加速索引 · RoboTwin 2.0 和 RoboDojo
 
+<!-- dojo-bottle-current -->
+## Dojo 丢瓶子当前正式设置 · 12 月 1 日
+
+π0.5 GRPO 每轮从 32 个布局各采 8 局，共 256 局。两卡各开 4 个仿真进程，每进程 16 局，一轮采两批。模型每次最多推 32 局。独评用固定的 32 个布局和逐步渲染。[训练设置和曲线](../../experiments/dojo-bottle-stage-grpo/process-scaling/dec01/time-study/README.md)
+
+| 省在哪一步 | 正式训练怎么做 | 实际测到了什么 |
+|---|---|---|
+| 准备场景、同时采更多局 | 关节策略跳过路径规划器预热。缩小 PhysX 碰撞缓冲区后，每卡由 32 路加到 64 路。 | 规划器开关使单批启动 40–47 → 17–20 秒。调并行后，同为 256 局，两个相邻普通轮 22:56 → 20:16。[启动对照](../../experiments/dojo-bottle-stage-grpo/process-scaling/settle-planner/README.md) · [并行与显存](../../experiments/dojo-bottle-stage-grpo/process-scaling/dec01/width-round.json) |
+| 物理步进、关节控制 | 每个动作继续算 10 个物理小步，只在动作末向场景写位姿。双臂和夹爪共用当步的关节状态，场景省去速度副本。 | 相邻两版 256 局的物理部分 7:34 → 3:41，整轮 20:22 → 16:40。换版时也引入了阶段用时反馈。控制与速度写回另有各自的固定动作对照。[整轮分解](../../experiments/dojo-bottle-stage-grpo/process-scaling/dec01/time-profile/README.md) · [控制与速度写回](../../experiments/dojo-bottle-stage-grpo/process-scaling/training-control-velocity/README.md) |
+| 三路相机 | 训练在模型重新看图及必要终止点渲染，开局 200 个预热物理步中取帧 10 次。 | 另测 10 → 5 帧，单批重置省 3.6–3.9 秒，正式配置选 10 帧。[画面、同噪声动作和耗时](../../experiments/dojo-bottle-stage-grpo/process-scaling/dec01/space-speed/README.md) |
+| 投瓶判分 | 同一动作步，同一个瓶子和桶的几何判断只算一次，阶段分与成功判定共用。 | 双卡交换顺序回放 700 步，判分用时少 27.8%，逐步评分及投瓶时刻一致。训练开关已接入。 [判分实现、正式轮和回滚](../../experiments/dojo-bottle-stage-grpo/process-scaling/dec01/reward-step/README.md) |
+
+各行对应不同实验和时间范围。完整轮的直接对照见各自记录。
+<!-- /dojo-bottle-current -->
+
 **已复现的整轮加速**　[Dojo 丢瓶子四进程，37.9 → 16.2 分钟](DOJO_BOTTLE_SPEED.md)。含正式配置、普通轮与独评计时、并行取舍及回滚入口。
 
 按花时间的地方查。表中标明测量单位，同一行内的前后值可直接对照。历史数据来自深圳系列实验，截至 2026-11-29。[成功实验、配置和权重索引](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/codex/rlt-trials-20261119/experiments/success-registry/README.md)
@@ -20,7 +35,7 @@
 | EXPO 重复读取随机抽中的轨迹 | CPU 按需缓存已解包的轨迹，按字节淘汰，历史部署上限 64 GiB。缓存命中时直接取训练窗口。 | 真实轨迹 A→B→A，第三次读取 **132 → 0.185 毫秒**，抽到的内容一致。2 机正式训练缓存热起来后，4 次学习调用平均 2.41 分钟，旧近 20 次约 11 分钟；这是不同训练时段的观察值。 | [缓存修正与验收](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/3685f54dfb8c5e2191dce02583c4cedac60a3237/docs/methods/expo-ft/REPLAY_CACHE_REVIEW_20261008.md) · [正式回执](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/3685f54dfb8c5e2191dce02583c4cedac60a3237/docs/methods/expo-ft/evidence/cache-20261008/formal-acceptance-20261009.json) |
 | Filtered BC 为同一观测采 K 组动作 | 一次送入“环境数 × K”个输入，每组执行第一个动作块，全部样本用于估熵。 | 在 16 环境 × 2 批、每轮 32 局的短测中，同观测配对估计 **K=4 多 7.52 秒，占整轮 0.90%；K=8 多 17.91 秒，占 2.25%**。原先分两次调用的 1+3 另有记录，附录整轮图用整批重测。 | [正式采集脚本](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/4c2f8658b3c209ec06ae628fad4f60f40ac61b27/research/full_batch_k_20261118/round_cost.py) · [逐 K 汇总](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/4c2f8658b3c209ec06ae628fad4f60f40ac61b27/research/full_batch_k_20261118/summary.csv) |
 
-## 当前先优化哪里
+## 11 月 29 日的首轮耗时
 
 丢瓶子首轮共 **39.6 分钟**。采样占 38.4 分钟，含两批仿真；参数更新约 42 秒。拆开物理部分，Isaac 的 `sim.step` 每卡每批平均 8.8–9.0 分钟，两批合计约 18 分钟，占整轮约 45%。下一次值得在短回放中用 Tracy 看这段时间里 CPU、GPU 各在做什么。另一个小改动候选是测量 Dojo 重复复制刚体包围盒元数据的耗时。两者均可沿用现有控制步长、成功条件和固定评估。[本次逐项计时](../../experiments/dojo-bottle-stage-grpo/PERFORMANCE.md) · [Isaac Sim 5.1 Tracy](https://docs.isaacsim.omniverse.nvidia.com/5.1.0/utilities/debugging/profiling_performance.html)
 

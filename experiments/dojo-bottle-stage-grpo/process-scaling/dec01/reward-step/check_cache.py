@@ -7,7 +7,7 @@ import json
 from pathlib import Path
 from typing import Any, List, Tuple
 
-from step_cache import cached_reward_step
+from step_cache import set_train_step_cache
 
 
 class Geometry:
@@ -47,8 +47,7 @@ def run(manager_cls, task_cls, cache, stage, opened, home, masks):
     parser = manager.func_parser
     parser.open, parser.home = opened, home
     manager.score_completed_count[:] = [stage] * len(masks[0])
-    if cache:
-        manager.step = cached_reward_step(manager)
+    set_train_step_cache(manager, cache)
     result = []
     for mask in masks:
         parser.inside = mask
@@ -62,6 +61,22 @@ def check(manager_file, task_file):
     manager = load_class(manager_file, "RewardManager", dict(Any=Any, List=List, Tuple=Tuple, Func_Parser=Geometry,
                                                               safe_deepcopy_keep_callable=deepcopy))
     task = load_class(task_file, "PutBottlesIntoDustbinCommon", dict(combinations=combinations, RewardManager=manager))
+    # A reused manager must disable and reenable the cache without stacking wrappers.
+    shared = manager(1)
+    shared.func_parser = Geometry(1)
+    shared.func_parser.inside = [1]
+    q = dict(env_idx=0,label_A="bottle0",label_B="dustbin",min_z_gap=0.,max_z_gap=0.1)
+    def repeat_query():
+        return [shared.func_parser.is_A_on_B_bottom(q) for _ in range(2)]
+    shared.step = repeat_query
+    transitions = [False, True, True, False, True]
+    calls = []
+    for enabled in transitions:
+        before = shared.func_parser.calls
+        assert set_train_step_cache(shared, enabled) == enabled
+        assert shared.step() == [1.,1.]
+        calls.append(shared.func_parser.calls-before)
+    assert calls == [2,1,1,2,1]
     single = [0, 0]
     for stage, mask, opened, home in product(range(4), range(16), (False, True), (False, True)):
         for sequence in ([[mask]], [[mask, 15-mask], [15-mask, mask]]):
@@ -71,7 +86,8 @@ def check(manager_file, task_file):
             if len(sequence) == 1:
                 single[0] += n
                 single[1] += m
-    return dict(single_env_cases=256, two_env_two_step_cases=256, native_calls=single[0], cached_calls=single[1])
+    return dict(single_env_cases=256, two_env_two_step_cases=256, native_calls=single[0],
+                cached_calls=single[1], mode_switch_calls=calls)
 
 
 if __name__ == "__main__":
