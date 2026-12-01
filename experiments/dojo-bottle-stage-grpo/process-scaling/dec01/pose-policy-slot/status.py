@@ -19,7 +19,8 @@ for name in ("queued","ready","started","released","dispatch-pid","comparison"):
     if file.is_file():
         out[name] = load(file)
 out["errors"] = {p.name:p.read_text(errors="replace")[-900:] for p in study.glob("*error*.txt")}
-out["arms_finished"] = sorted(str(p.parent.relative_to(study)) for p in study.rglob("exit.json"))
+out["arms_finished"] = sorted(p.parents[1].name for p in study.glob("g?-*/worker/result.json"))
+out["active_queries"] = {p.parents[1].name: load(p).get("query") for p in study.glob("g?-*/worker/queries.json")}
 out["production"] = {}
 for gpu in (5,6):
     progress = load(formal/f"native-g{gpu}/progress.json")
