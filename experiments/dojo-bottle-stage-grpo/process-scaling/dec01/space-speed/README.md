@@ -18,7 +18,3 @@
 **这次排除了一处猜测。** 在 200 个物理小步里，实际自动渲染 **0 次**。Dojo 的自动渲染取决于 Isaac Lab 的界面或 RTX 传感器标记，此处两者都为假。相机依靠显式取帧工作，此次 10 次取帧各自只调用 1 次底层渲染。跳过隐式渲染和加速图像读回这两个方向，在本设置下能省的时间都很少。[Dojo 步进函数](https://github.com/RoboDojo-Benchmark/RoboDojo/blob/main/env/environment/isaac/direct_rl_env.py#L4-L17) · [相机帧交付实现](https://github.com/RoboDojo-Benchmark/RoboDojo/blob/main/env/camera_manager/capture/render_sync.py)
 
 **下一组短测只改训练开局的取帧间隔，从每 20 个物理步改为每 40 步。** 这样 200 步仍走完，最初的 10 次静止绘制照旧，期间取帧由 10 次降至 5 次，机器人第一次问模型时仍取新帧。按这一次实测的均值，每批可少等待约 13.5 秒，两批约 27 秒，占普通轮约 2.7%；实际节省取决于被省掉的五帧及慢分片。先在同一组布局回放同样的动作，两卡对调顺序，比较三路首帧、固定噪声预测动作、投瓶时刻和重置时间。若图像或动作差超过原设置复跑的波动，再看冻结策略的完整成功率。这是待测项。另一项曾试过将最初的静止绘制从 10 次降到 3 次，固定状态下模型预测关节动作的均方根差中位数由原设置复跑的 0.30° 增至 0.67°，因此本次保留这 10 次。[静止画面对照](../reset-prelude/README.md) · [Dojo 开局与模型首帧](https://github.com/RoboDojo-Benchmark/RoboDojo/blob/main/src/eval_client/eval_env.py)
-
-## 复用已有回放做对照
-
-在已有 5、6 卡短测环境中，`python prepare_comparison.py /path/to/new-study` 生成独立的三臂回放和冻结策略对照脚本。已有调度器可调用生成目录中 `prelude_job.run_job`。5 卡依次用间隔 20、40、20，6 卡先用 40、再用两次 20。每臂记录三个相机画面、关节与物体位姿、同噪声预测动作以及前 50 步固定动作的判分。三臂脚本已通过生成与编译核对，GPU 对照尚待运行。[生成器](prepare_comparison.py)
