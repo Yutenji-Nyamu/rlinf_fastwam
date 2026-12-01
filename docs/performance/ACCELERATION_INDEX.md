@@ -59,3 +59,5 @@
 [同一动作步内的重复投瓶几何判定](../../experiments/dojo-bottle-stage-grpo/process-scaling/reward-step-reuse/README.md)。
 
 [Dojo 256 局正式采样的控制与速度写回优化](../../experiments/dojo-bottle-stage-grpo/process-scaling/training-control-velocity/README.md)。
+
+[Dojo 256 局过夜训练曲线、整轮计时与 PhysX 显存实测](../../experiments/dojo-bottle-stage-grpo/process-scaling/dec01/README.md)。
