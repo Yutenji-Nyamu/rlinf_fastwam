@@ -66,9 +66,23 @@ def compare(root,gpu):
     for arm,p in zip(("base","end"),paths):
         with np.load(p/"pose-boundaries.npz") as f:
             task,phys=f["task"],f["physx"]
+            usd,indices=f["usd_world"],f["usd_indices"]
         if len(task)!=stats[arm]["actual_actions"]+1 or task.shape!=phys.shape:
             raise ValueError("Missing task/solver boundary")
         phys_q=phys[...,[6,3,4,5]] # native tensor API gives xyzw; task gives wxyz.
+        if usd.shape != phys[:,indices,:].shape:
+            raise ValueError("Missing direct scene and solver comparison at an action boundary")
+        world,world_q=phys[:,indices,:3],phys_q[:,indices]
+        dist=np.linalg.norm(usd[...,:3]-world,axis=-1)*1000
+        rot=angle(usd[...,3:],world_q)
+        stats[arm]["usd_solver_world"]=dict(
+            bodies=json.loads((p/"physx-result.json").read_bytes())["usd_labels"],
+            n_positions=int(dist.size),absolute_mm=summary(dist),absolute_deg=summary(rot),
+            initial_max_mm=float(dist[0].max()),initial_max_deg=float(rot[0].max()),
+            displacement_mm=summary(np.linalg.norm((usd[...,:3]-usd[:1,...,:3])-(world-world[:1]),axis=-1)*1000),
+            relative_rotation_deg=summary(angle(local_rotation(usd[...,3:]),local_rotation(world_q))),
+            worst_position_action=int(np.unravel_index(np.argmax(dist),dist.shape)[0]),
+            worst_rotation_action=int(np.unravel_index(np.argmax(rot),rot.shape)[0]))
         diff=(task[...,:3]-task[:1,...,:3]) - (phys[...,:3]-phys[:1,...,:3])
         stats[arm]["task_solver_displacement_mm"]=summary(np.linalg.norm(diff,axis=-1)*1000)
         stats[arm]["task_solver_rotation_deg"]=summary(angle(local_rotation(task[...,3:]),local_rotation(phys_q)))

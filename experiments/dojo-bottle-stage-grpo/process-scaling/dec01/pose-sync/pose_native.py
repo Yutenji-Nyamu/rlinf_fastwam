@@ -16,10 +16,17 @@ from pose_switch import ActionWriteback
 class Bottles:
     def __init__(self, loop):
         import omni.physics.tensors as tensors
+        import omni.usd
+        from pxr import Gf, Usd, UsdGeom
 
         self.scene = tensors.create_simulation_view("numpy")
         self.scene.set_subspace_roots("/")
         self.layout = loop.env.reward_manager.func_parser.layout_manager
+        stage = omni.usd.get_context().get_stage()
+        self.usd_prims = []
+        self.usd_indices = []
+        self.xform_cache = lambda: UsdGeom.XformCache(Usd.TimeCode.Default())
+        self.transform = Gf.Transform
         self.views = []
         # One trajectory per layout, all four bottles. The replay also compares
         # all lanes' poses at the existing 0/50/150/700-step samples.
@@ -30,6 +37,12 @@ class Bottles:
                 view = self.scene.create_rigid_body_view(str(body.prim_path))
                 if view.count != 1:
                     raise RuntimeError(f"Expected one PhysX rigid body for {lane}/{label}; got {view.count}")
+                if label in ("bottle0","bottle3"):
+                    prim = stage.GetPrimAtPath(str(body.prim_path))
+                    if not prim.IsValid():
+                        raise RuntimeError(f"Missing bottle USD prim at {body.prim_path}")
+                    self.usd_prims.append(prim)
+                    self.usd_indices.append(len(self.views))
                 self.views.append((lane, label, view))
 
     def read(self):
@@ -38,7 +51,15 @@ class Bottles:
             xyz, quat = self.layout.get_instance_pose(env_idx=lane,label=label)
             task.append(np.r_[np.asarray(xyz).reshape(3),np.asarray(quat).reshape(4)])
             physx.append(np.asarray(view.get_transforms(),dtype=np.float64).reshape(7).copy())
-        return np.stack(task).astype(np.float64), np.stack(physx)
+        # A fresh USD cache per action reads the current stage attributes. It
+        # neither reuses the prior action's matrix nor falls back to PhysX.
+        cache = self.xform_cache()
+        authored = []
+        for prim in self.usd_prims:
+            xf = self.transform(cache.GetLocalToWorldTransform(prim))
+            xyz,quat = xf.GetTranslation(),xf.GetRotation().GetQuat()
+            authored.append([*xyz,quat.GetReal(),*quat.GetImaginary()])
+        return np.stack(task).astype(np.float64), np.stack(physx), np.asarray(authored,dtype=np.float64)
 
 
 def record(loop):
@@ -55,7 +76,7 @@ def record(loop):
     if variant not in ("base","end"):
         raise ValueError(variant)
     reset, step = loop.reset, loop.step
-    tasks, bodies, diag_times = [], [], []
+    tasks, bodies, authored, diag_times = [], [], [], []
     targets = {}
     selected = {}
     settings = {}
@@ -70,9 +91,10 @@ def record(loop):
             reader = Bottles(loop)
             def positions():
                 t = perf_counter()
-                a,b = reader.read()
+                a,b,c = reader.read()
                 tasks.append(a)
                 bodies.append(b)
+                authored.append(c)
                 diag_times.append(perf_counter()-t)
             positions()
             original_action = env.take_action_batch
@@ -122,7 +144,9 @@ def record(loop):
     effective = loop.env.physics_context.get_physx_update_transformations_settings()
     if effective != switch.baseline_flags:
         raise RuntimeError(f"Native settings after replay differ: {effective}")
-    np.savez(loop.output/"pose-boundaries.npz",task=np.stack(tasks),physx=np.stack(bodies))
+    reader = settings["reader"]
+    np.savez(loop.output/"pose-boundaries.npz",task=np.stack(tasks),physx=np.stack(bodies),
+             usd_world=np.stack(authored),usd_indices=np.asarray(reader.usd_indices))
     np.savez(loop.output/"position-targets.npz", **targets)
     labels = settings["ids"][::8]
     with (loop.output/"reuse-timing.jsonl").open("w") as index:
@@ -135,7 +159,8 @@ def record(loop):
     report.update(variant=variant, actual_actions=switch.actions, actual_physics_steps=switch.total_steps,
                   physics_step_s=switch.physics_s, pose_sample_s=sum(diag_times[1:]),
                   writeback_steps=switch.writes_enabled_at_fetch, first_step_flags=switch.tagged_flags,
-                  terminal_flags=effective, boundary_lanes=list(range(0,loop.n,8)), policy_frames=[200,700])
+                  terminal_flags=effective, boundary_lanes=list(range(0,loop.n,8)), policy_frames=[200,700],
+                  usd_labels=[[reader.views[i][0],reader.views[i][1]] for i in reader.usd_indices])
     report_file.write_text(json.dumps(report))
     return answer
 
