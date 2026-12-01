@@ -63,3 +63,5 @@
 [Dojo 256 局过夜训练曲线、整轮计时与 PhysX 显存实测](../../experiments/dojo-bottle-stage-grpo/process-scaling/dec01/README.md)。
 
 [Dojo 丢瓶子：阶段完成用时、动作末写回与正式训练计时](../../experiments/dojo-bottle-stage-grpo/process-scaling/dec01/time-study/README.md)。
+
+[Dojo 正式采样开局的相机、物理与布局分项计时](../../experiments/dojo-bottle-stage-grpo/process-scaling/dec01/space-speed/README.md)。
