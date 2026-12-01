@@ -3,16 +3,16 @@
 <!-- dojo-bottle-current -->
 ## Dojo 丢瓶子当前正式设置 · 12 月 1 日
 
-π0.5 GRPO 每轮从 32 个布局各采 8 局，共 256 局。两卡各开 4 个仿真进程，每进程 16 局，一轮采两批。模型每次最多推 32 局。独评用固定的 32 个布局和逐步渲染。[训练设置和曲线](../../experiments/dojo-bottle-stage-grpo/process-scaling/dec01/time-study/README.md)
+π0.5 GRPO 每轮采 32 组，每组从同一布局出发跑 8 局，共 256 局。两卡各开 4 个仿真进程，每进程 16 局，一轮采两批。模型每次最多推 32 局。独评用固定的 32 个布局和逐步渲染。[训练设置和曲线](../../experiments/dojo-bottle-stage-grpo/process-scaling/dec01/time-study/README.md)
 
 | 省在哪一步 | 正式训练怎么做 | 实际测到了什么 |
 |---|---|---|
 | 准备场景、同时采更多局 | 关节策略跳过路径规划器预热。缩小 PhysX 碰撞缓冲区后，每卡由 32 路加到 64 路。 | 规划器开关使单批启动 40–47 → 17–20 秒。调并行后，同为 256 局，两个相邻普通轮 22:56 → 20:16。[启动对照](../../experiments/dojo-bottle-stage-grpo/process-scaling/settle-planner/README.md) · [并行与显存](../../experiments/dojo-bottle-stage-grpo/process-scaling/dec01/width-round.json) |
 | 物理步进、关节控制 | 每个动作继续算 10 个物理小步，只在动作末向场景写位姿。双臂和夹爪共用当步的关节状态，场景省去速度副本。 | 相邻两版 256 局的物理部分 7:34 → 3:41，整轮 20:22 → 16:40。换版时也引入了阶段用时反馈。控制与速度写回另有各自的固定动作对照。[整轮分解](../../experiments/dojo-bottle-stage-grpo/process-scaling/dec01/time-profile/README.md) · [控制与速度写回](../../experiments/dojo-bottle-stage-grpo/process-scaling/training-control-velocity/README.md) |
 | 三路相机 | 训练在模型重新看图及必要终止点渲染，开局 200 个预热物理步中取帧 10 次。 | 另测 10 → 5 帧，单批重置省 3.6–3.9 秒，正式配置选 10 帧。[画面、同噪声动作和耗时](../../experiments/dojo-bottle-stage-grpo/process-scaling/dec01/space-speed/README.md) |
-| 投瓶判分 | 同一动作步，同一个瓶子和桶的几何判断只算一次，阶段分与成功判定共用。 | 双卡交换顺序回放 700 步，判分用时少 27.8%，逐步评分及投瓶时刻一致。训练开关已接入。 [判分实现、正式轮和回滚](../../experiments/dojo-bottle-stage-grpo/process-scaling/dec01/reward-step/README.md) |
+| 投瓶判分 | 同一动作步，同一个瓶子和桶的几何判断只算一次，阶段分与成功判定共用。 | 第 9 → 11 轮，判分 105 → 66 秒，整轮 16:50 → 16:23，缩短 2.7%。 [判分实现、正式轮和回滚](../../experiments/dojo-bottle-stage-grpo/process-scaling/dec01/reward-step/README.md) |
 
-各行对应不同实验和时间范围。完整轮的直接对照见各自记录。
+第 11 轮两批场景重置共 3:59，执行动作时的物理步进共 3:56。 [分项计时与测量口径](../../experiments/dojo-bottle-stage-grpo/process-scaling/dec01/space-speed/README.md)
 <!-- /dojo-bottle-current -->
 
 **已复现的整轮加速**　[Dojo 丢瓶子四进程，37.9 → 16.2 分钟](DOJO_BOTTLE_SPEED.md)。含正式配置、普通轮与独评计时、并行取舍及回滚入口。

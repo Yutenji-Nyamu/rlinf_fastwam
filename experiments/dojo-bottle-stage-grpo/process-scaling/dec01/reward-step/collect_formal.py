@@ -14,6 +14,14 @@ def completed(path):
     return [json.loads(line) for line in path.read_text().splitlines() if line.endswith('}')]
 
 
+def wave_timing(wave):
+    op = wave['timed_operations']
+    return dict(time=wave['time'], mode=wave['mode'], startup_to_end_s=wave['seconds_with_startup'],
+                reward_s=op['reward'], physics_s=op['physics'], render_s=op['render'],
+                reset_s=wave['reset_wall_s'], control_s=wave['action_seconds']-op['physics']-op['reward'],
+                launch_s=wave['seconds_with_startup']-wave['reset_wall_s']-wave['rollout_seconds'])
+
+
 def collect(deployment):
     plan = read_json(deployment/'plan.json')
     by_card = {}
@@ -33,8 +41,7 @@ def collect(deployment):
                 for w in history[-30:]]
         by_card[str(gpu)] = dict(
             current=dict(mode=progress.get('mode'), phase=progress.get('phase'), max_step=max(progress.get('counts') or [0])),
-            waves=[dict(time=w['time'], mode=w['mode'], startup_to_end_s=w['seconds_with_startup'],
-                        reward_s=w['timed_operations']['reward']) for w in waves[-30:]],
+            waves=[wave_timing(w) for w in waves[-30:]],
             groups=[dict(time=g['time'], mode=g['mode'], episodes=len(g['rows']),
                          success=sum(bool(e['success']) for e in g['rows']), actions=sum(e['actions'] for e in g['rows']))
                     for g in groups[-30:]], workers=workers)
