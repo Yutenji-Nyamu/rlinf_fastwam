@@ -24,6 +24,7 @@ def saved_round(deployment, target):
     receipt = read(candidates[0])
     end = receipt["time"]
     selected = []
+    pose = {}
     success = 0
     total_actions = 0
     for gpu in (5, 6):
@@ -41,6 +42,18 @@ def saved_round(deployment, target):
                 raise ValueError("Incomplete wave")
             success += sum(bool(ep["success"]) for ep in batch)
             total_actions += sum(ep["actions"] for ep in batch)
+        counters = Counter()
+        for shard in range(4):
+            records = rows(deployment / f"native-g{gpu}-p{shard}" / "timing.jsonl")
+            for wave in pair:
+                start = wave["time"] - wave["seconds_with_startup"]
+                matched = [row["pose_writeback"] for row in records if row.get("mode") == "train"
+                           and row.get("pose_writeback") and start < row["time"] <= wave["time"]]
+                if len(matched) == 1:
+                    counters.update({k: matched[0][k] for k in ("actions", "physics_steps", "position_writes")})
+                    counters["shard_waves"] += 1
+        if counters:
+            pose[gpu] = dict(counters)
         selected.append(pair)
 
     parts = Counter()
@@ -58,7 +71,7 @@ def saved_round(deployment, target):
     return dict(round=target, episodes=256, successful=success, executed_actions=total_actions,
                 first_wave_to_checkpoint_s=round(end - start, 2), first_to_last_wave_s=round(last_wave - start, 2),
                 last_wave_to_checkpoint_s=round(end - last_wave, 2),
-                component_s={name: round(s, 2) for name, s in parts.items()})
+                component_s={name: round(s, 2) for name, s in parts.items()}, pose=pose)
 
 
 if __name__ == "__main__":
