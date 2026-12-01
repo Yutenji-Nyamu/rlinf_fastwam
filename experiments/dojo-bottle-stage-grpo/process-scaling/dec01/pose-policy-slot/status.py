@@ -21,6 +21,14 @@ for name in ("queued","ready","started","released","dispatch-pid","comparison"):
 out["errors"] = {p.name:p.read_text(errors="replace")[-900:] for p in study.glob("*error*.txt")}
 out["arms_finished"] = sorted(p.parents[1].name for p in study.glob("g?-*/worker/result.json"))
 out["active_queries"] = {p.parents[1].name: load(p).get("query") for p in study.glob("g?-*/worker/queries.json")}
+for path in study.glob("g?-*/*.log"):
+    if path.name not in ("sim.log","policy.log"):
+        continue
+    with path.open("rb") as stream:
+        stream.seek(max(0,path.stat().st_size-3000))
+        recent=stream.read().decode(errors="replace")
+    if "Traceback (most recent call last):" in recent:
+        out["errors"][f"{path.parent.name}/{path.name}"]=recent.split("Traceback (most recent call last):")[-1][-800:]
 out["production"] = {}
 for gpu in (5,6):
     progress = load(formal/f"native-g{gpu}/progress.json")

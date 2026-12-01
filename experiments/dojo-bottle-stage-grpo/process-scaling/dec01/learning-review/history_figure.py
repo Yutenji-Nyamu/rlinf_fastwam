@@ -63,7 +63,9 @@ def render(previous, current, output):
 
 if __name__ == "__main__":
     here=Path(__file__).resolve().parent
-    previous=json.loads((here.parent.parent/"baseline-review-1130/public/metrics.json").read_bytes())
+    public_history=here.parent.parent/"baseline-review/metrics.json"
+    history=public_history if public_history.is_file() else here.parent.parent/"baseline-review-1130/public/metrics.json"
+    previous=json.loads(history.read_bytes())
     current=json.loads((here/"learning.json").read_bytes())
     render(previous,current,here/"same-budget.png")
 

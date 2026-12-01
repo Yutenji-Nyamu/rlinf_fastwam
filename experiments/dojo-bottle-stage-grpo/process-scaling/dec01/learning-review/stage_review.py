@@ -76,6 +76,7 @@ def training_window(data):
     rows=[]; groups=[]; batch_patterns=[]
     signals=[Counter() for _ in range(4)]
     third_arrival_gaps={"mixed_among_third_reachers":[],"all_eight_reached_third":[],"all_eight_entered_final_chunk":[]}
+    rank_checks = []
     for round_id, waves, _ in data:
         for wave in waves:
             pattern=[]
@@ -85,6 +86,12 @@ def training_window(data):
                     raise ValueError(f"Round {round_id} splits a layout group")
                 stage_signal(group,signals)
                 passed=[r for r in group if r["bottles"]>=3]
+                if len(passed)>=2:
+                    entry=[r["first_bottle_steps"][2] for r in passed]
+                    success=[int(r["success"]) for r in passed]
+                    def final_rate_at(t):
+                        return mean(s for step,s in zip(entry,success) if step==t)
+                    rank_checks.append((final_rate_at(min(entry)),mean(success),final_rate_at(max(entry))))
                 winners=[r["first_bottle_steps"][2] for r in passed if r["success"]]
                 losers=[r["first_bottle_steps"][2] for r in passed if not r["success"]]
                 if winners and losers:
@@ -108,7 +115,10 @@ def training_window(data):
     return dict(first=data[0][0],last=data[-1][0],rounds=[x[0] for x in data],**distribution(rows),
                 groups=len(groups),distinct_source_numbers=len(exposure),waves=len(batch_patterns),
                 source_number_visits=dict(sorted(exposure.items())),min_source_number=min(exposure),max_source_number=max(exposure),
-                stage_signal=signals,third_arrival_pair=gap_stats,learner_means=tags)
+                stage_signal=signals,third_arrival_pair=gap_stats,learner_means=tags,
+                third_time_as_predictor=dict(groups=len(rank_checks),
+                    earliest_rate=mean(r[0] for r in rank_checks),uniform_rate=mean(r[1] for r in rank_checks),
+                    latest_rate=mean(r[2] for r in rank_checks)) if rank_checks else None)
 
 
 def pool_report(formal):
