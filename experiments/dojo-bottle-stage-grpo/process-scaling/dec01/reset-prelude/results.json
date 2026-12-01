@@ -1,0 +1,636 @@
+{
+  "cards": {
+    "5": {
+      "reset_s": 7.089,
+      "static_s": 3.968
+    },
+    "6": {
+      "reset_s": 7.377,
+      "static_s": 6.569
+    }
+  },
+  "policy": {
+    "repeat": {
+      "all_fixed_action_outcomes_match": true,
+      "max_joint_difference": 0.0,
+      "max_position_mm": 0.0,
+      "median_camera_difference": 0.679,
+      "median_arm_rms_degrees": 0.302,
+      "max_arm_rms_degrees": 0.469,
+      "median_absolute_jaw_difference": 0.0012
+    },
+    "three": {
+      "all_fixed_action_outcomes_match": true,
+      "max_joint_difference": 0.0,
+      "max_position_mm": 0.0,
+      "median_camera_difference": 2.951,
+      "median_arm_rms_degrees": 0.668,
+      "max_arm_rms_degrees": 1.943,
+      "median_absolute_jaw_difference": 0.00234
+    }
+  },
+  "observations": {
+    "5": {
+      "gpu": 5,
+      "shard": 16,
+      "sequence": [
+        "base",
+        "three",
+        "repeat"
+      ],
+      "timings": {
+        "base": {
+          "layout_ids": [
+            102,
+            106
+          ],
+          "training_lanes": 16,
+          "static_renders": 10,
+          "static_s": 16.661689870001283,
+          "reset_s": 71.05651497800136,
+          "fixed_action_s": 20.082675576006295,
+          "action_steps": 50
+        },
+        "three": {
+          "layout_ids": [
+            102,
+            106
+          ],
+          "training_lanes": 16,
+          "static_renders": 3,
+          "static_s": 12.398155871982453,
+          "reset_s": 63.634167324984446,
+          "fixed_action_s": 19.465186345012626,
+          "action_steps": 50
+        },
+        "repeat": {
+          "layout_ids": [
+            102,
+            106
+          ],
+          "training_lanes": 16,
+          "static_renders": 10,
+          "static_s": 16.070933009992586,
+          "reset_s": 70.38988962999429,
+          "fixed_action_s": 19.55089318699902,
+          "action_steps": 50
+        }
+      },
+      "comparisons": {
+        "repeat": {
+          "paired": [
+            {
+              "layout": 102,
+              "exact": {
+                "actions": true,
+                "rewards": true,
+                "counts": true,
+                "success": true,
+                "terminations": true,
+                "truncations": true,
+                "stage_steps": true
+              },
+              "state_max_abs": {
+                "state": 0.0,
+                "state_after": 0.0
+              },
+              "poses_max_mm": 0.0,
+              "poses_max_degrees": 0.0,
+              "poses_after_max_mm": 0.0,
+              "poses_after_max_degrees": 0.0,
+              "camera_mae": {
+                "initial": [
+                  0.6309658474392361,
+                  0.6184130859375,
+                  0.6699488661024305
+                ],
+                "after50": [
+                  0.7344280327690972,
+                  0.8739124891493055,
+                  0.6941798231336805
+                ]
+              }
+            },
+            {
+              "layout": 106,
+              "exact": {
+                "actions": true,
+                "rewards": true,
+                "counts": true,
+                "success": true,
+                "terminations": true,
+                "truncations": true,
+                "stage_steps": true
+              },
+              "state_max_abs": {
+                "state": 0.0,
+                "state_after": 0.0
+              },
+              "poses_max_mm": 0.0,
+              "poses_max_degrees": 0.0,
+              "poses_after_max_mm": 0.0,
+              "poses_after_max_degrees": 0.0,
+              "camera_mae": {
+                "initial": [
+                  0.687200927734375,
+                  0.6468408203125,
+                  0.6154827202690972
+                ],
+                "after50": [
+                  0.7675897894965278,
+                  0.96267822265625,
+                  0.5766419813368056
+                ]
+              }
+            }
+          ],
+          "same_noise_policy": [
+            {
+              "layout": 102,
+              "after_actions": 0,
+              "comparison": "all_inputs",
+              "arm_rms_degrees": 0.1780889481306076,
+              "jaw_mae": 0.0010813340777531266
+            },
+            {
+              "layout": 102,
+              "after_actions": 0,
+              "comparison": "same_state",
+              "arm_rms_degrees": 0.1780889481306076,
+              "jaw_mae": 0.0010813340777531266
+            },
+            {
+              "layout": 102,
+              "after_actions": 50,
+              "comparison": "all_inputs",
+              "arm_rms_degrees": 0.3078773617744446,
+              "jaw_mae": 0.0013035034062340856
+            },
+            {
+              "layout": 102,
+              "after_actions": 50,
+              "comparison": "same_state",
+              "arm_rms_degrees": 0.3078773617744446,
+              "jaw_mae": 0.0013035034062340856
+            },
+            {
+              "layout": 106,
+              "after_actions": 0,
+              "comparison": "all_inputs",
+              "arm_rms_degrees": 0.30769190192222595,
+              "jaw_mae": 0.0010948129929602146
+            },
+            {
+              "layout": 106,
+              "after_actions": 0,
+              "comparison": "same_state",
+              "arm_rms_degrees": 0.30769190192222595,
+              "jaw_mae": 0.0010948129929602146
+            },
+            {
+              "layout": 106,
+              "after_actions": 50,
+              "comparison": "all_inputs",
+              "arm_rms_degrees": 0.46873900294303894,
+              "jaw_mae": 0.0013258212711662054
+            },
+            {
+              "layout": 106,
+              "after_actions": 50,
+              "comparison": "same_state",
+              "arm_rms_degrees": 0.46873900294303894,
+              "jaw_mae": 0.0013258212711662054
+            }
+          ]
+        },
+        "three": {
+          "paired": [
+            {
+              "layout": 102,
+              "exact": {
+                "actions": true,
+                "rewards": true,
+                "counts": true,
+                "success": true,
+                "terminations": true,
+                "truncations": true,
+                "stage_steps": true
+              },
+              "state_max_abs": {
+                "state": 0.0,
+                "state_after": 0.0
+              },
+              "poses_max_mm": 0.0,
+              "poses_max_degrees": 0.0,
+              "poses_after_max_mm": 0.0,
+              "poses_after_max_degrees": 0.0,
+              "camera_mae": {
+                "initial": [
+                  2.424371880425347,
+                  3.004718967013889,
+                  3.292727322048611
+                ],
+                "after50": [
+                  2.9307269965277776,
+                  3.8516756184895833,
+                  3.2608881293402776
+                ]
+              }
+            },
+            {
+              "layout": 106,
+              "exact": {
+                "actions": true,
+                "rewards": true,
+                "counts": true,
+                "success": true,
+                "terminations": true,
+                "truncations": true,
+                "stage_steps": true
+              },
+              "state_max_abs": {
+                "state": 0.0,
+                "state_after": 0.0
+              },
+              "poses_max_mm": 0.0,
+              "poses_max_degrees": 0.0,
+              "poses_after_max_mm": 0.0,
+              "poses_after_max_degrees": 0.0,
+              "camera_mae": {
+                "initial": [
+                  2.5352242024739584,
+                  2.6020320638020835,
+                  3.0928032769097222
+                ],
+                "after50": [
+                  3.0082893880208332,
+                  3.9694280327690974,
+                  2.7904734971788194
+                ]
+              }
+            }
+          ],
+          "same_noise_policy": [
+            {
+              "layout": 102,
+              "after_actions": 0,
+              "comparison": "all_inputs",
+              "arm_rms_degrees": 0.366752028465271,
+              "jaw_mae": 0.002388797467574477
+            },
+            {
+              "layout": 102,
+              "after_actions": 0,
+              "comparison": "same_state",
+              "arm_rms_degrees": 0.366752028465271,
+              "jaw_mae": 0.002388797467574477
+            },
+            {
+              "layout": 102,
+              "after_actions": 50,
+              "comparison": "all_inputs",
+              "arm_rms_degrees": 0.9657790064811707,
+              "jaw_mae": 0.0033917126711457968
+            },
+            {
+              "layout": 102,
+              "after_actions": 50,
+              "comparison": "same_state",
+              "arm_rms_degrees": 0.9657790064811707,
+              "jaw_mae": 0.0033917126711457968
+            },
+            {
+              "layout": 106,
+              "after_actions": 0,
+              "comparison": "all_inputs",
+              "arm_rms_degrees": 0.5425612926483154,
+              "jaw_mae": 0.0014947843737900257
+            },
+            {
+              "layout": 106,
+              "after_actions": 0,
+              "comparison": "same_state",
+              "arm_rms_degrees": 0.5425612926483154,
+              "jaw_mae": 0.0014947843737900257
+            },
+            {
+              "layout": 106,
+              "after_actions": 50,
+              "comparison": "all_inputs",
+              "arm_rms_degrees": 1.943305492401123,
+              "jaw_mae": 0.0019577243365347385
+            },
+            {
+              "layout": 106,
+              "after_actions": 50,
+              "comparison": "same_state",
+              "arm_rms_degrees": 1.943305492401123,
+              "jaw_mae": 0.0019577243365347385
+            }
+          ]
+        }
+      }
+    },
+    "6": {
+      "gpu": 6,
+      "shard": 16,
+      "sequence": [
+        "three",
+        "base",
+        "repeat"
+      ],
+      "timings": {
+        "three": {
+          "layout_ids": [
+            102,
+            106
+          ],
+          "training_lanes": 16,
+          "static_renders": 3,
+          "static_s": 10.996251770004164,
+          "reset_s": 63.284635524993064,
+          "fixed_action_s": 20.38522340799682,
+          "action_steps": 50
+        },
+        "base": {
+          "layout_ids": [
+            102,
+            106
+          ],
+          "training_lanes": 16,
+          "static_renders": 10,
+          "static_s": 18.23016457099584,
+          "reset_s": 72.12628596098511,
+          "fixed_action_s": 19.464166977006244,
+          "action_steps": 50
+        },
+        "repeat": {
+          "layout_ids": [
+            102,
+            106
+          ],
+          "training_lanes": 16,
+          "static_renders": 10,
+          "static_s": 16.899416992993793,
+          "reset_s": 69.1973422949959,
+          "fixed_action_s": 18.73429636398214,
+          "action_steps": 50
+        }
+      },
+      "comparisons": {
+        "repeat": {
+          "paired": [
+            {
+              "layout": 102,
+              "exact": {
+                "actions": true,
+                "rewards": true,
+                "counts": true,
+                "success": true,
+                "terminations": true,
+                "truncations": true,
+                "stage_steps": true
+              },
+              "state_max_abs": {
+                "state": 0.0,
+                "state_after": 0.0
+              },
+              "poses_max_mm": 0.0,
+              "poses_max_degrees": 0.0,
+              "poses_after_max_mm": 0.0,
+              "poses_after_max_degrees": 0.0,
+              "camera_mae": {
+                "initial": [
+                  0.6416497124565972,
+                  0.6146933322482638,
+                  0.7880959743923611
+                ],
+                "after50": [
+                  0.7473710123697916,
+                  0.8805192057291666,
+                  0.8240573459201389
+                ]
+              }
+            },
+            {
+              "layout": 106,
+              "exact": {
+                "actions": true,
+                "rewards": true,
+                "counts": true,
+                "success": true,
+                "terminations": true,
+                "truncations": true,
+                "stage_steps": true
+              },
+              "state_max_abs": {
+                "state": 0.0,
+                "state_after": 0.0
+              },
+              "poses_max_mm": 0.0,
+              "poses_max_degrees": 0.0,
+              "poses_after_max_mm": 0.0,
+              "poses_after_max_degrees": 0.0,
+              "camera_mae": {
+                "initial": [
+                  0.6283350965711806,
+                  0.6258467610677083,
+                  0.6049594455295139
+                ],
+                "after50": [
+                  0.7086614312065972,
+                  0.96935546875,
+                  0.5627608235677083
+                ]
+              }
+            }
+          ],
+          "same_noise_policy": [
+            {
+              "layout": 102,
+              "after_actions": 0,
+              "comparison": "all_inputs",
+              "arm_rms_degrees": 0.1548856496810913,
+              "jaw_mae": 0.001359244342893362
+            },
+            {
+              "layout": 102,
+              "after_actions": 0,
+              "comparison": "same_state",
+              "arm_rms_degrees": 0.1548856496810913,
+              "jaw_mae": 0.001359244342893362
+            },
+            {
+              "layout": 102,
+              "after_actions": 50,
+              "comparison": "all_inputs",
+              "arm_rms_degrees": 0.2962958812713623,
+              "jaw_mae": 0.0016287419712170959
+            },
+            {
+              "layout": 102,
+              "after_actions": 50,
+              "comparison": "same_state",
+              "arm_rms_degrees": 0.2962958812713623,
+              "jaw_mae": 0.0016287419712170959
+            },
+            {
+              "layout": 106,
+              "after_actions": 0,
+              "comparison": "all_inputs",
+              "arm_rms_degrees": 0.16948609054088593,
+              "jaw_mae": 0.0006127362139523029
+            },
+            {
+              "layout": 106,
+              "after_actions": 0,
+              "comparison": "same_state",
+              "arm_rms_degrees": 0.16948609054088593,
+              "jaw_mae": 0.0006127362139523029
+            },
+            {
+              "layout": 106,
+              "after_actions": 50,
+              "comparison": "all_inputs",
+              "arm_rms_degrees": 0.34932976961135864,
+              "jaw_mae": 0.0010968062561005354
+            },
+            {
+              "layout": 106,
+              "after_actions": 50,
+              "comparison": "same_state",
+              "arm_rms_degrees": 0.34932976961135864,
+              "jaw_mae": 0.0010968062561005354
+            }
+          ]
+        },
+        "three": {
+          "paired": [
+            {
+              "layout": 102,
+              "exact": {
+                "actions": true,
+                "rewards": true,
+                "counts": true,
+                "success": true,
+                "terminations": true,
+                "truncations": true,
+                "stage_steps": true
+              },
+              "state_max_abs": {
+                "state": 0.0,
+                "state_after": 0.0
+              },
+              "poses_max_mm": 0.0,
+              "poses_max_degrees": 0.0,
+              "poses_after_max_mm": 0.0,
+              "poses_after_max_degrees": 0.0,
+              "camera_mae": {
+                "initial": [
+                  2.4961701117621526,
+                  2.7473280164930554,
+                  2.9120228407118054
+                ],
+                "after50": [
+                  2.9719917805989584,
+                  3.6965398491753474,
+                  2.88654541015625
+                ]
+              }
+            },
+            {
+              "layout": 106,
+              "exact": {
+                "actions": true,
+                "rewards": true,
+                "counts": true,
+                "success": true,
+                "terminations": true,
+                "truncations": true,
+                "stage_steps": true
+              },
+              "state_max_abs": {
+                "state": 0.0,
+                "state_after": 0.0
+              },
+              "poses_max_mm": 0.0,
+              "poses_max_degrees": 0.0,
+              "poses_after_max_mm": 0.0,
+              "poses_after_max_degrees": 0.0,
+              "camera_mae": {
+                "initial": [
+                  2.5144627549913197,
+                  2.4956378851996526,
+                  2.9887483723958335
+                ],
+                "after50": [
+                  2.9814111328125,
+                  3.929686957465278,
+                  2.6962391493055557
+                ]
+              }
+            }
+          ],
+          "same_noise_policy": [
+            {
+              "layout": 102,
+              "after_actions": 0,
+              "comparison": "all_inputs",
+              "arm_rms_degrees": 0.4125935435295105,
+              "jaw_mae": 0.0022916628513485193
+            },
+            {
+              "layout": 102,
+              "after_actions": 0,
+              "comparison": "same_state",
+              "arm_rms_degrees": 0.4125935435295105,
+              "jaw_mae": 0.0022916628513485193
+            },
+            {
+              "layout": 102,
+              "after_actions": 50,
+              "comparison": "all_inputs",
+              "arm_rms_degrees": 0.7928003668785095,
+              "jaw_mae": 0.003714836435392499
+            },
+            {
+              "layout": 102,
+              "after_actions": 50,
+              "comparison": "same_state",
+              "arm_rms_degrees": 0.7928003668785095,
+              "jaw_mae": 0.003714836435392499
+            },
+            {
+              "layout": 106,
+              "after_actions": 0,
+              "comparison": "all_inputs",
+              "arm_rms_degrees": 0.4873788356781006,
+              "jaw_mae": 0.0015655591851100326
+            },
+            {
+              "layout": 106,
+              "after_actions": 0,
+              "comparison": "same_state",
+              "arm_rms_degrees": 0.4873788356781006,
+              "jaw_mae": 0.0015655591851100326
+            },
+            {
+              "layout": 106,
+              "after_actions": 50,
+              "comparison": "all_inputs",
+              "arm_rms_degrees": 1.716719150543213,
+              "jaw_mae": 0.0026364605873823166
+            },
+            {
+              "layout": 106,
+              "after_actions": 50,
+              "comparison": "same_state",
+              "arm_rms_degrees": 1.716719150543213,
+              "jaw_mae": 0.0026364605873823166
+            }
+          ]
+        }
+      }
+    }
+  }
+}
