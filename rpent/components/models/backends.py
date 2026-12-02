@@ -37,7 +37,7 @@ BACKEND_ALIASES = {"cosmos": "cosmos-policy", "fast_wam": "fast-wam", "rlinf": "
 PLATFORM_VLA_BACKENDS = {
     "libero": ("pi05",),
     "robolab": ("pi05",),
-    "robotwin": ("lingbot",),
+    "robotwin": ("lingbot", "pi05"),
     "robocasa": ("rldx",),
     "robodojo": ("vpp2", "awomo05"),
     "dual_franka": ("pi05",),

@@ -16,6 +16,7 @@
 
 from __future__ import annotations
 
+import os
 from collections.abc import Mapping
 
 from robots.robotwin.prompts import evaluate as evaluate_parts
@@ -29,6 +30,36 @@ def system_prompt(
 ) -> PromptNode:
     """Return the RoboTwin system prompt for the selected run mode."""
     variables = variables or {}
+    if variables.get("policy_backend") == "pi05":
+        prompt = (
+            explore_parts.system_prompt() if variables.get("mode") == "explore"
+            else evaluate_parts.system_prompt(variables)
+        )
+        prompt = {
+            key: value.replace("lingbot_act", "pi05_act").replace("LingBot-VLA", "Sidney pi0.5").replace("LingBot", "pi0.5")
+            if isinstance(value, str) else value
+            for key, value in prompt.items()
+        }
+        prompt["POLICY CONTRACT"] = "Use pi05_act: Sidney pi0.5, three RGB cameras, absolute QPOS14, H50/M10."
+        mode = os.environ.get("RPENT_PI05_GUIDANCE_MODE", "legacy")
+        if mode in ("language", "visual"):
+            prompt["POLICY INSTRUCTION"] = (
+                "Pass the complete current subtask using instruction=, preserving object identities "
+                "and spatial relations. All robot motion must come from pi05_act. Observe after each call."
+            )
+        if mode == "visual":
+            prompt["VISUAL GUIDANCE"] = (
+                "Select the acting arm and grasp/release points in original head RGB pixels (u,v). "
+                "Use pi05_act(instruction=..., guidance={arm: left|right, grasp: [u,v] or null, "
+                "release: [u,v] or null, frame_id: source frame label}). The tool renders a grasp disc "
+                "and release plus, magenta for left and cyan for right. Keep the full instruction. "
+                "Reuse the original grasp and release coordinates in each H50 call for the same "
+                "grasp-release substep, including the original grasp point after grasping. "
+                "Select new points from the current observation only when starting or revising the substep. "
+                "The legacy prompt= argument is log-only."
+            )
+        return prompt
+
     if variables.get("policy_backend") == "uniwam":
         from robots.robotwin.prompts.uniwam import evaluate
 
@@ -61,6 +92,7 @@ def user_prompt(
     checkpoint = (
         "UniWAM RoboTwin history-flow"
         if is_uniwam
+        else "Sidney pi0.5 RoboTwin" if variables.get("policy_backend") == "pi05"
         else "RLinf/LingBot-VLA-RoboTwin-EEF-ckpt1500"
     )
     prompt = {

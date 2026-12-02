@@ -147,7 +147,7 @@ def _resolve_dashboard(args: argparse.Namespace) -> DashboardSpec:
             {"name": kind, "label": kind.upper(), "scope": "shared"},
         ),
         "primitives": (
-            "wam_act" if kind == "wam" else "lingbot_act",
+            "wam_act" if kind == "wam" else "pi05_act" if getattr(args, "am_backend", None) == "pi05" else "lingbot_act",
             "move_to",
             "rotate_wrist",
             "set_gripper",
@@ -201,6 +201,7 @@ def get_toolkit(
 
 def _add_cli_args(parser: argparse.ArgumentParser, use_dashboard: bool) -> None:
     add_am_args(parser, platform="robotwin")
+    parser.add_argument("--pi05-rlinf-repo", help="Accepted Sidney RLinf source checkout")
     parser.add_argument(
         "--memory-version",
         default="auto",
@@ -348,8 +349,8 @@ def _parse_config(args: argparse.Namespace) -> RunConfig:
             "seed_mode": "exact",
             "task_config": task_config,
             "instruction": None,
-            "policy_name": wam.backend if wam else MODEL_SPEC.policy_name,
-            "action_layout": "negotiated" if wam else MODEL_SPEC.action_layout,
+            "policy_name": wam.backend if wam else "pi05_sidney_robotwin" if am.backend == "pi05" else MODEL_SPEC.policy_name,
+            "action_layout": "negotiated" if wam else "qpos14" if am.backend == "pi05" else MODEL_SPEC.action_layout,
             "env_cuda_device": env_cuda_device,
             "vla_cuda_device": vla_cuda_device,
         },
@@ -481,6 +482,16 @@ def _init_runtime(
     if unknown:
         raise ValueError(f"unknown RoboTwin runtime components: {sorted(unknown)}")
 
+    # Preserve the accepted Sidney order: warm the policy before SAPIEN.
+    if am.backend == "pi05" and selected == available:
+        vla_daemons, vla_kwargs = _init_runtime(args, output_dir, dashboard_events, {"vla"})
+        try:
+            env_daemons, env_kwargs = _init_runtime(args, output_dir, dashboard_events, {"env"})
+        except Exception:
+            stop_owned_daemons({"vla": daemon for daemon in vla_daemons}, dashboard_events)
+            raise
+        return [*vla_daemons, *env_daemons], {**vla_kwargs, **env_kwargs}
+
     owned_daemons: dict[str, ProcessDaemon] = {}
     env_pending: tuple[ProcessDaemon | None, Any] | None = None
     vla_pending: tuple[ProcessDaemon | None, tuple[str, int]] | None = None
@@ -539,7 +550,15 @@ def _init_runtime(
                 vla_daemon,
                 timeout_s=900.0 if vla_daemon is not None else 300.0,
             )
-            vla_kwargs = _build_vla_runtime_kwargs(endpoint)
+            if am.backend == "pi05":
+                from robots.robotwin.pi05 import Pi05VLAClient
+                from rpent.utils.rpc.http_rpc import HttpRpcClient
+
+                model = Pi05VLAClient(HttpRpcClient(f"http://{host}:{port}"))
+                model.validate_contract()
+                vla_kwargs = {"model": model, "policy_kind": "vla", "policy_backend": "pi05"}
+            else:
+                vla_kwargs = _build_vla_runtime_kwargs(endpoint)
         except Exception as exc:
             stop_owned_daemons(owned_daemons, dashboard_events)
             dashboard_events.emit(RuntimeStatusEvent("vla", "failed", error=exc))
@@ -650,6 +669,10 @@ def _spawn_vla_server(
     from rpent.utils.daemon import pick_free_port
 
     am = select_am(args, "robotwin")
+    if am.backend == "pi05":
+        from robots.robotwin.pi05 import spawn_server
+
+        return spawn_server(args, output_dir)
     if am.endpoint is not None:
         return None, _parse_vla_endpoint(am.endpoint)
 

@@ -42,6 +42,7 @@ if TYPE_CHECKING:
 # records only commands that actually move the robot.
 _RECIPE_ACTIONS = {
     "wam_act",
+    "pi05_act",
     "lingbot_act",
     "execute_action",
     "move_to",
@@ -173,8 +174,12 @@ class RoboTwinToolkit(Toolkit):
                 handler = partial(definition, self._state)
             self.add_tool(definition.with_handler(handler))
         for definition in iter_tools(self._primitives):
-            excluded = "lingbot_act" if self._policy_kind == "wam" else "wam_act"
-            if definition.name == excluded:
+            selected = (
+                "wam_act" if self._policy_kind == "wam"
+                else "pi05_act" if self._primitives.policy_backend == "pi05"
+                else "lingbot_act"
+            )
+            if definition.name in {"lingbot_act", "pi05_act", "wam_act"} and definition.name != selected:
                 continue
             handler = (
                 definition

@@ -1,0 +1,185 @@
+# Copyright 2026 The RPent Authors.
+# SPDX-License-Identifier: Apache-2.0
+
+"""GR00T-2-style RGB guidance shared by RPent inference and offline data.
+
+Coordinates are (u, v) pixels in the original head-camera image. The marker
+semantics follow GR00T 2, Appendix G.2: grasp=disc, release=plus; left=magenta,
+right=cyan. Pixel sizes below are explicit rendering choices, not paper values.
+"""
+
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+
+ARM_RGB = {"left": (255, 0, 255), "right": (0, 255, 255)}
+GRASP_RADIUS_PX = 6
+RELEASE_HALF_LENGTH_PX = 10
+RELEASE_WIDTH_PX = 3
+RECEIPT_KEY = "_visual_guidance_receipt"
+
+
+def _rgb(image: np.ndarray) -> np.ndarray:
+    image = np.asarray(image)
+    if image.ndim != 3 or image.shape[2] != 3 or image.dtype != np.uint8:
+        raise ValueError("guidance expects uint8 HWC RGB")
+    return image
+
+
+def normalize_guidance(guidance: dict[str, Any], image_shape) -> dict[str, Any]:
+    """Validate a JSON guidance object and retain its source-frame identifier."""
+    if not isinstance(guidance, dict) or guidance.get("arm") not in ARM_RGB:
+        raise ValueError("guidance.arm must be 'left' or 'right'")
+    height, width = image_shape[:2]
+    result = {"arm": guidance["arm"], "grasp": None, "release": None}
+    for key in ("grasp", "release"):
+        point = guidance.get(key)
+        if point is None:
+            continue
+        if not isinstance(point, (list, tuple)) or len(point) != 2:
+            raise ValueError(f"guidance.{key} must be [u, v] or null")
+        if any(isinstance(value, bool) for value in point):
+            raise ValueError(f"guidance.{key} must contain numeric pixel coordinates")
+        try:
+            point = np.asarray(point, dtype=np.float64)
+        except (TypeError, ValueError) as error:
+            raise ValueError(f"guidance.{key} must contain numeric pixel coordinates") from error
+        if not np.isfinite(point).all() or not (0 <= point[0] < width and 0 <= point[1] < height):
+            raise ValueError(f"guidance.{key} lies outside the {width}x{height} head image")
+        result[key] = [float(point[0]), float(point[1])]
+    if result["grasp"] is None and result["release"] is None:
+        raise ValueError("guidance needs a grasp or release point")
+    if "frame_id" in guidance:
+        frame_id = guidance["frame_id"]
+        if frame_id is not None and not isinstance(frame_id, (str, int)):
+            raise ValueError("guidance.frame_id must be a string, integer or null")
+        result["frame_id"] = frame_id
+    return result
+
+
+def render_guidance(
+    image_rgb: np.ndarray,
+    guidance: dict[str, Any] | None,
+    *,
+    radius_px: int = GRASP_RADIUS_PX,
+    cross_half_length_px: int = RELEASE_HALF_LENGTH_PX,
+    cross_width_px: int = RELEASE_WIDTH_PX,
+) -> np.ndarray:
+    """Return a marked copy; original observation and non-head views stay intact."""
+    image = _rgb(image_rgb)
+    output = image.copy()
+    if guidance is None:
+        return output
+    guidance = normalize_guidance(guidance, image.shape)
+    for value in (radius_px, cross_half_length_px, cross_width_px):
+        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+            raise ValueError("marker dimensions must be positive integer pixels")
+    if cross_width_px % 2 != 1:
+        raise ValueError("cross_width_px must be odd")
+    height, width = image.shape[:2]
+    color = np.asarray(ARM_RGB[guidance["arm"]], dtype=np.uint8)
+    for kind in ("grasp", "release"):
+        if guidance[kind] is None:
+            continue
+        u, v = (int(np.rint(value)) for value in guidance[kind])
+        u, v = min(u, width - 1), min(v, height - 1)
+        extent = radius_px if kind == "grasp" else cross_half_length_px
+        x0, x1 = max(0, u - extent), min(width, u + extent + 1)
+        y0, y1 = max(0, v - extent), min(height, v + extent + 1)
+        yy, xx = np.ogrid[y0:y1, x0:x1]
+        if kind == "grasp":
+            mask = (xx - u) ** 2 + (yy - v) ** 2 <= radius_px**2
+        else:
+            half_width = cross_width_px // 2
+            mask = (np.abs(xx - u) <= half_width) | (np.abs(yy - v) <= half_width)
+        output[y0:y1, x0:x1][mask] = color
+    return output
+
+
+def attach_guidance(
+    observation: dict[str, Any],
+    *,
+    instruction: str | None = None,
+    guidance: dict[str, Any] | None = None,
+) -> dict[str, Any]:
+    """Attach call-local instruction/markers without mutating the environment.
+
+    With neither argument, return the original object: legacy calls keep the
+    original task language and pixels. A guidance frame_id denotes the frame
+    on which the agent selected the points; markers stay fixed within one tool
+    call and are redrawn on each current head frame.
+    """
+    if instruction is None and guidance is None:
+        return observation
+    if instruction is not None and (not isinstance(instruction, str) or not instruction.strip()):
+        raise ValueError("instruction must be a non-empty string")
+    head = _rgb(observation["views"]["head"]["rgb"])
+    canonical = None if guidance is None else normalize_guidance(guidance, head.shape)
+    result = dict(observation)
+    result["task_language"] = observation["task_language"] if instruction is None else instruction
+    result["_policy_guidance"] = canonical
+    result["_policy_request"] = {
+        "original_instruction": observation["task_language"],
+        "requested_instruction": instruction,
+        "effective_instruction": result["task_language"],
+        "guidance": canonical,
+    }
+    return result
+
+
+def mark_head_and_receipt(observation: dict[str, Any], head: np.ndarray):
+    """Shared adapter hook; legacy returns the exact original image object."""
+    if "_policy_request" not in observation:
+        return head, None
+    guidance = observation.get("_policy_guidance")
+    marked = head if guidance is None else render_guidance(head, guidance)
+    receipt = dict(observation["_policy_request"])
+    receipt.update(
+        coordinate_space="head_rgb_original_pixels_uv",
+        head_shape=list(head.shape),
+        original_head_sha256=hashlib.sha256(np.ascontiguousarray(head).tobytes()).hexdigest(),
+        marker_style={
+            "grasp": "filled_disc",
+            "release": "plus",
+            "arm_rgb": {key: list(value) for key, value in ARM_RGB.items()},
+            "radius_px": GRASP_RADIUS_PX,
+            "cross_half_length_px": RELEASE_HALF_LENGTH_PX,
+            "cross_width_px": RELEASE_WIDTH_PX,
+        },
+    )
+    return marked, receipt
+
+
+def record_policy_input(
+    directory: Path | str,
+    call_index: int,
+    policy_input: dict[str, Any],
+    receipt: dict[str, Any] | None = None,
+) -> None:
+    """Save the exact arrays received by the policy RPC, before model transforms.
+
+    Uncompressed NPZ avoids image re-encoding and preserves uint8 pixels and
+    float32 state exactly. JSON contains the effective text and file reference.
+    """
+    directory = Path(directory)
+    directory.mkdir(parents=True, exist_ok=True)
+    stem = f"call-{call_index:06d}"
+    arrays = {key: value for key, value in policy_input.items() if isinstance(value, np.ndarray)}
+    np.savez(directory / f"{stem}.npz", **arrays)
+    metadata = {
+        "call_index": call_index,
+        "stage": "received_policy_rpc_input_before_model_transforms",
+        "effective_instruction": list(policy_input["task_descriptions"]),
+        "arrays": f"{stem}.npz",
+        "array_shapes": {key: list(value.shape) for key, value in arrays.items()},
+        "guidance": receipt,
+    }
+    (directory / f"{stem}.json").write_text(
+        json.dumps(metadata, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )

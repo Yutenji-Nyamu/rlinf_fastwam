@@ -28,6 +28,7 @@ from components.models.lingbot.contracts import MODEL_SPEC
 from components.sim.robotwin.contracts import ROBOTWIN_CAMERA_NAMES
 from components.sim.robotwin.wam_client import RoboTwinWAMClient
 from robots.robotwin.env_client import RoboTwinEnvClient
+from robots.robotwin.visual_guidance import attach_guidance
 from rpent.session.env_capture import CapturingEnvClient
 from rpent.tools import ToolResult, tool
 
@@ -258,6 +259,32 @@ class RoboTwinPrimitives:
         )
 
     @tool
+    def pi05_act(
+        self,
+        *,
+        chunks: Annotated[int, Field(ge=1, json_schema_extra={"default": 4})] = 4,
+        use_length: Annotated[int, Field(json_schema_extra={"default": 50, "const": 50})] = 50,
+        prompt: str | None = None,
+        instruction: str | None = None,
+        guidance: dict[str, Any] | None = None,
+    ) -> ToolResult:
+        """Run Sidney QPOS14 H50/M10 with call-local instruction and head markers.
+
+        guidance is {arm: left|right, grasp: [u,v]|null, release: [u,v]|null,
+        frame_id: optional source-frame label}. Coordinates use the original
+        head RGB. Grasp is a disc and release a plus; left is magenta and right
+        cyan. Points remain fixed for this call. The legacy prompt is log-only.
+        """
+        if self.policy_backend != "pi05":
+            raise ValueError("pi05_act requires the Sidney pi05 backend")
+        if int(chunks) < 1 or int(use_length) != 50:
+            raise ValueError("pi05 requires chunks >= 1 and use_length=50")
+        return self._policy_act(
+            chunks=int(chunks), use_length=50, prompt=prompt, action_type="qpos",
+            override_prompt=False, instruction=instruction, guidance=guidance,
+        )
+
+    @tool
     def wam_act(
         self,
         prompt: Annotated[str, Field(min_length=1)] | None = None,
@@ -290,6 +317,8 @@ class RoboTwinPrimitives:
         prompt: str | None,
         action_type: str,
         override_prompt: bool,
+        instruction: str | None = None,
+        guidance: dict[str, Any] | None = None,
     ) -> ToolResult:
         executed = 0
         requested = chunks * use_length if use_length is not None else 0
@@ -308,6 +337,9 @@ class RoboTwinPrimitives:
                 observation["qpos_history"] = self.env.qpos_history
             if override_prompt and prompt is not None:
                 observation["task_language"] = prompt
+            observation = attach_guidance(
+                observation, instruction=instruction, guidance=guidance,
+            )
             native_prompt = observation["task_language"]
             prediction = (
                 self.env.prediction(native_prompt)

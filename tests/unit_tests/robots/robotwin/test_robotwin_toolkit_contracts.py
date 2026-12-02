@@ -80,6 +80,7 @@ class FakeRoboTwinPrimitives:
     def __init__(self, **kwargs: Any) -> None:
         self.kwargs = kwargs
         self.model = kwargs["model"]
+        self.policy_backend = kwargs.get("policy_backend", "lingbot")
         self.status_calls = 0
         self.recording_started = False
         self.env = SimpleNamespace(last_reset_info={"actual_seed": 7})
@@ -116,6 +117,9 @@ class FakeRoboTwinPrimitives:
 
     def lingbot_act(self, **kwargs: Any) -> dict[str, Any]:
         return self._operation("lingbot_act", **kwargs)
+
+    def pi05_act(self, **kwargs: Any) -> ToolResult:
+        return self._operation("pi05_act", **kwargs)
 
     def wam_act(self, **kwargs: Any) -> ToolResult:
         return self._operation("wam_act", **kwargs)
@@ -172,7 +176,7 @@ def test_fake_and_real_implement_toolkit_primitive_protocol() -> None:
 
 @pytest.mark.parametrize(
     "policy_kind,policy_backend",
-    [("vla", "lingbot"), ("wam", "fast-wam"), ("wam", "uniwam")],
+    [("vla", "lingbot"), ("vla", "pi05"), ("wam", "fast-wam"), ("wam", "uniwam")],
 )
 def test_toolkit_constructs_and_captures_an_initial_observation(
     monkeypatch: pytest.MonkeyPatch,
@@ -229,6 +233,8 @@ def test_toolkit_constructs_and_captures_an_initial_observation(
     else:
         model.reset.assert_not_called()
         expected, common = EXPECTED_TOOLS, COMMON_TOOLS
+        if policy_backend == "pi05":
+            expected = (EXPECTED_TOOLS - {"lingbot_act"}) | {"pi05_act"}
     assert _tool_names(robot_toolkit) == expected
     assert _readonly_names(robot_toolkit) == common | {
         "view_env_state",
