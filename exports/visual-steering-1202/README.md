@@ -40,8 +40,8 @@ Sidney revision `e49e2ab6c11f07511573b67261bd129e88d0a416`；H50/M10、三相机
 - 推理：旧分支33项、新版106项CPU测试通过，route无critical/major。真实Codex `gpt-6.1-sol / xhigh`经原生SDK看图选点，一次调用`pi05_act`执行50动作后finish；实收文字与头图核对通过，双腕和state保持原样。本次单调用的`native_success=false`。[实收标记头图](public/agent-policy-head.png) · [接线回执](public/agent-wiring-evidence.json)
 - 数据：原生 A2B 左右各 50 局，合计 14,800 帧，raw/marked 已完成；真实 OpenPI loader 已读取 TCP 标注样本。100 局均为单臂一次抓放，左右臂各 42/58 局。
 - SFT：物理5/6卡两次真实更新通过，loss 0.0234/0.0259，视觉、语言、action expert及其余参数均测得非零变化；CP2的full_weights与两份分片合计82,869,289,080字节，namespace清理完成。CPU重载813个tensor与保存值逐项精确一致。[更新/存盘](public/sft-acceptance.json) · [精确重载](public/checkpoint-reload.json)
-- 接续：GRPO已从CP87恢复，新CP88待实际存盘回执。23:46:30正式队列启用，waiter PID 729845不变，formal尚未开始；顺序为GRPO到300轮→语言50k→视觉50k→EXPO→RLT。正式输出位于 `/data2/chenyiteng/visual-steering-20261202/`。[排队回执](public/formal-queue-armed.json)
-- 发布：两RPent分支已推送，旧链提交`a7ff503e73a91619f9d707e1c773811b2bd47f77`，新版`b5a9ab356a8c6f214dc6b876a17a5ae30918eb5d`。[远端核对回执](public/published-rpent.json)
+- 接续：GRPO已从CP87恢复并完整存下新CP88。[续训回执](public/grpo-return.json)。23:46:30正式队列启用，waiter PID 729845不变，formal尚未开始；顺序为GRPO到300轮→语言50k→视觉50k→EXPO→RLT。正式输出位于 `/data2/chenyiteng/visual-steering-20261202/`。[排队回执](public/formal-queue-armed.json)
+- 发布：训练源码与本批文档已推[同一大仓SFT分支](https://github.com/Yutenji-Nyamu/rlinf_fastwam/tree/codex/visual-steering-sft-20261202)；两RPent分支已推送，旧链提交`a7ff503e73a91619f9d707e1c773811b2bd47f77`，新版`b5a9ab356a8c6f214dc6b876a17a5ae30918eb5d`。[远端核对回执](public/published-rpent.json)
 
 [实现树总文档](../../docs/rpent_robotwin_pi05/visual_steering_20261202/04_BASELINE_AND_ENGINEERING_TREE.md)组织各分支、代码、来源、取舍与依赖；[轻量数据回执](public/data-summary.json)保存100局统计。
 

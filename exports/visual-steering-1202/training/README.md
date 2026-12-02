@@ -40,7 +40,7 @@ checkpoint重载还区分原始base与训练产物：base safetensors仍走已�
 
 已按现场 `formal.yaml` 的 `5,6` placement 设置；不是仅依赖driver的CUDA环境。`visual_sft` node group明确使用已有OpenPI环境和隔离runtime；JAX固定CPU，数据worker不建额外GPU上下文。配置只启动actor，不启动环境/渲染进程。
 
-节点范围按实际 scheduler parser 使用字符串 `node_ranks: "0"`，包含 node group 与其 env_configs 两处。2026-12-02 23:16 的纯CPU `ClusterConfig.from_dict_cfg` 已通过，解析为节点 `[0]`，placement 仍为物理 `5,6`；回执为 `../private/sft-cluster-fixed.out`。此检查没有启动 Ray 或训练。
+节点范围按实际 scheduler parser 使用字符串 `node_ranks: "0"`，包含 node group 与其 env_configs 两处；解析为节点 `[0]`，placement 为物理 `5,6`，已在[实际两步SFT](../public/sft-acceptance.json)中执行。
 
 以下变量由父任务绑定已经创建的隔离源码及部署目录：
 

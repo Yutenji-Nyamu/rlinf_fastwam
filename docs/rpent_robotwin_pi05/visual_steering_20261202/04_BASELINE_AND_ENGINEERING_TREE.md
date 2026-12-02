@@ -104,7 +104,7 @@ SAM/grounding负责找对象、分割与候选坐标，固定绘图器负责把�
 - **数据完成：**100局、14,800帧raw/marked已经生成；真实OpenPI loader已在CPU读取TCP样本，三相机、H50、原统计对齐。
 - **推理验收：**真实Codex `gpt-6.1-sol / xhigh`经原生SDK看图选点，调用一次`pi05_act`执行50动作后finish；模型实收文字/头图核对通过，双腕与state不变。本次单调用的`native_success=false`。[实收标记头图](../../../exports/visual-steering-1202/public/agent-policy-head.png) · [轻量回执](../../../exports/visual-steering-1202/public/agent-wiring-evidence.json)
 - **SFT验收：**物理5/6卡完成两次更新，loss为0.0234/0.0259；视觉、语言、action expert及其余参数四类均测得非零变化。CP2合并权重与两份分片共82,869,289,080字节，namespace清理完成；CPU重载813个tensor与保存值逐项精确一致。[更新/存盘](../../../exports/visual-steering-1202/public/sft-acceptance.json) · [精确重载](../../../exports/visual-steering-1202/public/checkpoint-reload.json)
-- **代码验收/发布：**旧RPent接口33项、新版106项通过，route无critical/major；两分支已发布，提交为`a7ff503e73a9`/`b5a9ab356a8c`。[完整提交回执](../../../exports/visual-steering-1202/public/published-rpent.json)
-- **执行状态：**GRPO已从CP87接回，CP88待新存盘实证；正式队列于23:46:30启用，waiter PID 729845保持不变，SFT尚未开始。顺序为GRPO到300轮 → θL 50k → θV 50k → 原EXPO → RLT，共享Ray保留。[排队回执](../../../exports/visual-steering-1202/public/formal-queue-armed.json)
+- **代码验收/发布：**旧RPent接口33项、新版106项通过，route无critical/major；训练源码与本总览已推到[同一大仓的SFT分支](https://github.com/Yutenji-Nyamu/rlinf_fastwam/tree/codex/visual-steering-sft-20261202)；两RPent分支提交为`a7ff503e73a9`/`b5a9ab356a8c`。[完整提交回执](../../../exports/visual-steering-1202/public/published-rpent.json)
+- **执行状态：**GRPO已从CP87接回并完整存下新CP88；正式队列于23:46:30启用，waiter PID 729845保持不变，SFT尚未开始。顺序为GRPO到300轮 → θL 50k → θV 50k → 原EXPO → RLT，共享Ray保留。[排队回执](../../../exports/visual-steering-1202/public/formal-queue-armed.json)
 
-下一步取得GRPO新CP88存盘回执，随后沿已启用队列推进。细节证据按需查08，现有工程定位查[02](02_EXISTING_STACK.md)，恢复方案查[07](07_RECOVERY_SANDBOX_PLAN.md)。
+在线验收和[GRPO续训回执](../../../exports/visual-steering-1202/public/grpo-return.json)已齐。接下来沿已启用队列完成两组训练，再做A4对照。细节证据按需查08，现有工程定位查[02](02_EXISTING_STACK.md)，恢复方案查[07](07_RECOVERY_SANDBOX_PLAN.md)。
