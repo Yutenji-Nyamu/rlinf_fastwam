@@ -1,0 +1,81 @@
+{
+  "checks": {
+    "head_source_hash": true,
+    "head_changed": true,
+    "left_wrist_unchanged": true,
+    "right_wrist_unchanged": true,
+    "state_unchanged": true,
+    "effective_text": true,
+    "actions_50": true,
+    "finish_recorded": true
+  },
+  "model": "gpt-6.1-sol",
+  "backend": "codex_sdk",
+  "task": "place_a2b_left",
+  "seed": 100000,
+  "guidance": {
+    "arm": "left",
+    "grasp": [
+      174.0,
+      126.0
+    ],
+    "release": [
+      110.0,
+      188.0
+    ],
+    "frame_id": "step_0/head"
+  },
+  "array_shapes": {
+    "main_images": [
+      1,
+      240,
+      320,
+      3
+    ],
+    "wrist_images": [
+      1,
+      2,
+      240,
+      320,
+      3
+    ],
+    "states": [
+      1,
+      14
+    ]
+  },
+  "native_success": false,
+  "actions": 50,
+  "purpose": "one-call wiring acceptance",
+  "renderer_at_run": {
+    "grasp": "filled_disc",
+    "release": "plus",
+    "arm_rgb": {
+      "left": [
+        255,
+        0,
+        255
+      ],
+      "right": [
+        0,
+        255,
+        255
+      ]
+    },
+    "radius_px": 6,
+    "cross_half_length_px": 10,
+    "cross_width_px": 3
+  },
+  "renderer_followup": "default size is subsequently scaled from 640x480 reference; original-pixel coordinates unchanged",
+  "graphics_scope": {
+    "phase": "renderer_bound",
+    "pid": 1948853,
+    "ppid": 1108614,
+    "time": 1796224407.3238978,
+    "token": "visual-steering-g5-20261202",
+    "physical_gpu": 5,
+    "gpu_uuid": "GPU-3bbde6c0-3ddc-ec10-1d69-c3bc7855704e",
+    "comm": "dojo-scope-g5",
+    "api": "Scene.RenderSystem(cuda:0)"
+  }
+}

@@ -1,0 +1,60 @@
+{
+  "mode": "checkpoint",
+  "dataset": "/data/chenyiteng/datasets/visual-steering-20261202/a2b-smoke2-tcp/marked",
+  "stats_sha256": "dce9aa230699df9ba9e6a8cc88c2bdb2b838e564000305df06b1845b811320cf",
+  "loader_source": "/data/chenyiteng/deployment-20261202/visual-steering56/rlinf/rlinf/data/datasets/openpi_rlinf/official_sft_data_loader.py",
+  "openpi_loader_source": "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/lib/python3.11/site-packages/openpi/training/data_loader.py",
+  "lerobot_version": "0.3.3",
+  "full_weights": "/data/chenyiteng/results/visual-steering-20261202/sidney_visual_acceptance/checkpoints/global_step_2/actor/model_state_dict/full_weights.pt",
+  "weight_keys": 813,
+  "matching_base_keys_and_shapes": true,
+  "module_delta_probes": {
+    "action_projections_and_other": {
+      "tensors_probed": 4,
+      "values_changed": 65754,
+      "max_abs_delta": 8.940696716308594e-08
+    },
+    "action_expert": {
+      "tensors_probed": 4,
+      "values_changed": 133901,
+      "max_abs_delta": 0.00024390220642089844
+    },
+    "language_and_connector": {
+      "tensors_probed": 4,
+      "values_changed": 67134,
+      "max_abs_delta": 0.01452016830444336
+    },
+    "vision": {
+      "tensors_probed": 4,
+      "values_changed": 143768,
+      "max_abs_delta": 0.169036865234375
+    }
+  },
+  "weight_difference_from_base_observed": true,
+  "base_difference_includes_initialization_cast": true,
+  "training_state_files": [
+    "actor/local_shard_checkpoint/checkpoint_rank_0.pt",
+    "actor/local_shard_checkpoint/checkpoint_rank_1.pt"
+  ],
+  "parameter_modules": {
+    "vision/torch.float32": {
+      "parameters": 412442352,
+      "trainable": 412442352
+    },
+    "language_and_connector/torch.float32": {
+      "parameters": 3037540352,
+      "trainable": 3037540352
+    },
+    "action_expert/torch.float32": {
+      "parameters": 691256320,
+      "trainable": 691256320
+    },
+    "action_projections_and_other/torch.float32": {
+      "parameters": 2165792,
+      "trainable": 2165792
+    }
+  },
+  "loaded_model_path": "/data/chenyiteng/results/visual-steering-20261202/sidney_visual_acceptance/checkpoints/global_step_2",
+  "exact_reload_from_full_weights": true,
+  "exact_reload_tensor_count": 813
+}

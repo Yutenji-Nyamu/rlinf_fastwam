@@ -75,6 +75,33 @@ class FSDPVlaSftWorker(FSDPSftWorker):
                 f"not support such model type {self.cfg.actor.model.model_type} for SFT right now."
             )
 
+    def run_training(self):
+        if not self.cfg.runner.get("verify_sft_update", False):
+            return super().run_training()
+        # Acceptance only: sample local FSDP parameter shards immediately
+        # around the real training step (after optimizer initialization).
+        probes = []
+        for name, param in self.model.named_parameters():
+            if param.requires_grad and param.numel():
+                probes.append((name, param, param.detach().reshape(-1)[:256].float().clone()))
+        metrics = super().run_training()
+        groups = {"vision": 0.0, "language": 0.0, "expert": 0.0, "other": 0.0}
+        for name, param, before in probes:
+            if "vision" in name:
+                group = "vision"
+            elif "gemma_expert" in name:
+                group = "expert"
+            elif "paligemma" in name:
+                group = "language"
+            else:
+                group = "other"
+            delta = (param.detach().reshape(-1)[:256].float() - before).abs()
+            groups[group] = max(groups[group], float(delta.max()))
+        metrics.update({f"update_probe_{key}_max": value for key, value in groups.items()})
+        if not any(value > 0 for value in groups.values()):
+            raise RuntimeError("SFT acceptance: no real parameter update observed")
+        return metrics
+
     def get_eval_model_output(self, batch: dict[str, Any]):
         # now the eval is not supported for embodied sft
         raise NotImplementedError("eval is not supported for embodied sft right now.")

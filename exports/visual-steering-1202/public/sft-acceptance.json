@@ -1,0 +1,47 @@
+{
+  "physical_gpus": [
+    5,
+    6
+  ],
+  "steps": {
+    "1": {
+      "train/grad_norm": 0.764,
+      "train/learning_rate": 5e-08,
+      "train/loss": 0.0234,
+      "train/update_probe_vision_max": 2.61e-08,
+      "train/update_probe_language_max": 2.98e-08,
+      "train/update_probe_expert_max": 2.98e-08,
+      "train/update_probe_other_max": 2.98e-08
+    },
+    "2": {
+      "train/grad_norm": 0.808,
+      "train/learning_rate": 7.49e-08,
+      "train/loss": 0.0259,
+      "train/update_probe_vision_max": 5.22e-08,
+      "train/update_probe_language_max": 5.96e-08,
+      "train/update_probe_expert_max": 5.22e-08,
+      "train/update_probe_other_max": 5.96e-08
+    }
+  },
+  "metrics_precision": "rounded training progress display",
+  "config": "sidney_visual_acceptance",
+  "global_batch_size": 16,
+  "dataset": "a2b-smoke2-tcp/marked",
+  "outcome": {
+    "namespace": "VisualSteeringSftAcceptance",
+    "started": 1796225488.8877826,
+    "exit_code": 0,
+    "cleanup_completed": true,
+    "finished": 1796225647.9494615,
+    "duration_seconds": 159.06167888641357
+  },
+  "checkpoint": {
+    "step": 2,
+    "time": 1796225647.9092813,
+    "files": {
+      "actor/model_state_dict/full_weights.pt": 16573944856,
+      "actor/local_shard_checkpoint/checkpoint_rank_0.pt": 33147672080,
+      "actor/local_shard_checkpoint/checkpoint_rank_1.pt": 33147672144
+    }
+  }
+}

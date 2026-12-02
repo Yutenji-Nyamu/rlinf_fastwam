@@ -374,6 +374,12 @@ class OpenPi0ForRLActionPrediction(PI0Pytorch, BasePolicy):
         else:
             raise NotImplementedError
 
+    def _preprocess_observation(self, observation, *, train=True):
+        # Sidney's published recipe disables image augmentation. The inherited
+        # OpenPI SFT forward otherwise enables crop/rotation/color changes.
+        augment = bool(getattr(self.config, "sft_image_augmentation", True))
+        return super()._preprocess_observation(observation, train=train and augment)
+
     def sft_forward(self, data, use_action_chunk_loss: bool = False, **kwargs):
         if hasattr(self, "gradient_checkpointing_disable"):
             self.gradient_checkpointing_disable()

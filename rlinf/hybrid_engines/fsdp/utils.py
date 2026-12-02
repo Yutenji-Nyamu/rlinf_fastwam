@@ -543,6 +543,23 @@ def get_lr_scheduler(
             return 1.0
 
         return LambdaLR(optimizer, lr_lambda, last_epoch=last_epoch)
+    elif lr_scheduler == "lerobot_cosine_decay_with_warmup":
+        # Sidney's saved scheduler.type is cosine_decay_with_warmup.
+        # Match LeRobot CosineDecayWithWarmupSchedulerConfig: after warmup,
+        # cosine uses absolute step/decay_steps and stays at the final LR.
+        from torch.optim.lr_scheduler import LambdaLR
+
+        peak_lr = optimizer.param_groups[0]["lr"]
+        alpha = min_lr_rate if min_lr_rate is not None else min_lr / peak_lr
+
+        def lr_lambda(current_step):
+            if current_step < num_warmup_steps:
+                return (current_step + 1) / (num_warmup_steps + 1)
+            step = min(current_step, num_training_steps)
+            cosine = 0.5 * (1 + math.cos(math.pi * step / num_training_steps))
+            return (1 - alpha) * cosine + alpha
+
+        return LambdaLR(optimizer, lr_lambda, last_epoch=last_epoch)
     elif lr_scheduler == "cosine":
         from transformers.optimization import (
             get_cosine_with_min_lr_schedule_with_warmup,

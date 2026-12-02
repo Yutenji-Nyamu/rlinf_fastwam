@@ -20,6 +20,12 @@ import torch
 from omegaconf import DictConfig
 
 
+def _sft_projection_output_fp32(module, args, output):
+    # PI0Pytorch's FM target is FP32. FSDP makes the projection BF16;
+    # promote only its output so the existing MSE has matching FP32 operands.
+    return output.float()
+
+
 def get_model(cfg: DictConfig, torch_dtype=None):
     import glob
 
@@ -63,6 +69,23 @@ def get_model(cfg: DictConfig, torch_dtype=None):
     model: OpenPi0ForRLActionPrediction = OpenPi0ForRLActionPrediction(
         actor_model_config
     )
+    # Preserve FP32 training checkpoints before load_state_dict can
+    # copy them into constructor-created BF16 parameter storage.
+    preserve_sft_full_weights = bool(cfg.get("sft_fp32_master", False)) and (
+        os.path.exists(full_weights_path) or os.path.exists(actor_full_weights_path)
+    )
+    if preserve_sft_full_weights:
+        model.float()
+    # FSDP full checkpoints store embedding/head as distinct tensors.
+    # Restore both keys without a tied lm_head overwriting learned embeddings.
+    if os.path.exists(full_weights_path) or os.path.exists(actor_full_weights_path):
+        paligemma = model.paligemma_with_expert.paligemma
+        embedding = paligemma.get_input_embeddings()
+        head = paligemma.get_output_embeddings()
+        if head.weight is embedding.weight:
+            head.weight = torch.nn.Parameter(
+                head.weight.detach().clone(), requires_grad=head.weight.requires_grad
+            )
     # train expert only
     if actor_model_config.train_expert_only:
         model.freeze_vlm()
@@ -87,7 +110,13 @@ def get_model(cfg: DictConfig, torch_dtype=None):
             all_state_dict.update(state_dict)
         model.load_state_dict(all_state_dict, strict=False)
 
-    model.paligemma_with_expert.to_bfloat16_for_selected_params("bfloat16")
+    # Keep the accepted base initialization and ordinary inference cast.
+    # A full SFT checkpoint has already been loaded into FP32 storage above.
+    if not preserve_sft_full_weights:
+        model.paligemma_with_expert.to_bfloat16_for_selected_params("bfloat16")
+    if cfg.get("sft_fp32_master", False):
+        model.float()
+        model.action_out_proj.register_forward_hook(_sft_projection_output_fp32)
     # fsdp replace
     # model.paligemma_with_expert.replace_gemma_decoder_layers()
     # load data stats

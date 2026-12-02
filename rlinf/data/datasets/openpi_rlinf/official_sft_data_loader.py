@@ -58,14 +58,15 @@ def build_official_openpi_sft_dataloader(
         repo_id=repo_id,
         data_kwargs=getattr(model_cfg, "openpi_data", None),
     )
+    # Both legacy OPENPI and OPENPI_RLINF use this same SFT loader.
+    config = dataclasses.replace(
+        config,
+        num_workers=int(
+            OmegaConf.select(cfg, "data.num_workers", default=config.num_workers)
+        ),
+        seed=int(OmegaConf.select(cfg, "actor.seed", default=config.seed)),
+    )
     if model_type == SupportedModel.OPENPI_RLINF:
-        config = dataclasses.replace(
-            config,
-            num_workers=int(
-                OmegaConf.select(cfg, "data.num_workers", default=config.num_workers)
-            ),
-            seed=int(OmegaConf.select(cfg, "actor.seed", default=config.seed)),
-        )
         _validate_openpi_rlinf_model_shape(model_cfg, config)
 
     data_loader = openpi_data_loader.create_data_loader(
