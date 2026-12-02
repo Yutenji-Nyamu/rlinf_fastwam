@@ -5,7 +5,9 @@
 
 Coordinates are (u, v) pixels in the original head-camera image. The marker
 semantics follow GR00T 2, Appendix G.2: grasp=disc, release=plus; left=magenta,
-right=cyan. Pixel sizes below are explicit rendering choices, not paper values.
+right=cyan. Default sizes use a 640x480 reference and scale with image size;
+explicit size arguments remain original-image pixels. These sizes are rendering
+choices, not paper values.
 """
 
 from __future__ import annotations
@@ -19,6 +21,7 @@ import numpy as np
 
 
 ARM_RGB = {"left": (255, 0, 255), "right": (0, 255, 255)}
+MARKER_REFERENCE_SIZE_WH = (640, 480)
 GRASP_RADIUS_PX = 6
 RELEASE_HALF_LENGTH_PX = 10
 RELEASE_WIDTH_PX = 3
@@ -63,25 +66,58 @@ def normalize_guidance(guidance: dict[str, Any], image_shape) -> dict[str, Any]:
     return result
 
 
+def _marker_dimensions(
+    image_shape,
+    radius_px: int | None = None,
+    cross_half_length_px: int | None = None,
+    cross_width_px: int | None = None,
+) -> dict[str, int]:
+    """Round scaled defaults to nearest pixels; explicit sizes stay literal."""
+    scale = min(
+        image_shape[1] / MARKER_REFERENCE_SIZE_WH[0],
+        image_shape[0] / MARKER_REFERENCE_SIZE_WH[1],
+    )
+    dimensions = {}
+    for name, value, reference in (
+        ("radius_px", radius_px, GRASP_RADIUS_PX),
+        ("cross_half_length_px", cross_half_length_px, RELEASE_HALF_LENGTH_PX),
+        ("cross_width_px", cross_width_px, RELEASE_WIDTH_PX),
+    ):
+        if value is None:
+            dimensions[name] = max(1, int(reference * scale + 0.5))
+        else:
+            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
+                raise ValueError("marker dimensions must be positive integer pixels")
+            dimensions[name] = value
+    if cross_width_px is not None and cross_width_px % 2 != 1:
+        raise ValueError("explicit cross_width_px must be odd")
+    return dimensions
+
+
 def render_guidance(
     image_rgb: np.ndarray,
     guidance: dict[str, Any] | None,
     *,
-    radius_px: int = GRASP_RADIUS_PX,
-    cross_half_length_px: int = RELEASE_HALF_LENGTH_PX,
-    cross_width_px: int = RELEASE_WIDTH_PX,
+    radius_px: int | None = None,
+    cross_half_length_px: int | None = None,
+    cross_width_px: int | None = None,
 ) -> np.ndarray:
-    """Return a marked copy; original observation and non-head views stay intact."""
+    """Return a marked copy with coordinates in original-image pixels.
+
+    Omitted dimensions scale from 640x480 by the smaller width/height ratio,
+    round half up and use at least one pixel. Explicit dimensions keep their
+    original pixel meaning (including the odd-width requirement). An even
+    scaled cross width uses the extra pixel on the negative-coordinate side.
+    """
     image = _rgb(image_rgb)
     output = image.copy()
     if guidance is None:
         return output
     guidance = normalize_guidance(guidance, image.shape)
-    for value in (radius_px, cross_half_length_px, cross_width_px):
-        if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-            raise ValueError("marker dimensions must be positive integer pixels")
-    if cross_width_px % 2 != 1:
-        raise ValueError("cross_width_px must be odd")
+    dimensions = _marker_dimensions(image.shape, radius_px, cross_half_length_px, cross_width_px)
+    radius_px = dimensions["radius_px"]
+    cross_half_length_px = dimensions["cross_half_length_px"]
+    cross_width_px = dimensions["cross_width_px"]
     height, width = image.shape[:2]
     color = np.asarray(ARM_RGB[guidance["arm"]], dtype=np.uint8)
     for kind in ("grasp", "release"):
@@ -96,8 +132,10 @@ def render_guidance(
         if kind == "grasp":
             mask = (xx - u) ** 2 + (yy - v) ** 2 <= radius_px**2
         else:
-            half_width = cross_width_px // 2
-            mask = (np.abs(xx - u) <= half_width) | (np.abs(yy - v) <= half_width)
+            low, high = -(cross_width_px // 2), (cross_width_px - 1) // 2
+            mask = ((low <= xx - u) & (xx - u <= high)) | (
+                (low <= yy - v) & (yy - v <= high)
+            )
         output[y0:y1, x0:x1][mask] = color
     return output
 
@@ -148,9 +186,13 @@ def mark_head_and_receipt(observation: dict[str, Any], head: np.ndarray):
             "grasp": "filled_disc",
             "release": "plus",
             "arm_rgb": {key: list(value) for key, value in ARM_RGB.items()},
-            "radius_px": GRASP_RADIUS_PX,
-            "cross_half_length_px": RELEASE_HALF_LENGTH_PX,
-            "cross_width_px": RELEASE_WIDTH_PX,
+            "reference_head_size_wh": list(MARKER_REFERENCE_SIZE_WH),
+            "dimension_units": "rendered_head_pixels",
+            "size_scale": min(
+                head.shape[1] / MARKER_REFERENCE_SIZE_WH[0],
+                head.shape[0] / MARKER_REFERENCE_SIZE_WH[1],
+            ),
+            **_marker_dimensions(head.shape),
         },
     )
     return marked, receipt
