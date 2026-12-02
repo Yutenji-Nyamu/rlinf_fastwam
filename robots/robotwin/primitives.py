@@ -26,6 +26,7 @@ from robots.robotwin.env_client import RoboTwinEnvClient
 from robots.robotwin.robot_spec import MODEL_SPEC, ROBOTWIN_CAMERA_NAMES
 from robots.robotwin.vla_client import LingBotVLAClient
 from rpent.tools import ToolResult, tool
+from robots.robotwin.visual_guidance import attach_guidance
 
 
 def _qmult(left: np.ndarray, right: np.ndarray) -> np.ndarray:
@@ -248,14 +249,28 @@ class RoboTwinPrimitives:
             int, Field(json_schema_extra={"default": 50, "const": 50})
         ] = 50,
         prompt: str | None = None,
+        instruction: str | None = None,
+        guidance: dict[str, Any] | None = None,
     ) -> ToolResult:
-        """Run Sidney pi0.5 absolute QPOS14 chunks with the native task instruction. The optional prompt is recorded but never sent to the policy."""
+        """Run QPOS14 H50/M10 with optional call-local visual guidance.
+
+        instruction overrides the policy text for this call. guidance is
+        {arm: left|right, grasp: [u,v]|null, release: [u,v]|null,
+        frame_id: optional source-frame label}; coordinates are original
+        head-image pixels. Grasp is a disc, release a plus; left is magenta,
+        right cyan. Points stay fixed within this call. The legacy prompt
+        argument remains log-only; omit instruction/guidance for old behavior.
+        """
         if self.vla_backend != "pi05":
             raise ValueError("pi05_act requires the pi0.5 backend")
-        return self._policy_act(chunks, use_length, prompt, "qpos")
+        return self._policy_act(
+            chunks, use_length, prompt, "qpos",
+            instruction=instruction, guidance=guidance,
+        )
 
     def _policy_act(
-        self, chunks: int, use_length: int, prompt: str | None, action_type: str
+        self, chunks: int, use_length: int, prompt: str | None, action_type: str,
+        *, instruction: str | None = None, guidance: dict[str, Any] | None = None,
     ) -> ToolResult:
         if int(chunks) < 1:
             raise ValueError("chunks must be at least 1")
@@ -276,6 +291,9 @@ class RoboTwinPrimitives:
             if status.get("eval_success") is True or budget_exhausted:
                 break
             observation = self._build_lingbot_observation()
+            observation = attach_guidance(
+                observation, instruction=instruction, guidance=guidance,
+            )
             native_prompt = observation["task_language"]
             actions = self.model.infer(observation)[: MODEL_SPEC.use_length]
             self._check_cancelled()

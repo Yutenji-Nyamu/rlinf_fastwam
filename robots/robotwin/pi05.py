@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 from typing import Any
@@ -29,6 +30,9 @@ if __package__ in (None, ""):
 
 from rpent.robots.components.vla_client_base import BaseVLAClient
 from rpent.robots.components.vla_facade_base import BaseVLAFacade
+from robots.robotwin.visual_guidance import (
+    RECEIPT_KEY, mark_head_and_receipt, record_policy_input,
+)
 
 SOURCE_REVISION = "e49e2ab6c11f07511573b67261bd129e88d0a416"
 
@@ -59,13 +63,17 @@ def policy_input(observation: dict[str, Any]) -> dict[str, Any]:
     for image in images:
         if image.ndim != 3 or image.shape[-1] != 3 or image.dtype != np.uint8:
             raise ValueError("pi0.5 cameras must contain uint8 HWC RGB images")
-    return {
+    images[0], receipt = mark_head_and_receipt(observation, images[0])
+    packed = {
         "main_images": images[0][None],
         "wrist_images": np.stack(images[1:])[None],
         "extra_view_images": None,
         "states": state[None],
         "task_descriptions": [observation["task_language"]],
     }
+    if receipt is not None:
+        packed[RECEIPT_KEY] = receipt
+    return packed
 
 
 class Pi05VLAClient(BaseVLAClient):
@@ -129,6 +137,9 @@ class Pi05VLAFacade(BaseVLAFacade):
                 compute_values=False,
             )
         self.calls = 0
+        self.input_calls = 0
+        record_dir = os.environ.get("RPENT_PI05_INPUT_RECORD_DIR")
+        self.input_record_dir = Path(record_dir) if record_dir else None
         super().__init__()
 
     def _register_rpc(self):
@@ -141,6 +152,11 @@ class Pi05VLAFacade(BaseVLAFacade):
 
         if options:
             raise ValueError("pi0.5 uses the fixed H50/M10 evaluation contract")
+        receipt = obs.get(RECEIPT_KEY)
+        obs = {key: value for key, value in obs.items() if key != RECEIPT_KEY}
+        self.input_calls += 1
+        if self.input_record_dir is not None:
+            record_policy_input(self.input_record_dir, self.input_calls, obs, receipt)
         inputs = {
             key: torch.as_tensor(value, device="cuda:0")
             if isinstance(value, np.ndarray)

@@ -16,6 +16,7 @@
 
 from __future__ import annotations
 
+import os
 from collections.abc import Mapping
 
 from robots.robotwin.prompts import evaluate as evaluate_parts
@@ -47,6 +48,29 @@ def system_prompt(
             "their timing and policy success do not establish pi0.5 behavior. Reuse "
             "geometric observations only after verifying them in the current scene."
         )
+        guidance_mode = os.environ.get("RPENT_PI05_GUIDANCE_MODE", "legacy")
+        if guidance_mode in ("language", "visual"):
+            prompt["POLICY INSTRUCTION"] = (
+                "Pass the complete current subtask instruction to pi05_act using "
+                "instruction=, preserving the task's object identities and spatial "
+                "relations. All robot motion in this run must come from pi05_act. "
+                "Observe after each tool call and continue from the actual result."
+            )
+        if guidance_mode == "visual":
+            prompt["VISUAL GUIDANCE"] = (
+                "Observe the current original head RGB image. Select the acting "
+                "arm, a grasp point on the target and a release point at the "
+                "destination in that image's original pixel coordinates (u,v). "
+                "Call pi05_act(instruction=..., guidance={arm: left|right, "
+                "grasp: [u,v] or null, release: [u,v] or null}). The tool renders "
+                "a grasp disc and release plus, magenta for left and cyan for "
+                "right, on the head input actually sent to the policy. Reuse the "
+                "original grasp and release coordinates in each H50 call for the same "
+                "grasp-release substep, including the original grasp point after grasping. "
+                "Select new points from the current observation only when starting or "
+                "revising the substep. Keep the full instruction alongside the points. "
+                "The legacy prompt= argument is log-only."
+            )
     return prompt
 
 
