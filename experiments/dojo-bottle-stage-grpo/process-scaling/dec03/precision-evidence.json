@@ -1,0 +1,175 @@
+{
+  "time": 1796302579.7119575,
+  "latest": "/home/chenyiteng/results/bottle-time256-56/bottles-stage-grpo/checkpoints/global_step_148",
+  "checkpoint_diffs": {
+    "best70_to_global_step_148": {
+      "vlm/torch.float32": {
+        "tensors": 40,
+        "numel": 1049216,
+        "comparison_skipped": "Frozen VLM; actual freeze implementation recorded separately."
+      },
+      "vlm/torch.bfloat16": {
+        "tensors": 564,
+        "numel": 3448933488,
+        "comparison_skipped": "Frozen VLM; actual freeze implementation recorded separately."
+      },
+      "action_expert/torch.bfloat16": {
+        "tensors": 126,
+        "numel": 311427072,
+        "changed": 8427806,
+        "sum_abs_delta": 487.12589229643345,
+        "max_abs_delta": 0.00047206878662109375,
+        "elements_bf16_spacing_at_least_2_pow_minus16": 296850095,
+        "changed_fraction": 0.027061892679644754
+      },
+      "action_expert/torch.float32": {
+        "tensors": 74,
+        "numel": 116505600,
+        "changed": 115455249,
+        "sum_abs_delta": 7676.3585501387715,
+        "max_abs_delta": 0.0004301145672798157,
+        "changed_fraction": 0.9909845449489123
+      },
+      "expert_unused_lm_head/torch.bfloat16": {
+        "tensors": 1,
+        "numel": 263323648,
+        "changed": 0,
+        "sum_abs_delta": 0.0,
+        "max_abs_delta": 0.0,
+        "changed_fraction": 0.0
+      },
+      "other/torch.float32": {
+        "tensors": 8,
+        "numel": 2165792,
+        "changed": 2165780,
+        "sum_abs_delta": 152.98062100965763,
+        "max_abs_delta": 0.00040087103843688965,
+        "changed_fraction": 0.9999944593017243
+      }
+    },
+    "initial_to_global_step_148": {
+      "vlm/torch.float32": {
+        "tensors": 40,
+        "numel": 1049216,
+        "comparison_skipped": "Frozen VLM; actual freeze implementation recorded separately."
+      },
+      "vlm/torch.bfloat16": {
+        "tensors": 564,
+        "numel": 3448933488,
+        "comparison_skipped": "Frozen VLM; actual freeze implementation recorded separately."
+      },
+      "action_expert/torch.bfloat16": {
+        "tensors": 126,
+        "numel": 311427072,
+        "changed": 14219045,
+        "sum_abs_delta": 869.3586149811745,
+        "max_abs_delta": 0.0006747245788574219,
+        "elements_bf16_spacing_at_least_2_pow_minus16": 296850095,
+        "changed_fraction": 0.045657703772137063
+      },
+      "action_expert/torch.float32": {
+        "tensors": 74,
+        "numel": 116505600,
+        "changed": 115455589,
+        "sum_abs_delta": 11738.319403529167,
+        "max_abs_delta": 0.007421016693115234,
+        "changed_fraction": 0.9909874632635685
+      },
+      "expert_unused_lm_head/torch.bfloat16": {
+        "tensors": 1,
+        "numel": 263323648,
+        "changed": 0,
+        "sum_abs_delta": 0.0,
+        "max_abs_delta": 0.0,
+        "changed_fraction": 0.0
+      },
+      "other/torch.float32": {
+        "tensors": 8,
+        "numel": 2165792,
+        "changed": 2165781,
+        "sum_abs_delta": 226.7641530277906,
+        "max_abs_delta": 0.0005623698234558105,
+        "changed_fraction": 0.9999949210265806
+      }
+    }
+  },
+  "optimizer_metadata": {
+    "param_groups": [
+      {
+        "lr": 5e-06,
+        "betas": [
+          0.9,
+          0.95
+        ],
+        "eps": 1e-08,
+        "weight_decay": 0.01,
+        "amsgrad": false,
+        "maximize": false,
+        "foreach": null,
+        "capturable": false,
+        "differentiable": false,
+        "fused": false,
+        "decoupled_weight_decay": true,
+        "initial_lr": 5e-06
+      }
+    ],
+    "state_entries": 60,
+    "first_keys": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7"
+    ],
+    "step_values": [
+      0.0,
+      296.0
+    ]
+  },
+  "source_sha256": {
+    "rlinf/models/embodiment/openpi/__init__.py": "45f80ff3aacb3ee096d6502377e2c8f651204ac2a9c9beb1ab2103ce09faa671",
+    "rlinf/models/embodiment/openpi/openpi_action_model.py": "188c36b8dc6f6c29beff34aab990e6d706077a7024d6b11fbff554ee99623985",
+    "rlinf/workers/actor/embodied_fsdp_actor_worker.py": "02d6f51dfc8c23aa94f2ad9dc9acae4c7708dafc17d86f059c6e7a605c36f876"
+  },
+  "optimizer_shards": {
+    "actor/local_shard_checkpoint/checkpoint_rank_0.pt": {
+      "root_keys": [
+        "model",
+        "optimizers",
+        "lr_schedulers",
+        "fsdp_version",
+        "rng"
+      ],
+      "tensor_counts": {
+        "weight/torch.float32": 80,
+        "bias/torch.float32": 42,
+        "weight/torch.bfloat16": 473,
+        "bias/torch.bfloat16": 218,
+        "step/torch.float32": 60,
+        "exp_avg/torch.bfloat16": 19,
+        "exp_avg_sq/torch.bfloat16": 19,
+        "exp_avg/torch.float32": 41,
+        "exp_avg_sq/torch.float32": 41,
+        "cpu/torch.uint8": 1,
+        "cuda/torch.uint8": 1
+      },
+      "tensor_numel": {
+        "weight/torch.float32": 119602688,
+        "bias/torch.float32": 117920,
+        "weight/torch.bfloat16": 4023347072,
+        "bias/torch.bfloat16": 337136,
+        "step/torch.float32": 60,
+        "exp_avg/torch.bfloat16": 287375360,
+        "exp_avg_sq/torch.bfloat16": 287375360,
+        "exp_avg/torch.float32": 59335696,
+        "exp_avg_sq/torch.float32": 59335696,
+        "cpu/torch.uint8": 5056,
+        "cuda/torch.uint8": 16
+      }
+    }
+  },
+  "frozen_vlm": "VLM elementwise comparison deliberately omitted; freeze_vlm source confirmed. Do not interpret its zero counters as an observed delta."
+}
