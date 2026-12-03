@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import os
 from collections.abc import Mapping
+from robots.robotwin.visual_guidance import POINT_GUIDANCE_PROMPT
 
 from robots.robotwin.prompts import evaluate as evaluate_parts
 from robots.robotwin.prompts import explore as explore_parts
@@ -48,16 +49,7 @@ def system_prompt(
                 "and spatial relations. All robot motion must come from pi05_act. Observe after each call."
             )
         if mode == "visual":
-            prompt["VISUAL GUIDANCE"] = (
-                "Select the acting arm and grasp/release points in original head RGB pixels (u,v). "
-                "Use pi05_act(instruction=..., guidance={arm: left|right, grasp: [u,v] or null, "
-                "release: [u,v] or null, frame_id: source frame label}). The tool renders a grasp disc "
-                "and release plus, magenta for left and cyan for right. Keep the full instruction. "
-                "Reuse the original grasp and release coordinates in each H50 call for the same "
-                "grasp-release substep, including the original grasp point after grasping. "
-                "Select new points from the current observation only when starting or revising the substep. "
-                "The legacy prompt= argument is log-only."
-            )
+            prompt["VISUAL GUIDANCE"] = POINT_GUIDANCE_PROMPT
         from os import environ
         if environ.get("RPENT_VISUAL_STAGE_TOOLS") == "1" and (variables or {}).get(
             "policy_backend", (variables or {}).get("vla_backend")

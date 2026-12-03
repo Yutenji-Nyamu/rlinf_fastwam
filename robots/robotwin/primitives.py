@@ -270,8 +270,8 @@ class RoboTwinPrimitives:
     ) -> ToolResult:
         """Run Sidney QPOS14 H50/M10 with call-local instruction and head markers.
 
-        guidance is {arm: left|right, grasp: [u,v]|null, release: [u,v]|null,
-        frame_id: optional source-frame label}. Coordinates use the original
+        guidance is {schema: gr00t2-points-v1, event_points: [
+        {arm: left|right, kind: grasp|release, uv: [u,v]}], frame_id: optional label}. Coordinates use the original
         head RGB. Grasp is a disc and release a plus; left is magenta and right
         cyan. Points remain fixed for this call. The legacy prompt is log-only.
         """
