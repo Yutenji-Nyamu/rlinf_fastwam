@@ -116,7 +116,7 @@ run_monitored_policy(instruction=current_instruction, guidance=current_guidance)
 
 采集记录由[agent_collect.py](../../../exports/visual-steering-1202/inference/agent_collect.py)包裹原策略工具完成；按原任务动作上限执行，不注入扰动。数据转换复用原Arrow格式、TCP/相机投影和原OpenPI loader；[prepare_collected_successes.py](../../../exports/visual-steering-1202/data/prepare_collected_successes.py)保留实际执行动作，不用计划轨迹代替执行记录。
 
-第一轮在线短测选按铃和三层叠块，在新GRPO首次完整存盘后接卡；全量50任务采集排在GRPO300之后、一次SFT之前。CPU标注已先并行启动。队列保存每局结果，重启跳过已完成回合；API/服务失败与机器人任务失败分开记录。成功rollout同时作为训练候选和修复参考，依据[Agentic-Teacher §3.3、附录A–C](https://arxiv.org/html/2611.17394v1)。
+第一轮在线短测在新GRPO完整CP1后接卡：按铃120动作、三层叠块456动作，均原生成功；576帧已补语言/点并通过原loader，恢复分支等待真实失败触发。全量50任务采集排在GRPO300之后、一次SFT之前。CPU标注已先并行启动。队列保存每局结果，重启跳过已完成回合；API/服务失败与机器人任务失败分开记录。成功rollout同时作为训练候选和修复参考，依据[Agentic-Teacher §3.3、附录A–C](https://arxiv.org/html/2611.17394v1)。
 
 ## C2：路径与mask暂缓，当前只有同式点标记
 

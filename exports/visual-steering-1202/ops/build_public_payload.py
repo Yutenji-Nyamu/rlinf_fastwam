@@ -22,7 +22,8 @@ paths.append(base/'ops/server_delivery_1203.py')
 paths += [base/'ops'/n for n in ['before_sft_data.py','prepare_collection_queue_1203.py',
  'build_runtime_queue_payload.py','deploy_queue_source.py','check_collected_conversion.py','check_operation_joint.py',
  'render_operation_examples_1203.py','prepare_natural_pilot_1203.py','arm_natural_pilot_1203.py',
- 'check_joint_merge.py','check_contact_adapters.py','label_natural_pilot.py','delivery_status_1204.py']]
+ 'check_joint_merge.py','check_contact_adapters.py','label_natural_pilot.py','delivery_status_1204.py',
+ 'collect_precision_curves_1204.py']]
 for n in ['prepare_global_batch_slot_1203.py','arm_global_batch_slot_1203.py','batch_slot_status_1203.py','verify_batch_grpo_return_1203.py','collect_grpo_curves_1203.py','render_grpo_curves_1203.py','plot_grpo_1203.py','publish_grpo_curves_1203.py']:
  paths.append(base/'ops'/n)
 docs=root/'docs/rpent_robotwin_pi05/visual_steering_20261202'

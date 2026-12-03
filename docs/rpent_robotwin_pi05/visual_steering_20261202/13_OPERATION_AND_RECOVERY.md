@@ -2,13 +2,19 @@
 
 本页记录 GRPO 原生仿真退出后的恢复路线，以及视觉＋完整文字 SFT 的短测计时口径。任务与数据主线见 [04](04_BASELINE_AND_ENGINEERING_TREE.md)，agent 监视和恢复示教接口见 [10](10_AGENT_TOOLS_AND_RECOVERY.md)。
 
-**当前路线（12月3日夜）：** 用户已确认应用精度修复并从头重训。旧版停在完整CP154；新部署`bottle-time256-fp32-56`从原始Dojo权重起步，256局/G8/噪声0.5/LR5e-6/奖励/每轮两次更新/300轮均保持。FP32保存可训练参数及Adam状态，FSDP前向仍沿各模块原计算dtype。初始固定32局为18/32；首轮更新与存盘正在核实。[修复源码与回执](../../../exports/dojo-stage-grpo-1129/dec03/precision-launch/README.md)
+**当前路线（12月4日）：** 用户已确认应用精度修复并从头重训。旧版停在完整CP154；新部署`bottle-time256-fp32-56`从原始Dojo权重起步，256局/G8/噪声0.5/LR5e-6/奖励/每轮两次更新/300轮均保持。FP32保存可训练参数及Adam状态，FSDP前向仍沿各模块原计算dtype。初始固定32局为18/32；首轮完整CP1已核实。两局在线自然采集结束，00:11从CP1加载接回GRPO。[修复源码与回执](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/352ddab8ca2236cce4e95b1c1e3a89e5e7a4ef0a/experiments/dojo-bottle-stage-grpo/process-scaling/dec03/precision-launch/README.md)
 
-首次接入遇到`float != BFloat16`：Gemma原代码根据q_proj的存储dtype决定是否转换输入，新主参数为FP32使该判断跳过了原BF16转换。现已在相同前向入口按原计算dtype转换suffix activation，保留原norm/条件dtype。原owner归档失败日志并自动重启。23:54已完整保存新CP1，两次Adam更新；原BF16动作专家矩阵的FP32主参数99.9995%已变化，两份Adam状态均为FP32且有限，冻结VLM逐值相同。[真实检查点核验](../../../exports/dojo-stage-grpo-1129/dec03/precision-launch/first-update-verified.json)
+首次接入遇到`float != BFloat16`：Gemma原代码根据q_proj的存储dtype决定是否转换输入，新主参数为FP32使该判断跳过了原BF16转换。现已在相同前向入口按原计算dtype转换suffix activation，保留原norm/条件dtype。原owner归档失败日志并自动重启。23:54已完整保存新CP1，两次Adam更新；原BF16动作专家矩阵的FP32主参数99.9995%已变化，两份Adam状态均为FP32且有限，冻结VLM逐值相同。[真实检查点核验](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/352ddab8ca2236cce4e95b1c1e3a89e5e7a4ef0a/experiments/dojo-bottle-stage-grpo/process-scaling/dec03/precision-launch/first-update-verified.json)
 
 此前现场（21:12）：旧GRPO完整CP149；batch短测在CP146后接卡、20:09交还，新CP147已验证恢复。[交还回执](../../../exports/visual-steering-1202/public/grpo-return-batch-1203.json) · [当时现场](../../../exports/visual-steering-1202/public/server-delivery-1203.json)
 
-**曲线更新至149轮：** 最新固定32局独评CP140为17/32，最高仍CP70的24/32，起点17/32；最近5轮训练均值28.7%。训练256局、固定布局独评32局及同采样量历史版本沿原口径分开画。[完整曲线](../../../exports/visual-steering-1202/public/grpo-1203/curves.html) · [逐轮数据](../../../exports/visual-steering-1202/public/grpo-1203/curve-data.json)
+**旧实验曲线（保留至149轮的已交付图）：** 固定32局独评CP140为17/32，最高CP70为24/32，起点17/32；最近5轮训练均值28.7%。旧版最终停在CP154。[旧曲线](../../../exports/visual-steering-1202/public/grpo-1203/curves.html) · [旧逐轮数据](../../../exports/visual-steering-1202/public/grpo-1203/curve-data.json)
+
+**本次交还已闭环：** 两局自然采集于00:09结束，GRPO于00:11从新CP1加载，00:41:23完整保存新CP2（合并权重＋两个训练分片）。旧实验曲线保持历史口径；新实验另记从0开始的训练/独评曲线。
+
+新第1/2轮训练成功49/256、47/256；固定独评起点18/32，第2轮17/32。CP2两份Adam有效step4、FP32且有限，q_proj主参数FP32；这是从CP1实际恢复后产生的新更新。[当前两轮数据](../../../exports/visual-steering-1202/public/fp32-grpo-curves-1204.json) · [现场回执](../../../exports/visual-steering-1202/public/delivery-status-1204.json)
+
+![FP32主参数新实验：训练与固定独评](../../../exports/visual-steering-1202/public/fp32-grpo-curves-1204.png)
 
 **更大batch实测：** B16/32/64分别22.60/31.11/29.21窗口每秒，B32最快，每卡整卡峰值68.8GiB、GPU活跃率约91%。三项各4次更新、全部清理完成，slot含启动/清理总计345.8秒；B64吞吐没有继续提升。用户已选B32/每卡16/累积1，保留50k更新；队列仅有sidney_visual，等新GRPO300、采集与完整joint。[实测明细](../../../exports/visual-steering-1202/training/GLOBAL_BATCH_BENCHMARK.md)
 

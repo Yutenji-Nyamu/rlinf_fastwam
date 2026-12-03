@@ -111,6 +111,8 @@ CPU标注现在运行，GPU自然采集在新GRPO300后。首批50任务各2局�
 | 原生判定成功的恢复 | 介入前缀＋成功恢复段合成动作示教，再补同一种语言/视觉标签 |
 | 未恢复成功 | 留失败模式、程序及反馈，不生成成功动作标签 |
 
+已先行跑完两局自然采集：按铃120动作、堆三块456动作，均原生成功；576帧已分别补细语言/点并通过原OpenPI loader。正式100局会复用这两局。两局均成功，因此当前自然失败恢复分支仍待后续批次实际触发。[两条真实样例](11_INPUT_OUTPUT_EXAMPLES.md#7-新采的一条自然成功按蓝色铃顶)
+
 每个入口最多3次恢复候选，是本次队列的起步预算。成功rollout、失败重放和修复数据合并来自[Agentic-Teacher §3与附录A–C](https://arxiv.org/html/2611.17394v1)；操作点的角色参考[MOKA](https://arxiv.org/abs/2403.03174)。
 
 入口：[robotwin50_annotate.py](../../../exports/visual-steering-1202/data/robotwin50_annotate.py)；[natural_failure_pipeline.py](../../../exports/visual-steering-1202/inference/natural_failure_pipeline.py)；[原队列中的数据阶段](../../../exports/visual-steering-1202/ops/before_sft_data.py)。最终`joint`将专家部分与实际新增成功部分汇合，保留原Sidney归一化。

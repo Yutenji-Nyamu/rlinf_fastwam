@@ -2,7 +2,7 @@
 
 2026-12-03：正式目标是全部50任务×50局，一份数据同时增加当前子指令和视觉提示。现有 `robotwin50_restore_sources.py → robotwin50_pipeline.py prepare/ingest/build` 复用原动作、补几何、生成关键帧标注请求并合并真实标注。两条sample-joint-points-v1实样共464帧，通过真实OpenPI loader；图、全文字与数字见[样例页](../../../docs/rpent_robotwin_pi05/visual_steering_20261202/11_INPUT_OUTPUT_EXAMPLES.md)，完整50任务入口见[12](../../../docs/rpent_robotwin_pi05/visual_steering_20261202/12_ROBOTWIN50_DATA_AND_LABELS.md)。
 
-**12月3日全量prepare已完成：50任务2500局，对齐误差0；101局labeled、2399局待真实语义标注。** 当前点式样例464帧通过原loader。[全量统计](../public/preparation-summary-1203.json)。
+**全量prepare已完成：50任务2500局，对齐误差0；四路Codex正在补真实语义标签，50任务均已有实际标签。** 抓放464帧、操作点417帧、自然按铃120帧与堆三块456帧样例分别通过原loader；新增自然成功和后续成功恢复都按同一格式进入joint。[全量原数据统计](../public/preparation-summary-1203.json) · [当前图文](../../../docs/rpent_robotwin_pi05/visual_steering_20261202/11_INPUT_OUTPUT_EXAMPLES.md)。
 
 以下A2B100记录保留为已验收的投影与短测起点；正式joint使用统一GR00T2圆点/十字、不加线，同时加入真实阶段文字；训练与在线共用gr00t2-points-v1。
 

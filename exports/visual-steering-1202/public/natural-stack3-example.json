@@ -1,0 +1,418 @@
+{
+  "time": 1796314575.3556626,
+  "episode": {
+    "task": "stack_blocks_three",
+    "seed": 100000,
+    "policy_run": "/data2/chenyiteng/visual-steering-20261203/robotwin50/natural-rollouts/stack_blocks_three/seed-100000/policy",
+    "policy_actions": 456,
+    "status": "natural_success",
+    "training_segments": [
+      {
+        "run": "/data2/chenyiteng/visual-steering-20261203/robotwin50/natural-rollouts/stack_blocks_three/seed-100000/policy",
+        "phase": "policy"
+      }
+    ],
+    "time": 1796314142.1598113
+  },
+  "source": "natural_agent_vla_success",
+  "controlled_perturbation": false,
+  "request": {
+    "instruction": "Task goal: Move red block, green block, and blue block to the center using the left arm, the right arm, the left arm, and stack them with blue block on top.\nCurrent instruction: Use the left arm to grasp the red block, lift it, move it to the center of the table at the release cross, lower it onto the table, and release it as the stable red base. Withdraw the left gripper upward after placement. Keep the green and blue blocks undisturbed.",
+    "guidance": {
+      "schema": "gr00t2-points-v1",
+      "event_points": [
+        {
+          "arm": "left",
+          "kind": "grasp",
+          "uv": [
+            100,
+            105
+          ]
+        },
+        {
+          "arm": "left",
+          "kind": "release",
+          "uv": [
+            175,
+            123
+          ]
+        }
+      ]
+    }
+  },
+  "first_state14": [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+  ],
+  "first_action14": [
+    -0.002401028396741306,
+    0.011454607547947138,
+    -0.005395177433952902,
+    -0.006286720955651248,
+    0.0028223807526851982,
+    0.005521235161694504,
+    1.0026012424082205,
+    -0.009703626039737873,
+    -0.003333872451340758,
+    -0.0054681945634369455,
+    0.000947634892214777,
+    -0.000612743161914741,
+    -0.007281300134301942,
+    1.00315013690837
+  ],
+  "input_metadata": {
+    "call_index": 1,
+    "stage": "received_policy_rpc_input_before_model_transforms",
+    "effective_instruction": [
+      "Task goal: Move red block, green block, and blue block to the center using the left arm, the right arm, the left arm, and stack them with blue block on top.\nCurrent instruction: Use the left arm to grasp the red block, lift it, move it to the center of the table at the release cross, lower it onto the table, and release it as the stable red base. Withdraw the left gripper upward after placement. Keep the green and blue blocks undisturbed."
+    ],
+    "arrays": "call-000001.npz",
+    "array_shapes": {
+      "main_images": [
+        1,
+        240,
+        320,
+        3
+      ],
+      "wrist_images": [
+        1,
+        2,
+        240,
+        320,
+        3
+      ],
+      "states": [
+        1,
+        14
+      ]
+    },
+    "guidance": {
+      "original_instruction": "Move red block, green block, and blue block to the center using the left arm, the right arm, the left arm, and stack them with blue block on top.",
+      "requested_instruction": "Task goal: Move red block, green block, and blue block to the center using the left arm, the right arm, the left arm, and stack them with blue block on top.\nCurrent instruction: Use the left arm to grasp the red block, lift it, move it to the center of the table at the release cross, lower it onto the table, and release it as the stable red base. Withdraw the left gripper upward after placement. Keep the green and blue blocks undisturbed.",
+      "effective_instruction": "Task goal: Move red block, green block, and blue block to the center using the left arm, the right arm, the left arm, and stack them with blue block on top.\nCurrent instruction: Use the left arm to grasp the red block, lift it, move it to the center of the table at the release cross, lower it onto the table, and release it as the stable red base. Withdraw the left gripper upward after placement. Keep the green and blue blocks undisturbed.",
+      "guidance": {
+        "schema": "gr00t2-points-v1",
+        "event_points": [
+          {
+            "arm": "left",
+            "kind": "grasp",
+            "uv": [
+              100.0,
+              105.0
+            ]
+          },
+          {
+            "arm": "left",
+            "kind": "release",
+            "uv": [
+              175.0,
+              123.0
+            ]
+          }
+        ]
+      },
+      "coordinate_space": "head_rgb_original_pixels_uv",
+      "head_shape": [
+        240,
+        320,
+        3
+      ],
+      "original_head_sha256": "05cd70c4b2934872350b833c9c5c0febbbf431aa699ab82874453711a071692a",
+      "marker_style": {
+        "grasp": "filled_disc",
+        "contact": "filled_disc",
+        "release": "plus",
+        "arm_rgb": {
+          "left": [
+            255,
+            0,
+            255
+          ],
+          "right": [
+            0,
+            255,
+            255
+          ]
+        },
+        "reference_head_size_wh": [
+          640,
+          480
+        ],
+        "dimension_units": "rendered_head_pixels",
+        "outline_rgb": [
+          0,
+          0,
+          0
+        ],
+        "size_scale": 0.5,
+        "radius_px": 6,
+        "cross_half_length_px": 10,
+        "cross_width_px": 4,
+        "outline_px": 3
+      }
+    }
+  },
+  "labels": {
+    "task": "stack_blocks_three",
+    "episode_index": 0,
+    "segments": [
+      {
+        "start_frame": 0,
+        "end_frame": 60,
+        "subtask_id": "red_base",
+        "instruction": "Use the left arm to approach and grasp the red block on the left side of the table.",
+        "arms": [
+          "left"
+        ],
+        "semantic_phase": "approach_and_grasp",
+        "physical_phase": null,
+        "verified_events": [
+          {
+            "arm": "left",
+            "kind": "grasp",
+            "native_frame": 60
+          }
+        ],
+        "operation_points": []
+      },
+      {
+        "start_frame": 61,
+        "end_frame": 130,
+        "subtask_id": "red_base",
+        "instruction": "Lift the red block with the left arm, carry it to the center of the table, lower it onto the table, and release it as the stack base.",
+        "arms": [
+          "left"
+        ],
+        "semantic_phase": "transport_and_place",
+        "physical_phase": null,
+        "verified_events": [
+          {
+            "arm": "left",
+            "kind": "grasp",
+            "native_frame": 60
+          },
+          {
+            "arm": "left",
+            "kind": "release",
+            "native_frame": 130
+          }
+        ],
+        "operation_points": []
+      },
+      {
+        "start_frame": 131,
+        "end_frame": 221,
+        "subtask_id": "green_on_red",
+        "instruction": "Withdraw the open left gripper from the red base while using the right arm to approach and grasp the green block on the right.",
+        "arms": [
+          "left",
+          "right"
+        ],
+        "semantic_phase": "withdraw_and_approach_and_grasp",
+        "physical_phase": null,
+        "verified_events": [
+          {
+            "arm": "right",
+            "kind": "grasp",
+            "native_frame": 221
+          }
+        ],
+        "operation_points": []
+      },
+      {
+        "start_frame": 222,
+        "end_frame": 288,
+        "subtask_id": "green_on_red",
+        "instruction": "Lift the green block with the right arm, carry it above the red base, center it over the red block's top face, lower it onto red, and release it.",
+        "arms": [
+          "right"
+        ],
+        "semantic_phase": "transport_and_place",
+        "physical_phase": null,
+        "verified_events": [
+          {
+            "arm": "right",
+            "kind": "grasp",
+            "native_frame": 221
+          },
+          {
+            "arm": "right",
+            "kind": "release",
+            "native_frame": 288
+          }
+        ],
+        "operation_points": []
+      },
+      {
+        "start_frame": 289,
+        "end_frame": 370,
+        "subtask_id": "blue_on_green",
+        "instruction": "Withdraw the open right gripper from the green-on-red stack while using the left arm to approach and grasp the blue block on the left.",
+        "arms": [
+          "right",
+          "left"
+        ],
+        "semantic_phase": "withdraw_and_approach_and_grasp",
+        "physical_phase": null,
+        "verified_events": [
+          {
+            "arm": "left",
+            "kind": "grasp",
+            "native_frame": 370
+          }
+        ],
+        "operation_points": []
+      },
+      {
+        "start_frame": 371,
+        "end_frame": 452,
+        "subtask_id": "blue_on_green",
+        "instruction": "Lift the blue block with the left arm, carry it above green, center it over green's top face, lower it onto green, and release it as the top block.",
+        "arms": [
+          "left"
+        ],
+        "semantic_phase": "transport_and_place",
+        "physical_phase": null,
+        "verified_events": [
+          {
+            "arm": "left",
+            "kind": "grasp",
+            "native_frame": 370
+          },
+          {
+            "arm": "left",
+            "kind": "release",
+            "native_frame": 452
+          }
+        ],
+        "operation_points": []
+      },
+      {
+        "start_frame": 453,
+        "end_frame": 455,
+        "subtask_id": "completion",
+        "instruction": "Leave the completed blue-on-green-on-red stack stable at the center, with the left gripper open above blue.",
+        "arms": [
+          "left"
+        ],
+        "semantic_phase": "completion",
+        "physical_phase": null,
+        "verified_events": [],
+        "operation_points": []
+      }
+    ],
+    "visual_semantics_pending": [],
+    "observation_notes": "Original overall goal: Move red block, green block, and blue block to the center using the left arm, the right arm, the left arm, and stack them with blue block on top. Images and pinned source support all six recorded grasp/release events. Event frames remain the preceding phase endpoints. The final images establish the completed stack and gripper opening; no final retreat is asserted.",
+    "provenance": {
+      "method": "codex_actual_multiview_and_pinned_expert_source",
+      "annotator": "gpt-6.1-sol",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/stack_blocks_three.py",
+      "source_sha256": "b19f1f1c5a3a2c7c7312a4e1b2e577ccd269ebb0c444c287fecbc16ff5b47fb9",
+      "evidence_frames": [
+        0,
+        59,
+        60,
+        61,
+        65,
+        129,
+        130,
+        131,
+        195,
+        220,
+        221,
+        222,
+        260,
+        287,
+        288,
+        289,
+        325,
+        369,
+        370,
+        371,
+        390,
+        451,
+        452,
+        453,
+        455
+      ],
+      "request": "/data2/chenyiteng/visual-steering-20261203/robotwin50/natural-stack3-pilot-labeled/requests/stack_blocks_three/episode_000000.json",
+      "started": 1796314459.8131013,
+      "finished": 1796314542.942197,
+      "method_sources": [
+        "https://arxiv.org/html/2603.22003v3#S3.SS3",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2601.01618v1#A3.SS1",
+        "https://arxiv.org/abs/2403.03174"
+      ]
+    }
+  },
+  "build": {
+    "format": "robotwin50-joint-visual-language-v1",
+    "ready_for_formal_training": false,
+    "tasks": {
+      "stack_blocks_three": 1
+    },
+    "episodes": 1,
+    "frames": 456,
+    "output": "/data2/chenyiteng/visual-steering-20261203/robotwin50/natural-stack3-pilot-labeled/joint",
+    "language_complete": true,
+    "action_space": "unchanged_canonical_absolute_qpos14",
+    "fps": 50,
+    "guidance_schema": "gr00t2-points-v1",
+    "visual_style": "grasp_or_operation_disc_release_cross_no_lines",
+    "renderer": "/data/chenyiteng/deployment-20261202/visual-steering56/data/robotwin50_guidance.py",
+    "normalization": "reuse_Sidney_original_mean_std_no_reestimation"
+  },
+  "loader": {
+    "mode": "data",
+    "dataset": "/data2/chenyiteng/visual-steering-20261203/robotwin50/natural-stack3-pilot-labeled/joint",
+    "stats_sha256": "dce9aa230699df9ba9e6a8cc88c2bdb2b838e564000305df06b1845b811320cf",
+    "loader_source": "/data/chenyiteng/deployment-20261202/visual-steering56/rlinf/rlinf/data/datasets/openpi_rlinf/official_sft_data_loader.py",
+    "openpi_loader_source": "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/lib/python3.11/site-packages/openpi/training/data_loader.py",
+    "lerobot_version": "0.3.3",
+    "actions_shape": [
+      1,
+      50,
+      32
+    ],
+    "state_shape": [
+      1,
+      32
+    ],
+    "images": {
+      "base_0_rgb": [
+        1,
+        3,
+        224,
+        224
+      ],
+      "left_wrist_0_rgb": [
+        1,
+        3,
+        224,
+        224
+      ],
+      "right_wrist_0_rgb": [
+        1,
+        3,
+        224,
+        224
+      ]
+    },
+    "use_quantile_norm": false,
+    "asset_id": "robotwin",
+    "finite_batch": true
+  }
+}
