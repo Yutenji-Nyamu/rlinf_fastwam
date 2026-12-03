@@ -1,4 +1,4 @@
-"""Run L/V SFT after Dojo, inside the existing paired EXPO waiter's PID."""
+"""Run the single visual+language SFT after Dojo in the existing waiter."""
 import json
 import os
 from pathlib import Path
@@ -70,7 +70,7 @@ def run_before_expo(owner):
     if not plan['enabled'] or (BASE / 'formal-complete.json').is_file():
         return
     assert plan['physical_gpus'] == [5, 6]
-    assert plan['configs'] == ['sidney_language', 'sidney_visual']
+    assert plan['configs'] == ['sidney_visual']
     assert owner.name == 'fastwam-expo56'
 
     def status(phase, **fields):

@@ -1,14 +1,14 @@
 # Sidney π0.5 两卡 SFT 接入
 
-状态：深圳1机两卡验收通过。两步loss为0.0234/0.0259，grad norm为0.764/0.808，四组参数probe均有非零更新；CP2包含full_weights与两个rank训练分片，namespace清理完成。实际get_model在CPU重载后，813个Tensor的dtype、shape和值全部精确相等：[回执](../public/checkpoint-reload.json)。正式两组尚未开始，已接入原waiter，顺序为GRPO至300 → language 50k → visual 50k → 原EXPO/RLT。
+状态：深圳1机两卡验收通过。两步loss为0.0234/0.0259，grad norm为0.764/0.808，四组参数probe均有非零更新；CP2包含full_weights与两个rank训练分片，namespace清理完成。实际get_model在CPU重载后，813个Tensor的dtype、shape和值全部精确相等：[回执](../public/checkpoint-reload.json)。正式视觉＋语言SFT尚未开始；队列已取消语言单独分支，顺序为GRPO至300 → visual 50k → 原EXPO/RLT。参数含义与多任务扩展见[09](../../../docs/rpent_robotwin_pi05/visual_steering_20261202/09_TRAINING_AND_MULTITASK.md)，microbatch实测见[MICROBATCH_BENCHMARK](MICROBATCH_BENCHMARK.md)。
 
 ## 复用链
 
 `examples/sft/train_vla_sft.py → FSDPVlaSftWorker → official OpenPI loader → OpenPi0ForRLActionPrediction.sft_forward → 原 flow-matching MSE`。
 
-`language` 与 `visual` 只更换数据目录和输出名，分别读 `raw/marked`；同100局、文本与动作。配置保留 `pi05_sidney_robotwin`、absolute QPOS14、H50、mean/std 和原模型 `norm_stats.json`；关闭专家单独训练及 LoRA。
+正式仅 `sidney_visual`：读全部50任务的joint数据，头图含当前子任务路径/事件点，文字为 `Task goal: 原目标\nCurrent instruction: 当前具体子指令`；双腕、状态和原专家动作继续复用。一个模型同时学习新增语言和视觉条件。配置保留 `pi05_sidney_robotwin`、absolute QPOS14、H50、mean/std 和原模型 `norm_stats.json`；关闭专家单独训练及 LoRA。
 
-优化整套来自 [Sidney 的 train_config.json](https://huggingface.co/SidneyXie/pi05_robotwin/raw/main/train_config.json)：global batch16，AdamW LR2.5e-5，β(.9,.95)，eps1e-8，WD.01，clip1，warmup1k，decay30k至2.5e-6，seed1000。两卡实现采用每卡microbatch1、累计8次。调度分支 `lerobot_cosine_decay_with_warmup` 按 [LeRobot原公式](https://github.com/huggingface/lerobot/blob/main/src/lerobot/optim/schedulers.py#L119)：预热倍率(step+1)/(1000+1)，随后cosine按绝对step/30000计算，30k后维持最终LR。正式每组50k沿用原配方预算；2步验收只跑正式日程前两步，不缩改warmup或损失。
+优化整套来自 [Sidney 的 train_config.json](https://huggingface.co/SidneyXie/pi05_robotwin/raw/main/train_config.json)：batch_size16，AdamW LR2.5e-5，β(.9,.95)，eps1e-8，WD.01，clip1，warmup1k，decay30k至2.5e-6，seed1000。本项目将batch明确为两卡合计global16；1/2/4/8实测后，正式选每卡microbatch8、累计1次，0.6403秒/更新。原两步验收保留micro1、累计8。调度分支 `lerobot_cosine_decay_with_warmup` 按 [LeRobot原公式](https://github.com/huggingface/lerobot/blob/main/src/lerobot/optim/schedulers.py#L119)：预热倍率(step+1)/(1000+1)，随后cosine按绝对step/30000计算，30k后维持最终LR。正式单次50k沿用原配方预算；2步验收只跑正式日程前两步，不缩改warmup或损失。
 
 ## 当前源码发现与最小处理
 
@@ -34,7 +34,7 @@ FP32保存参数与BF16计算的语义见 [PyTorch FSDP MixedPrecision](https://
 
 checkpoint重载还区分原始base与训练产物：base safetensors仍走已验收的原初始化；仅当 `sft_fp32_master=true` 且路径含 `full_weights.pt` 时，先将构造出的参数存储升到FP32再加载，并跳过加载后的BF16量化。CP2实测保存的token embedding与lm_head分开且值不同，而HF构造器默认tie；因此full_weights加载前仅解除该alias，分别恢复两键。普通checkpoint推理继续采用原BF16计算配置。原runner随后加载rank训练分片的resume机制保持不变。`verify_sft.py --mode checkpoint`逐项检查实际get_model返回的state_dict与保存full_weights的dtype、shape及精确Tensor相等。
 
-后续A4比较训练后的θL/θV时，使用本隔离RLinf的修复factory加载训练产物；原base推理入口和dtype合同保持。依据见[源码配方矩阵第10节](../../../docs/rpent_robotwin_pi05/visual_steering_20261202/08_RECIPE_SOURCE_MATRIX.md)。
+后续A4比较训练后的视觉＋语言模型时，使用本隔离RLinf的修复factory加载训练产物；原base推理入口和dtype合同保持。依据见[源码配方矩阵第10节](../../../docs/rpent_robotwin_pi05/visual_steering_20261202/08_RECIPE_SOURCE_MATRIX.md)。
 
 ## GPU与运行环境
 
@@ -76,18 +76,17 @@ CUDA_VISIBLE_DEVICES='' "$PY" "$TRAINING/verify_sft.py" \
 
 这个CPU入口核对全量key/shape、各模块代表tensor与原始权重的差值，并用实际get_model重新加载后逐Tensor精确比对保存值。两步更新的直接证据来自训练前后probe；与原权重的差异包含初始化cast，单独记账。若后续有GPU slot，可另加 `--device cuda:0 --forward` 计算一次原SFT前向的finite loss。
 
-验收配置先读取 `a2b-smoke2-tcp/marked` 的两局恢复数据，使用机器人源码中的 TCP 偏移投影抓放点；正式两个配置使用 `a2b-clean100/{raw,marked}`。
+历史验收配置读取 `a2b-smoke2-tcp/marked` 的两局示教；microbatch短测使用 `a2b-clean100/marked`。正式配置已改为 `/data2/chenyiteng/visual-steering-20261203/robotwin50/joint`；该根全部50×50局及语言标注齐备后生成 `BUILD_COMPLETE.json`，队列才启动正式SFT。
 
-正式两组顺序执行，均从同一Sidney原始模型开始；每组50k，已完成的本组checkpoint自动传给原runner.resume_dir。由父任务既有队列hook调用：
+正式只执行一次，从Sidney原始模型开始，50k更新；已有完整checkpoint自动传给原runner.resume_dir。由父任务既有队列hook调用：
 
 ```bash
-SFT_TIMEOUT_SECONDS=0 bash "$TRAINING/launch_sft.sh" sidney_language VisualSteeringSftLanguage
 SFT_TIMEOUT_SECONDS=0 bash "$TRAINING/launch_sft.sh" sidney_visual VisualSteeringSftVisual
 ```
 
-正式输出为 `/data2/chenyiteng/visual-steering-20261202/sidney_{language,visual}`。本次完整checkpoint合计82,869,289,080 bytes，约77.18GiB；正式两组的保存与轮换集中在余量约8.2T的本人Data2目录，`/data`继续放模型、数据与短测。acceptance配置显式覆盖回 `/data/chenyiteng/results/visual-steering-20261202`，本次已验收CP2路径保留；这一调整仅改变正式日志/检查点位置，训练配方与数据路径不变。
+正式输出为 `/data2/chenyiteng/visual-steering-20261202/sidney_visual`。本次完整checkpoint合计82,869,289,080 bytes，约77.18GiB；正式训练的保存与轮换集中在余量约8.2T的本人Data2目录，`/data`继续放模型、数据与短测。acceptance配置显式覆盖回 `/data/chenyiteng/results/visual-steering-20261202`，本次已验收CP2路径保留；这一调整仅改变正式日志/检查点位置，训练配方与数据路径不变。
 
-`checkpoint_state.py` 在原SFTRunner保存完成后写`sft-complete.json`；只有两个rank训练分片与full_weights均已落盘的点参与resume及旧点轮换。每组保留最近完整点，终点包含最终full_weights。轮换记录在各自checkpoints/rotation.jsonl；局部中断目录保留。
+`checkpoint_state.py` 在原SFTRunner保存完成后写`sft-complete.json`；只有两个rank训练分片与full_weights均已落盘的点参与resume及旧点轮换。本训练保留最近完整点，终点包含最终full_weights。轮换记录在各自checkpoints/rotation.jsonl；局部中断目录保留。
 
 ## 共享 Ray 短测入口
 

@@ -1,0 +1,3962 @@
+{
+  "format": "robotwin50-source-inventory-v1",
+  "verified_at": "2026-12-03",
+  "task_list_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/task_config/_eval_step_limit.yml",
+  "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+  "tasks": [
+    {
+      "task": "adjust_bottle",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/adjust_bottle.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "4f76b35e718a4c5a364dae564d35d68268755818d9062e3ed4ff393d158d0548",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 36,
+          "end_line": 61,
+          "calls": [
+            {
+              "line": 43,
+              "end_line": 43,
+              "call": "self.move(self.grasp_actor(self.bottle, arm_tag=arm_tag, pre_grasp_dis=0.1))"
+            },
+            {
+              "line": 43,
+              "end_line": 43,
+              "call": "self.grasp_actor(self.bottle, arm_tag=arm_tag, pre_grasp_dis=0.1)"
+            },
+            {
+              "line": 45,
+              "end_line": 45,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.1, move_axis=\"arm\"))"
+            },
+            {
+              "line": 45,
+              "end_line": 45,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.1, move_axis=\"arm\")"
+            },
+            {
+              "line": 47,
+              "end_line": 55,
+              "call": "self.move(\n            self.place_actor(\n                self.bottle,\n                target_pose=target_pose,\n                arm_tag=arm_tag,\n                functional_point_id=0,\n                pre_dis=0.0,\n                is_open=False,\n            ))"
+            },
+            {
+              "line": 48,
+              "end_line": 55,
+              "call": "self.place_actor(\n                self.bottle,\n                target_pose=target_pose,\n                arm_tag=arm_tag,\n                functional_point_id=0,\n                pre_dis=0.0,\n                is_open=False,\n            )"
+            }
+          ]
+        }
+      ],
+      "canonical": []
+    },
+    {
+      "task": "beat_block_hammer",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/beat_block_hammer.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "90269f15f9ce274fb5bcad703c47b0b552ff5a2f0a3ff62d12dbe9a553018014",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 56,
+          "end_line": 80,
+          "calls": [
+            {
+              "line": 63,
+              "end_line": 63,
+              "call": "self.move(self.grasp_actor(self.hammer, arm_tag=arm_tag, pre_grasp_dis=0.12, grasp_dis=0.01))"
+            },
+            {
+              "line": 63,
+              "end_line": 63,
+              "call": "self.grasp_actor(self.hammer, arm_tag=arm_tag, pre_grasp_dis=0.12, grasp_dis=0.01)"
+            },
+            {
+              "line": 65,
+              "end_line": 65,
+              "call": "self.move(self.move_by_displacement(arm_tag, z=0.07, move_axis=\"arm\"))"
+            },
+            {
+              "line": 65,
+              "end_line": 65,
+              "call": "self.move_by_displacement(arm_tag, z=0.07, move_axis=\"arm\")"
+            },
+            {
+              "line": 68,
+              "end_line": 77,
+              "call": "self.move(\n            self.place_actor(\n                self.hammer,\n                target_pose=self.block.get_functional_point(1, \"pose\"),\n                arm_tag=arm_tag,\n                functional_point_id=0,\n                pre_dis=0.06,\n                dis=0,\n                is_open=False,\n            ))"
+            },
+            {
+              "line": 69,
+              "end_line": 77,
+              "call": "self.place_actor(\n                self.hammer,\n                target_pose=self.block.get_functional_point(1, \"pose\"),\n                arm_tag=arm_tag,\n                functional_point_id=0,\n                pre_dis=0.06,\n                dis=0,\n                is_open=False,\n            )"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/beat-block-hammer-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 5682,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "blocks_ranking_rgb",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/blocks_ranking_rgb.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "0e632df38d9024e7952c0df7a1f59e3d011b537724e6e6588455dee4d4e6074b",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 106,
+          "end_line": 124,
+          "calls": [
+            {
+              "line": 111,
+              "end_line": 111,
+              "call": "self.pick_and_place_block(self.block1, self.block1_target_pose)"
+            },
+            {
+              "line": 112,
+              "end_line": 112,
+              "call": "self.pick_and_place_block(self.block2, self.block2_target_pose)"
+            },
+            {
+              "line": 113,
+              "end_line": 113,
+              "call": "self.pick_and_place_block(self.block3, self.block3_target_pose)"
+            }
+          ]
+        },
+        {
+          "name": "pick_and_place_block",
+          "line": 126,
+          "end_line": 153,
+          "calls": [
+            {
+              "line": 131,
+              "end_line": 134,
+              "call": "self.move(\n                self.grasp_actor(block, arm_tag=arm_tag, pre_grasp_dis=0.09, grasp_dis=0.01),  # arm_tag\n                self.back_to_origin(arm_tag=arm_tag.opposite),  # arm_tag.opposite\n            )"
+            },
+            {
+              "line": 132,
+              "end_line": 132,
+              "call": "self.grasp_actor(block, arm_tag=arm_tag, pre_grasp_dis=0.09, grasp_dis=0.01)"
+            },
+            {
+              "line": 133,
+              "end_line": 133,
+              "call": "self.back_to_origin(arm_tag=arm_tag.opposite)"
+            },
+            {
+              "line": 136,
+              "end_line": 136,
+              "call": "self.move(self.grasp_actor(block, arm_tag=arm_tag, pre_grasp_dis=0.09))"
+            },
+            {
+              "line": 136,
+              "end_line": 136,
+              "call": "self.grasp_actor(block, arm_tag=arm_tag, pre_grasp_dis=0.09)"
+            },
+            {
+              "line": 138,
+              "end_line": 138,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.07))"
+            },
+            {
+              "line": 138,
+              "end_line": 138,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.07)"
+            },
+            {
+              "line": 140,
+              "end_line": 149,
+              "call": "self.move(\n            self.place_actor(\n                block,\n                target_pose=target_pose,\n                arm_tag=arm_tag,\n                functional_point_id=0,\n                pre_dis=0.09,\n                dis=0.02,\n                constrain=\"align\",\n            ))"
+            },
+            {
+              "line": 141,
+              "end_line": 149,
+              "call": "self.place_actor(\n                block,\n                target_pose=target_pose,\n                arm_tag=arm_tag,\n                functional_point_id=0,\n                pre_dis=0.09,\n                dis=0.02,\n                constrain=\"align\",\n            )"
+            },
+            {
+              "line": 150,
+              "end_line": 150,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.07, move_axis=\"arm\"))"
+            },
+            {
+              "line": 150,
+              "end_line": 150,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.07, move_axis=\"arm\")"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/blocks-ranking-rgb-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 23041,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 43
+        }
+      ]
+    },
+    {
+      "task": "blocks_ranking_size",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/blocks_ranking_size.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "18ddb8ca5465f450ef03db292bcfc22e8e795fcb397f104fc24213a5fa063696",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 101,
+          "end_line": 118,
+          "calls": [
+            {
+              "line": 106,
+              "end_line": 106,
+              "call": "self.pick_and_place_block(self.block3, self.block3_target_pose)"
+            },
+            {
+              "line": 107,
+              "end_line": 107,
+              "call": "self.pick_and_place_block(self.block2, self.block2_target_pose)"
+            },
+            {
+              "line": 108,
+              "end_line": 108,
+              "call": "self.pick_and_place_block(self.block1, self.block1_target_pose)"
+            }
+          ]
+        },
+        {
+          "name": "pick_and_place_block",
+          "line": 120,
+          "end_line": 147,
+          "calls": [
+            {
+              "line": 125,
+              "end_line": 128,
+              "call": "self.move(\n                self.grasp_actor(block, arm_tag=arm_tag, pre_grasp_dis=0.09),  # arm_tag\n                self.back_to_origin(arm_tag=arm_tag.opposite),  # arm_tag.opposite\n            )"
+            },
+            {
+              "line": 126,
+              "end_line": 126,
+              "call": "self.grasp_actor(block, arm_tag=arm_tag, pre_grasp_dis=0.09)"
+            },
+            {
+              "line": 127,
+              "end_line": 127,
+              "call": "self.back_to_origin(arm_tag=arm_tag.opposite)"
+            },
+            {
+              "line": 130,
+              "end_line": 130,
+              "call": "self.move(self.grasp_actor(block, arm_tag=arm_tag, pre_grasp_dis=0.09))"
+            },
+            {
+              "line": 130,
+              "end_line": 130,
+              "call": "self.grasp_actor(block, arm_tag=arm_tag, pre_grasp_dis=0.09)"
+            },
+            {
+              "line": 132,
+              "end_line": 132,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.07))"
+            },
+            {
+              "line": 132,
+              "end_line": 132,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.07)"
+            },
+            {
+              "line": 134,
+              "end_line": 143,
+              "call": "self.move(\n            self.place_actor(\n                block,\n                target_pose=target_pose,\n                arm_tag=arm_tag,\n                functional_point_id=0,\n                pre_dis=0.09,\n                dis=0.02,\n                constrain=\"align\",\n            ))"
+            },
+            {
+              "line": 135,
+              "end_line": 143,
+              "call": "self.place_actor(\n                block,\n                target_pose=target_pose,\n                arm_tag=arm_tag,\n                functional_point_id=0,\n                pre_dis=0.09,\n                dis=0.02,\n                constrain=\"align\",\n            )"
+            },
+            {
+              "line": 144,
+              "end_line": 144,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.07, move_axis=\"arm\"))"
+            },
+            {
+              "line": 144,
+              "end_line": 144,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.07, move_axis=\"arm\")"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/blocks-ranking-size-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 23170,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 33
+        }
+      ]
+    },
+    {
+      "task": "click_alarmclock",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/click_alarmclock.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "f69a1ad4f1b483ab0dd82d8bad872e12047ed8d898f1fa4058de9e382ddeef49",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 42,
+          "end_line": 77,
+          "calls": [
+            {
+              "line": 49,
+              "end_line": 60,
+              "call": "self.move((\n            ArmTag(arm_tag),\n            [\n                Action(\n                    arm_tag,\n                    \"move\",\n                    self.get_grasp_pose(self.alarm, pre_dis=0.1, contact_point_id=0, arm_tag=arm_tag)[:3] +\n                    [0.5, -0.5, 0.5, 0.5],\n                ),\n                Action(arm_tag, \"close\", target_gripper_pos=0.0),\n            ],\n        ))"
+            },
+            {
+              "line": 55,
+              "end_line": 55,
+              "call": "self.get_grasp_pose(self.alarm, pre_dis=0.1, contact_point_id=0, arm_tag=arm_tag)"
+            },
+            {
+              "line": 63,
+              "end_line": 63,
+              "call": "self.move(self.move_by_displacement(arm_tag, z=-0.065))"
+            },
+            {
+              "line": 63,
+              "end_line": 63,
+              "call": "self.move_by_displacement(arm_tag, z=-0.065)"
+            },
+            {
+              "line": 65,
+              "end_line": 65,
+              "call": "self.check_success()"
+            },
+            {
+              "line": 68,
+              "end_line": 68,
+              "call": "self.move(self.move_by_displacement(arm_tag, z=0.065))"
+            },
+            {
+              "line": 68,
+              "end_line": 68,
+              "call": "self.move_by_displacement(arm_tag, z=0.065)"
+            },
+            {
+              "line": 70,
+              "end_line": 70,
+              "call": "self.check_success()"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/click-alarmclock-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 4252,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "click_bell",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/click_bell.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "a0b7673e6ef842738999acbccaaa3d01f86d62a147bb8387cb92163218db48ac",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 39,
+          "end_line": 68,
+          "calls": [
+            {
+              "line": 46,
+              "end_line": 52,
+              "call": "self.move(self.grasp_actor(\n            self.bell,\n            arm_tag=arm_tag,\n            pre_grasp_dis=0.1,\n            grasp_dis=0.1,\n            contact_point_id=0,  # Targeting the bell's top center\n        ))"
+            },
+            {
+              "line": 46,
+              "end_line": 52,
+              "call": "self.grasp_actor(\n            self.bell,\n            arm_tag=arm_tag,\n            pre_grasp_dis=0.1,\n            grasp_dis=0.1,\n            contact_point_id=0,  # Targeting the bell's top center\n        )"
+            },
+            {
+              "line": 55,
+              "end_line": 55,
+              "call": "self.move(self.move_by_displacement(arm_tag, z=-0.045))"
+            },
+            {
+              "line": 55,
+              "end_line": 55,
+              "call": "self.move_by_displacement(arm_tag, z=-0.045)"
+            },
+            {
+              "line": 58,
+              "end_line": 58,
+              "call": "self.check_success()"
+            },
+            {
+              "line": 61,
+              "end_line": 61,
+              "call": "self.move(self.move_by_displacement(arm_tag, z=0.045))"
+            },
+            {
+              "line": 61,
+              "end_line": 61,
+              "call": "self.move_by_displacement(arm_tag, z=0.045)"
+            },
+            {
+              "line": 64,
+              "end_line": 64,
+              "call": "self.check_success()"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/click-bell-aloha-clean50-20261002",
+          "total_episodes": 50,
+          "total_frames": 3855,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 49
+        }
+      ]
+    },
+    {
+      "task": "dump_bin_bigbin",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/dump_bin_bigbin.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "3bd57fe9172d59731db1ccf1bc9605dfe3ef08a0f7224edc720ea4812c214611",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 92,
+          "end_line": 151,
+          "calls": [
+            {
+              "line": 102,
+              "end_line": 108,
+              "call": "self.move(\n                self.grasp_actor(\n                    self.deskbin,\n                    arm_tag=grasp_deskbin_arm_tag,\n                    pre_grasp_dis=0.08,\n                    contact_point_id=3,\n                ))"
+            },
+            {
+              "line": 103,
+              "end_line": 108,
+              "call": "self.grasp_actor(\n                    self.deskbin,\n                    arm_tag=grasp_deskbin_arm_tag,\n                    pre_grasp_dis=0.08,\n                    contact_point_id=3,\n                )"
+            },
+            {
+              "line": 110,
+              "end_line": 110,
+              "call": "self.move(self.move_by_displacement(grasp_deskbin_arm_tag, z=0.08, move_axis=\"arm\"))"
+            },
+            {
+              "line": 110,
+              "end_line": 110,
+              "call": "self.move_by_displacement(grasp_deskbin_arm_tag, z=0.08, move_axis=\"arm\")"
+            },
+            {
+              "line": 112,
+              "end_line": 119,
+              "call": "self.move(\n                self.place_actor(\n                    self.deskbin,\n                    target_pose=self.middle_pose,\n                    arm_tag=grasp_deskbin_arm_tag,\n                    pre_dis=0.08,\n                    dis=0.01,\n                ))"
+            },
+            {
+              "line": 113,
+              "end_line": 119,
+              "call": "self.place_actor(\n                    self.deskbin,\n                    target_pose=self.middle_pose,\n                    arm_tag=grasp_deskbin_arm_tag,\n                    pre_dis=0.08,\n                    dis=0.01,\n                )"
+            },
+            {
+              "line": 121,
+              "end_line": 121,
+              "call": "self.move(self.move_by_displacement(grasp_deskbin_arm_tag, z=0.1, move_axis=\"arm\"))"
+            },
+            {
+              "line": 121,
+              "end_line": 121,
+              "call": "self.move_by_displacement(grasp_deskbin_arm_tag, z=0.1, move_axis=\"arm\")"
+            },
+            {
+              "line": 123,
+              "end_line": 131,
+              "call": "self.move(\n                self.back_to_origin(grasp_deskbin_arm_tag),\n                self.grasp_actor(\n                    self.deskbin,\n                    arm_tag=place_deskbin_arm_tag,\n                    pre_grasp_dis=0.08,\n                    contact_point_id=1,\n                ),\n            )"
+            },
+            {
+              "line": 124,
+              "end_line": 124,
+              "call": "self.back_to_origin(grasp_deskbin_arm_tag)"
+            },
+            {
+              "line": 125,
+              "end_line": 130,
+              "call": "self.grasp_actor(\n                    self.deskbin,\n                    arm_tag=place_deskbin_arm_tag,\n                    pre_grasp_dis=0.08,\n                    contact_point_id=1,\n                )"
+            },
+            {
+              "line": 134,
+              "end_line": 140,
+              "call": "self.move(\n                self.grasp_actor(\n                    self.deskbin,\n                    arm_tag=place_deskbin_arm_tag,\n                    pre_grasp_dis=0.08,\n                    contact_point_id=1,\n                ))"
+            },
+            {
+              "line": 135,
+              "end_line": 140,
+              "call": "self.grasp_actor(\n                    self.deskbin,\n                    arm_tag=place_deskbin_arm_tag,\n                    pre_grasp_dis=0.08,\n                    contact_point_id=1,\n                )"
+            },
+            {
+              "line": 143,
+              "end_line": 143,
+              "call": "self.move(self.move_by_displacement(arm_tag=place_deskbin_arm_tag, z=0.08, move_axis=\"arm\"))"
+            },
+            {
+              "line": 143,
+              "end_line": 143,
+              "call": "self.move_by_displacement(arm_tag=place_deskbin_arm_tag, z=0.08, move_axis=\"arm\")"
+            },
+            {
+              "line": 146,
+              "end_line": 146,
+              "call": "self.move(self.pour_actions)"
+            },
+            {
+              "line": 148,
+              "end_line": 148,
+              "call": "self.delay(6)"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/dump-bin-bigbin-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 12122,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 49
+        }
+      ]
+    },
+    {
+      "task": "grab_roller",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/grab_roller.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "f0e1864199605acf59cf8982dded05129d873bb3934f200e47abafd918d41c89",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 34,
+          "end_line": 53,
+          "calls": [
+            {
+              "line": 40,
+              "end_line": 43,
+              "call": "self.move(\n            self.grasp_actor(self.roller, left_arm_tag, pre_grasp_dis=0.08, contact_point_id=0),\n            self.grasp_actor(self.roller, right_arm_tag, pre_grasp_dis=0.08, contact_point_id=1),\n        )"
+            },
+            {
+              "line": 41,
+              "end_line": 41,
+              "call": "self.grasp_actor(self.roller, left_arm_tag, pre_grasp_dis=0.08, contact_point_id=0)"
+            },
+            {
+              "line": 42,
+              "end_line": 42,
+              "call": "self.grasp_actor(self.roller, right_arm_tag, pre_grasp_dis=0.08, contact_point_id=1)"
+            },
+            {
+              "line": 46,
+              "end_line": 49,
+              "call": "self.move(\n            self.move_by_displacement(left_arm_tag, z=0.85 - self.roller.get_pose().p[2]),\n            self.move_by_displacement(right_arm_tag, z=0.85 - self.roller.get_pose().p[2]),\n        )"
+            },
+            {
+              "line": 47,
+              "end_line": 47,
+              "call": "self.move_by_displacement(left_arm_tag, z=0.85 - self.roller.get_pose().p[2])"
+            },
+            {
+              "line": 48,
+              "end_line": 48,
+              "call": "self.move_by_displacement(right_arm_tag, z=0.85 - self.roller.get_pose().p[2])"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/grab-roller-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 4728,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 48
+        }
+      ]
+    },
+    {
+      "task": "handover_block",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/handover_block.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "5439712296d7e143d41f8e78b4ab86cd4fad7fb98f40f5f5abb067a462d17650",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 49,
+          "end_line": 109,
+          "calls": [
+            {
+              "line": 56,
+              "end_line": 63,
+              "call": "self.move(\n            self.grasp_actor(\n                self.box,\n                arm_tag=grasp_arm_tag,\n                pre_grasp_dis=0.07,\n                grasp_dis=0.0,\n                contact_point_id=[0, 1, 2, 3],\n            ))"
+            },
+            {
+              "line": 57,
+              "end_line": 63,
+              "call": "self.grasp_actor(\n                self.box,\n                arm_tag=grasp_arm_tag,\n                pre_grasp_dis=0.07,\n                grasp_dis=0.0,\n                contact_point_id=[0, 1, 2, 3],\n            )"
+            },
+            {
+              "line": 65,
+              "end_line": 65,
+              "call": "self.move(self.move_by_displacement(grasp_arm_tag, z=0.1))"
+            },
+            {
+              "line": 65,
+              "end_line": 65,
+              "call": "self.move_by_displacement(grasp_arm_tag, z=0.1)"
+            },
+            {
+              "line": 67,
+              "end_line": 77,
+              "call": "self.move(\n            self.place_actor(\n                self.box,\n                target_pose=self.block_middle_pose,\n                arm_tag=grasp_arm_tag,\n                functional_point_id=0,\n                pre_dis=0,\n                dis=0,\n                is_open=False,\n                constrain=\"free\",\n            ))"
+            },
+            {
+              "line": 68,
+              "end_line": 77,
+              "call": "self.place_actor(\n                self.box,\n                target_pose=self.block_middle_pose,\n                arm_tag=grasp_arm_tag,\n                functional_point_id=0,\n                pre_dis=0,\n                dis=0,\n                is_open=False,\n                constrain=\"free\",\n            )"
+            },
+            {
+              "line": 80,
+              "end_line": 87,
+              "call": "self.move(\n            self.grasp_actor(\n                self.box,\n                arm_tag=place_arm_tag,\n                pre_grasp_dis=0.07,\n                grasp_dis=0.0,\n                contact_point_id=[4, 5, 6, 7],\n            ))"
+            },
+            {
+              "line": 81,
+              "end_line": 87,
+              "call": "self.grasp_actor(\n                self.box,\n                arm_tag=place_arm_tag,\n                pre_grasp_dis=0.07,\n                grasp_dis=0.0,\n                contact_point_id=[4, 5, 6, 7],\n            )"
+            },
+            {
+              "line": 89,
+              "end_line": 89,
+              "call": "self.move(self.open_gripper(grasp_arm_tag))"
+            },
+            {
+              "line": 89,
+              "end_line": 89,
+              "call": "self.open_gripper(grasp_arm_tag)"
+            },
+            {
+              "line": 91,
+              "end_line": 91,
+              "call": "self.move(self.move_by_displacement(grasp_arm_tag, z=0.1, move_axis=\"arm\"))"
+            },
+            {
+              "line": 91,
+              "end_line": 91,
+              "call": "self.move_by_displacement(grasp_arm_tag, z=0.1, move_axis=\"arm\")"
+            },
+            {
+              "line": 95,
+              "end_line": 107,
+              "call": "self.move(\n            self.back_to_origin(grasp_arm_tag),\n            self.place_actor(\n                self.box,\n                target_pose=self.target_box.get_functional_point(1, \"pose\"),\n                arm_tag=place_arm_tag,\n                functional_point_id=0,\n                pre_dis=0.05,\n                dis=0.,\n                constrain=\"align\",\n                pre_dis_axis=\"fp\",\n            ),\n        )"
+            },
+            {
+              "line": 96,
+              "end_line": 96,
+              "call": "self.back_to_origin(grasp_arm_tag)"
+            },
+            {
+              "line": 97,
+              "end_line": 106,
+              "call": "self.place_actor(\n                self.box,\n                target_pose=self.target_box.get_functional_point(1, \"pose\"),\n                arm_tag=place_arm_tag,\n                functional_point_id=0,\n                pre_dis=0.05,\n                dis=0.,\n                constrain=\"align\",\n                pre_dis_axis=\"fp\",\n            )"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/handover-block-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 14084,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 32
+        }
+      ]
+    },
+    {
+      "task": "handover_mic",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/handover_mic.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "41ed0f2561cc8f1ae2449ba405decd4f5d7e3b80243b60921598657551891b17",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 40,
+          "end_line": 97,
+          "calls": [
+            {
+              "line": 47,
+              "end_line": 53,
+              "call": "self.move(\n            self.grasp_actor(\n                self.microphone,\n                arm_tag=grasp_arm_tag,\n                contact_point_id=[1, 9, 10, 11, 12, 13, 14, 15],\n                pre_grasp_dis=0.1,\n            ))"
+            },
+            {
+              "line": 48,
+              "end_line": 53,
+              "call": "self.grasp_actor(\n                self.microphone,\n                arm_tag=grasp_arm_tag,\n                contact_point_id=[1, 9, 10, 11, 12, 13, 14, 15],\n                pre_grasp_dis=0.1,\n            )"
+            },
+            {
+              "line": 55,
+              "end_line": 62,
+              "call": "self.move(\n            self.move_by_displacement(\n                grasp_arm_tag,\n                z=0.12,\n                quat=(GRASP_DIRECTION_DIC[\"front_right\"]\n                      if grasp_arm_tag == \"left\" else GRASP_DIRECTION_DIC[\"front_left\"]),\n                move_axis=\"arm\",\n            ))"
+            },
+            {
+              "line": 56,
+              "end_line": 62,
+              "call": "self.move_by_displacement(\n                grasp_arm_tag,\n                z=0.12,\n                quat=(GRASP_DIRECTION_DIC[\"front_right\"]\n                      if grasp_arm_tag == \"left\" else GRASP_DIRECTION_DIC[\"front_left\"]),\n                move_axis=\"arm\",\n            )"
+            },
+            {
+              "line": 65,
+              "end_line": 75,
+              "call": "self.move(\n            self.place_actor(\n                self.microphone,\n                arm_tag=grasp_arm_tag,\n                target_pose=self.handover_middle_pose,\n                functional_point_id=0,\n                pre_dis=0.0,\n                dis=0.0,\n                is_open=False,\n                constrain=\"free\",\n            ))"
+            },
+            {
+              "line": 66,
+              "end_line": 75,
+              "call": "self.place_actor(\n                self.microphone,\n                arm_tag=grasp_arm_tag,\n                target_pose=self.handover_middle_pose,\n                functional_point_id=0,\n                pre_dis=0.0,\n                dis=0.0,\n                is_open=False,\n                constrain=\"free\",\n            )"
+            },
+            {
+              "line": 77,
+              "end_line": 83,
+              "call": "self.move(\n            self.grasp_actor(\n                self.microphone,\n                arm_tag=handover_arm_tag,\n                contact_point_id=[0, 2, 3, 4, 5, 6, 7, 8],\n                pre_grasp_dis=0.1,\n            ))"
+            },
+            {
+              "line": 78,
+              "end_line": 83,
+              "call": "self.grasp_actor(\n                self.microphone,\n                arm_tag=handover_arm_tag,\n                contact_point_id=[0, 2, 3, 4, 5, 6, 7, 8],\n                pre_grasp_dis=0.1,\n            )"
+            },
+            {
+              "line": 85,
+              "end_line": 85,
+              "call": "self.move(self.open_gripper(grasp_arm_tag))"
+            },
+            {
+              "line": 85,
+              "end_line": 85,
+              "call": "self.open_gripper(grasp_arm_tag)"
+            },
+            {
+              "line": 87,
+              "end_line": 90,
+              "call": "self.move(\n            self.move_by_displacement(grasp_arm_tag, z=0.07, move_axis=\"arm\"),\n            self.move_by_displacement(handover_arm_tag, x=0.05 if handover_arm_tag == \"right\" else -0.05),\n        )"
+            },
+            {
+              "line": 88,
+              "end_line": 88,
+              "call": "self.move_by_displacement(grasp_arm_tag, z=0.07, move_axis=\"arm\")"
+            },
+            {
+              "line": 89,
+              "end_line": 89,
+              "call": "self.move_by_displacement(handover_arm_tag, x=0.05 if handover_arm_tag == \"right\" else -0.05)"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/handover-mic-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 11092,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 45
+        }
+      ]
+    },
+    {
+      "task": "lift_pot",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/lift_pot.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "347e06f3f9f82b1bc35882671bbbdea50b6e3c77fff0f7fb4449b024875402eb",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 28,
+          "end_line": 48,
+          "calls": [
+            {
+              "line": 32,
+              "end_line": 35,
+              "call": "self.move(\n            self.close_gripper(left_arm_tag, pos=0.5),\n            self.close_gripper(right_arm_tag, pos=0.5),\n        )"
+            },
+            {
+              "line": 33,
+              "end_line": 33,
+              "call": "self.close_gripper(left_arm_tag, pos=0.5)"
+            },
+            {
+              "line": 34,
+              "end_line": 34,
+              "call": "self.close_gripper(right_arm_tag, pos=0.5)"
+            },
+            {
+              "line": 37,
+              "end_line": 40,
+              "call": "self.move(\n            self.grasp_actor(self.pot, left_arm_tag, pre_grasp_dis=0.035, contact_point_id=0),\n            self.grasp_actor(self.pot, right_arm_tag, pre_grasp_dis=0.035, contact_point_id=1),\n        )"
+            },
+            {
+              "line": 38,
+              "end_line": 38,
+              "call": "self.grasp_actor(self.pot, left_arm_tag, pre_grasp_dis=0.035, contact_point_id=0)"
+            },
+            {
+              "line": 39,
+              "end_line": 39,
+              "call": "self.grasp_actor(self.pot, right_arm_tag, pre_grasp_dis=0.035, contact_point_id=1)"
+            },
+            {
+              "line": 42,
+              "end_line": 45,
+              "call": "self.move(\n            self.move_by_displacement(left_arm_tag, z=0.88 - self.pot.get_pose().p[2]),\n            self.move_by_displacement(right_arm_tag, z=0.88 - self.pot.get_pose().p[2]),\n        )"
+            },
+            {
+              "line": 43,
+              "end_line": 43,
+              "call": "self.move_by_displacement(left_arm_tag, z=0.88 - self.pot.get_pose().p[2])"
+            },
+            {
+              "line": 44,
+              "end_line": 44,
+              "call": "self.move_by_displacement(right_arm_tag, z=0.88 - self.pot.get_pose().p[2])"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/lift-pot-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 5554,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 49
+        }
+      ]
+    },
+    {
+      "task": "move_can_pot",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/move_can_pot.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "ea838bb2502199610eea6cc058a4ba5fc7abb01c3d8ee0705c44854ddca20186",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 72,
+          "end_line": 93,
+          "calls": [
+            {
+              "line": 75,
+              "end_line": 75,
+              "call": "self.move(self.grasp_actor(self.can, arm_tag=arm_tag, pre_grasp_dis=0.05))"
+            },
+            {
+              "line": 75,
+              "end_line": 75,
+              "call": "self.grasp_actor(self.can, arm_tag=arm_tag, pre_grasp_dis=0.05)"
+            },
+            {
+              "line": 77,
+              "end_line": 77,
+              "call": "self.move(self.move_by_displacement(arm_tag, y=-0.1, z=0.1))"
+            },
+            {
+              "line": 77,
+              "end_line": 77,
+              "call": "self.move_by_displacement(arm_tag, y=-0.1, z=0.1)"
+            },
+            {
+              "line": 80,
+              "end_line": 86,
+              "call": "self.move(self.place_actor(\n            self.can,\n            target_pose=self.target_pose,\n            arm_tag=arm_tag,\n            pre_dis=0.05,\n            dis=0.0,\n        ))"
+            },
+            {
+              "line": 80,
+              "end_line": 86,
+              "call": "self.place_actor(\n            self.can,\n            target_pose=self.target_pose,\n            arm_tag=arm_tag,\n            pre_dis=0.05,\n            dis=0.0,\n        )"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/move-can-pot-aloha-clean50-20260923",
+          "total_episodes": 50,
+          "total_frames": 7568,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "move_playingcard_away",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/move_playingcard_away.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "edf557d5a29ab724860651e24398e03c400a71e4c82bdbf2cedd3958fbfb6cc2",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 45,
+          "end_line": 60,
+          "calls": [
+            {
+              "line": 50,
+              "end_line": 50,
+              "call": "self.move(self.grasp_actor(self.playingcards, arm_tag=arm_tag, pre_grasp_dis=0.1, grasp_dis=0.01))"
+            },
+            {
+              "line": 50,
+              "end_line": 50,
+              "call": "self.grasp_actor(self.playingcards, arm_tag=arm_tag, pre_grasp_dis=0.1, grasp_dis=0.01)"
+            },
+            {
+              "line": 52,
+              "end_line": 52,
+              "call": "self.move(self.move_by_displacement(arm_tag, x=0.3 if arm_tag == \"right\" else -0.3))"
+            },
+            {
+              "line": 52,
+              "end_line": 52,
+              "call": "self.move_by_displacement(arm_tag, x=0.3 if arm_tag == \"right\" else -0.3)"
+            },
+            {
+              "line": 54,
+              "end_line": 54,
+              "call": "self.move(self.open_gripper(arm_tag))"
+            },
+            {
+              "line": 54,
+              "end_line": 54,
+              "call": "self.open_gripper(arm_tag)"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/move-playingcard-away-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 5884,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 49
+        }
+      ]
+    },
+    {
+      "task": "move_stapler_pad",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/move_stapler_pad.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "c2b7aa7bf4e896afc392a8cf1ac107b6982088a459c716de005a3412fcdedd6d",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 86,
+          "end_line": 111,
+          "calls": [
+            {
+              "line": 91,
+              "end_line": 91,
+              "call": "self.move(self.grasp_actor(self.stapler, arm_tag=arm_tag, pre_grasp_dis=0.1))"
+            },
+            {
+              "line": 91,
+              "end_line": 91,
+              "call": "self.grasp_actor(self.stapler, arm_tag=arm_tag, pre_grasp_dis=0.1)"
+            },
+            {
+              "line": 93,
+              "end_line": 93,
+              "call": "self.move(self.move_by_displacement(arm_tag, z=0.1, move_axis=\"arm\"))"
+            },
+            {
+              "line": 93,
+              "end_line": 93,
+              "call": "self.move_by_displacement(arm_tag, z=0.1, move_axis=\"arm\")"
+            },
+            {
+              "line": 96,
+              "end_line": 104,
+              "call": "self.move(\n            self.place_actor(\n                self.stapler,\n                target_pose=self.pad_pose,\n                arm_tag=arm_tag,\n                pre_dis=0.1,\n                dis=0.0,\n                constrain=\"align\",\n            ))"
+            },
+            {
+              "line": 97,
+              "end_line": 104,
+              "call": "self.place_actor(\n                self.stapler,\n                target_pose=self.pad_pose,\n                arm_tag=arm_tag,\n                pre_dis=0.1,\n                dis=0.0,\n                constrain=\"align\",\n            )"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/move-stapler-pad-aloha-clean50-20260919",
+          "total_episodes": 50,
+          "total_frames": 7749,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "hanging_mug",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/hanging_mug.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "8793ed6be6a80b18a10690767a1910c3c49a7a9e4887ecbdd48a191ca3e03034",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 41,
+          "end_line": 79,
+          "calls": [
+            {
+              "line": 47,
+              "end_line": 47,
+              "call": "self.move(self.grasp_actor(self.mug, arm_tag=grasp_arm_tag, pre_grasp_dis=0.05))"
+            },
+            {
+              "line": 47,
+              "end_line": 47,
+              "call": "self.grasp_actor(self.mug, arm_tag=grasp_arm_tag, pre_grasp_dis=0.05)"
+            },
+            {
+              "line": 48,
+              "end_line": 48,
+              "call": "self.move(self.move_by_displacement(arm_tag=grasp_arm_tag, z=0.08))"
+            },
+            {
+              "line": 48,
+              "end_line": 48,
+              "call": "self.move_by_displacement(arm_tag=grasp_arm_tag, z=0.08)"
+            },
+            {
+              "line": 51,
+              "end_line": 57,
+              "call": "self.move(\n            self.place_actor(self.mug,\n                             arm_tag=grasp_arm_tag,\n                             target_pose=self.middle_pos,\n                             pre_dis=0.05,\n                             dis=0.0,\n                             constrain=\"free\"))"
+            },
+            {
+              "line": 52,
+              "end_line": 57,
+              "call": "self.place_actor(self.mug,\n                             arm_tag=grasp_arm_tag,\n                             target_pose=self.middle_pos,\n                             pre_dis=0.05,\n                             dis=0.0,\n                             constrain=\"free\")"
+            },
+            {
+              "line": 58,
+              "end_line": 58,
+              "call": "self.move(self.move_by_displacement(arm_tag=grasp_arm_tag, z=0.1))"
+            },
+            {
+              "line": 58,
+              "end_line": 58,
+              "call": "self.move_by_displacement(arm_tag=grasp_arm_tag, z=0.1)"
+            },
+            {
+              "line": 61,
+              "end_line": 62,
+              "call": "self.move(self.back_to_origin(grasp_arm_tag),\n                  self.grasp_actor(self.mug, arm_tag=hang_arm_tag, pre_grasp_dis=0.05))"
+            },
+            {
+              "line": 61,
+              "end_line": 61,
+              "call": "self.back_to_origin(grasp_arm_tag)"
+            },
+            {
+              "line": 62,
+              "end_line": 62,
+              "call": "self.grasp_actor(self.mug, arm_tag=hang_arm_tag, pre_grasp_dis=0.05)"
+            },
+            {
+              "line": 63,
+              "end_line": 63,
+              "call": "self.move(self.move_by_displacement(arm_tag=hang_arm_tag, z=0.1, quat=GRASP_DIRECTION_DIC['front']))"
+            },
+            {
+              "line": 63,
+              "end_line": 63,
+              "call": "self.move_by_displacement(arm_tag=hang_arm_tag, z=0.1, quat=GRASP_DIRECTION_DIC['front'])"
+            },
+            {
+              "line": 68,
+              "end_line": 76,
+              "call": "self.move(\n            self.place_actor(self.mug,\n                             arm_tag=hang_arm_tag,\n                             target_pose=target_pose,\n                             functional_point_id=0,\n                             constrain=\"align\",\n                             pre_dis=0.05,\n                             dis=-0.05,\n                             pre_dis_axis='fp'))"
+            },
+            {
+              "line": 69,
+              "end_line": 76,
+              "call": "self.place_actor(self.mug,\n                             arm_tag=hang_arm_tag,\n                             target_pose=target_pose,\n                             functional_point_id=0,\n                             constrain=\"align\",\n                             pre_dis=0.05,\n                             dis=-0.05,\n                             pre_dis_axis='fp')"
+            },
+            {
+              "line": 77,
+              "end_line": 77,
+              "call": "self.move(self.move_by_displacement(arm_tag=hang_arm_tag, z=0.1, move_axis='arm'))"
+            },
+            {
+              "line": 77,
+              "end_line": 77,
+              "call": "self.move_by_displacement(arm_tag=hang_arm_tag, z=0.1, move_axis='arm')"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/hanging-mug-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 16889,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "open_laptop",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/open_laptop.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "b826d4f36513dba6df3c17b65f1251bf3dbe2994857ba672f4d06c5900c0cac0",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 32,
+          "end_line": 59,
+          "calls": [
+            {
+              "line": 38,
+              "end_line": 38,
+              "call": "self.move(self.grasp_actor(self.laptop, arm_tag=arm_tag, pre_grasp_dis=0.08, contact_point_id=0))"
+            },
+            {
+              "line": 38,
+              "end_line": 38,
+              "call": "self.grasp_actor(self.laptop, arm_tag=arm_tag, pre_grasp_dis=0.08, contact_point_id=0)"
+            },
+            {
+              "line": 42,
+              "end_line": 49,
+              "call": "self.move(\n                self.grasp_actor(\n                    self.laptop,\n                    arm_tag=arm_tag,\n                    pre_grasp_dis=0.0,\n                    grasp_dis=0.0,\n                    contact_point_id=1,\n                ))"
+            },
+            {
+              "line": 43,
+              "end_line": 49,
+              "call": "self.grasp_actor(\n                    self.laptop,\n                    arm_tag=arm_tag,\n                    pre_grasp_dis=0.0,\n                    grasp_dis=0.0,\n                    contact_point_id=1,\n                )"
+            },
+            {
+              "line": 52,
+              "end_line": 52,
+              "call": "self.check_success(target=0.5)"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/open-laptop-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 10412,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "open_microwave",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/open_microwave.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "ad679b7753fc50487ba8034570e3b94aa7bfc84756048b94580fa3d2516a1bd0",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 31,
+          "end_line": 100,
+          "calls": [
+            {
+              "line": 35,
+              "end_line": 35,
+              "call": "self.move(self.grasp_actor(self.microwave, arm_tag=arm_tag, pre_grasp_dis=0.08, contact_point_id=0))"
+            },
+            {
+              "line": 35,
+              "end_line": 35,
+              "call": "self.grasp_actor(self.microwave, arm_tag=arm_tag, pre_grasp_dis=0.08, contact_point_id=0)"
+            },
+            {
+              "line": 40,
+              "end_line": 47,
+              "call": "self.move(\n                self.grasp_actor(\n                    self.microwave,\n                    arm_tag=arm_tag,\n                    pre_grasp_dis=0.0,\n                    grasp_dis=0.0,\n                    contact_point_id=4,\n                ))"
+            },
+            {
+              "line": 41,
+              "end_line": 47,
+              "call": "self.grasp_actor(\n                    self.microwave,\n                    arm_tag=arm_tag,\n                    pre_grasp_dis=0.0,\n                    grasp_dis=0.0,\n                    contact_point_id=4,\n                )"
+            },
+            {
+              "line": 55,
+              "end_line": 55,
+              "call": "self.check_success(target=0.7)"
+            },
+            {
+              "line": 58,
+              "end_line": 58,
+              "call": "self.check_success(target=0.7)"
+            },
+            {
+              "line": 61,
+              "end_line": 61,
+              "call": "self.move(self.open_gripper(arm_tag=arm_tag))"
+            },
+            {
+              "line": 61,
+              "end_line": 61,
+              "call": "self.open_gripper(arm_tag=arm_tag)"
+            },
+            {
+              "line": 62,
+              "end_line": 62,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, y=-0.05, z=0.05))"
+            },
+            {
+              "line": 62,
+              "end_line": 62,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, y=-0.05, z=0.05)"
+            },
+            {
+              "line": 65,
+              "end_line": 65,
+              "call": "self.move(self.grasp_actor(self.microwave, arm_tag=arm_tag, contact_point_id=1))"
+            },
+            {
+              "line": 65,
+              "end_line": 65,
+              "call": "self.grasp_actor(self.microwave, arm_tag=arm_tag, contact_point_id=1)"
+            },
+            {
+              "line": 68,
+              "end_line": 73,
+              "call": "self.move(self.grasp_actor(\n                self.microwave,\n                arm_tag=arm_tag,\n                pre_grasp_dis=0.02,\n                contact_point_id=1,\n            ))"
+            },
+            {
+              "line": 68,
+              "end_line": 73,
+              "call": "self.grasp_actor(\n                self.microwave,\n                arm_tag=arm_tag,\n                pre_grasp_dis=0.02,\n                contact_point_id=1,\n            )"
+            },
+            {
+              "line": 78,
+              "end_line": 85,
+              "call": "self.move(\n                    self.grasp_actor(\n                        self.microwave,\n                        arm_tag=arm_tag,\n                        pre_grasp_dis=0.0,\n                        grasp_dis=0.0,\n                        contact_point_id=2,\n                    ))"
+            },
+            {
+              "line": 79,
+              "end_line": 85,
+              "call": "self.grasp_actor(\n                        self.microwave,\n                        arm_tag=arm_tag,\n                        pre_grasp_dis=0.0,\n                        grasp_dis=0.0,\n                        contact_point_id=2,\n                    )"
+            },
+            {
+              "line": 93,
+              "end_line": 93,
+              "call": "self.check_success(target=0.7)"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/open-microwave-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 24333,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 48
+        }
+      ]
+    },
+    {
+      "task": "pick_diverse_bottles",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/pick_diverse_bottles.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "95ebb80fa96eafd0b7ff5518251c2a7aa42f22ef9b7cfdda4e80eac511f06151",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 49,
+          "end_line": 92,
+          "calls": [
+            {
+              "line": 55,
+              "end_line": 58,
+              "call": "self.move(\n            self.grasp_actor(self.bottle1, arm_tag=bottle1_arm_tag, pre_grasp_dis=0.08),\n            self.grasp_actor(self.bottle2, arm_tag=bottle2_arm_tag, pre_grasp_dis=0.08),\n        )"
+            },
+            {
+              "line": 56,
+              "end_line": 56,
+              "call": "self.grasp_actor(self.bottle1, arm_tag=bottle1_arm_tag, pre_grasp_dis=0.08)"
+            },
+            {
+              "line": 57,
+              "end_line": 57,
+              "call": "self.grasp_actor(self.bottle2, arm_tag=bottle2_arm_tag, pre_grasp_dis=0.08)"
+            },
+            {
+              "line": 61,
+              "end_line": 64,
+              "call": "self.move(\n            self.move_by_displacement(arm_tag=bottle1_arm_tag, z=0.1),\n            self.move_by_displacement(arm_tag=bottle2_arm_tag, z=0.1),\n        )"
+            },
+            {
+              "line": 62,
+              "end_line": 62,
+              "call": "self.move_by_displacement(arm_tag=bottle1_arm_tag, z=0.1)"
+            },
+            {
+              "line": 63,
+              "end_line": 63,
+              "call": "self.move_by_displacement(arm_tag=bottle2_arm_tag, z=0.1)"
+            },
+            {
+              "line": 67,
+              "end_line": 86,
+              "call": "self.move(\n            self.place_actor(\n                self.bottle1,\n                target_pose=self.left_target_pose,\n                arm_tag=bottle1_arm_tag,\n                functional_point_id=0,\n                pre_dis=0.0,\n                dis=0.0,\n                is_open=False,\n            ),\n            self.place_actor(\n                self.bottle2,\n                target_pose=self.right_target_pose,\n                arm_tag=bottle2_arm_tag,\n                functional_point_id=0,\n                pre_dis=0.0,\n                dis=0.0,\n                is_open=False,\n            ),\n        )"
+            },
+            {
+              "line": 68,
+              "end_line": 76,
+              "call": "self.place_actor(\n                self.bottle1,\n                target_pose=self.left_target_pose,\n                arm_tag=bottle1_arm_tag,\n                functional_point_id=0,\n                pre_dis=0.0,\n                dis=0.0,\n                is_open=False,\n            )"
+            },
+            {
+              "line": 77,
+              "end_line": 85,
+              "call": "self.place_actor(\n                self.bottle2,\n                target_pose=self.right_target_pose,\n                arm_tag=bottle2_arm_tag,\n                functional_point_id=0,\n                pre_dis=0.0,\n                dis=0.0,\n                is_open=False,\n            )"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/pick-diverse-bottles-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 6060,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "pick_dual_bottles",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/pick_dual_bottles.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "422f23510f3662405dcb5518d1ebe8a0270935849a4b02a2585615ff7bffc4ef",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 50,
+          "end_line": 90,
+          "calls": [
+            {
+              "line": 56,
+              "end_line": 59,
+              "call": "self.move(\n            self.grasp_actor(self.bottle1, arm_tag=bottle1_arm_tag, pre_grasp_dis=0.08),\n            self.grasp_actor(self.bottle2, arm_tag=bottle2_arm_tag, pre_grasp_dis=0.08),\n        )"
+            },
+            {
+              "line": 57,
+              "end_line": 57,
+              "call": "self.grasp_actor(self.bottle1, arm_tag=bottle1_arm_tag, pre_grasp_dis=0.08)"
+            },
+            {
+              "line": 58,
+              "end_line": 58,
+              "call": "self.grasp_actor(self.bottle2, arm_tag=bottle2_arm_tag, pre_grasp_dis=0.08)"
+            },
+            {
+              "line": 62,
+              "end_line": 65,
+              "call": "self.move(\n            self.move_by_displacement(arm_tag=bottle1_arm_tag, z=0.1),\n            self.move_by_displacement(arm_tag=bottle2_arm_tag, z=0.1),\n        )"
+            },
+            {
+              "line": 63,
+              "end_line": 63,
+              "call": "self.move_by_displacement(arm_tag=bottle1_arm_tag, z=0.1)"
+            },
+            {
+              "line": 64,
+              "end_line": 64,
+              "call": "self.move_by_displacement(arm_tag=bottle2_arm_tag, z=0.1)"
+            },
+            {
+              "line": 68,
+              "end_line": 87,
+              "call": "self.move(\n            self.place_actor(\n                self.bottle1,\n                target_pose=self.left_target_pose,\n                arm_tag=bottle1_arm_tag,\n                functional_point_id=0,\n                pre_dis=0.0,\n                dis=0.0,\n                is_open=False,\n            ),\n            self.place_actor(\n                self.bottle2,\n                target_pose=self.right_target_pose,\n                arm_tag=bottle2_arm_tag,\n                functional_point_id=0,\n                pre_dis=0.0,\n                dis=0.0,\n                is_open=False,\n            ),\n        )"
+            },
+            {
+              "line": 69,
+              "end_line": 77,
+              "call": "self.place_actor(\n                self.bottle1,\n                target_pose=self.left_target_pose,\n                arm_tag=bottle1_arm_tag,\n                functional_point_id=0,\n                pre_dis=0.0,\n                dis=0.0,\n                is_open=False,\n            )"
+            },
+            {
+              "line": 78,
+              "end_line": 86,
+              "call": "self.place_actor(\n                self.bottle2,\n                target_pose=self.right_target_pose,\n                arm_tag=bottle2_arm_tag,\n                functional_point_id=0,\n                pre_dis=0.0,\n                dis=0.0,\n                is_open=False,\n            )"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/pick-dual-bottles-aloha-clean50-20260928",
+          "total_episodes": 50,
+          "total_frames": 6129,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 49
+        }
+      ]
+    },
+    {
+      "task": "place_a2b_left",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_a2b_left.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "8603f48febcb5b5b534dc7d973ac4651264ebb9c6fb60f199d4d2adc9e14d7cd",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 123,
+          "end_line": 145,
+          "calls": [
+            {
+              "line": 128,
+              "end_line": 128,
+              "call": "self.move(self.grasp_actor(self.object, arm_tag=arm_tag, pre_grasp_dis=0.1))"
+            },
+            {
+              "line": 128,
+              "end_line": 128,
+              "call": "self.grasp_actor(self.object, arm_tag=arm_tag, pre_grasp_dis=0.1)"
+            },
+            {
+              "line": 130,
+              "end_line": 130,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.1, move_axis=\"arm\"))"
+            },
+            {
+              "line": 130,
+              "end_line": 130,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.1, move_axis=\"arm\")"
+            },
+            {
+              "line": 137,
+              "end_line": 137,
+              "call": "self.move(self.place_actor(self.object, arm_tag=arm_tag, target_pose=target_pose))"
+            },
+            {
+              "line": 137,
+              "end_line": 137,
+              "call": "self.place_actor(self.object, arm_tag=arm_tag, target_pose=target_pose)"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-a2b-left-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 7451,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "place_a2b_right",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_a2b_right.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "1225e32207912e15855deff8aa9d4fd2cf425b4c5eeaeaf1eb795daaba4ac6ae",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 124,
+          "end_line": 146,
+          "calls": [
+            {
+              "line": 129,
+              "end_line": 129,
+              "call": "self.move(self.grasp_actor(self.object, arm_tag=arm_tag, pre_grasp_dis=0.1))"
+            },
+            {
+              "line": 129,
+              "end_line": 129,
+              "call": "self.grasp_actor(self.object, arm_tag=arm_tag, pre_grasp_dis=0.1)"
+            },
+            {
+              "line": 131,
+              "end_line": 131,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.1, move_axis=\"arm\"))"
+            },
+            {
+              "line": 131,
+              "end_line": 131,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.1, move_axis=\"arm\")"
+            },
+            {
+              "line": 138,
+              "end_line": 138,
+              "call": "self.move(self.place_actor(self.object, arm_tag=arm_tag, target_pose=target_pose))"
+            },
+            {
+              "line": 138,
+              "end_line": 138,
+              "call": "self.place_actor(self.object, arm_tag=arm_tag, target_pose=target_pose)"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-a2b-right-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 7349,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "place_bread_basket",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_bread_basket.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "50c433166301a7f0ac8615d041cc51aa673746b5b7d6fcc0b6f29790c560c053",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 92,
+          "end_line": 188,
+          "calls": [
+            {
+              "line": 98,
+              "end_line": 98,
+              "call": "self.move(self.grasp_actor(self.bread[id], arm_tag=arm_tag, pre_grasp_dis=0.07))"
+            },
+            {
+              "line": 98,
+              "end_line": 98,
+              "call": "self.grasp_actor(self.bread[id], arm_tag=arm_tag, pre_grasp_dis=0.07)"
+            },
+            {
+              "line": 100,
+              "end_line": 100,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.1, move_axis=\"arm\"))"
+            },
+            {
+              "line": 100,
+              "end_line": 100,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.1, move_axis=\"arm\")"
+            },
+            {
+              "line": 105,
+              "end_line": 112,
+              "call": "self.move(\n                self.place_actor(\n                    self.bread[id],\n                    arm_tag=arm_tag,\n                    target_pose=breadbasket_pose,\n                    constrain=\"free\",\n                    pre_dis=0.12,\n                ))"
+            },
+            {
+              "line": 106,
+              "end_line": 112,
+              "call": "self.place_actor(\n                    self.bread[id],\n                    arm_tag=arm_tag,\n                    target_pose=breadbasket_pose,\n                    constrain=\"free\",\n                    pre_dis=0.12,\n                )"
+            },
+            {
+              "line": 115,
+              "end_line": 115,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.15, move_axis=\"arm\"))"
+            },
+            {
+              "line": 115,
+              "end_line": 115,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.15, move_axis=\"arm\")"
+            },
+            {
+              "line": 118,
+              "end_line": 118,
+              "call": "self.move(self.open_gripper(arm_tag=arm_tag))"
+            },
+            {
+              "line": 118,
+              "end_line": 118,
+              "call": "self.open_gripper(arm_tag=arm_tag)"
+            },
+            {
+              "line": 125,
+              "end_line": 128,
+              "call": "self.move(\n                self.grasp_actor(self.bread[id], arm_tag=\"left\", pre_grasp_dis=0.05),\n                self.grasp_actor(self.bread[id ^ 1], arm_tag=\"right\", pre_grasp_dis=0.07),\n            )"
+            },
+            {
+              "line": 126,
+              "end_line": 126,
+              "call": "self.grasp_actor(self.bread[id], arm_tag=\"left\", pre_grasp_dis=0.05)"
+            },
+            {
+              "line": 127,
+              "end_line": 127,
+              "call": "self.grasp_actor(self.bread[id ^ 1], arm_tag=\"right\", pre_grasp_dis=0.07)"
+            },
+            {
+              "line": 131,
+              "end_line": 134,
+              "call": "self.move(\n                self.move_by_displacement(arm_tag=\"left\", z=0.05, move_axis=\"arm\"),\n                self.move_by_displacement(arm_tag=\"right\", z=0.05, move_axis=\"arm\"),\n            )"
+            },
+            {
+              "line": 132,
+              "end_line": 132,
+              "call": "self.move_by_displacement(arm_tag=\"left\", z=0.05, move_axis=\"arm\")"
+            },
+            {
+              "line": 133,
+              "end_line": 133,
+              "call": "self.move_by_displacement(arm_tag=\"right\", z=0.05, move_axis=\"arm\")"
+            },
+            {
+              "line": 138,
+              "end_line": 145,
+              "call": "self.move(\n                self.place_actor(\n                    self.bread[id],\n                    arm_tag=\"left\",\n                    target_pose=breadbasket_pose,\n                    constrain=\"free\",\n                    pre_dis=0.13,\n                ))"
+            },
+            {
+              "line": 139,
+              "end_line": 145,
+              "call": "self.place_actor(\n                    self.bread[id],\n                    arm_tag=\"left\",\n                    target_pose=breadbasket_pose,\n                    constrain=\"free\",\n                    pre_dis=0.13,\n                )"
+            },
+            {
+              "line": 147,
+              "end_line": 147,
+              "call": "self.move(self.move_by_displacement(arm_tag=\"left\", z=0.1, move_axis=\"arm\"))"
+            },
+            {
+              "line": 147,
+              "end_line": 147,
+              "call": "self.move_by_displacement(arm_tag=\"left\", z=0.1, move_axis=\"arm\")"
+            },
+            {
+              "line": 150,
+              "end_line": 160,
+              "call": "self.move(\n                self.back_to_origin(arm_tag=\"left\"),\n                self.place_actor(\n                    self.bread[id ^ 1],\n                    arm_tag=\"right\",\n                    target_pose=breadbasket_pose,\n                    constrain=\"free\",\n                    pre_dis=0.13,\n                    dis=0.05,  # Move right arm slightly away to avoid collision\n                ),\n            )"
+            },
+            {
+              "line": 151,
+              "end_line": 151,
+              "call": "self.back_to_origin(arm_tag=\"left\")"
+            },
+            {
+              "line": 152,
+              "end_line": 159,
+              "call": "self.place_actor(\n                    self.bread[id ^ 1],\n                    arm_tag=\"right\",\n                    target_pose=breadbasket_pose,\n                    constrain=\"free\",\n                    pre_dis=0.13,\n                    dis=0.05,  # Move right arm slightly away to avoid collision\n                )"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-bread-basket-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 11956,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "place_bread_skillet",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_bread_skillet.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "b1fa08d7f23d8bcd933ea7d64904fea17f67dbe58101c66e42c6addbfdbbcd73",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 61,
+          "end_line": 112,
+          "calls": [
+            {
+              "line": 66,
+              "end_line": 69,
+              "call": "self.move(\n            self.grasp_actor(self.skillet, arm_tag=arm_tag, pre_grasp_dis=0.07, gripper_pos=0),\n            self.grasp_actor(self.bread, arm_tag=arm_tag.opposite, pre_grasp_dis=0.07, gripper_pos=0),\n        )"
+            },
+            {
+              "line": 67,
+              "end_line": 67,
+              "call": "self.grasp_actor(self.skillet, arm_tag=arm_tag, pre_grasp_dis=0.07, gripper_pos=0)"
+            },
+            {
+              "line": 68,
+              "end_line": 68,
+              "call": "self.grasp_actor(self.bread, arm_tag=arm_tag.opposite, pre_grasp_dis=0.07, gripper_pos=0)"
+            },
+            {
+              "line": 72,
+              "end_line": 75,
+              "call": "self.move(\n            self.move_by_displacement(arm_tag=arm_tag, z=0.1, move_axis=\"arm\"),\n            self.move_by_displacement(arm_tag=arm_tag.opposite, z=0.1),\n        )"
+            },
+            {
+              "line": 73,
+              "end_line": 73,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.1, move_axis=\"arm\")"
+            },
+            {
+              "line": 74,
+              "end_line": 74,
+              "call": "self.move_by_displacement(arm_tag=arm_tag.opposite, z=0.1)"
+            },
+            {
+              "line": 78,
+              "end_line": 78,
+              "call": "self.get_arm_pose(arm_tag=arm_tag)"
+            },
+            {
+              "line": 91,
+              "end_line": 91,
+              "call": "self.move(self.move_to_pose(arm_tag=arm_tag, target_pose=target_pose))"
+            },
+            {
+              "line": 91,
+              "end_line": 91,
+              "call": "self.move_to_pose(arm_tag=arm_tag, target_pose=target_pose)"
+            },
+            {
+              "line": 97,
+              "end_line": 105,
+              "call": "self.move(\n            self.place_actor(\n                self.bread,\n                target_pose=target_pose,\n                arm_tag=arm_tag.opposite,\n                constrain=\"free\",\n                pre_dis=0.05,\n                dis=0.05,\n            ))"
+            },
+            {
+              "line": 98,
+              "end_line": 105,
+              "call": "self.place_actor(\n                self.bread,\n                target_pose=target_pose,\n                arm_tag=arm_tag.opposite,\n                constrain=\"free\",\n                pre_dis=0.05,\n                dis=0.05,\n            )"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-bread-skillet-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 8277,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "place_can_basket",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_can_basket.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "9f24e5ac98146babe93c68cb46baaf1d7bf21e38dbfc7c0b29e7020ae764e7f0",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 69,
+          "end_line": 139,
+          "calls": [
+            {
+              "line": 71,
+              "end_line": 71,
+              "call": "self.move(self.grasp_actor(self.can, arm_tag=self.arm_tag, pre_grasp_dis=0.05))"
+            },
+            {
+              "line": 71,
+              "end_line": 71,
+              "call": "self.grasp_actor(self.can, arm_tag=self.arm_tag, pre_grasp_dis=0.05)"
+            },
+            {
+              "line": 74,
+              "end_line": 74,
+              "call": "self.get_arm_pose(arm_tag=self.arm_tag)"
+            },
+            {
+              "line": 87,
+              "end_line": 95,
+              "call": "self.move(\n            self.place_actor(\n                self.can,\n                arm_tag=self.arm_tag,\n                target_pose=place_pose,\n                dis=0.02,\n                is_open=False,\n                constrain=\"free\",\n            ))"
+            },
+            {
+              "line": 88,
+              "end_line": 95,
+              "call": "self.place_actor(\n                self.can,\n                arm_tag=self.arm_tag,\n                target_pose=place_pose,\n                dis=0.02,\n                is_open=False,\n                constrain=\"free\",\n            )"
+            },
+            {
+              "line": 105,
+              "end_line": 105,
+              "call": "self.move(self.move_to_pose(arm_tag=self.arm_tag, target_pose=place_pose))"
+            },
+            {
+              "line": 105,
+              "end_line": 105,
+              "call": "self.move_to_pose(arm_tag=self.arm_tag, target_pose=place_pose)"
+            },
+            {
+              "line": 107,
+              "end_line": 107,
+              "call": "self.move(self.move_by_displacement(arm_tag=self.arm_tag, z=-0.1))"
+            },
+            {
+              "line": 107,
+              "end_line": 107,
+              "call": "self.move_by_displacement(arm_tag=self.arm_tag, z=-0.1)"
+            },
+            {
+              "line": 109,
+              "end_line": 109,
+              "call": "self.move(self.open_gripper(arm_tag=self.arm_tag))"
+            },
+            {
+              "line": 109,
+              "end_line": 109,
+              "call": "self.open_gripper(arm_tag=self.arm_tag)"
+            },
+            {
+              "line": 111,
+              "end_line": 114,
+              "call": "self.move(\n                self.back_to_origin(arm_tag=self.arm_tag),\n                self.grasp_actor(self.basket, arm_tag=self.arm_tag.opposite, pre_grasp_dis=0.02),\n            )"
+            },
+            {
+              "line": 112,
+              "end_line": 112,
+              "call": "self.back_to_origin(arm_tag=self.arm_tag)"
+            },
+            {
+              "line": 113,
+              "end_line": 113,
+              "call": "self.grasp_actor(self.basket, arm_tag=self.arm_tag.opposite, pre_grasp_dis=0.02)"
+            },
+            {
+              "line": 117,
+              "end_line": 117,
+              "call": "self.move(self.open_gripper(arm_tag=self.arm_tag))"
+            },
+            {
+              "line": 117,
+              "end_line": 117,
+              "call": "self.open_gripper(arm_tag=self.arm_tag)"
+            },
+            {
+              "line": 119,
+              "end_line": 119,
+              "call": "self.move(self.move_by_displacement(arm_tag=self.arm_tag, z=0.12))"
+            },
+            {
+              "line": 119,
+              "end_line": 119,
+              "call": "self.move_by_displacement(arm_tag=self.arm_tag, z=0.12)"
+            },
+            {
+              "line": 121,
+              "end_line": 124,
+              "call": "self.move(\n                self.back_to_origin(arm_tag=self.arm_tag),\n                self.grasp_actor(self.basket, arm_tag=self.arm_tag.opposite, pre_grasp_dis=0.08),\n            )"
+            },
+            {
+              "line": 122,
+              "end_line": 122,
+              "call": "self.back_to_origin(arm_tag=self.arm_tag)"
+            },
+            {
+              "line": 123,
+              "end_line": 123,
+              "call": "self.grasp_actor(self.basket, arm_tag=self.arm_tag.opposite, pre_grasp_dis=0.08)"
+            },
+            {
+              "line": 127,
+              "end_line": 127,
+              "call": "self.move(self.close_gripper(arm_tag=self.arm_tag.opposite))"
+            },
+            {
+              "line": 127,
+              "end_line": 127,
+              "call": "self.close_gripper(arm_tag=self.arm_tag.opposite)"
+            },
+            {
+              "line": 129,
+              "end_line": 132,
+              "call": "self.move(\n            self.move_by_displacement(arm_tag=self.arm_tag.opposite,\n                                      x=-0.02 if self.arm_tag.opposite == \"left\" else 0.02,\n                                      z=0.05))"
+            },
+            {
+              "line": 130,
+              "end_line": 132,
+              "call": "self.move_by_displacement(arm_tag=self.arm_tag.opposite,\n                                      x=-0.02 if self.arm_tag.opposite == \"left\" else 0.02,\n                                      z=0.05)"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-can-basket-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 12618,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "place_cans_plasticbox",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_cans_plasticbox.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "5d004110de53d95c7a6fc7721f9136d96b9792a61b97686f7b5489ff7ec48a5f",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 76,
+          "end_line": 125,
+          "calls": [
+            {
+              "line": 81,
+              "end_line": 84,
+              "call": "self.move(\n            self.grasp_actor(self.object1, arm_tag=arm_tag_left, pre_grasp_dis=0.1),\n            self.grasp_actor(self.object2, arm_tag=arm_tag_right, pre_grasp_dis=0.1),\n        )"
+            },
+            {
+              "line": 82,
+              "end_line": 82,
+              "call": "self.grasp_actor(self.object1, arm_tag=arm_tag_left, pre_grasp_dis=0.1)"
+            },
+            {
+              "line": 83,
+              "end_line": 83,
+              "call": "self.grasp_actor(self.object2, arm_tag=arm_tag_right, pre_grasp_dis=0.1)"
+            },
+            {
+              "line": 87,
+              "end_line": 90,
+              "call": "self.move(\n            self.move_by_displacement(arm_tag=arm_tag_left, z=0.2),\n            self.move_by_displacement(arm_tag=arm_tag_right, z=0.2),\n        )"
+            },
+            {
+              "line": 88,
+              "end_line": 88,
+              "call": "self.move_by_displacement(arm_tag=arm_tag_left, z=0.2)"
+            },
+            {
+              "line": 89,
+              "end_line": 89,
+              "call": "self.move_by_displacement(arm_tag=arm_tag_right, z=0.2)"
+            },
+            {
+              "line": 93,
+              "end_line": 100,
+              "call": "self.move(\n            self.place_actor(\n                self.object1,\n                arm_tag=arm_tag_left,\n                target_pose=self.plasticbox.get_functional_point(1),\n                constrain=\"free\",\n                pre_dis=0.1,\n            ))"
+            },
+            {
+              "line": 94,
+              "end_line": 100,
+              "call": "self.place_actor(\n                self.object1,\n                arm_tag=arm_tag_left,\n                target_pose=self.plasticbox.get_functional_point(1),\n                constrain=\"free\",\n                pre_dis=0.1,\n            )"
+            },
+            {
+              "line": 102,
+              "end_line": 102,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag_left, z=0.08))"
+            },
+            {
+              "line": 102,
+              "end_line": 102,
+              "call": "self.move_by_displacement(arm_tag=arm_tag_left, z=0.08)"
+            },
+            {
+              "line": 105,
+              "end_line": 114,
+              "call": "self.move(\n            self.back_to_origin(arm_tag=arm_tag_left),\n            self.place_actor(\n                self.object2,\n                arm_tag=arm_tag_right,\n                target_pose=self.plasticbox.get_functional_point(0),\n                constrain=\"free\",\n                pre_dis=0.1,\n            ),\n        )"
+            },
+            {
+              "line": 106,
+              "end_line": 106,
+              "call": "self.back_to_origin(arm_tag=arm_tag_left)"
+            },
+            {
+              "line": 107,
+              "end_line": 113,
+              "call": "self.place_actor(\n                self.object2,\n                arm_tag=arm_tag_right,\n                target_pose=self.plasticbox.get_functional_point(0),\n                constrain=\"free\",\n                pre_dis=0.1,\n            )"
+            },
+            {
+              "line": 116,
+              "end_line": 116,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag_right, z=0.08))"
+            },
+            {
+              "line": 116,
+              "end_line": 116,
+              "call": "self.move_by_displacement(arm_tag=arm_tag_right, z=0.08)"
+            },
+            {
+              "line": 118,
+              "end_line": 118,
+              "call": "self.move(self.back_to_origin(arm_tag=arm_tag_right))"
+            },
+            {
+              "line": 118,
+              "end_line": 118,
+              "call": "self.back_to_origin(arm_tag=arm_tag_right)"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-cans-plasticbox-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 14375,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "place_container_plate",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_container_plate.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "7a288f27f61e96fe905d5cfb80eb0a4fd8e490c829f2f02149951266012a3aee",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 55,
+          "end_line": 91,
+          "calls": [
+            {
+              "line": 62,
+              "end_line": 68,
+              "call": "self.move(\n            self.grasp_actor(\n                self.container,\n                arm_tag=arm_tag,\n                contact_point_id=[0, 2][int(arm_tag == \"left\")],\n                pre_grasp_dis=0.1,\n            ))"
+            },
+            {
+              "line": 63,
+              "end_line": 68,
+              "call": "self.grasp_actor(\n                self.container,\n                arm_tag=arm_tag,\n                contact_point_id=[0, 2][int(arm_tag == \"left\")],\n                pre_grasp_dis=0.1,\n            )"
+            },
+            {
+              "line": 70,
+              "end_line": 70,
+              "call": "self.move(self.move_by_displacement(arm_tag, z=0.1, move_axis=\"arm\"))"
+            },
+            {
+              "line": 70,
+              "end_line": 70,
+              "call": "self.move_by_displacement(arm_tag, z=0.1, move_axis=\"arm\")"
+            },
+            {
+              "line": 73,
+              "end_line": 81,
+              "call": "self.move(\n            self.place_actor(\n                self.container,\n                target_pose=self.plate.get_functional_point(0),\n                arm_tag=arm_tag,\n                functional_point_id=0,\n                pre_dis=0.12,\n                dis=0.03,\n            ))"
+            },
+            {
+              "line": 74,
+              "end_line": 81,
+              "call": "self.place_actor(\n                self.container,\n                target_pose=self.plate.get_functional_point(0),\n                arm_tag=arm_tag,\n                functional_point_id=0,\n                pre_dis=0.12,\n                dis=0.03,\n            )"
+            },
+            {
+              "line": 83,
+              "end_line": 83,
+              "call": "self.move(self.move_by_displacement(arm_tag, z=0.08, move_axis=\"arm\"))"
+            },
+            {
+              "line": 83,
+              "end_line": 83,
+              "call": "self.move_by_displacement(arm_tag, z=0.08, move_axis=\"arm\")"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-container-plate-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 7934,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "place_dual_shoes",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_dual_shoes.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "f35c4a133e1de567b274cbd15f158f585eb05e32aeb05be88839d249d0d7ab9e",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 90,
+          "end_line": 139,
+          "calls": [
+            {
+              "line": 94,
+              "end_line": 97,
+              "call": "self.move(\n            self.grasp_actor(self.left_shoe, arm_tag=left_arm_tag, pre_grasp_dis=0.1),\n            self.grasp_actor(self.right_shoe, arm_tag=right_arm_tag, pre_grasp_dis=0.1),\n        )"
+            },
+            {
+              "line": 95,
+              "end_line": 95,
+              "call": "self.grasp_actor(self.left_shoe, arm_tag=left_arm_tag, pre_grasp_dis=0.1)"
+            },
+            {
+              "line": 96,
+              "end_line": 96,
+              "call": "self.grasp_actor(self.right_shoe, arm_tag=right_arm_tag, pre_grasp_dis=0.1)"
+            },
+            {
+              "line": 99,
+              "end_line": 102,
+              "call": "self.move(\n            self.move_by_displacement(left_arm_tag, z=0.15),\n            self.move_by_displacement(right_arm_tag, z=0.15),\n        )"
+            },
+            {
+              "line": 100,
+              "end_line": 100,
+              "call": "self.move_by_displacement(left_arm_tag, z=0.15)"
+            },
+            {
+              "line": 101,
+              "end_line": 101,
+              "call": "self.move_by_displacement(right_arm_tag, z=0.15)"
+            },
+            {
+              "line": 107,
+              "end_line": 115,
+              "call": "self.place_actor(\n            self.left_shoe,\n            target_pose=left_target,\n            arm_tag=left_arm_tag,\n            functional_point_id=0,\n            pre_dis=0.07,\n            dis=0.02,\n            constrain=\"align\",\n        )"
+            },
+            {
+              "line": 116,
+              "end_line": 124,
+              "call": "self.place_actor(\n            self.right_shoe,\n            target_pose=right_target,\n            arm_tag=right_arm_tag,\n            functional_point_id=0,\n            pre_dis=0.07,\n            dis=0.02,\n            constrain=\"align\",\n        )"
+            },
+            {
+              "line": 126,
+              "end_line": 129,
+              "call": "self.move(\n            left_place_pose,\n            self.move_by_displacement(right_arm_tag, x=0.1, y=-0.05, quat=GRASP_DIRECTION_DIC[\"top_down\"]),\n        )"
+            },
+            {
+              "line": 128,
+              "end_line": 128,
+              "call": "self.move_by_displacement(right_arm_tag, x=0.1, y=-0.05, quat=GRASP_DIRECTION_DIC[\"top_down\"])"
+            },
+            {
+              "line": 131,
+              "end_line": 131,
+              "call": "self.move(self.back_to_origin(left_arm_tag), right_place_pose)"
+            },
+            {
+              "line": 131,
+              "end_line": 131,
+              "call": "self.back_to_origin(left_arm_tag)"
+            },
+            {
+              "line": 133,
+              "end_line": 133,
+              "call": "self.delay(3)"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-dual-shoes-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 11510,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "place_empty_cup",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_empty_cup.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "424bbd61f990ebfffb283eb152d17103c2a990edd20f68229203a96a2fd4d581",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 55,
+          "end_line": 88,
+          "calls": [
+            {
+              "line": 62,
+              "end_line": 62,
+              "call": "self.move(self.close_gripper(arm_tag, pos=0.6))"
+            },
+            {
+              "line": 62,
+              "end_line": 62,
+              "call": "self.close_gripper(arm_tag, pos=0.6)"
+            },
+            {
+              "line": 64,
+              "end_line": 70,
+              "call": "self.move(\n            self.grasp_actor(\n                self.cup,\n                arm_tag,\n                pre_grasp_dis=0.1,\n                contact_point_id=[0, 2][int(arm_tag == \"left\")],\n            ))"
+            },
+            {
+              "line": 65,
+              "end_line": 70,
+              "call": "self.grasp_actor(\n                self.cup,\n                arm_tag,\n                pre_grasp_dis=0.1,\n                contact_point_id=[0, 2][int(arm_tag == \"left\")],\n            )"
+            },
+            {
+              "line": 72,
+              "end_line": 72,
+              "call": "self.move(self.move_by_displacement(arm_tag, z=0.08, move_axis=\"arm\"))"
+            },
+            {
+              "line": 72,
+              "end_line": 72,
+              "call": "self.move_by_displacement(arm_tag, z=0.08, move_axis=\"arm\")"
+            },
+            {
+              "line": 77,
+              "end_line": 83,
+              "call": "self.move(self.place_actor(\n            self.cup,\n            arm_tag,\n            target_pose=target_pose,\n            functional_point_id=0,\n            pre_dis=0.05,\n        ))"
+            },
+            {
+              "line": 77,
+              "end_line": 83,
+              "call": "self.place_actor(\n            self.cup,\n            arm_tag,\n            target_pose=target_pose,\n            functional_point_id=0,\n            pre_dis=0.05,\n        )"
+            },
+            {
+              "line": 85,
+              "end_line": 85,
+              "call": "self.move(self.move_by_displacement(arm_tag, z=0.05, move_axis=\"arm\"))"
+            },
+            {
+              "line": 85,
+              "end_line": 85,
+              "call": "self.move_by_displacement(arm_tag, z=0.05, move_axis=\"arm\")"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-empty-cup-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 8617,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "place_fan",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_fan.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "7e8be55f1f26ce6128c254b50464edc438a96f272581ccb19827521bc679c237",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 89,
+          "end_line": 114,
+          "calls": [
+            {
+              "line": 94,
+              "end_line": 94,
+              "call": "self.move(self.grasp_actor(self.fan, arm_tag=arm_tag, pre_grasp_dis=0.05))"
+            },
+            {
+              "line": 94,
+              "end_line": 94,
+              "call": "self.grasp_actor(self.fan, arm_tag=arm_tag, pre_grasp_dis=0.05)"
+            },
+            {
+              "line": 96,
+              "end_line": 96,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.05))"
+            },
+            {
+              "line": 96,
+              "end_line": 96,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.05)"
+            },
+            {
+              "line": 99,
+              "end_line": 107,
+              "call": "self.move(\n            self.place_actor(\n                self.fan,\n                arm_tag=arm_tag,\n                target_pose=self.target_pose,\n                constrain=\"align\",\n                pre_dis=0.04,\n                dis=0.005,\n            ))"
+            },
+            {
+              "line": 100,
+              "end_line": 107,
+              "call": "self.place_actor(\n                self.fan,\n                arm_tag=arm_tag,\n                target_pose=self.target_pose,\n                constrain=\"align\",\n                pre_dis=0.04,\n                dis=0.005,\n            )"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-fan-aloha-clean50-20261002",
+          "total_episodes": 50,
+          "total_frames": 7358,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "place_burger_fries",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_burger_fries.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "19e8a3428e677839e7e51ae6488752acc940a7d2bc8ee54587c354b422ba6d2c",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 72,
+          "end_line": 123,
+          "calls": [
+            {
+              "line": 77,
+              "end_line": 80,
+              "call": "self.move(\n            self.grasp_actor(self.hamburg, arm_tag=arm_tag_left, pre_grasp_dis=0.1),\n            self.grasp_actor(self.frenchfries, arm_tag=arm_tag_right, pre_grasp_dis=0.1),\n        )"
+            },
+            {
+              "line": 78,
+              "end_line": 78,
+              "call": "self.grasp_actor(self.hamburg, arm_tag=arm_tag_left, pre_grasp_dis=0.1)"
+            },
+            {
+              "line": 79,
+              "end_line": 79,
+              "call": "self.grasp_actor(self.frenchfries, arm_tag=arm_tag_right, pre_grasp_dis=0.1)"
+            },
+            {
+              "line": 83,
+              "end_line": 86,
+              "call": "self.move(\n            self.move_by_displacement(arm_tag=arm_tag_left, z=0.1),\n            self.move_by_displacement(arm_tag=arm_tag_right, z=0.1),\n        )"
+            },
+            {
+              "line": 84,
+              "end_line": 84,
+              "call": "self.move_by_displacement(arm_tag=arm_tag_left, z=0.1)"
+            },
+            {
+              "line": 85,
+              "end_line": 85,
+              "call": "self.move_by_displacement(arm_tag=arm_tag_right, z=0.1)"
+            },
+            {
+              "line": 93,
+              "end_line": 100,
+              "call": "self.move(\n            self.place_actor(self.hamburg,\n                             arm_tag=arm_tag_left,\n                             target_pose=tray_place_pose_left,\n                             functional_point_id=0,\n                             constrain=\"free\",\n                             pre_dis=0.1,\n                             pre_dis_axis='fp'), )"
+            },
+            {
+              "line": 94,
+              "end_line": 100,
+              "call": "self.place_actor(self.hamburg,\n                             arm_tag=arm_tag_left,\n                             target_pose=tray_place_pose_left,\n                             functional_point_id=0,\n                             constrain=\"free\",\n                             pre_dis=0.1,\n                             pre_dis_axis='fp')"
+            },
+            {
+              "line": 103,
+              "end_line": 103,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag_left, z=0.08), )"
+            },
+            {
+              "line": 103,
+              "end_line": 103,
+              "call": "self.move_by_displacement(arm_tag=arm_tag_left, z=0.08)"
+            },
+            {
+              "line": 105,
+              "end_line": 114,
+              "call": "self.move(\n            self.place_actor(self.frenchfries,\n                             arm_tag=arm_tag_right,\n                             target_pose=tray_place_pose_right,\n                             functional_point_id=0,\n                             constrain=\"free\",\n                             pre_dis=0.1,\n                             pre_dis_axis='fp'),\n            self.back_to_origin(arm_tag=arm_tag_left),\n        )"
+            },
+            {
+              "line": 106,
+              "end_line": 112,
+              "call": "self.place_actor(self.frenchfries,\n                             arm_tag=arm_tag_right,\n                             target_pose=tray_place_pose_right,\n                             functional_point_id=0,\n                             constrain=\"free\",\n                             pre_dis=0.1,\n                             pre_dis_axis='fp')"
+            },
+            {
+              "line": 113,
+              "end_line": 113,
+              "call": "self.back_to_origin(arm_tag=arm_tag_left)"
+            },
+            {
+              "line": 116,
+              "end_line": 116,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag_right, z=0.08))"
+            },
+            {
+              "line": 116,
+              "end_line": 116,
+              "call": "self.move_by_displacement(arm_tag=arm_tag_right, z=0.08)"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-burger-fries-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 12046,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "place_mouse_pad",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_mouse_pad.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "369bf399d0fd6a2687abb7d80b8feb6101c8b5405d33f9de63bbbdaaea7b73d0",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 89,
+          "end_line": 116,
+          "calls": [
+            {
+              "line": 94,
+              "end_line": 94,
+              "call": "self.move(self.grasp_actor(self.mouse, arm_tag=arm_tag, pre_grasp_dis=0.1))"
+            },
+            {
+              "line": 94,
+              "end_line": 94,
+              "call": "self.grasp_actor(self.mouse, arm_tag=arm_tag, pre_grasp_dis=0.1)"
+            },
+            {
+              "line": 97,
+              "end_line": 97,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.1))"
+            },
+            {
+              "line": 97,
+              "end_line": 97,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.1)"
+            },
+            {
+              "line": 100,
+              "end_line": 108,
+              "call": "self.move(\n            self.place_actor(\n                self.mouse,\n                arm_tag=arm_tag,\n                target_pose=self.target_pose,\n                constrain=\"align\",\n                pre_dis=0.07,\n                dis=0.005,\n            ))"
+            },
+            {
+              "line": 101,
+              "end_line": 108,
+              "call": "self.place_actor(\n                self.mouse,\n                arm_tag=arm_tag,\n                target_pose=self.target_pose,\n                constrain=\"align\",\n                pre_dis=0.07,\n                dis=0.005,\n            )"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-mouse-pad-aloha-clean50-20260927",
+          "total_episodes": 50,
+          "total_frames": 7531,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "place_object_basket",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_object_basket.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "e809bd3eabac48cb34589f164291b04b9e2fbf6cc1ebd8c4024c0af8e265ed48",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 71,
+          "end_line": 139,
+          "calls": [
+            {
+              "line": 73,
+              "end_line": 73,
+              "call": "self.move(self.grasp_actor(self.object, arm_tag=self.arm_tag))"
+            },
+            {
+              "line": 73,
+              "end_line": 73,
+              "call": "self.grasp_actor(self.object, arm_tag=self.arm_tag)"
+            },
+            {
+              "line": 76,
+              "end_line": 76,
+              "call": "self.move(self.move_by_displacement(arm_tag=self.arm_tag, z=0.15))"
+            },
+            {
+              "line": 76,
+              "end_line": 76,
+              "call": "self.move_by_displacement(arm_tag=self.arm_tag, z=0.15)"
+            },
+            {
+              "line": 87,
+              "end_line": 93,
+              "call": "self.move(self.place_actor(\n            self.object,\n            arm_tag=self.arm_tag,\n            target_pose=place_pose,\n            dis=0.02,\n            is_open=False,\n        ))"
+            },
+            {
+              "line": 87,
+              "end_line": 93,
+              "call": "self.place_actor(\n            self.object,\n            arm_tag=self.arm_tag,\n            target_pose=place_pose,\n            dis=0.02,\n            is_open=False,\n        )"
+            },
+            {
+              "line": 100,
+              "end_line": 100,
+              "call": "self.move(self.move_to_pose(arm_tag=self.arm_tag, target_pose=place_pose))"
+            },
+            {
+              "line": 100,
+              "end_line": 100,
+              "call": "self.move_to_pose(arm_tag=self.arm_tag, target_pose=place_pose)"
+            },
+            {
+              "line": 104,
+              "end_line": 104,
+              "call": "self.move(self.move_to_pose(arm_tag=self.arm_tag, target_pose=place_pose))"
+            },
+            {
+              "line": 104,
+              "end_line": 104,
+              "call": "self.move_to_pose(arm_tag=self.arm_tag, target_pose=place_pose)"
+            },
+            {
+              "line": 107,
+              "end_line": 107,
+              "call": "self.move(self.open_gripper(arm_tag=self.arm_tag))"
+            },
+            {
+              "line": 107,
+              "end_line": 107,
+              "call": "self.open_gripper(arm_tag=self.arm_tag)"
+            },
+            {
+              "line": 110,
+              "end_line": 113,
+              "call": "self.move(\n                self.back_to_origin(arm_tag=self.arm_tag),\n                self.grasp_actor(self.basket, arm_tag=self.arm_tag.opposite, pre_grasp_dis=0.02),\n            )"
+            },
+            {
+              "line": 111,
+              "end_line": 111,
+              "call": "self.back_to_origin(arm_tag=self.arm_tag)"
+            },
+            {
+              "line": 112,
+              "end_line": 112,
+              "call": "self.grasp_actor(self.basket, arm_tag=self.arm_tag.opposite, pre_grasp_dis=0.02)"
+            },
+            {
+              "line": 116,
+              "end_line": 116,
+              "call": "self.move(self.open_gripper(arm_tag=self.arm_tag))"
+            },
+            {
+              "line": 116,
+              "end_line": 116,
+              "call": "self.open_gripper(arm_tag=self.arm_tag)"
+            },
+            {
+              "line": 118,
+              "end_line": 118,
+              "call": "self.move(self.move_by_displacement(arm_tag=self.arm_tag, z=0.08))"
+            },
+            {
+              "line": 118,
+              "end_line": 118,
+              "call": "self.move_by_displacement(arm_tag=self.arm_tag, z=0.08)"
+            },
+            {
+              "line": 120,
+              "end_line": 123,
+              "call": "self.move(\n                self.back_to_origin(arm_tag=self.arm_tag),\n                self.grasp_actor(self.basket, arm_tag=self.arm_tag.opposite, pre_grasp_dis=0.08),\n            )"
+            },
+            {
+              "line": 121,
+              "end_line": 121,
+              "call": "self.back_to_origin(arm_tag=self.arm_tag)"
+            },
+            {
+              "line": 122,
+              "end_line": 122,
+              "call": "self.grasp_actor(self.basket, arm_tag=self.arm_tag.opposite, pre_grasp_dis=0.08)"
+            },
+            {
+              "line": 126,
+              "end_line": 131,
+              "call": "self.move(\n            self.move_by_displacement(\n                arm_tag=self.arm_tag.opposite,\n                x=0.05 if self.arm_tag.opposite == \"right\" else -0.05,\n                z=0.05,\n            ))"
+            },
+            {
+              "line": 127,
+              "end_line": 131,
+              "call": "self.move_by_displacement(\n                arm_tag=self.arm_tag.opposite,\n                x=0.05 if self.arm_tag.opposite == \"right\" else -0.05,\n                z=0.05,\n            )"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-object-basket-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 12298,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "place_object_scale",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_object_scale.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "555f04a2a2fa0a41ad8dfccd771579d1cc2686fc65ad6c7ef297c98f4c9ba310",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 100,
+          "end_line": 128,
+          "calls": [
+            {
+              "line": 105,
+              "end_line": 105,
+              "call": "self.move(self.grasp_actor(self.object, arm_tag=self.arm_tag))"
+            },
+            {
+              "line": 105,
+              "end_line": 105,
+              "call": "self.grasp_actor(self.object, arm_tag=self.arm_tag)"
+            },
+            {
+              "line": 108,
+              "end_line": 108,
+              "call": "self.move(self.move_by_displacement(arm_tag=self.arm_tag, z=0.15))"
+            },
+            {
+              "line": 108,
+              "end_line": 108,
+              "call": "self.move_by_displacement(arm_tag=self.arm_tag, z=0.15)"
+            },
+            {
+              "line": 112,
+              "end_line": 120,
+              "call": "self.move(\n            self.place_actor(\n                self.object,\n                arm_tag=self.arm_tag,\n                target_pose=self.scale.get_functional_point(0),\n                constrain=\"free\",\n                pre_dis=0.05,\n                dis=0.005,\n            ))"
+            },
+            {
+              "line": 113,
+              "end_line": 120,
+              "call": "self.place_actor(\n                self.object,\n                arm_tag=self.arm_tag,\n                target_pose=self.scale.get_functional_point(0),\n                constrain=\"free\",\n                pre_dis=0.05,\n                dis=0.005,\n            )"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-object-scale-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 7266,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "place_object_stand",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_object_stand.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "0b4db3a679230ff3732b9bfdfcfaba3437bd5f942043de9921240118849e3fe8",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 104,
+          "end_line": 132,
+          "calls": [
+            {
+              "line": 109,
+              "end_line": 109,
+              "call": "self.move(self.grasp_actor(self.object, arm_tag=arm_tag, pre_grasp_dis=0.1))"
+            },
+            {
+              "line": 109,
+              "end_line": 109,
+              "call": "self.grasp_actor(self.object, arm_tag=arm_tag, pre_grasp_dis=0.1)"
+            },
+            {
+              "line": 111,
+              "end_line": 111,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.06))"
+            },
+            {
+              "line": 111,
+              "end_line": 111,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.06)"
+            },
+            {
+              "line": 117,
+              "end_line": 124,
+              "call": "self.move(\n            self.place_actor(\n                self.object,\n                arm_tag=arm_tag,\n                target_pose=displaystand_pose,\n                constrain=\"free\",\n                pre_dis=0.07,\n            ))"
+            },
+            {
+              "line": 118,
+              "end_line": 124,
+              "call": "self.place_actor(\n                self.object,\n                arm_tag=arm_tag,\n                target_pose=displaystand_pose,\n                constrain=\"free\",\n                pre_dis=0.07,\n            )"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-object-stand-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 6952,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "place_phone_stand",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_phone_stand.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "719cf84ebf997b8d15d0ef9f997d439da62d64067a292b6008433da3536a0216",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 71,
+          "end_line": 97,
+          "calls": [
+            {
+              "line": 76,
+              "end_line": 76,
+              "call": "self.move(self.grasp_actor(self.phone, arm_tag=arm_tag, pre_grasp_dis=0.08))"
+            },
+            {
+              "line": 76,
+              "end_line": 76,
+              "call": "self.grasp_actor(self.phone, arm_tag=arm_tag, pre_grasp_dis=0.08)"
+            },
+            {
+              "line": 82,
+              "end_line": 90,
+              "call": "self.move(\n            self.place_actor(\n                self.phone,\n                arm_tag=arm_tag,\n                target_pose=stand_func_pose,\n                functional_point_id=0,\n                dis=0,\n                constrain=\"align\",\n            ))"
+            },
+            {
+              "line": 83,
+              "end_line": 90,
+              "call": "self.place_actor(\n                self.phone,\n                arm_tag=arm_tag,\n                target_pose=stand_func_pose,\n                functional_point_id=0,\n                dis=0,\n                constrain=\"align\",\n            )"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-phone-stand-aloha-clean50-20260928",
+          "total_episodes": 50,
+          "total_frames": 6357,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "move_pillbottle_pad",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/move_pillbottle_pad.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "a5db7c65db15c2273d1f9e99fab8fc00533a27b740a45161c9402d43b8aa6824",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 68,
+          "end_line": 95,
+          "calls": [
+            {
+              "line": 73,
+              "end_line": 73,
+              "call": "self.move(self.grasp_actor(self.pillbottle, arm_tag=arm_tag, pre_grasp_dis=0.06, gripper_pos=0))"
+            },
+            {
+              "line": 73,
+              "end_line": 73,
+              "call": "self.grasp_actor(self.pillbottle, arm_tag=arm_tag, pre_grasp_dis=0.06, gripper_pos=0)"
+            },
+            {
+              "line": 76,
+              "end_line": 76,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.05))"
+            },
+            {
+              "line": 76,
+              "end_line": 76,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.05)"
+            },
+            {
+              "line": 81,
+              "end_line": 88,
+              "call": "self.move(\n            self.place_actor(self.pillbottle,\n                             arm_tag=arm_tag,\n                             target_pose=target_pose,\n                             pre_dis=0.05,\n                             dis=0,\n                             functional_point_id=0,\n                             pre_dis_axis='fp'))"
+            },
+            {
+              "line": 82,
+              "end_line": 88,
+              "call": "self.place_actor(self.pillbottle,\n                             arm_tag=arm_tag,\n                             target_pose=target_pose,\n                             pre_dis=0.05,\n                             dis=0,\n                             functional_point_id=0,\n                             pre_dis_axis='fp')"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/move-pillbottle-pad-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 7345,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "place_shoe",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_shoe.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "9e9b29eaca488f41617127070add87f33900c37db0d286a4c4b08e2138cbfc6f",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 62,
+          "end_line": 88,
+          "calls": [
+            {
+              "line": 67,
+              "end_line": 67,
+              "call": "self.move(self.grasp_actor(self.shoe, arm_tag=arm_tag, pre_grasp_dis=0.1, gripper_pos=0))"
+            },
+            {
+              "line": 67,
+              "end_line": 67,
+              "call": "self.grasp_actor(self.shoe, arm_tag=arm_tag, pre_grasp_dis=0.1, gripper_pos=0)"
+            },
+            {
+              "line": 70,
+              "end_line": 70,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.07))"
+            },
+            {
+              "line": 70,
+              "end_line": 70,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.07)"
+            },
+            {
+              "line": 75,
+              "end_line": 83,
+              "call": "self.move(\n            self.place_actor(\n                self.shoe,\n                arm_tag=arm_tag,\n                target_pose=target_pose,\n                functional_point_id=0,\n                pre_dis=0.12,\n                constrain=\"align\",\n            ))"
+            },
+            {
+              "line": 76,
+              "end_line": 83,
+              "call": "self.place_actor(\n                self.shoe,\n                arm_tag=arm_tag,\n                target_pose=target_pose,\n                functional_point_id=0,\n                pre_dis=0.12,\n                constrain=\"align\",\n            )"
+            },
+            {
+              "line": 85,
+              "end_line": 85,
+              "call": "self.move(self.open_gripper(arm_tag=arm_tag))"
+            },
+            {
+              "line": 85,
+              "end_line": 85,
+              "call": "self.open_gripper(arm_tag=arm_tag)"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-shoe-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 8982,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "press_stapler",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/press_stapler.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "69274cf09aa1d4ba51469621461683b5225b8f98cf7837f821e848196ce51f9c",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 30,
+          "end_line": 43,
+          "calls": [
+            {
+              "line": 35,
+              "end_line": 35,
+              "call": "self.move(self.grasp_actor(self.stapler, arm_tag=arm_tag, pre_grasp_dis=0.1, grasp_dis=0.1, contact_point_id=2))"
+            },
+            {
+              "line": 35,
+              "end_line": 35,
+              "call": "self.grasp_actor(self.stapler, arm_tag=arm_tag, pre_grasp_dis=0.1, grasp_dis=0.1, contact_point_id=2)"
+            },
+            {
+              "line": 36,
+              "end_line": 36,
+              "call": "self.move(self.close_gripper(arm_tag=arm_tag))"
+            },
+            {
+              "line": 36,
+              "end_line": 36,
+              "call": "self.close_gripper(arm_tag=arm_tag)"
+            },
+            {
+              "line": 39,
+              "end_line": 40,
+              "call": "self.move(\n            self.grasp_actor(self.stapler, arm_tag=arm_tag, pre_grasp_dis=0.02, grasp_dis=0.02, contact_point_id=2))"
+            },
+            {
+              "line": 40,
+              "end_line": 40,
+              "call": "self.grasp_actor(self.stapler, arm_tag=arm_tag, pre_grasp_dis=0.02, grasp_dis=0.02, contact_point_id=2)"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/press-stapler-aloha-clean50-20260927",
+          "total_episodes": 50,
+          "total_frames": 5953,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 49
+        }
+      ]
+    },
+    {
+      "task": "put_bottles_dustbin",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/put_bottles_dustbin.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "1c03a4b227daa7d285fa366944f1f75773e32dc6a7b73ab693217a13fcd42795",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 73,
+          "end_line": 132,
+          "calls": [
+            {
+              "line": 89,
+              "end_line": 89,
+              "call": "self.move(self.grasp_actor(bottle, arm_tag=arm_tag, pre_grasp_dis=0.1))"
+            },
+            {
+              "line": 89,
+              "end_line": 89,
+              "call": "self.grasp_actor(bottle, arm_tag=arm_tag, pre_grasp_dis=0.1)"
+            },
+            {
+              "line": 91,
+              "end_line": 91,
+              "call": "self.move(self.move_by_displacement(arm_tag, z=0.1))"
+            },
+            {
+              "line": 91,
+              "end_line": 91,
+              "call": "self.move_by_displacement(arm_tag, z=0.1)"
+            },
+            {
+              "line": 93,
+              "end_line": 93,
+              "call": "self.move((ArmTag(\"left\"), [left_end_action]))"
+            },
+            {
+              "line": 96,
+              "end_line": 96,
+              "call": "self.grasp_actor(bottle, arm_tag=arm_tag, pre_grasp_dis=0.1)"
+            },
+            {
+              "line": 99,
+              "end_line": 99,
+              "call": "self.move(right_action, self.back_to_origin(\"left\"))"
+            },
+            {
+              "line": 99,
+              "end_line": 99,
+              "call": "self.back_to_origin(\"left\")"
+            },
+            {
+              "line": 101,
+              "end_line": 101,
+              "call": "self.move(self.move_by_displacement(arm_tag, z=0.1))"
+            },
+            {
+              "line": 101,
+              "end_line": 101,
+              "call": "self.move_by_displacement(arm_tag, z=0.1)"
+            },
+            {
+              "line": 103,
+              "end_line": 113,
+              "call": "self.move(\n                    self.place_actor(\n                        bottle,\n                        target_pose=self.right_middle_pose,\n                        arm_tag=arm_tag,\n                        functional_point_id=0,\n                        pre_dis=0.0,\n                        dis=0.0,\n                        is_open=False,\n                        constrain=\"align\",\n                    ))"
+            },
+            {
+              "line": 104,
+              "end_line": 113,
+              "call": "self.place_actor(\n                        bottle,\n                        target_pose=self.right_middle_pose,\n                        arm_tag=arm_tag,\n                        functional_point_id=0,\n                        pre_dis=0.0,\n                        dis=0.0,\n                        is_open=False,\n                        constrain=\"align\",\n                    )"
+            },
+            {
+              "line": 115,
+              "end_line": 115,
+              "call": "self.grasp_actor(bottle, arm_tag=\"left\", pre_grasp_dis=0.1)"
+            },
+            {
+              "line": 118,
+              "end_line": 118,
+              "call": "self.move(left_action)"
+            },
+            {
+              "line": 120,
+              "end_line": 120,
+              "call": "self.move(self.open_gripper(ArmTag(\"right\")))"
+            },
+            {
+              "line": 120,
+              "end_line": 120,
+              "call": "self.open_gripper(ArmTag(\"right\"))"
+            },
+            {
+              "line": 122,
+              "end_line": 122,
+              "call": "self.move((ArmTag(\"left\"), [left_end_action]), self.back_to_origin(\"right\"))"
+            },
+            {
+              "line": 122,
+              "end_line": 122,
+              "call": "self.back_to_origin(\"right\")"
+            },
+            {
+              "line": 124,
+              "end_line": 124,
+              "call": "self.move(self.open_gripper(\"left\"))"
+            },
+            {
+              "line": 124,
+              "end_line": 124,
+              "call": "self.open_gripper(\"left\")"
+            }
+          ]
+        },
+        {
+          "name": "stage_reward",
+          "line": 134,
+          "end_line": 143,
+          "calls": []
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/put-bottles-dustbin-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 31231,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "put_object_cabinet",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/put_object_cabinet.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "1de25dd513b4ad29e158440eefb28fb050be95d557c7df1b87578168ff35a7b2",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 84,
+          "end_line": 116,
+          "calls": [
+            {
+              "line": 90,
+              "end_line": 90,
+              "call": "self.move(self.grasp_actor(self.object, arm_tag=arm_tag, pre_grasp_dis=0.1))"
+            },
+            {
+              "line": 90,
+              "end_line": 90,
+              "call": "self.grasp_actor(self.object, arm_tag=arm_tag, pre_grasp_dis=0.1)"
+            },
+            {
+              "line": 91,
+              "end_line": 91,
+              "call": "self.move(self.grasp_actor(self.cabinet, arm_tag=arm_tag.opposite, pre_grasp_dis=0.05))"
+            },
+            {
+              "line": 91,
+              "end_line": 91,
+              "call": "self.grasp_actor(self.cabinet, arm_tag=arm_tag.opposite, pre_grasp_dis=0.05)"
+            },
+            {
+              "line": 95,
+              "end_line": 95,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag.opposite, y=-0.04))"
+            },
+            {
+              "line": 95,
+              "end_line": 95,
+              "call": "self.move_by_displacement(arm_tag=arm_tag.opposite, y=-0.04)"
+            },
+            {
+              "line": 98,
+              "end_line": 98,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.15))"
+            },
+            {
+              "line": 98,
+              "end_line": 98,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.15)"
+            },
+            {
+              "line": 102,
+              "end_line": 108,
+              "call": "self.move(self.place_actor(\n            self.object,\n            arm_tag=arm_tag,\n            target_pose=target_pose,\n            pre_dis=0.13,\n            dis=0.1,\n        ))"
+            },
+            {
+              "line": 102,
+              "end_line": 108,
+              "call": "self.place_actor(\n            self.object,\n            arm_tag=arm_tag,\n            target_pose=target_pose,\n            pre_dis=0.13,\n            dis=0.1,\n        )"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/put-object-cabinet-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 13460,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "rotate_qrcode",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/rotate_qrcode.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "382165e22a2a52a73958ff69c662e57a4d1f0bc8cb7cecf3e9dd1f5ba11defa9",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 43,
+          "end_line": 68,
+          "calls": [
+            {
+              "line": 48,
+              "end_line": 48,
+              "call": "self.move(self.grasp_actor(self.qrcode, arm_tag=arm_tag, pre_grasp_dis=0.05))"
+            },
+            {
+              "line": 48,
+              "end_line": 48,
+              "call": "self.grasp_actor(self.qrcode, arm_tag=arm_tag, pre_grasp_dis=0.05)"
+            },
+            {
+              "line": 51,
+              "end_line": 51,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.07))"
+            },
+            {
+              "line": 51,
+              "end_line": 51,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.07)"
+            },
+            {
+              "line": 54,
+              "end_line": 62,
+              "call": "self.move(\n            self.place_actor(\n                self.qrcode,\n                arm_tag=arm_tag,\n                target_pose=self.target_pose,\n                pre_dis=0.07,\n                dis=0.01,\n                constrain=\"align\",\n            ))"
+            },
+            {
+              "line": 55,
+              "end_line": 62,
+              "call": "self.place_actor(\n                self.qrcode,\n                arm_tag=arm_tag,\n                target_pose=self.target_pose,\n                pre_dis=0.07,\n                dis=0.01,\n                constrain=\"align\",\n            )"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/rotate-qrcode-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 7724,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "scan_object",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/scan_object.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "860dfe2cc86d180096089bc87502c7904f7ce2efb64fb32620c1720ca0178c2b",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 57,
+          "end_line": 101,
+          "calls": [
+            {
+              "line": 62,
+              "end_line": 65,
+              "call": "self.move(\n            self.grasp_actor(self.scanner, arm_tag=scanner_arm_tag, pre_grasp_dis=0.08),\n            self.grasp_actor(self.object, arm_tag=object_arm_tag, pre_grasp_dis=0.08),\n        )"
+            },
+            {
+              "line": 63,
+              "end_line": 63,
+              "call": "self.grasp_actor(self.scanner, arm_tag=scanner_arm_tag, pre_grasp_dis=0.08)"
+            },
+            {
+              "line": 64,
+              "end_line": 64,
+              "call": "self.grasp_actor(self.object, arm_tag=object_arm_tag, pre_grasp_dis=0.08)"
+            },
+            {
+              "line": 66,
+              "end_line": 69,
+              "call": "self.move(\n            self.move_by_displacement(arm_tag=scanner_arm_tag, x=0.05 if scanner_arm_tag == \"right\" else -0.05, z=0.13),\n            self.move_by_displacement(arm_tag=object_arm_tag, x=0.05 if object_arm_tag == \"right\" else -0.05, z=0.13),\n        )"
+            },
+            {
+              "line": 67,
+              "end_line": 67,
+              "call": "self.move_by_displacement(arm_tag=scanner_arm_tag, x=0.05 if scanner_arm_tag == \"right\" else -0.05, z=0.13)"
+            },
+            {
+              "line": 68,
+              "end_line": 68,
+              "call": "self.move_by_displacement(arm_tag=object_arm_tag, x=0.05 if object_arm_tag == \"right\" else -0.05, z=0.13)"
+            },
+            {
+              "line": 73,
+              "end_line": 81,
+              "call": "self.move(\n            self.place_actor(\n                self.object,\n                arm_tag=object_arm_tag,\n                target_pose=object_target_pose,\n                pre_dis=0.0,\n                dis=0.0,\n                is_open=False,\n            ))"
+            },
+            {
+              "line": 74,
+              "end_line": 81,
+              "call": "self.place_actor(\n                self.object,\n                arm_tag=object_arm_tag,\n                target_pose=object_target_pose,\n                pre_dis=0.0,\n                dis=0.0,\n                is_open=False,\n            )"
+            },
+            {
+              "line": 84,
+              "end_line": 93,
+              "call": "self.move(\n            self.place_actor(\n                self.scanner,\n                arm_tag=scanner_arm_tag,\n                target_pose=self.object.get_functional_point(1),\n                functional_point_id=0,\n                pre_dis=0.05,\n                dis=0.05,\n                is_open=False,\n            ))"
+            },
+            {
+              "line": 85,
+              "end_line": 93,
+              "call": "self.place_actor(\n                self.scanner,\n                arm_tag=scanner_arm_tag,\n                target_pose=self.object.get_functional_point(1),\n                functional_point_id=0,\n                pre_dis=0.05,\n                dis=0.05,\n                is_open=False,\n            )"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/scan-object-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 8463,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "shake_bottle",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/shake_bottle.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "2e37395b302eb37ecac39b2a676ea119c4bf7a1dcc9e6df75cd683a5cf37b026",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 42,
+          "end_line": 80,
+          "calls": [
+            {
+              "line": 47,
+              "end_line": 47,
+              "call": "self.move(self.grasp_actor(self.bottle, arm_tag=arm_tag, pre_grasp_dis=0.1))"
+            },
+            {
+              "line": 47,
+              "end_line": 47,
+              "call": "self.grasp_actor(self.bottle, arm_tag=arm_tag, pre_grasp_dis=0.1)"
+            },
+            {
+              "line": 51,
+              "end_line": 51,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.1, quat=target_quat))"
+            },
+            {
+              "line": 51,
+              "end_line": 51,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.1, quat=target_quat)"
+            },
+            {
+              "line": 69,
+              "end_line": 69,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.05, quat=quat1))"
+            },
+            {
+              "line": 69,
+              "end_line": 69,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.05, quat=quat1)"
+            },
+            {
+              "line": 71,
+              "end_line": 71,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=-0.05, quat=quat2))"
+            },
+            {
+              "line": 71,
+              "end_line": 71,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=-0.05, quat=quat2)"
+            },
+            {
+              "line": 74,
+              "end_line": 74,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, quat=target_quat))"
+            },
+            {
+              "line": 74,
+              "end_line": 74,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, quat=target_quat)"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/shake-bottle-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 12436,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "shake_bottle_horizontally",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/shake_bottle_horizontally.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "def5f373a3a289c946bb32c6d01145672432dbe1d2b71a10992e5280d5f8dead",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 42,
+          "end_line": 90,
+          "calls": [
+            {
+              "line": 47,
+              "end_line": 47,
+              "call": "self.move(self.grasp_actor(self.bottle, arm_tag=arm_tag, pre_grasp_dis=0.1))"
+            },
+            {
+              "line": 47,
+              "end_line": 47,
+              "call": "self.grasp_actor(self.bottle, arm_tag=arm_tag, pre_grasp_dis=0.1)"
+            },
+            {
+              "line": 51,
+              "end_line": 51,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.1, quat=target_quat))"
+            },
+            {
+              "line": 51,
+              "end_line": 51,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.1, quat=target_quat)"
+            },
+            {
+              "line": 57,
+              "end_line": 57,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, quat=target_quat))"
+            },
+            {
+              "line": 57,
+              "end_line": 57,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, quat=target_quat)"
+            },
+            {
+              "line": 72,
+              "end_line": 72,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0., quat=quat1))"
+            },
+            {
+              "line": 72,
+              "end_line": 72,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0., quat=quat1)"
+            },
+            {
+              "line": 74,
+              "end_line": 74,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=-0.03, quat=quat2))"
+            },
+            {
+              "line": 74,
+              "end_line": 74,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=-0.03, quat=quat2)"
+            },
+            {
+              "line": 79,
+              "end_line": 79,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.05, quat=quat1))"
+            },
+            {
+              "line": 79,
+              "end_line": 79,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.05, quat=quat1)"
+            },
+            {
+              "line": 81,
+              "end_line": 81,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=-0.05, quat=quat2))"
+            },
+            {
+              "line": 81,
+              "end_line": 81,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=-0.05, quat=quat2)"
+            },
+            {
+              "line": 84,
+              "end_line": 84,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, quat=target_quat))"
+            },
+            {
+              "line": 84,
+              "end_line": 84,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, quat=target_quat)"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/shake-bottle-horizontally-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 13911,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 49
+        }
+      ]
+    },
+    {
+      "task": "stack_blocks_three",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/stack_blocks_three.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "b19f1f1c5a3a2c7c7312a4e1b2e577ccd269ebb0c444c287fecbc16ff5b47fb9",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 64,
+          "end_line": 85,
+          "calls": [
+            {
+              "line": 70,
+              "end_line": 70,
+              "call": "self.pick_and_place_block(self.block1)"
+            },
+            {
+              "line": 72,
+              "end_line": 72,
+              "call": "self.pick_and_place_block(self.block2)"
+            },
+            {
+              "line": 74,
+              "end_line": 74,
+              "call": "self.pick_and_place_block(self.block3)"
+            }
+          ]
+        },
+        {
+          "name": "pick_and_place_block",
+          "line": 87,
+          "end_line": 120,
+          "calls": [
+            {
+              "line": 92,
+              "end_line": 95,
+              "call": "self.move(\n                self.grasp_actor(block, arm_tag=arm_tag, pre_grasp_dis=0.09),  # arm_tag\n                self.back_to_origin(arm_tag=arm_tag.opposite),  # arm_tag.opposite\n            )"
+            },
+            {
+              "line": 93,
+              "end_line": 93,
+              "call": "self.grasp_actor(block, arm_tag=arm_tag, pre_grasp_dis=0.09)"
+            },
+            {
+              "line": 94,
+              "end_line": 94,
+              "call": "self.back_to_origin(arm_tag=arm_tag.opposite)"
+            },
+            {
+              "line": 97,
+              "end_line": 97,
+              "call": "self.move(self.grasp_actor(block, arm_tag=arm_tag, pre_grasp_dis=0.09))"
+            },
+            {
+              "line": 97,
+              "end_line": 97,
+              "call": "self.grasp_actor(block, arm_tag=arm_tag, pre_grasp_dis=0.09)"
+            },
+            {
+              "line": 99,
+              "end_line": 99,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.07))"
+            },
+            {
+              "line": 99,
+              "end_line": 99,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.07)"
+            },
+            {
+              "line": 106,
+              "end_line": 115,
+              "call": "self.move(\n            self.place_actor(\n                block,\n                target_pose=target_pose,\n                arm_tag=arm_tag,\n                functional_point_id=0,\n                pre_dis=0.05,\n                dis=0.,\n                pre_dis_axis=\"fp\",\n            ))"
+            },
+            {
+              "line": 107,
+              "end_line": 115,
+              "call": "self.place_actor(\n                block,\n                target_pose=target_pose,\n                arm_tag=arm_tag,\n                functional_point_id=0,\n                pre_dis=0.05,\n                dis=0.,\n                pre_dis_axis=\"fp\",\n            )"
+            },
+            {
+              "line": 116,
+              "end_line": 116,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.07))"
+            },
+            {
+              "line": 116,
+              "end_line": 116,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.07)"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/stack-blocks-three-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 23619,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 41
+        }
+      ]
+    },
+    {
+      "task": "stack_blocks_two",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/stack_blocks_two.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "4e92a679cb5be4ef87a1b842432c930560a2c9b539a4cbcee0161e2b2112f526",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 62,
+          "end_line": 79,
+          "calls": [
+            {
+              "line": 68,
+              "end_line": 68,
+              "call": "self.pick_and_place_block(self.block1)"
+            },
+            {
+              "line": 70,
+              "end_line": 70,
+              "call": "self.pick_and_place_block(self.block2)"
+            }
+          ]
+        },
+        {
+          "name": "pick_and_place_block",
+          "line": 81,
+          "end_line": 114,
+          "calls": [
+            {
+              "line": 86,
+              "end_line": 89,
+              "call": "self.move(\n                self.grasp_actor(block, arm_tag=arm_tag, pre_grasp_dis=0.09),  # arm_tag\n                self.back_to_origin(arm_tag=arm_tag.opposite),  # arm_tag.opposite\n            )"
+            },
+            {
+              "line": 87,
+              "end_line": 87,
+              "call": "self.grasp_actor(block, arm_tag=arm_tag, pre_grasp_dis=0.09)"
+            },
+            {
+              "line": 88,
+              "end_line": 88,
+              "call": "self.back_to_origin(arm_tag=arm_tag.opposite)"
+            },
+            {
+              "line": 91,
+              "end_line": 91,
+              "call": "self.move(self.grasp_actor(block, arm_tag=arm_tag, pre_grasp_dis=0.09))"
+            },
+            {
+              "line": 91,
+              "end_line": 91,
+              "call": "self.grasp_actor(block, arm_tag=arm_tag, pre_grasp_dis=0.09)"
+            },
+            {
+              "line": 93,
+              "end_line": 93,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.07))"
+            },
+            {
+              "line": 93,
+              "end_line": 93,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.07)"
+            },
+            {
+              "line": 100,
+              "end_line": 109,
+              "call": "self.move(\n            self.place_actor(\n                block,\n                target_pose=target_pose,\n                arm_tag=arm_tag,\n                functional_point_id=0,\n                pre_dis=0.05,\n                dis=0.,\n                pre_dis_axis=\"fp\",\n            ))"
+            },
+            {
+              "line": 101,
+              "end_line": 109,
+              "call": "self.place_actor(\n                block,\n                target_pose=target_pose,\n                arm_tag=arm_tag,\n                functional_point_id=0,\n                pre_dis=0.05,\n                dis=0.,\n                pre_dis_axis=\"fp\",\n            )"
+            },
+            {
+              "line": 110,
+              "end_line": 110,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.07))"
+            },
+            {
+              "line": 110,
+              "end_line": 110,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.07)"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/stack-blocks-two-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 15647,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 35
+        }
+      ]
+    },
+    {
+      "task": "stack_bowls_three",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/stack_bowls_three.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "95848e9c2987e64fef2cfd928128d7a19967ba600c57dc7a6b7f1c9ea5b358e6",
+      "source_methods": [
+        {
+          "name": "move_bowl",
+          "line": 57,
+          "end_line": 92,
+          "calls": [
+            {
+              "line": 62,
+              "end_line": 68,
+              "call": "self.move(\n                self.grasp_actor(\n                    actor,\n                    arm_tag=arm_tag,\n                    contact_point_id=[0, 2][int(arm_tag == \"left\")],\n                    pre_grasp_dis=0.1,\n                ))"
+            },
+            {
+              "line": 63,
+              "end_line": 68,
+              "call": "self.grasp_actor(\n                    actor,\n                    arm_tag=arm_tag,\n                    contact_point_id=[0, 2][int(arm_tag == \"left\")],\n                    pre_grasp_dis=0.1,\n                )"
+            },
+            {
+              "line": 70,
+              "end_line": 78,
+              "call": "self.move(\n                self.grasp_actor(\n                    actor,\n                    arm_tag=arm_tag,\n                    contact_point_id=[0, 2][int(arm_tag == \"left\")],\n                    pre_grasp_dis=0.1,\n                ),  # arm_tag\n                self.back_to_origin(arm_tag=arm_tag.opposite),  # arm_tag.opposite\n            )"
+            },
+            {
+              "line": 71,
+              "end_line": 76,
+              "call": "self.grasp_actor(\n                    actor,\n                    arm_tag=arm_tag,\n                    contact_point_id=[0, 2][int(arm_tag == \"left\")],\n                    pre_grasp_dis=0.1,\n                )"
+            },
+            {
+              "line": 77,
+              "end_line": 77,
+              "call": "self.back_to_origin(arm_tag=arm_tag.opposite)"
+            },
+            {
+              "line": 79,
+              "end_line": 79,
+              "call": "self.move(self.move_by_displacement(arm_tag, z=0.1))"
+            },
+            {
+              "line": 79,
+              "end_line": 79,
+              "call": "self.move_by_displacement(arm_tag, z=0.1)"
+            },
+            {
+              "line": 80,
+              "end_line": 89,
+              "call": "self.move(\n            self.place_actor(\n                actor,\n                target_pose=target_pose.tolist() + self.quat_of_target_pose,\n                arm_tag=arm_tag,\n                functional_point_id=0,\n                pre_dis=0.09,\n                dis=0,\n                constrain=\"align\",\n            ))"
+            },
+            {
+              "line": 81,
+              "end_line": 89,
+              "call": "self.place_actor(\n                actor,\n                target_pose=target_pose.tolist() + self.quat_of_target_pose,\n                arm_tag=arm_tag,\n                functional_point_id=0,\n                pre_dis=0.09,\n                dis=0,\n                constrain=\"align\",\n            )"
+            },
+            {
+              "line": 90,
+              "end_line": 90,
+              "call": "self.move(self.move_by_displacement(arm_tag, z=0.09))"
+            },
+            {
+              "line": 90,
+              "end_line": 90,
+              "call": "self.move_by_displacement(arm_tag, z=0.09)"
+            }
+          ]
+        },
+        {
+          "name": "play_once",
+          "line": 94,
+          "end_line": 106,
+          "calls": [
+            {
+              "line": 99,
+              "end_line": 99,
+              "call": "self.move_bowl(self.bowl1, self.bowl1_target_pose)"
+            },
+            {
+              "line": 101,
+              "end_line": 101,
+              "call": "self.move_bowl(self.bowl2, self.bowl1.get_pose().p + [0, 0, 0.05])"
+            },
+            {
+              "line": 103,
+              "end_line": 103,
+              "call": "self.move_bowl(self.bowl3, self.bowl2.get_pose().p + [0, 0, 0.05])"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/stack-bowls-three-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 23550,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 47
+        }
+      ]
+    },
+    {
+      "task": "stack_bowls_two",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/stack_bowls_two.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "3e3217c277d84a0838739d55a0061a9acb3315240b5a99c6607d9637ea719637",
+      "source_methods": [
+        {
+          "name": "move_bowl",
+          "line": 55,
+          "end_line": 90,
+          "calls": [
+            {
+              "line": 60,
+              "end_line": 66,
+              "call": "self.move(\n                self.grasp_actor(\n                    actor,\n                    arm_tag=arm_tag,\n                    contact_point_id=[0, 2][int(arm_tag == \"left\")],\n                    pre_grasp_dis=0.1,\n                ))"
+            },
+            {
+              "line": 61,
+              "end_line": 66,
+              "call": "self.grasp_actor(\n                    actor,\n                    arm_tag=arm_tag,\n                    contact_point_id=[0, 2][int(arm_tag == \"left\")],\n                    pre_grasp_dis=0.1,\n                )"
+            },
+            {
+              "line": 68,
+              "end_line": 76,
+              "call": "self.move(\n                self.grasp_actor(\n                    actor,\n                    arm_tag=arm_tag,\n                    contact_point_id=[0, 2][int(arm_tag == \"left\")],\n                    pre_grasp_dis=0.1,\n                ),  # arm_tag\n                self.back_to_origin(arm_tag=arm_tag.opposite),  # arm_tag.opposite\n            )"
+            },
+            {
+              "line": 69,
+              "end_line": 74,
+              "call": "self.grasp_actor(\n                    actor,\n                    arm_tag=arm_tag,\n                    contact_point_id=[0, 2][int(arm_tag == \"left\")],\n                    pre_grasp_dis=0.1,\n                )"
+            },
+            {
+              "line": 75,
+              "end_line": 75,
+              "call": "self.back_to_origin(arm_tag=arm_tag.opposite)"
+            },
+            {
+              "line": 77,
+              "end_line": 77,
+              "call": "self.move(self.move_by_displacement(arm_tag, z=0.1))"
+            },
+            {
+              "line": 77,
+              "end_line": 77,
+              "call": "self.move_by_displacement(arm_tag, z=0.1)"
+            },
+            {
+              "line": 78,
+              "end_line": 87,
+              "call": "self.move(\n            self.place_actor(\n                actor,\n                target_pose=target_pose.tolist() + self.quat_of_target_pose,\n                arm_tag=arm_tag,\n                functional_point_id=0,\n                pre_dis=0.09,\n                dis=0,\n                constrain=\"align\",\n            ))"
+            },
+            {
+              "line": 79,
+              "end_line": 87,
+              "call": "self.place_actor(\n                actor,\n                target_pose=target_pose.tolist() + self.quat_of_target_pose,\n                arm_tag=arm_tag,\n                functional_point_id=0,\n                pre_dis=0.09,\n                dis=0,\n                constrain=\"align\",\n            )"
+            },
+            {
+              "line": 88,
+              "end_line": 88,
+              "call": "self.move(self.move_by_displacement(arm_tag, z=0.09))"
+            },
+            {
+              "line": 88,
+              "end_line": 88,
+              "call": "self.move_by_displacement(arm_tag, z=0.09)"
+            }
+          ]
+        },
+        {
+          "name": "play_once",
+          "line": 92,
+          "end_line": 108,
+          "calls": [
+            {
+              "line": 97,
+              "end_line": 97,
+              "call": "self.move_bowl(self.bowl1, self.bowl1_target_pose)"
+            },
+            {
+              "line": 99,
+              "end_line": 99,
+              "call": "self.move_bowl(self.bowl2, self.bowl1.get_pose().p + [0, 0, 0.05])"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/stack-bowls-two-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 15637,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "stamp_seal",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/stamp_seal.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "28a159e27aa76459355fa1f81e962815c62ee6435727039d73664b7eb6731b82",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 103,
+          "end_line": 129,
+          "calls": [
+            {
+              "line": 108,
+              "end_line": 108,
+              "call": "self.move(self.grasp_actor(self.seal, arm_tag=arm_tag, pre_grasp_dis=0.1, contact_point_id=[4, 5, 6, 7]))"
+            },
+            {
+              "line": 108,
+              "end_line": 108,
+              "call": "self.grasp_actor(self.seal, arm_tag=arm_tag, pre_grasp_dis=0.1, contact_point_id=[4, 5, 6, 7])"
+            },
+            {
+              "line": 111,
+              "end_line": 111,
+              "call": "self.move(self.move_by_displacement(arm_tag=arm_tag, z=0.05))"
+            },
+            {
+              "line": 111,
+              "end_line": 111,
+              "call": "self.move_by_displacement(arm_tag=arm_tag, z=0.05)"
+            },
+            {
+              "line": 114,
+              "end_line": 121,
+              "call": "self.move(\n            self.place_actor(\n                self.seal,\n                arm_tag=arm_tag,\n                target_pose=self.target.get_pose(),\n                pre_dis=0.1,\n                constrain=\"auto\",\n            ))"
+            },
+            {
+              "line": 115,
+              "end_line": 121,
+              "call": "self.place_actor(\n                self.seal,\n                arm_tag=arm_tag,\n                target_pose=self.target.get_pose(),\n                pre_dis=0.1,\n                constrain=\"auto\",\n            )"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/stamp-seal-aloha-clean50-20260925",
+          "total_episodes": 50,
+          "total_frames": 7279,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ]
+    },
+    {
+      "task": "turn_switch",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/turn_switch.py",
+      "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+      "source_sha256": "035e108a861f94f61369ba2221431e123b7ac231e8de683d8bf38090bf021f9a",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 27,
+          "end_line": 38,
+          "calls": [
+            {
+              "line": 33,
+              "end_line": 33,
+              "call": "self.move(self.close_gripper(arm_tag=arm_tag, pos=0))"
+            },
+            {
+              "line": 33,
+              "end_line": 33,
+              "call": "self.close_gripper(arm_tag=arm_tag, pos=0)"
+            },
+            {
+              "line": 35,
+              "end_line": 35,
+              "call": "self.move(self.grasp_actor(self.switch, arm_tag=arm_tag, pre_grasp_dis=0.04))"
+            },
+            {
+              "line": 35,
+              "end_line": 35,
+              "call": "self.grasp_actor(self.switch, arm_tag=arm_tag, pre_grasp_dis=0.04)"
+            }
+          ]
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/turn-switch-aloha-clean50-20260919",
+          "total_episodes": 50,
+          "total_frames": 4863,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 49
+        }
+      ]
+    }
+  ]
+}

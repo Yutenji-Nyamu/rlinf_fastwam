@@ -1,0 +1,234 @@
+# Copyright 2026 The RPent Authors.
+# SPDX-License-Identifier: Apache-2.0
+
+"""Run original H50 calls, then optionally replay a prefix and invoke one teacher program."""
+
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import logging
+import os
+from pathlib import Path
+import runpy
+import time
+
+import numpy as np
+
+from rpc_smoke import (
+    Events, RoboTwinPrimitives, _add_cli_args, _init_runtime,
+    capture, stop_owned_daemons, write_json,
+)
+
+
+def save_policy_actions(records: Path, output: Path) -> list:
+    """Read only native-loop records that were written after an action executed."""
+    manifest = records / "policy/steps.jsonl"
+    items = [json.loads(line) for line in manifest.read_text().splitlines()] if manifest.is_file() else []
+    actions = []
+    for item in items:
+        with np.load(records / "policy" / item["arrays"], allow_pickle=False) as saved:
+            actions.append(saved["action14"].copy())
+    np.save(output / "executed-policy-actions.npy", np.asarray(actions).reshape(-1, 14))
+    return actions
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    _add_cli_args(parser, use_dashboard=False)
+    parser.set_defaults(vla_backend="pi05")
+    parser.add_argument("--output-dir", type=Path, required=True)
+    parser.add_argument("--request-json", type=Path, required=True)
+    execution = parser.add_mutually_exclusive_group(required=True)
+    execution.add_argument("--max-policy-chunks", type=int)
+    execution.add_argument("--replay-source-run", type=Path)
+    parser.add_argument("--teacher-script", type=Path)
+    parser.add_argument("--replay-prefix-steps", type=int)
+    parser.add_argument("--teacher-wait-seconds", type=float, default=0)
+    parser.add_argument("--monitor-code-file", type=Path)
+    parser.add_argument("--perturbation-script", type=Path)
+    args = parser.parse_args()
+    if args.max_policy_chunks is not None and args.max_policy_chunks < 1:
+        parser.error("--max-policy-chunks must be positive")
+    if args.replay_source_run and not args.teacher_script:
+        parser.error("--replay-source-run requires --teacher-script")
+    if args.monitor_code_file and args.replay_source_run:
+        parser.error("--monitor-code-file applies to policy execution, not prefix replay")
+    if args.perturbation_script and not args.teacher_script:
+        parser.error("--perturbation-script requires a teacher continuation")
+    if args.teacher_script and (args.replay_prefix_steps is None or args.replay_prefix_steps < 0):
+        parser.error("teacher continuation requires an explicit nonnegative --replay-prefix-steps")
+    if not 0 <= args.teacher_wait_seconds <= 180:
+        parser.error("--teacher-wait-seconds must be between 0 and 180")
+    output = args.output_dir.resolve()
+    output.mkdir(parents=True, exist_ok=False)
+    records = output / "native_steps"
+    records.mkdir()
+    request = json.loads(args.request_json.read_text(encoding="utf-8"))
+    write_json(output / "request.json", request)
+    run_identity = {"task_name": args.task_name, "task_config": args.task_config, "seed": args.seed}
+    write_json(output / "run.json", run_identity)
+    instruction = request["instruction"]
+
+    def phase(name, instruction_override=None):
+        write_json(records / "phase.json", {
+            "phase": name,
+            "instruction": instruction if instruction_override is None else instruction_override,
+            "original_instruction": instruction,
+            "instruction_source": "original_task" if instruction_override is None else "recovery_instruction",
+            "task_name": args.task_name, "task_config": args.task_config,
+            "seed": args.seed, "requested_policy_guidance": request.get("guidance"),
+        })
+
+    phase("policy")
+    os.environ["RPENT_RECOVERY_RECORD_DIR"] = str(records)
+    os.environ["RPENT_PI05_INPUT_RECORD_DIR"] = str(output / "policy_inputs")
+    logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
+    events = Events()
+    owned = []
+    try:
+        owned, runtime = _init_runtime(
+            args, output, events, components={"env"} if args.replay_source_run else None
+        )
+        if args.replay_source_run:
+            runtime.update(model=None, vla_backend="pi05")
+        primitive = RoboTwinPrimitives(check_cancelled=lambda: None, **runtime)
+        capture(primitive, output, "initial")
+        if args.monitor_code_file:
+            from agent_tools import GuidedStageTools
+
+            source = args.monitor_code_file.read_text(encoding="utf-8")
+            (output / "monitor.executed.py").write_text(source, encoding="utf-8")
+            monitor_tools = GuidedStageTools(primitive)
+            write_json(output / "monitor-registration.json", monitor_tools.register_monitor(
+                code=source, name=args.monitor_code_file.stem
+            ).data)
+            original_act = primitive.pi05_act
+            chunk_number = [0]
+
+            def recorded_act(**kwargs):
+                result = original_act(**kwargs)
+                index = chunk_number[0]
+                write_json(output / f"chunk-{index:03d}.json", result.data)
+                capture(primitive, output, f"chunk-{index:03d}-after")
+                chunk_number[0] += 1
+                return result
+
+            primitive.pi05_act = recorded_act
+            monitor_result = monitor_tools.run_monitored_policy(
+                instruction=instruction, guidance=request["guidance"],
+                max_chunks=args.max_policy_chunks,
+            )
+            write_json(output / "monitor-result.json", monitor_result.data)
+            primitive.pi05_act = original_act
+        for index in range(0 if args.monitor_code_file else (args.max_policy_chunks or 0)):
+            if primitive.env.terminated or primitive.env.truncated:
+                break
+            result = primitive.pi05_act(chunks=1, use_length=50, **request)
+            write_json(output / f"chunk-{index:03d}.json", result.data)
+            capture(primitive, output, f"chunk-{index:03d}-after")
+            if result.data["executed_steps"] == 0 or primitive.status().get("eval_success") is True:
+                break
+        if args.replay_source_run:
+            source = args.replay_source_run
+            if json.loads((source / "run.json").read_text()) != run_identity:
+                raise ValueError("replay source must have the same task, task config and seed")
+            actions = list(np.load(source / "executed-policy-actions.npy", allow_pickle=False))
+            policy_status = json.loads((source / "policy-result.json").read_text())
+            np.save(output / "executed-policy-actions.npy", np.asarray(actions).reshape(-1, 14))
+        else:
+            policy_status = primitive.status()
+            actions = save_policy_actions(records, output)
+        write_json(output / "policy-result.json", policy_status)
+        teacher_executed = False
+        if args.teacher_script:
+            if args.replay_prefix_steps > len(actions):
+                raise ValueError("requested replay prefix exceeds actually executed policy actions")
+            phase("prefix_replay")
+            primitive.reset()
+            prefix = np.asarray(actions[:args.replay_prefix_steps])
+            if len(prefix):
+                primitive.env.chunk_step(prefix, action_type="qpos")
+            if primitive.env.terminated or primitive.env.truncated:
+                raise RuntimeError("selected replay prefix is terminal; choose an earlier intervention frame")
+            if args.perturbation_script:
+                capture(primitive, output, "before-controlled-perturbation")
+                program = args.perturbation_script.read_bytes()
+                executed_perturbation = output / "perturbation_program.executed.py"
+                executed_perturbation.write_bytes(program)
+                phase("perturbation")
+                result = runpy.run_path(str(executed_perturbation))["perturb"](primitive)
+                write_json(output / "controlled-perturbation.json", {
+                    "kind": "controlled_perturbation",
+                    "source_sha256": hashlib.sha256(program).hexdigest(),
+                    "result": result,
+                })
+            replay_status = capture(primitive, output, "replay-entry")
+            from robots.robotwin.toolkit import _world_from_depth
+
+            rgb, depth = primitive.env.render_camera("head", depth=True)
+            camera_meta = primitive.env.get_camera_meta("head")
+            np.savez(
+                output / "replay-entry-geometry.npz",
+                head=np.asarray(rgb), world_xyz=_world_from_depth(depth, camera_meta),
+                **{key: np.asarray(value) for key, value in primitive.env.last_info["robot_state"].items()},
+            )
+            if primitive.env.terminated or primitive.env.truncated:
+                raise RuntimeError("selected replay prefix is terminal; choose an earlier intervention frame")
+            write_json(output / "ready-for-teacher.json", replay_status)
+            deadline = time.monotonic() + args.teacher_wait_seconds
+            teacher_metadata_path = args.teacher_script.with_suffix(".json")
+            while not args.teacher_script.is_file() and time.monotonic() < deadline:
+                time.sleep(0.25)
+            teacher_metadata = (
+                json.loads(teacher_metadata_path.read_text(encoding="utf-8"))
+                if teacher_metadata_path.is_file() else {}
+            )
+            recovery_instruction = teacher_metadata.get("recovery_instruction")
+            recovery_instruction = (
+                recovery_instruction.strip() if isinstance(recovery_instruction, str) else None
+            ) or None
+            program = args.teacher_script.read_bytes()
+            executed_program = output / "teacher_program.executed.py"
+            executed_program.write_bytes(program)
+            write_json(output / "teacher_program.executed.json", {
+                **teacher_metadata, "original_instruction": instruction,
+                "has_recovery_instruction": recovery_instruction is not None,
+            })
+            phase("teacher", instruction_override=recovery_instruction)
+            result = runpy.run_path(str(executed_program))["recover"](primitive)
+            teacher_executed = True
+            write_json(output / "teacher-program-result.json", {
+                "source_sha256": hashlib.sha256(program).hexdigest(), "return": result,
+                "recovery_instruction": recovery_instruction,
+                "original_instruction": instruction,
+            })
+        final = capture(primitive, output, "final")
+        finish = primitive.finish(status="completed", summary="Original policy and optional teacher continuation executed.")
+        write_json(output / "finish.json", finish.data)
+        write_json(output / "receipt.json", {
+            "policy_status": policy_status,
+            "policy_status_source": "reference_completed_rollout" if args.replay_source_run else "current_rollout",
+            "policy_actions": 0 if args.replay_source_run else len(actions),
+            "reference_policy_actions": len(actions) if args.replay_source_run else None,
+            "replayed_policy_actions": args.replay_prefix_steps if args.replay_source_run else 0,
+            "teacher_executed": teacher_executed,
+            "controlled_perturbation": args.perturbation_script is not None,
+            "replay_prefix_steps": args.replay_prefix_steps if teacher_executed else None,
+            "final_status": final["episode_status"],
+            "successful_teacher_candidate": teacher_executed and final["episode_status"].get("eval_success") is True,
+            "native_steps": str(records),
+        })
+        return 0
+    except Exception as error:
+        write_json(output / "error.json", {"error": f"{type(error).__name__}: {error}"})
+        if not args.replay_source_run:
+            save_policy_actions(records, output)
+        raise
+    finally:
+        stop_owned_daemons({f"continuation_{i}": daemon for i, daemon in enumerate(owned)}, events)
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

@@ -31,7 +31,7 @@ accepted={'time':time.time(),'run':str(run),'checkpoint':str(checkpoint),'steps'
           'reload':str(b/'training/checkpoint-reload.json'),'physical_gpus':[5,6],
           'cleanup_completed':True}
 (b/'training/ACCEPTED.json').write_text(json.dumps(accepted,indent=2))
-plan={'enabled':True,'physical_gpus':[5,6],'configs':['sidney_language','sidney_visual'],
+plan={'enabled':True,'physical_gpus':[5,6],'configs':['sidney_visual'],
       'dataset_complete':str(dataset),'after':'current GRPO target 300',
       'then':'existing EXPO and its RLT successors','time':time.time()}
 (b/'formal-queue.json').write_text(json.dumps(plan,indent=2))
@@ -40,6 +40,6 @@ pending=source.with_name('q_owner.visual-sft.next');pending.write_bytes(candidat
 assert same(ident)
 record={'time':time.time(),'enabled':True,'waiter_pid_unchanged':ident['pid'],
         'source':str(source),'source_sha256':hashlib.sha256(candidate).hexdigest(),
-        'physical_gpus':[5,6],'sequence':['GRPO target 300','language SFT 50000','visual SFT 50000','existing EXPO','existing RLT'],
+        'physical_gpus':[5,6],'sequence':['GRPO target 300','visual+language SFT 50000','existing EXPO','existing RLT'],
         'accepted':accepted,'formal_started':False}
 (b/'results/formal-queue-armed.json').write_text(json.dumps(record,indent=2));print(json.dumps(record))

@@ -1,0 +1,20 @@
+defaults:
+  - sidney_visual
+  - _self_
+
+# Same 50k optimizer schedule and clean100 data; only 4 updates are executed.
+runner:
+  logger:
+    log_path: /data/chenyiteng/results/visual-steering-20261202
+    experiment_name: sidney_visual_benchmark
+  max_steps: 4
+  save_interval: -1
+  val_check_interval: -1
+  resume_dir: null
+  verify_sft_update: false
+
+actor:
+  micro_batch_size: 1
+  benchmark_output_dir: null
+data:
+  train_data_paths: /data/chenyiteng/datasets/visual-steering-20261202/a2b-clean100/marked

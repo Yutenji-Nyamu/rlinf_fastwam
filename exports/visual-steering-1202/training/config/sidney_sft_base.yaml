@@ -1,5 +1,5 @@
 # Optimization values: SidneyXie/pi05_robotwin/train_config.json.
-# Two-card packing is this project's implementation: 1 x 2 x 8 = global 16.
+# Verified two-card packing: micro 8 x 2 cards x accumulation 1 = global 16.
 defaults:
   - override hydra/job_logging: stdout
   - _self_
@@ -31,7 +31,7 @@ runner:
   logger:
     log_path: /data2/chenyiteng/visual-steering-20261202
     project_name: visual-steering
-    experiment_name: sidney_language
+    experiment_name: sidney_visual
     logger_backends: [tensorboard]
   max_epochs: -1
   # Source recipe; the parent launch chooses the agreed full-run budget.
@@ -41,13 +41,13 @@ runner:
   resume_dir: null
 
 data:
-  train_data_paths: /data/chenyiteng/datasets/visual-steering-20261202/a2b-clean100/raw
+  train_data_paths: /data2/chenyiteng/visual-steering-20261203/robotwin50/joint
   num_workers: 4
 
 actor:
   group_name: VisualSteeringSft
   training_backend: fsdp
-  micro_batch_size: 1
+  micro_batch_size: 8
   global_batch_size: 16
   seed: 1000
   model:

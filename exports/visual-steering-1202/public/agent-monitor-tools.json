@@ -1,0 +1,109 @@
+{
+  "source": "actual Codex SDK completed tool calls",
+  "task": "place_a2b_left",
+  "seed": 100000,
+  "calls": [
+    {
+      "tool": "register_monitor",
+      "arguments": {
+        "name": "gripper_open_transition_check",
+        "include_head_rgb": false,
+        "code": "def monitor(ctx):\n    def qpos(entry):\n        if not isinstance(entry, dict):\n            return None\n        raw = entry.get('qpos_target14')\n        if raw is not None:\n            if isinstance(raw, str):\n                values = np.fromstring(raw.strip().strip('[]').replace(',', ' '), sep=' ')\n            else:\n                values = np.asarray(raw).reshape(-1)\n            if values.size >= 14:\n                return values\n        for key in ('robot_state', 'after_robot_state', 'state'):\n            if key in entry:\n                values = qpos(entry[key])\n                if values is not None:\n                    return values\n        return None\n    previous = qpos(ctx.get('before_robot_state', {}))\n    for entry in list(ctx.get('per_step', [])) + [ctx.get('robot_state', {})]:\n        current = qpos(entry)\n        if current is None:\n            continue\n        if previous is not None:\n            for arm, index in (('left', 6), ('right', 13)):\n                if previous[index] <= 0.5 and current[index] > 0.5:\n                    return {'trigger': True, 'reason': 'gripper_open_transition', 'arm': arm}\n        previous = current\n    return False"
+      },
+      "duration_ms": 756,
+      "result": {
+        "registered": true,
+        "monitor_name": "gripper_open_transition_check",
+        "source_sha256": "279b8c1c545442576ed51b3cb63b5c3dd412b9567b6ba9fd9b70f01a819612ae",
+        "include_head_rgb": false
+      }
+    },
+    {
+      "tool": "run_monitored_policy",
+      "arguments": {
+        "instruction": "Task goal: Using the left arm, move the blue soap for hand washing left of the small green toycar.\nCurrent instruction: Using the left arm, move the blue soap for hand washing left of the small green toycar.",
+        "guidance": {
+          "arm": "left",
+          "grasp": [
+            173,
+            126
+          ],
+          "release": [
+            113,
+            185
+          ],
+          "frame_id": "step_0"
+        },
+        "max_chunks": 8
+      },
+      "duration_ms": 53790,
+      "result": {
+        "trigger": "monitor",
+        "monitor_triggered": true,
+        "monitor_decision": {
+          "trigger": true,
+          "reason": "gripper_open_transition",
+          "arm": "left"
+        },
+        "monitor_name": "gripper_open_transition_check",
+        "monitor_source_sha256": "279b8c1c545442576ed51b3cb63b5c3dd412b9567b6ba9fd9b70f01a819612ae",
+        "monitor_checks": 3,
+        "executed_steps": 146,
+        "executed_chunks": 3,
+        "elapsed_s": 52.81405227800133,
+        "episode_status": {
+          "eval_success": true,
+          "take_action_cnt": 146,
+          "step_lim": 10000,
+          "actual_seed": 100000,
+          "policy_actions": 146,
+          "native_actions": 146
+        },
+        "task_success": true
+      }
+    },
+    {
+      "tool": "observe_stage",
+      "arguments": {},
+      "duration_ms": 3,
+      "result": {
+        "episode_status": {
+          "eval_success": true,
+          "take_action_cnt": 146,
+          "step_lim": 10000,
+          "actual_seed": 100000,
+          "policy_actions": 146,
+          "native_actions": 146
+        },
+        "gripper": {
+          "left": 0.8011404848022838,
+          "right": 1.0
+        },
+        "completion_checker_enabled": false
+      }
+    },
+    {
+      "tool": "finish",
+      "arguments": {
+        "status": "completed",
+        "summary": "Resident-monitor integration check completed. The single monitored policy run executed 146 native steps in 3 chunks and triggered gripper_open_transition for the left arm. Fresh observation shows the blue soap left of the small green toycar; fresh native eval_success=true. Remaining steps: 9854."
+      },
+      "duration_ms": 3,
+      "result": {
+        "_finish": true,
+        "status": "success",
+        "summary": "Resident-monitor integration check completed. The single monitored policy run executed 146 native steps in 3 chunks and triggered gripper_open_transition for the left arm. Fresh observation shows the blue soap left of the small green toycar; fresh native eval_success=true. Remaining steps: 9854.",
+        "requested_success": false,
+        "success": true,
+        "episode_status": {
+          "eval_success": true,
+          "take_action_cnt": 146,
+          "step_lim": 10000,
+          "actual_seed": 100000,
+          "policy_actions": 146,
+          "native_actions": 146
+        }
+      }
+    }
+  ]
+}

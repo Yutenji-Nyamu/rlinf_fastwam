@@ -1,0 +1,54 @@
+{
+  "task": "place_a2b_left",
+  "episode_index": 0,
+  "provenance": {
+    "method": "source_and_actual_multiframe_visual_annotation_with_recorded_event_boundaries",
+    "annotator": "Codex, 2026-12-03",
+    "source_url": "https://github.com/RoboTwin-Platform/RoboTwin/blob/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_a2b_left.py",
+    "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+    "evidence_frames": [0, 58, 140, 152],
+    "evidence_image": "exports/visual-steering-1202/public/data-example-left.jpg",
+    "evidence_record": "exports/visual-steering-1202/public/examples-a2b-episode0.json",
+    "boundary_basis": "Recorded canonical-aligned close event 58 and open event 140; canonical state[t] predicts action[t+1]. Frame 58 remains the sampled grasp endpoint by the existing inclusive convention, not a measured contact-completion time. Frames 140 and 152 have equal six right-arm joints; only the gripper opens.",
+    "method_sources": [
+      "https://arxiv.org/html/2603.22003v3",
+      "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+      "https://arxiv.org/html/2409.14674v1"
+    ]
+  },
+  "segments": [
+    {
+      "start_frame": 0,
+      "end_frame": 58,
+      "subtask_id": "grasp_pink_car",
+      "instruction": "Use the right arm to approach and grasp the pink car with purple windows.",
+      "arms": ["right"],
+      "semantic_phase": "approach_and_grasp",
+      "physical_phase": null,
+      "verified_events": [{"arm": "right", "kind": "grasp", "native_frame": 58}]
+    },
+    {
+      "start_frame": 59,
+      "end_frame": 140,
+      "subtask_id": "place_car_left_of_phone",
+      "instruction": "Use the right arm to lift the pink car, move it to the left of the metallic phone with the glass screen, and place it there.",
+      "arms": ["right"],
+      "semantic_phase": "transport_and_place",
+      "physical_phase": null,
+      "verified_events": [
+        {"arm": "right", "kind": "grasp", "native_frame": 58},
+        {"arm": "right", "kind": "release", "native_frame": 140}
+      ]
+    },
+    {
+      "start_frame": 141,
+      "end_frame": 152,
+      "subtask_id": "finish_releasing_car",
+      "instruction": "Open and keep the right gripper open to leave the pink car to the left of the metallic phone.",
+      "arms": ["right"],
+      "semantic_phase": "finish_release",
+      "physical_phase": null,
+      "verified_events": []
+    }
+  ]
+}

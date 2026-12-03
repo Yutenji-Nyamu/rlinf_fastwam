@@ -1,4 +1,10 @@
-# A2B clean100：同轨迹语言／视觉 SFT 数据
+# RoboTwin50联合数据与A2B投影起点
+
+2026-12-03：正式目标是全部50任务×50局，一份数据同时增加当前子指令和视觉提示。现有 `robotwin50_restore_sources.py → robotwin50_pipeline.py prepare/ingest/build` 复用原动作、补几何、生成关键帧标注请求并合并真实标注。两条joint-v3实样共464帧，通过真实OpenPI loader；图、全文字与数字见[样例页](../../../docs/rpent_robotwin_pi05/visual_steering_20261202/11_INPUT_OUTPUT_EXAMPLES.md)，完整50任务入口见[12](../../../docs/rpent_robotwin_pi05/visual_steering_20261202/12_ROBOTWIN50_DATA_AND_LABELS.md)。
+
+**13:24:52状态：50/50原包已齐，共22.15GiB，最后一包固定版本SHA256匹配。** 全量CPU prepare已自动开始，回执已记录125局，最近为`blocks_ranking_rgb/episode24`、state对齐误差0。它继续为全部任务生成真实关键帧标注请求；语义标注尚未齐，完整joint尚未生成。见[源包与prepare回执](../public/robotwin50-source-1203.json)。
+
+以下A2B100记录保留为已验收的投影与短测起点；正式joint使用新加粗样式、子任务固定路径和新增阶段文字。
 
 输入是已有 canonical `place-a2b-left-aloha-clean50-20261023` 和 `place-a2b-right-aloha-clean50-20261023`：各 50 局，共 14,800 帧。原权重的动作契约不变：14 维绝对关节／夹爪，3 相机，50 Hz；H50 动作块继续由训练 loader 构造。
 
@@ -19,6 +25,8 @@
 RoboTwin 归一化夹爪 0 为闭、1 为开；这里用明确的 0.5 中点检测闭／开转换，写入 source manifest。这是本数据转换的参数。A2B 任务按示教实际使用的臂着色，任务名中的 left/right 表示放置关系，不表示执行手臂。
 
 绘制只调用 [共享渲染器](../inference/visual_guidance.py)：抓取实心圆、释放十字、左臂洋红／右臂青色。像素尺寸由共享常量决定，训练与推理共用。
+
+12月3日选定的新样式以640×480的圆半径12、十字半长20、彩线宽7、黑边5为参照，按分辨率缩放。12月2日的`a2b-clean100`仍保留旧小标记；新样式数据使用新输出目录。
 
 ### 每帧的明确约定
 
@@ -43,7 +51,7 @@ RoboTwin 归一化夹爪 0 为闭、1 为开；这里用明确的 0.5 中点检�
 
 线上对应 `(instruction, arm, grasp_uv, release_uv)` 输入，复用同一绘制函数后交给原 QPOS14/H50 策略。离线点来自专家事件，线上点来自 agent；两者共享坐标与绘制接口。
 
-当前 A2B 转换器明确处理一局中只有一只实际动作臂的示教，同一臂的事件按抓取时间排序。2026-12-02 22:59 取得的 full 日志含 ep0–98 共 99 局、14,649 帧；其中每局均为一对抓放，实际执行左臂 42 局、右臂 57 局。这是已读取日志的统计，最终数量由完成回执记录。
+当前 A2B 转换器明确处理一局中只有一只实际动作臂的示教，同一臂的事件按抓取时间排序。全量已完成 ep0–99 共 **100 局、14,800 帧**；每局均为一对抓放，实际执行左臂 42 局、右臂 58 局。[全量完成统计](../public/data-summary.json)
 
 ## 输出
 
@@ -63,6 +71,8 @@ RoboTwin 归一化夹爪 0 为闭、1 为开；这里用明确的 0.5 中点检�
 ```
 
 两个版本的轨迹顺序、逐帧 prompt、state、action、腕图和索引完全共用。canonical 每局文字通过原 `task_index` 读取，合并时只重编号。marked 的主图重新写为 PNG，并重新计算该图像的 episode statistics；状态和动作统计沿用源数据。
+
+A2B短测使用 `marked`：视觉标记加完整文字。`raw` 保留为同轨迹的原图参照。这份历史A2B数据的文字仍是原任务级指令；全50正式joint增量加入真实子任务语言，展开样例见 [真实输入与输出](../../../docs/rpent_robotwin_pi05/visual_steering_20261202/11_INPUT_OUTPUT_EXAMPLES.md)。
 
 ## 服务器执行
 
@@ -85,4 +95,33 @@ bash /data/chenyiteng/deployment-20261202/visual-steering56/data/run_prepare.sh 
 - TCP 两局样本完成，共 306 帧。left 任务实际用右臂，抓／放帧 58／140；right 任务也用右臂，55／140。原生 joint 与 canonical state／下一帧 action 的对齐检查通过。
 - 两张真实预览确认抓圆位于玩具车／蓝色订书机，抓取帧位于夹指间；释放帧十字对应示教 TCP。初次 EEF 预览的腕部偏移已由源码给出的 TCP 变换修正。
 - 实际旧版 OpenPI＋LeRobot 0.3.3 loader 已读取 TCP marked 样本：三相机各 `[1,3,224,224]`，状态 `[1,32]`，动作块 `[1,50,32]`，batch 有限，使用 Sidney 原始 mean/std。回执在 `../private/data-loader-tcp.out`。
-- 全量输出按上述 `full` 命令生成，完成状态以 `a2b-clean100/BUILD_COMPLETE.json` 为准。
+- 全量输出已生成 100 局、14,800 帧，原生 state 与 canonical 对齐最大误差为 0；完成标志为 `a2b-clean100/BUILD_COMPLETE.json`，汇总见 [全量完成统计](../public/data-summary.json)。
+
+## 一条成功恢复轨迹的标注样本
+
+`export_recovery_example.py` 读取旧链逐动作记录的 `prefix_replay/` 与 `teacher/`，按真实执行顺序拼成一条成功轨迹。它沿用上述单动作臂、抓放事件、inclusive释放端点与共享绘图函数；直接用记录中的TCP及每帧K/外参投影，保留原三图尺寸、文字、state和实际执行的action14。
+
+```bash
+python data/export_recovery_example.py \
+  --records-root "$RUN/native_steps" \
+  --output-dir /data/chenyiteng/datasets/visual-steering-20261202/recovery-example-01
+```
+
+输出为逐帧 `samples.jsonl`、三相机PNG及原头图、`episode.json`汇总。最后一个动作的after-state参与事件检测，因此末动作打开夹爪也能标出释放事件；它不增加一条虚构图像或动作。在线agent点只保留在原采集记录中，导出标签完全由这条成功轨迹的TCP事件生成。
+
+受控扰动后的恢复样本使用 `--teacher-only`：只导出从真实介入状态开始的成功teacher段，保留原生动作计数；扰动动作单独留在采集记录中。该段沿用实际闭／开事件，不补造此前抓取标签。
+
+### 将成功teacher样本交给同一OpenPI loader
+
+`recovery_to_lerobot.py`把上述成功`--teacher-only`导出转为单局LeRobot v2.1，读取既有canonical Parquet schema/features，使用记录中的`training_text`、state/action14及三张真实图。它不改动作对齐、不缩放图像；320×240图像如实写`[3,240,320]`元数据，fps继承canonical。必要的canonical float32存储转换记录`max_abs_error`，原始`samples.jsonl`完整保留。
+
+```bash
+python data/recovery_to_lerobot.py \
+  --source-export "$RECOVERY_EXPORT" \
+  --canonical-template /data/chenyiteng/datasets/robotwin2/canonical/place-a2b-left-aloha-clean50-20261023 \
+  --output "$RECOVERY_EXPORT-lerobot"
+```
+
+**2026-12-03实际通过：** 受控掉落后的teacher恢复成功，导出并转换了1局、1,193帧teacher监督；原生前缀100步和扰动10步单独保留。三张图均为真实320×240，元数据写`[3,240,320]`，fps为50；state/action转canonical float32的最大误差均为`2.384185793236071e-8`，原`samples.jsonl`保留。数据根为`/data2/chenyiteng/visual-steering-20261203/recovery-1203-02/lerobot`，见[恢复与转换回执](../public/recovery-example-1203.json)。
+
+同一真实OpenPI loader已读取该单局：三图各`[1,3,224,224]`、state `[1,32]`、动作`[1,50,32]`，`finite_batch=true`，沿用Sidney原mean/std；见[loader回执](../public/recovery-loader.json)。本次仅生成`SAMPLE_COMPLETE.json`，正式训练配置与50任务完成标记未改变。

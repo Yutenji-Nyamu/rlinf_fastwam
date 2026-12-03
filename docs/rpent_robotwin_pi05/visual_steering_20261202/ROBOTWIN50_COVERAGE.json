@@ -1,0 +1,3071 @@
+{
+  "format": "robotwin50-visual-language-coverage-v1",
+  "verified_at": "2026-12-03",
+  "goal": "one augmented RoboTwin50 dataset; one visual-plus-fine-language SFT",
+  "task_count": 50,
+  "demonstration_target": 2500,
+  "source_revision": "c3ddfa8b97d5519efa828b075999bd0006778e5e",
+  "archive_revision": "9dc9299c163db059931898a9f0852098a61155a1",
+  "groups": {
+    "held_orientation": [
+      "adjust_bottle"
+    ],
+    "tool_contact": [
+      "beat_block_hammer",
+      "stamp_seal"
+    ],
+    "sequential_pick_place": [
+      "blocks_ranking_rgb",
+      "blocks_ranking_size",
+      "stack_blocks_three",
+      "stack_blocks_two",
+      "stack_bowls_three",
+      "stack_bowls_two"
+    ],
+    "direct_contact": [
+      "click_alarmclock",
+      "click_bell",
+      "press_stapler",
+      "turn_switch"
+    ],
+    "transfer_pour": [
+      "dump_bin_bigbin"
+    ],
+    "coordinated_hold": [
+      "grab_roller",
+      "lift_pot",
+      "pick_diverse_bottles",
+      "pick_dual_bottles"
+    ],
+    "handover": [
+      "handover_block",
+      "handover_mic"
+    ],
+    "single_pick_place": [
+      "move_can_pot",
+      "move_playingcard_away",
+      "move_stapler_pad",
+      "place_a2b_left",
+      "place_a2b_right",
+      "place_container_plate",
+      "place_empty_cup",
+      "place_fan",
+      "place_mouse_pad",
+      "place_object_scale",
+      "place_object_stand",
+      "place_phone_stand",
+      "move_pillbottle_pad",
+      "place_shoe"
+    ],
+    "regrasp_fixture": [
+      "hanging_mug"
+    ],
+    "articulated_contact": [
+      "open_laptop",
+      "open_microwave"
+    ],
+    "bimanual_sequence": [
+      "place_bread_basket",
+      "place_cans_plasticbox",
+      "place_dual_shoes",
+      "place_burger_fries"
+    ],
+    "support_and_place": [
+      "place_bread_skillet",
+      "place_can_basket",
+      "place_object_basket",
+      "put_object_cabinet"
+    ],
+    "handover_sequence": [
+      "put_bottles_dustbin"
+    ],
+    "orient_and_place": [
+      "rotate_qrcode"
+    ],
+    "coordinated_tool": [
+      "scan_object"
+    ],
+    "held_motion": [
+      "shake_bottle",
+      "shake_bottle_horizontally"
+    ]
+  },
+  "tasks": [
+    {
+      "task": "adjust_bottle",
+      "family": "held_orientation",
+      "source_guided_plan": "grasp the bottle; lift and orient it upright while keeping it held",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/adjust_bottle.py",
+      "source_sha256": "4f76b35e718a4c5a364dae564d35d68268755818d9062e3ed4ff393d158d0548",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 36,
+          "end_line": 61
+        }
+      ],
+      "canonical": [],
+      "canonical_alias_candidate": "/data/chenyiteng/datasets/robotwin2/canonical/pi0-aloha-clean50-v1",
+      "canonical_alias_status": "2026-12-03: episode0 all 139 canonical states and next-frame actions exactly match adjust_bottle native; full build still checks every episode",
+      "archive": {
+        "task": "adjust_bottle",
+        "path": "dataset/adjust_bottle/aloha-agilex_clean_50.zip",
+        "bytes": 298659710,
+        "lfs": {
+          "oid": "5554b6b30e37c6ed2f0bbc48079e8ad79d9512e9d4f910a5e71b0d5ad8fbe50e",
+          "size": 298659710,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "annotate_from_subtask_and_visible_object_goal",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "beat_block_hammer",
+      "family": "tool_contact",
+      "source_guided_plan": "grasp and lift the hammer; align its striking face with the block; strike the block",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/beat_block_hammer.py",
+      "source_sha256": "90269f15f9ce274fb5bcad703c47b0b552ff5a2f0a3ff62d12dbe9a553018014",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 56,
+          "end_line": 80
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/beat-block-hammer-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 5682,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "beat_block_hammer",
+        "path": "dataset/beat_block_hammer/aloha-agilex_clean_50.zip",
+        "bytes": 229401324,
+        "lfs": {
+          "oid": "a135ad233bdcffff65fb636780f95ec34abc36ccf2bd0ff26ab07c9c464cc6af",
+          "size": 229401324,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "blocks_ranking_rgb",
+      "family": "sequential_pick_place",
+      "source_guided_plan": "place the red, green and blue blocks at their ordered target locations",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/blocks_ranking_rgb.py",
+      "source_sha256": "0e632df38d9024e7952c0df7a1f59e3d011b537724e6e6588455dee4d4e6074b",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 106,
+          "end_line": 124
+        },
+        {
+          "name": "pick_and_place_block",
+          "line": 126,
+          "end_line": 153
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/blocks-ranking-rgb-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 23041,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 43
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "blocks_ranking_rgb",
+        "path": "dataset/blocks_ranking_rgb/aloha-agilex_clean_50.zip",
+        "bytes": 927813070,
+        "lfs": {
+          "oid": "3752a61e42081ce64e3d3d76b5634836904bced29007b6cec8f3bfa12b4d6387",
+          "size": 927813070,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "blocks_ranking_size",
+      "family": "sequential_pick_place",
+      "source_guided_plan": "place the three blocks in descending size order at the target locations",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/blocks_ranking_size.py",
+      "source_sha256": "18ddb8ca5465f450ef03db292bcfc22e8e795fcb397f104fc24213a5fa063696",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 101,
+          "end_line": 118
+        },
+        {
+          "name": "pick_and_place_block",
+          "line": 120,
+          "end_line": 147
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/blocks-ranking-size-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 23170,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 33
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "blocks_ranking_size",
+        "path": "dataset/blocks_ranking_size/aloha-agilex_clean_50.zip",
+        "bytes": 887903544,
+        "lfs": {
+          "oid": "da55764f0b61a0a4ba2ddb6b6cf8577b96246937bb3621d6d3eace8842ac51e8",
+          "size": 887903544,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "click_alarmclock",
+      "family": "direct_contact",
+      "source_guided_plan": "approach the clock top button; press downward; retreat after the successful press",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/click_alarmclock.py",
+      "source_sha256": "f69a1ad4f1b483ab0dd82d8bad872e12047ed8d898f1fa4058de9e382ddeef49",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 42,
+          "end_line": 77
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/click-alarmclock-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 4252,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "click_alarmclock",
+        "path": "dataset/click_alarmclock/aloha-agilex_clean_50.zip",
+        "bytes": 169381564,
+        "lfs": {
+          "oid": "65f6ca24635e9937f84b441ad66cf585a330e5664035a14dc98b58348a85dca1",
+          "size": 169381564,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "click_bell",
+      "family": "direct_contact",
+      "source_guided_plan": "approach the bell top; press downward; retreat after the successful press",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/click_bell.py",
+      "source_sha256": "a0b7673e6ef842738999acbccaaa3d01f86d62a147bb8387cb92163218db48ac",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 39,
+          "end_line": 68
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/click-bell-aloha-clean50-20261002",
+          "total_episodes": 50,
+          "total_frames": 3855,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 49
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "click_bell",
+        "path": "dataset/click_bell/aloha-agilex_clean_50.zip",
+        "bytes": 139515715,
+        "lfs": {
+          "oid": "4b959d712791792a6dba9a97fa31d81cb4393acd39874470ee19070f8dbeb212",
+          "size": 139515715,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "dump_bin_bigbin",
+      "family": "transfer_pour",
+      "source_guided_plan": "grasp the small bin; stage and regrasp it with the other arm if required; move above the large bin and tilt to pour",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/dump_bin_bigbin.py",
+      "source_sha256": "3bd57fe9172d59731db1ccf1bc9605dfe3ef08a0f7224edc720ea4812c214611",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 92,
+          "end_line": 151
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/dump-bin-bigbin-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 12122,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 49
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "dump_bin_bigbin",
+        "path": "dataset/dump_bin_bigbin/aloha-agilex_clean_50.zip",
+        "bytes": 436498168,
+        "lfs": {
+          "oid": "0b6725f856465167ad33efe94612294f2645bce86e8ad5734ab0e72f5b4824ab",
+          "size": 436498168,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": true,
+        "direction_or_rotation_arrows": "annotate_from_subtask_and_visible_object_goal",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "grab_roller",
+      "family": "coordinated_hold",
+      "source_guided_plan": "grasp the two roller handles with both arms; lift the roller together",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/grab_roller.py",
+      "source_sha256": "f0e1864199605acf59cf8982dded05129d873bb3934f200e47abafd918d41c89",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 34,
+          "end_line": 53
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/grab-roller-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 4728,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 48
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "grab_roller",
+        "path": "dataset/grab_roller/aloha-agilex_clean_50.zip",
+        "bytes": 222454332,
+        "lfs": {
+          "oid": "e35c8c68022ef07517d50418e7281ec054581aaf01fce65b2a64dc7642c78f9b",
+          "size": 222454332,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": true,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "handover_block",
+      "family": "handover",
+      "source_guided_plan": "grasp the block; hold at the handover location; receive with the other arm; release the first arm; place on the pad",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/handover_block.py",
+      "source_sha256": "5439712296d7e143d41f8e78b4ab86cd4fad7fb98f40f5f5abb067a462d17650",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 49,
+          "end_line": 109
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/handover-block-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 14084,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 32
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "handover_block",
+        "path": "dataset/handover_block/aloha-agilex_clean_50.zip",
+        "bytes": 546033461,
+        "lfs": {
+          "oid": "7e9e7145c3f1a4093d7a24a44dc5c0b1af2ccc551c3bc8e50d7bdde824da4947",
+          "size": 546033461,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": true,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "handover_mic",
+      "family": "handover",
+      "source_guided_plan": "grasp and raise the microphone; present it at the handover location; receive with the other arm; release and withdraw the first arm",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/handover_mic.py",
+      "source_sha256": "41ed0f2561cc8f1ae2449ba405decd4f5d7e3b80243b60921598657551891b17",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 40,
+          "end_line": 97
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/handover-mic-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 11092,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 45
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "handover_mic",
+        "path": "dataset/handover_mic/aloha-agilex_clean_50.zip",
+        "bytes": 412495381,
+        "lfs": {
+          "oid": "7573da11ab08822daa3e94559081f327a887e8eb293e13cabd639a6064df70dc",
+          "size": 412495381,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": true,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "lift_pot",
+      "family": "coordinated_hold",
+      "source_guided_plan": "grasp both pot handles; lift the pot with both arms",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/lift_pot.py",
+      "source_sha256": "347e06f3f9f82b1bc35882671bbbdea50b6e3c77fff0f7fb4449b024875402eb",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 28,
+          "end_line": 48
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/lift-pot-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 5554,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 49
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "lift_pot",
+        "path": "dataset/lift_pot/aloha-agilex_clean_50.zip",
+        "bytes": 280277294,
+        "lfs": {
+          "oid": "17df35b8616e718bab334b0e518ab0bca68d8a1101554250f497262da2ec820f",
+          "size": 280277294,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": true,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "move_can_pot",
+      "family": "single_pick_place",
+      "source_guided_plan": "grasp and lift the can; place the can at the pot target",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/move_can_pot.py",
+      "source_sha256": "ea838bb2502199610eea6cc058a4ba5fc7abb01c3d8ee0705c44854ddca20186",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 72,
+          "end_line": 93
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/move-can-pot-aloha-clean50-20260923",
+          "total_episodes": 50,
+          "total_frames": 7568,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "move_can_pot",
+        "path": "dataset/move_can_pot/aloha-agilex_clean_50.zip",
+        "bytes": 312581958,
+        "lfs": {
+          "oid": "fbf5231c5be71405364b09ed718cfca1e07a6509f6d1a801f5922516da0ade09",
+          "size": 312581958,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "move_playingcard_away",
+      "family": "single_pick_place",
+      "source_guided_plan": "grasp the playing cards; move them laterally away; release",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/move_playingcard_away.py",
+      "source_sha256": "edf557d5a29ab724860651e24398e03c400a71e4c82bdbf2cedd3958fbfb6cc2",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 45,
+          "end_line": 60
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/move-playingcard-away-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 5884,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 49
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "move_playingcard_away",
+        "path": "dataset/move_playingcard_away/aloha-agilex_clean_50.zip",
+        "bytes": 238198663,
+        "lfs": {
+          "oid": "911a26e767ed4fe2d5d5ff3a729d16a07ffd32ed0bb2fae23873fd8bb977600b",
+          "size": 238198663,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "move_stapler_pad",
+      "family": "single_pick_place",
+      "source_guided_plan": "grasp and lift the stapler; align and place it on the pad",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/move_stapler_pad.py",
+      "source_sha256": "c2b7aa7bf4e896afc392a8cf1ac107b6982088a459c716de005a3412fcdedd6d",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 86,
+          "end_line": 111
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/move-stapler-pad-aloha-clean50-20260919",
+          "total_episodes": 50,
+          "total_frames": 7749,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "move_stapler_pad",
+        "path": "dataset/move_stapler_pad/aloha-agilex_clean_50.zip",
+        "bytes": 286330480,
+        "lfs": {
+          "oid": "775a4932559327339b0bb7fa8ff6fd136dbcf5c9e1d495a6e9f0334fbe494527",
+          "size": 286330480,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "hanging_mug",
+      "family": "regrasp_fixture",
+      "source_guided_plan": "grasp the mug; stage and regrasp it if required; align its handle with the rack; hang and withdraw",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/hanging_mug.py",
+      "source_sha256": "8793ed6be6a80b18a10690767a1910c3c49a7a9e4887ecbdd48a191ca3e03034",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 41,
+          "end_line": 79
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/hanging-mug-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 16889,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "hanging_mug",
+        "path": "dataset/hanging_mug/aloha-agilex_clean_50.zip",
+        "bytes": 735324234,
+        "lfs": {
+          "oid": "d854cbe1e70563417a05bffc9295e3b46e993287e43294f9575a5d4cbf8d2b09",
+          "size": 735324234,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": true,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "open_laptop",
+      "family": "articulated_contact",
+      "source_guided_plan": "approach the laptop contact region; establish contact and raise the lid",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/open_laptop.py",
+      "source_sha256": "b826d4f36513dba6df3c17b65f1251bf3dbe2994857ba672f4d06c5900c0cac0",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 32,
+          "end_line": 59
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/open-laptop-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 10412,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "open_laptop",
+        "path": "dataset/open_laptop/aloha-agilex_clean_50.zip",
+        "bytes": 418553810,
+        "lfs": {
+          "oid": "89407cff2389d80d8b2df9a9228775ccbebb7cf470e22704b9655d887d0ec4a3",
+          "size": 418553810,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "annotate_from_subtask_and_visible_object_goal",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "open_microwave",
+      "family": "articulated_contact",
+      "source_guided_plan": "approach and engage the microwave door or handle; open it along the task-program branch; release and reposition if required",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/open_microwave.py",
+      "source_sha256": "ad679b7753fc50487ba8034570e3b94aa7bfc84756048b94580fa3d2516a1bd0",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 31,
+          "end_line": 100
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/open-microwave-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 24333,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 48
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "open_microwave",
+        "path": "dataset/open_microwave/aloha-agilex_clean_50.zip",
+        "bytes": 982663234,
+        "lfs": {
+          "oid": "8cf14879560849a76738fb05a1842608fe79831efac625b81aa4c886edeff132",
+          "size": 982663234,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "annotate_from_subtask_and_visible_object_goal",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "pick_diverse_bottles",
+      "family": "coordinated_hold",
+      "source_guided_plan": "grasp the two selected bottles with their assigned arms; lift and orient both while retaining the grasps",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/pick_diverse_bottles.py",
+      "source_sha256": "95ebb80fa96eafd0b7ff5518251c2a7aa42f22ef9b7cfdda4e80eac511f06151",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 49,
+          "end_line": 92
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/pick-diverse-bottles-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 6060,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "pick_diverse_bottles",
+        "path": "dataset/pick_diverse_bottles/aloha-agilex_clean_50.zip",
+        "bytes": 327815050,
+        "lfs": {
+          "oid": "95e6527af4857cd6141047cadf39105ca6f917601ac26e08ff54d8d6589147a4",
+          "size": 327815050,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": true,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "pick_dual_bottles",
+      "family": "coordinated_hold",
+      "source_guided_plan": "grasp both bottles with the assigned arms; lift and orient both while retaining the grasps",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/pick_dual_bottles.py",
+      "source_sha256": "422f23510f3662405dcb5518d1ebe8a0270935849a4b02a2585615ff7bffc4ef",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 50,
+          "end_line": 90
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/pick-dual-bottles-aloha-clean50-20260928",
+          "total_episodes": 50,
+          "total_frames": 6129,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 49
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "pick_dual_bottles",
+        "path": "dataset/pick_dual_bottles/aloha-agilex_clean_50.zip",
+        "bytes": 320663140,
+        "lfs": {
+          "oid": "39de6dfd41d020933bc209c5b60479eaf3e45a1c6a5ed7debf7be41af6c52a42",
+          "size": 320663140,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": true,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "place_a2b_left",
+      "family": "single_pick_place",
+      "source_guided_plan": "grasp object A; place it to the left of object B using the arm selected by the expert",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_a2b_left.py",
+      "source_sha256": "8603f48febcb5b5b534dc7d973ac4651264ebb9c6fb60f199d4d2adc9e14d7cd",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 123,
+          "end_line": 145
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-a2b-left-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 7451,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "place_a2b_left",
+        "path": "dataset/place_a2b_left/aloha-agilex_clean_50.zip",
+        "bytes": 311043880,
+        "lfs": {
+          "oid": "e7aad39683853ac31c605c7b8317576eaae8927c183e84d62428c29c9f44a465",
+          "size": 311043880,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "already_restored",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "place_a2b_right",
+      "family": "single_pick_place",
+      "source_guided_plan": "grasp object A; place it to the right of object B using the arm selected by the expert",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_a2b_right.py",
+      "source_sha256": "1225e32207912e15855deff8aa9d4fd2cf425b4c5eeaeaf1eb795daaba4ac6ae",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 124,
+          "end_line": 146
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-a2b-right-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 7349,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "place_a2b_right",
+        "path": "dataset/place_a2b_right/aloha-agilex_clean_50.zip",
+        "bytes": 302808692,
+        "lfs": {
+          "oid": "ecf2f3ee62973220b23c8cd8bf2c3301f1c116f745b3df615760fa378767eac2",
+          "size": 302808692,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "already_restored",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "place_bread_basket",
+      "family": "bimanual_sequence",
+      "source_guided_plan": "pick the two bread pieces using the actual single-arm or dual-arm branch; place each into the basket",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_bread_basket.py",
+      "source_sha256": "50c433166301a7f0ac8615d041cc51aa673746b5b7d6fcc0b6f29790c560c053",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 92,
+          "end_line": 188
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-bread-basket-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 11956,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "place_bread_basket",
+        "path": "dataset/place_bread_basket/aloha-agilex_clean_50.zip",
+        "bytes": 650985692,
+        "lfs": {
+          "oid": "f5730c4cc254601dbfdbbc55fe91c8f62bcf3c52011939fe60b4f5bf9a4b156a",
+          "size": 650985692,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": true,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "place_bread_skillet",
+      "family": "support_and_place",
+      "source_guided_plan": "grasp the skillet and bread with opposite arms; position the held skillet; place the bread into it",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_bread_skillet.py",
+      "source_sha256": "b1fa08d7f23d8bcd933ea7d64904fea17f67dbe58101c66e42c6addbfdbbcd73",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 61,
+          "end_line": 112
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-bread-skillet-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 8277,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "place_bread_skillet",
+        "path": "dataset/place_bread_skillet/aloha-agilex_clean_50.zip",
+        "bytes": 394729396,
+        "lfs": {
+          "oid": "f0570822c1286b7610a3bec1018f421548df0002c98b9392a0f809cf5245cfb3",
+          "size": 394729396,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": true,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "place_can_basket",
+      "family": "support_and_place",
+      "source_guided_plan": "grasp and position the can; place it into the basket; grasp and lift the basket with the other arm",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_can_basket.py",
+      "source_sha256": "9f24e5ac98146babe93c68cb46baaf1d7bf21e38dbfc7c0b29e7020ae764e7f0",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 69,
+          "end_line": 139
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-can-basket-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 12618,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "place_can_basket",
+        "path": "dataset/place_can_basket/aloha-agilex_clean_50.zip",
+        "bytes": 679970104,
+        "lfs": {
+          "oid": "5972dcde682e9395f16c8fd407b8ab38627d5378ea2a01c4944b4b16436e1a4d",
+          "size": 679970104,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": true,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "place_cans_plasticbox",
+      "family": "bimanual_sequence",
+      "source_guided_plan": "grasp and lift both cans; place the first and then the second at the box target regions",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_cans_plasticbox.py",
+      "source_sha256": "5d004110de53d95c7a6fc7721f9136d96b9792a61b97686f7b5489ff7ec48a5f",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 76,
+          "end_line": 125
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-cans-plasticbox-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 14375,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "place_cans_plasticbox",
+        "path": "dataset/place_cans_plasticbox/aloha-agilex_clean_50.zip",
+        "bytes": 848656844,
+        "lfs": {
+          "oid": "e09f4b7278872e8785d55efc0613d4d2bc1e5655731dcc9e0a7d084288785f8f",
+          "size": 848656844,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": true,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "place_container_plate",
+      "family": "single_pick_place",
+      "source_guided_plan": "grasp and lift the container; place it on the plate; withdraw",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_container_plate.py",
+      "source_sha256": "7a288f27f61e96fe905d5cfb80eb0a4fd8e490c829f2f02149951266012a3aee",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 55,
+          "end_line": 91
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-container-plate-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 7934,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "place_container_plate",
+        "path": "dataset/place_container_plate/aloha-agilex_clean_50.zip",
+        "bytes": 286764000,
+        "lfs": {
+          "oid": "bb6a7191530f69f1bdc5d4b7d0643b89a4fbb769f0fbdc256ae1e0bc590f66f2",
+          "size": 286764000,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "place_dual_shoes",
+      "family": "bimanual_sequence",
+      "source_guided_plan": "grasp and lift both shoes; align and place the two shoes at their respective targets",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_dual_shoes.py",
+      "source_sha256": "f35c4a133e1de567b274cbd15f158f585eb05e32aeb05be88839d249d0d7ab9e",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 90,
+          "end_line": 139
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-dual-shoes-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 11510,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "place_dual_shoes",
+        "path": "dataset/place_dual_shoes/aloha-agilex_clean_50.zip",
+        "bytes": 627881534,
+        "lfs": {
+          "oid": "0cdb0e5c03a30332c928cce1c430a21da8248adc01608706487709283168f703",
+          "size": 627881534,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": true,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "place_empty_cup",
+      "family": "single_pick_place",
+      "source_guided_plan": "grasp and lift the empty cup; place it at the target; withdraw",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_empty_cup.py",
+      "source_sha256": "424bbd61f990ebfffb283eb152d17103c2a990edd20f68229203a96a2fd4d581",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 55,
+          "end_line": 88
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-empty-cup-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 8617,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "place_empty_cup",
+        "path": "dataset/place_empty_cup/aloha-agilex_clean_50.zip",
+        "bytes": 300192138,
+        "lfs": {
+          "oid": "e397359cdc7b19cace5efd766fabe15e549c6722c9b90f854915198258c24fac",
+          "size": 300192138,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "place_fan",
+      "family": "single_pick_place",
+      "source_guided_plan": "grasp and lift the fan; align and place it at the target",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_fan.py",
+      "source_sha256": "7e8be55f1f26ce6128c254b50464edc438a96f272581ccb19827521bc679c237",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 89,
+          "end_line": 114
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-fan-aloha-clean50-20261002",
+          "total_episodes": 50,
+          "total_frames": 7358,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "place_fan",
+        "path": "dataset/place_fan/aloha-agilex_clean_50.zip",
+        "bytes": 314130763,
+        "lfs": {
+          "oid": "4b458e951402b50e8006ac10b63a8e3e5eec002e7b67e40b12ee30736b9694ff",
+          "size": 314130763,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "place_burger_fries",
+      "family": "bimanual_sequence",
+      "source_guided_plan": "grasp the hamburger and fries with their assigned arms; place each at its tray target",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_burger_fries.py",
+      "source_sha256": "19e8a3428e677839e7e51ae6488752acc940a7d2bc8ee54587c354b422ba6d2c",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 72,
+          "end_line": 123
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-burger-fries-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 12046,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "place_burger_fries",
+        "path": "dataset/place_burger_fries/aloha-agilex_clean_50.zip",
+        "bytes": 689932579,
+        "lfs": {
+          "oid": "23ebeffcb668e55ef6d560a169c3a68032017a080a8228d97da57538844de0b1",
+          "size": 689932579,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": true,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "place_mouse_pad",
+      "family": "single_pick_place",
+      "source_guided_plan": "grasp and lift the mouse; align and place it on the pad",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_mouse_pad.py",
+      "source_sha256": "369bf399d0fd6a2687abb7d80b8feb6101c8b5405d33f9de63bbbdaaea7b73d0",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 89,
+          "end_line": 116
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-mouse-pad-aloha-clean50-20260927",
+          "total_episodes": 50,
+          "total_frames": 7531,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "place_mouse_pad",
+        "path": "dataset/place_mouse_pad/aloha-agilex_clean_50.zip",
+        "bytes": 264860850,
+        "lfs": {
+          "oid": "2e20e01f599e547579e82b5667a289111e523bb526951b60d06678f6a015696f",
+          "size": 264860850,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "place_object_basket",
+      "family": "support_and_place",
+      "source_guided_plan": "grasp and position the object; release it into the basket; grasp and lift the basket with the opposite arm",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_object_basket.py",
+      "source_sha256": "e809bd3eabac48cb34589f164291b04b9e2fbf6cc1ebd8c4024c0af8e265ed48",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 71,
+          "end_line": 139
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-object-basket-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 12298,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "place_object_basket",
+        "path": "dataset/place_object_basket/aloha-agilex_clean_50.zip",
+        "bytes": 635212427,
+        "lfs": {
+          "oid": "76518a717756589fc6787741e83dff24c6467e4506de8f7c5994008765f094d2",
+          "size": 635212427,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": true,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "place_object_scale",
+      "family": "single_pick_place",
+      "source_guided_plan": "grasp and lift the object; place it on the scale",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_object_scale.py",
+      "source_sha256": "555f04a2a2fa0a41ad8dfccd771579d1cc2686fc65ad6c7ef297c98f4c9ba310",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 100,
+          "end_line": 128
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-object-scale-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 7266,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "place_object_scale",
+        "path": "dataset/place_object_scale/aloha-agilex_clean_50.zip",
+        "bytes": 287992209,
+        "lfs": {
+          "oid": "a4a1bcf424a36026a27a67dee7c544f1e4245bee4f4cfab939b730c94812da8a",
+          "size": 287992209,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "place_object_stand",
+      "family": "single_pick_place",
+      "source_guided_plan": "grasp and lift the object; place it on the display stand",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_object_stand.py",
+      "source_sha256": "0b4db3a679230ff3732b9bfdfcfaba3437bd5f942043de9921240118849e3fe8",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 104,
+          "end_line": 132
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-object-stand-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 6952,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "place_object_stand",
+        "path": "dataset/place_object_stand/aloha-agilex_clean_50.zip",
+        "bytes": 283279837,
+        "lfs": {
+          "oid": "4fd24a6e29b63149b4c5c1598cb16dccb25514acb60666ec457bcd174ab60c3d",
+          "size": 283279837,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "place_phone_stand",
+      "family": "single_pick_place",
+      "source_guided_plan": "grasp the phone; align and place it in the phone stand",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_phone_stand.py",
+      "source_sha256": "719cf84ebf997b8d15d0ef9f997d439da62d64067a292b6008433da3536a0216",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 71,
+          "end_line": 97
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-phone-stand-aloha-clean50-20260928",
+          "total_episodes": 50,
+          "total_frames": 6357,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "place_phone_stand",
+        "path": "dataset/place_phone_stand/aloha-agilex_clean_50.zip",
+        "bytes": 255542392,
+        "lfs": {
+          "oid": "745a98306a28fd5e112388489b1973c43b9bb9946233c7ab4f1e40c6d1b5d065",
+          "size": 255542392,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "move_pillbottle_pad",
+      "family": "single_pick_place",
+      "source_guided_plan": "grasp and lift the pill bottle; place it on the pad",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/move_pillbottle_pad.py",
+      "source_sha256": "a5db7c65db15c2273d1f9e99fab8fc00533a27b740a45161c9402d43b8aa6824",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 68,
+          "end_line": 95
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/move-pillbottle-pad-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 7345,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "move_pillbottle_pad",
+        "path": "dataset/move_pillbottle_pad/aloha-agilex_clean_50.zip",
+        "bytes": 283878275,
+        "lfs": {
+          "oid": "1fe168f8d156ab1ece9cb3bdf71542a24821bcd620408a04fd822e87c24bfaf0",
+          "size": 283878275,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "place_shoe",
+      "family": "single_pick_place",
+      "source_guided_plan": "grasp and lift the shoe; orient and place it at the target; release",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_shoe.py",
+      "source_sha256": "9e9b29eaca488f41617127070add87f33900c37db0d286a4c4b08e2138cbfc6f",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 62,
+          "end_line": 88
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/place-shoe-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 8982,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "place_shoe",
+        "path": "dataset/place_shoe/aloha-agilex_clean_50.zip",
+        "bytes": 397873892,
+        "lfs": {
+          "oid": "56389d47bc4df90a40a3f0648ef4f1e48beda1d15386ee03c8586227809e29db",
+          "size": 397873892,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "press_stapler",
+      "family": "direct_contact",
+      "source_guided_plan": "approach the stapler top with the gripper; close the gripper; press the stapler at its contact region",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/press_stapler.py",
+      "source_sha256": "69274cf09aa1d4ba51469621461683b5225b8f98cf7837f821e848196ce51f9c",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 30,
+          "end_line": 43
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/press-stapler-aloha-clean50-20260927",
+          "total_episodes": 50,
+          "total_frames": 5953,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 49
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "press_stapler",
+        "path": "dataset/press_stapler/aloha-agilex_clean_50.zip",
+        "bytes": 213699969,
+        "lfs": {
+          "oid": "233188b276f97b7c40cbf5e9ce44b5ccc223946eaa9013ee0df8ab9303c376f4",
+          "size": 213699969,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "put_bottles_dustbin",
+      "family": "handover_sequence",
+      "source_guided_plan": "pick the next bottle; hand it to the left arm when required by the source branch; release it into the dustbin; repeat for all bottles",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/put_bottles_dustbin.py",
+      "source_sha256": "1c03a4b227daa7d285fa366944f1f75773e32dc6a7b73ab693217a13fcd42795",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 73,
+          "end_line": 132
+        },
+        {
+          "name": "stage_reward",
+          "line": 134,
+          "end_line": 143
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/put-bottles-dustbin-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 31231,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "put_bottles_dustbin",
+        "path": "dataset/put_bottles_dustbin/aloha-agilex_clean_50.zip",
+        "bytes": 1644675302,
+        "lfs": {
+          "oid": "ca3e2620150854946bf07c8fe5f4d148d77b0d988bc3586683ea3c185de57b23",
+          "size": 1644675302,
+          "pointerSize": 135
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": true,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "put_object_cabinet",
+      "family": "support_and_place",
+      "source_guided_plan": "grasp the object while the opposite arm engages the cabinet; open the cabinet; place the object inside",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/put_object_cabinet.py",
+      "source_sha256": "1de25dd513b4ad29e158440eefb28fb050be95d557c7df1b87578168ff35a7b2",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 84,
+          "end_line": 116
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/put-object-cabinet-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 13460,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "put_object_cabinet",
+        "path": "dataset/put_object_cabinet/aloha-agilex_clean_50.zip",
+        "bytes": 711701227,
+        "lfs": {
+          "oid": "07aae71f44276920851a57d19a5864df468c758ff17ed7256e501bf2107ed6e9",
+          "size": 711701227,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": true,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "rotate_qrcode",
+      "family": "orient_and_place",
+      "source_guided_plan": "grasp and lift the QR-code object; rotate it to the required orientation and place it",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/rotate_qrcode.py",
+      "source_sha256": "382165e22a2a52a73958ff69c662e57a4d1f0bc8cb7cecf3e9dd1f5ba11defa9",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 43,
+          "end_line": 68
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/rotate-qrcode-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 7724,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "rotate_qrcode",
+        "path": "dataset/rotate_qrcode/aloha-agilex_clean_50.zip",
+        "bytes": 276321846,
+        "lfs": {
+          "oid": "81d80f668fbd0af6f79428593bfc2a9d5f59445cfbf91009ff4cf8e5fd5898fa",
+          "size": 276321846,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "annotate_from_subtask_and_visible_object_goal",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "scan_object",
+      "family": "coordinated_tool",
+      "source_guided_plan": "grasp the scanner and object with opposite arms; lift and present the object; align the scanner with the object target",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/scan_object.py",
+      "source_sha256": "860dfe2cc86d180096089bc87502c7904f7ce2efb64fb32620c1720ca0178c2b",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 57,
+          "end_line": 101
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/scan-object-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 8463,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "scan_object",
+        "path": "dataset/scan_object/aloha-agilex_clean_50.zip",
+        "bytes": 417482645,
+        "lfs": {
+          "oid": "3908e3d03f08ceaf800a8754ed39abfe8186d1ef3797be9b0c58fe6010d613bf",
+          "size": 417482645,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": true,
+        "direction_or_rotation_arrows": "annotate_from_subtask_and_visible_object_goal",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "shake_bottle",
+      "family": "held_motion",
+      "source_guided_plan": "grasp and raise the bottle; perform the demonstrated shaking motion while retaining the grasp; return to the target pose",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/shake_bottle.py",
+      "source_sha256": "2e37395b302eb37ecac39b2a676ea119c4bf7a1dcc9e6df75cd683a5cf37b026",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 42,
+          "end_line": 80
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/shake-bottle-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 12436,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "shake_bottle",
+        "path": "dataset/shake_bottle/aloha-agilex_clean_50.zip",
+        "bytes": 427689943,
+        "lfs": {
+          "oid": "dc5b09dc2c1cb932bd60722d4f8295b4d89d3703ae5e4020f17318e3da730e36",
+          "size": 427689943,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "annotate_from_subtask_and_visible_object_goal",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "shake_bottle_horizontally",
+      "family": "held_motion",
+      "source_guided_plan": "grasp and orient the bottle horizontally; perform the demonstrated shaking motion; return to the target pose",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/shake_bottle_horizontally.py",
+      "source_sha256": "def5f373a3a289c946bb32c6d01145672432dbe1d2b71a10992e5280d5f8dead",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 42,
+          "end_line": 90
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/shake-bottle-horizontally-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 13911,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 49
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "shake_bottle_horizontally",
+        "path": "dataset/shake_bottle_horizontally/aloha-agilex_clean_50.zip",
+        "bytes": 483114791,
+        "lfs": {
+          "oid": "605c099234ba3a1f471fce6d5339adc8ff816e926cac2ce782579af1f3ab555d",
+          "size": 483114791,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "annotate_from_subtask_and_visible_object_goal",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "stack_blocks_three",
+      "family": "sequential_pick_place",
+      "source_guided_plan": "place red at the stack base; place green on red; place blue on green",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/stack_blocks_three.py",
+      "source_sha256": "b19f1f1c5a3a2c7c7312a4e1b2e577ccd269ebb0c444c287fecbc16ff5b47fb9",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 64,
+          "end_line": 85
+        },
+        {
+          "name": "pick_and_place_block",
+          "line": 87,
+          "end_line": 120
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/stack-blocks-three-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 23619,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 41
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "stack_blocks_three",
+        "path": "dataset/stack_blocks_three/aloha-agilex_clean_50.zip",
+        "bytes": 950507257,
+        "lfs": {
+          "oid": "d8b3de21979e1a89b1f8b4dbc9d95ea9622e66c1db62c4d6736be996976b0a90",
+          "size": 950507257,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "stack_blocks_two",
+      "family": "sequential_pick_place",
+      "source_guided_plan": "place red at the stack base; place green on red",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/stack_blocks_two.py",
+      "source_sha256": "4e92a679cb5be4ef87a1b842432c930560a2c9b539a4cbcee0161e2b2112f526",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 62,
+          "end_line": 79
+        },
+        {
+          "name": "pick_and_place_block",
+          "line": 81,
+          "end_line": 114
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/stack-blocks-two-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 15647,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 35
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "stack_blocks_two",
+        "path": "dataset/stack_blocks_two/aloha-agilex_clean_50.zip",
+        "bytes": 601634751,
+        "lfs": {
+          "oid": "49f0a3581142be4934b5e25cd9e315432315a069ba26e65318417ed691389ecd",
+          "size": 601634751,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "stack_bowls_three",
+      "family": "sequential_pick_place",
+      "source_guided_plan": "place the first bowl at the stack base; stack the second and then the third bowl",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/stack_bowls_three.py",
+      "source_sha256": "95848e9c2987e64fef2cfd928128d7a19967ba600c57dc7a6b7f1c9ea5b358e6",
+      "source_methods": [
+        {
+          "name": "move_bowl",
+          "line": 57,
+          "end_line": 92
+        },
+        {
+          "name": "play_once",
+          "line": 94,
+          "end_line": 106
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/stack-bowls-three-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 23550,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 47
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "stack_bowls_three",
+        "path": "dataset/stack_bowls_three/aloha-agilex_clean_50.zip",
+        "bytes": 1018303066,
+        "lfs": {
+          "oid": "46ecebaaa1828c7f4c941a6761324cf445c7a66e91161d6fbf13c43a214c26ea",
+          "size": 1018303066,
+          "pointerSize": 135
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "stack_bowls_two",
+      "family": "sequential_pick_place",
+      "source_guided_plan": "place the first bowl at the stack base; stack the second bowl on it",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/stack_bowls_two.py",
+      "source_sha256": "3e3217c277d84a0838739d55a0061a9acb3315240b5a99c6607d9637ea719637",
+      "source_methods": [
+        {
+          "name": "move_bowl",
+          "line": 55,
+          "end_line": 90
+        },
+        {
+          "name": "play_once",
+          "line": 92,
+          "end_line": 108
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/stack-bowls-two-aloha-clean50-20261023",
+          "total_episodes": 50,
+          "total_frames": 15637,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "stack_bowls_two",
+        "path": "dataset/stack_bowls_two/aloha-agilex_clean_50.zip",
+        "bytes": 622234585,
+        "lfs": {
+          "oid": "e3fbb78738e195387a14e80cdfd7270db4743271a951400be2a21e8ecddb9f9a",
+          "size": 622234585,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": true,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "stamp_seal",
+      "family": "tool_contact",
+      "source_guided_plan": "grasp and raise the seal; align its stamping surface with the target; stamp",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/stamp_seal.py",
+      "source_sha256": "28a159e27aa76459355fa1f81e962815c62ee6435727039d73664b7eb6731b82",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 103,
+          "end_line": 129
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/stamp-seal-aloha-clean50-20260925",
+          "total_episodes": 50,
+          "total_frames": 7279,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 50
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "stamp_seal",
+        "path": "dataset/stamp_seal/aloha-agilex_clean_50.zip",
+        "bytes": 264588288,
+        "lfs": {
+          "oid": "f23fa7187f4d95f0498a9cd273acead4bcca6ecefc98c602d0ba9b2995520141",
+          "size": 264588288,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    },
+    {
+      "task": "turn_switch",
+      "family": "direct_contact",
+      "source_guided_plan": "close the gripper; approach the switch contact region and operate the switch",
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/turn_switch.py",
+      "source_sha256": "035e108a861f94f61369ba2221431e123b7ac231e8de683d8bf38090bf021f9a",
+      "source_methods": [
+        {
+          "name": "play_once",
+          "line": 27,
+          "end_line": 38
+        }
+      ],
+      "canonical": [
+        {
+          "root": "/data/chenyiteng/datasets/robotwin2/canonical/turn-switch-aloha-clean50-20260919",
+          "total_episodes": 50,
+          "total_frames": 4863,
+          "fps": 50,
+          "robot_type": "aloha",
+          "total_tasks": 49
+        }
+      ],
+      "canonical_alias_candidate": null,
+      "canonical_alias_status": null,
+      "archive": {
+        "task": "turn_switch",
+        "path": "dataset/turn_switch/aloha-agilex_clean_50.zip",
+        "bytes": 160462010,
+        "lfs": {
+          "oid": "e3af06581e4a89c0ef438453e6e3b2449aaee3d5f1ee812ac6866ced0e735cc4",
+          "size": 160462010,
+          "pointerSize": 134
+        }
+      },
+      "native_restore_status": "reuse_pinned_archive_required",
+      "visual_representation": {
+        "required_base": "time_colored_tcp_paths_for_annotated_active_arms",
+        "event_discs": "optional_only_at_verified_grasp_or_release; no fictitious release at episode end",
+        "grasp_release_pair_usable": false,
+        "coordinated_or_arm_transfer": false,
+        "direction_or_rotation_arrows": "optional_if_semantically_required",
+        "object_or_goal_box": "optional_annotation; requires actual target localization"
+      },
+      "language_annotation": {
+        "original_instruction": "preserve_canonical_prompt",
+        "subtask_instruction": "new_source_guided_segment_label; bind objects/goals/actual arms",
+        "phase": "new_Human_or_VLM_video_annotation_using_HINT_definitions",
+        "boundaries": "expert_execution_trace_if_available; otherwise source_guided_video_annotation with gripper events as candidates",
+        "status": "not_yet_frame_annotated"
+      },
+      "method_sources": [
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107",
+        "https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2603.22003v3",
+        "https://arxiv.org/html/2601.01618v1"
+      ]
+    }
+  ]
+}

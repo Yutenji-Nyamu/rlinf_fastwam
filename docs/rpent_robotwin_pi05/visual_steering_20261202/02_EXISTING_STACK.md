@@ -1,6 +1,6 @@
 # 已有主干与最小接线方案
 
-核对日期：2026-12-02。本文件依据本地源码、既有运行回执；本轮只整理规划。现场路径与占卡情况以本目录服务器核查记录为准。
+核对日期：2026-12-02。本文件保留准备期的源码定位与接线依据；当前实现、验收和单次视觉SFT计划见[04](04_BASELINE_AND_ENGINEERING_TREE.md)。
 
 ## 1. 推荐复用的主干
 
@@ -95,9 +95,9 @@ prompt                            → prompt
 |---|---|---|
 | `train_expert_only=False, is_lora=False` | RLinf 不调用 `freeze_vlm()`；按常规 SFT 联合适配感知/语言骨干和动作部分 | 推荐的标准训练主线，训练前以实际参数清单落定 |
 | `train_expert_only=True` | 显式冻结整个 PaliGemma，含 SigLIP 视觉编码器和 Gemma；训练动作专家及相关投影 | 后续可对照“只让动作头适配”的情况 |
-| `is_lora=True` 的既有 OpenPI 路径 | 在 PaliGemma 子树挂 LoRA；动作专家仍走原训练路径 | 双卡全量配方资源不足时的备选；两组统一采用同一参数范围 |
+| `is_lora=True` 的既有 OpenPI 路径 | 在 PaliGemma 子树挂 LoRA；动作专家仍走原训练路径 | 源码已有的备选；本轮沿全参数配方 |
 
-旧 RPent 推理配置里的 `train_expert_only=True` 服务于加载冻结模型；它不是本次视觉指令训练的配方。两种训练输入（语言、视觉标记）比较时，应采用同一初始化、可训练模块、数据轨迹和更新预算。
+旧 RPent 推理配置里的 `train_expert_only=True` 服务于加载冻结模型；本轮训练使用视觉标记加完整文字，从Sidney原权重做一次全参数SFT。
 
 现有双卡模板提供：actor 0–1、microbatch 32、global batch 64、LR `2.5e-5`、20,000 steps、`train_expert_only=False`、FSDP `no_shard`。这些数值保存在模板中。规划先继承损失/优化器入口；microbatch 与训练步数按选定数据量和双卡实测确定，global batch 通过累积维持。资源评估从较小 microbatch 开始；需要分片时使用既有 FSDP。
 
@@ -124,7 +124,7 @@ RoboTwin 任务与专家
 
 评估记录
 ├── 冻结权重 + 正确标记             # 先量当前接收能力
-├── 语言 SFT / 标记 SFT             # 同轨迹、同预算
+├── 标记图＋完整文字 SFT            # 保留原专家动作监督
 └── oracle 点 / agent 点            # 分开量接收端与完整系统
 ```
 

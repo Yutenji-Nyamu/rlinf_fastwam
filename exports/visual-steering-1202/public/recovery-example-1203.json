@@ -1,0 +1,422 @@
+{
+  "episode": {
+    "task_name": "place_a2b_left",
+    "task_config": "demo_clean",
+    "seed": 100000,
+    "native_success": true,
+    "frames": 1193,
+    "marked_frames": 1191,
+    "phase_counts": {
+      "teacher": 1193
+    },
+    "source_records": "/data/chenyiteng/deployment-20261202/visual-steering56/results/recovery-1203-02/native_steps",
+    "supervision": "teacher_only",
+    "first_native_action_count": 110,
+    "event_pairs": [
+      {
+        "arm": "left",
+        "grasp_frame": 447,
+        "release_frame": 1190,
+        "grasp_world": [
+          -0.04081079327159283,
+          0.018382767915410617,
+          0.7760209966641312
+        ],
+        "release_world": [
+          -0.1854296987164715,
+          -0.1273122625401558,
+          0.7979506211764644
+        ],
+        "position_frame": "tcp"
+      }
+    ],
+    "closed_threshold": 0.5,
+    "positions": "recorded native TCP; no additional EEF offset",
+    "projection": "event TCP world point with each current image's recorded K/extrinsic_cv",
+    "action_alignment": "pre-action observation/state paired with that executed action14",
+    "language": "recorded instruction preserved; no generated stage rewrite",
+    "requested_agent_pixels_used_for_labels": false,
+    "samples": "samples.jsonl"
+  },
+  "frames": [
+    {
+      "frame_index": 0,
+      "phase": "teacher",
+      "before_action_count": 110,
+      "source_arrays": "/data/chenyiteng/deployment-20261202/visual-steering56/results/recovery-1203-02/native_steps/teacher/step-000110.npz",
+      "instruction": "Regrasp the fallen blue soap with the left arm, lift it, and place it to the left of the green toy car; then open the gripper.",
+      "original_instruction": "Using the left arm, move the blue soap for hand washing left of the small green toycar.",
+      "instruction_source": "recovery_instruction",
+      "training_text": "Task goal: Using the left arm, move the blue soap for hand washing left of the small green toycar.\nCurrent instruction: Regrasp the fallen blue soap with the left arm, lift it, and place it to the left of the green toy car; then open the gripper.",
+      "observation.images.cam_high": "images/frame-000000/head-marked.png",
+      "observation.images.cam_left_wrist": "images/frame-000000/left-wrist.png",
+      "observation.images.cam_right_wrist": "images/frame-000000/right-wrist.png",
+      "raw_head": "images/frame-000000/head-raw.png",
+      "observation.state": [
+        -0.590183675289154,
+        2.5507185459136963,
+        2.5757367610931396,
+        -1.5587459802627563,
+        -0.039673250168561935,
+        -1.0134851932525635,
+        1.0,
+        0.0013624996645376086,
+        0.01092613022774458,
+        0.008336943574249744,
+        0.002093564486131072,
+        0.001414875267073512,
+        -0.0026254525873810053,
+        1.0
+      ],
+      "action": [
+        -0.5910599827766418,
+        2.550879955291748,
+        2.5757699012756348,
+        -1.558769941329956,
+        -0.03968000039458275,
+        -1.0134600400924683,
+        1.0,
+        0.0013624996645376086,
+        0.01092613022774458,
+        0.008336943574249744,
+        0.002093564486131072,
+        0.001414875267073512,
+        -0.0026254525873810053,
+        1.0
+      ],
+      "guidance": {
+        "arm": "left",
+        "grasp": [
+          155.7310655763876,
+          105.31015023145481
+        ],
+        "release": [
+          73.37871211298093,
+          161.25819642182518
+        ],
+        "frame_id": "recovery/frame-0"
+      },
+      "events": {
+        "arm": "left",
+        "grasp_frame": 447,
+        "release_frame": 1190,
+        "grasp_world": [
+          -0.04081079327159283,
+          0.018382767915410617,
+          0.7760209966641312
+        ],
+        "release_world": [
+          -0.1854296987164715,
+          -0.1273122625401558,
+          0.7979506211764644
+        ],
+        "position_frame": "tcp"
+      },
+      "head_image_size_wh": [
+        320,
+        240
+      ],
+      "episode_status_after_action": {
+        "eval_success": false,
+        "take_action_cnt": 111,
+        "step_lim": 10000,
+        "actual_seed": 100000
+      }
+    },
+    {
+      "frame_index": 447,
+      "phase": "teacher",
+      "before_action_count": 557,
+      "source_arrays": "/data/chenyiteng/deployment-20261202/visual-steering56/results/recovery-1203-02/native_steps/teacher/step-000557.npz",
+      "instruction": "Regrasp the fallen blue soap with the left arm, lift it, and place it to the left of the green toy car; then open the gripper.",
+      "original_instruction": "Using the left arm, move the blue soap for hand washing left of the small green toycar.",
+      "instruction_source": "recovery_instruction",
+      "training_text": "Task goal: Using the left arm, move the blue soap for hand washing left of the small green toycar.\nCurrent instruction: Regrasp the fallen blue soap with the left arm, lift it, and place it to the left of the green toy car; then open the gripper.",
+      "observation.images.cam_high": "images/frame-000447/head-marked.png",
+      "observation.images.cam_left_wrist": "images/frame-000447/left-wrist.png",
+      "observation.images.cam_right_wrist": "images/frame-000447/right-wrist.png",
+      "raw_head": "images/frame-000447/head-raw.png",
+      "observation.state": [
+        -0.576167643070221,
+        2.5758450031280518,
+        2.220445156097412,
+        -1.1787035465240479,
+        -0.03952676057815552,
+        -1.018356442451477,
+        0.5,
+        0.0013624996645376086,
+        0.01092613022774458,
+        0.008336943574249744,
+        0.002093564486131072,
+        0.001414875267073512,
+        -0.0026254525873810053,
+        1.0
+      ],
+      "action": [
+        -0.576167643070221,
+        2.5758450031280518,
+        2.220445156097412,
+        -1.1787035465240479,
+        -0.03952676057815552,
+        -1.018356442451477,
+        0.4,
+        0.0013624996645376086,
+        0.01092613022774458,
+        0.008336943574249744,
+        0.002093564486131072,
+        0.001414875267073512,
+        -0.0026254525873810053,
+        1.0
+      ],
+      "guidance": {
+        "arm": "left",
+        "grasp": [
+          155.7310655763876,
+          105.31015023145481
+        ],
+        "release": [
+          73.37871211298093,
+          161.25819642182518
+        ],
+        "frame_id": "recovery/frame-447"
+      },
+      "events": {
+        "arm": "left",
+        "grasp_frame": 447,
+        "release_frame": 1190,
+        "grasp_world": [
+          -0.04081079327159283,
+          0.018382767915410617,
+          0.7760209966641312
+        ],
+        "release_world": [
+          -0.1854296987164715,
+          -0.1273122625401558,
+          0.7979506211764644
+        ],
+        "position_frame": "tcp"
+      },
+      "head_image_size_wh": [
+        320,
+        240
+      ],
+      "episode_status_after_action": {
+        "eval_success": false,
+        "take_action_cnt": 558,
+        "step_lim": 10000,
+        "actual_seed": 100000
+      }
+    },
+    {
+      "frame_index": 1190,
+      "phase": "teacher",
+      "before_action_count": 1300,
+      "source_arrays": "/data/chenyiteng/deployment-20261202/visual-steering56/results/recovery-1203-02/native_steps/teacher/step-001300.npz",
+      "instruction": "Regrasp the fallen blue soap with the left arm, lift it, and place it to the left of the green toy car; then open the gripper.",
+      "original_instruction": "Using the left arm, move the blue soap for hand washing left of the small green toycar.",
+      "instruction_source": "recovery_instruction",
+      "training_text": "Task goal: Using the left arm, move the blue soap for hand washing left of the small green toycar.\nCurrent instruction: Regrasp the fallen blue soap with the left arm, lift it, and place it to the left of the green toy car; then open the gripper.",
+      "observation.images.cam_high": "images/frame-001190/head-marked.png",
+      "observation.images.cam_left_wrist": "images/frame-001190/left-wrist.png",
+      "observation.images.cam_right_wrist": "images/frame-001190/right-wrist.png",
+      "raw_head": "images/frame-001190/head-raw.png",
+      "observation.state": [
+        -0.39790084958076477,
+        1.8850634098052979,
+        1.1649185419082642,
+        -0.9344214797019958,
+        -0.012877458706498146,
+        -0.5439190864562988,
+        0.6,
+        0.0013624996645376086,
+        0.01092613022774458,
+        0.008336943574249744,
+        0.002093564486131072,
+        0.001414875267073512,
+        -0.0026254525873810053,
+        1.0
+      ],
+      "action": [
+        -0.39790084958076477,
+        1.8850634098052979,
+        1.1649185419082642,
+        -0.9344214797019958,
+        -0.012877458706498146,
+        -0.5439190864562988,
+        0.7,
+        0.0013624996645376086,
+        0.01092613022774458,
+        0.008336943574249744,
+        0.002093564486131072,
+        0.001414875267073512,
+        -0.0026254525873810053,
+        1.0
+      ],
+      "guidance": {
+        "arm": "left",
+        "grasp": [
+          155.7310655763876,
+          105.31015023145481
+        ],
+        "release": [
+          73.37871211298093,
+          161.25819642182518
+        ],
+        "frame_id": "recovery/frame-1190"
+      },
+      "events": {
+        "arm": "left",
+        "grasp_frame": 447,
+        "release_frame": 1190,
+        "grasp_world": [
+          -0.04081079327159283,
+          0.018382767915410617,
+          0.7760209966641312
+        ],
+        "release_world": [
+          -0.1854296987164715,
+          -0.1273122625401558,
+          0.7979506211764644
+        ],
+        "position_frame": "tcp"
+      },
+      "head_image_size_wh": [
+        320,
+        240
+      ],
+      "episode_status_after_action": {
+        "eval_success": false,
+        "take_action_cnt": 1301,
+        "step_lim": 10000,
+        "actual_seed": 100000
+      }
+    }
+  ],
+  "teacher": {
+    "annotator": "root Codex",
+    "proposal_source": "actual dropped-object snapshot and successful reference actions 63/142",
+    "recovery_instruction": "Regrasp the fallen blue soap with the left arm, lift it, and place it to the left of the green toy car; then open the gripper.",
+    "rationale": "Observed soap XY, reference grasp height and release pose, and original expert 0.1m approach/lift. The first server Codex proposal timed out after 150s.",
+    "source_sha256": "e35df1b9410684f59a5af6451e564f9f9843ed36c7e61d30e3d0de532b819bc8",
+    "original_instruction": "Using the left arm, move the blue soap for hand washing left of the small green toycar.",
+    "has_recovery_instruction": true
+  },
+  "receipt": {
+    "policy_status": {
+      "eval_success": true,
+      "take_action_cnt": 147,
+      "step_lim": 10000,
+      "actual_seed": 100000,
+      "policy_actions": 147,
+      "native_actions": 147
+    },
+    "policy_actions": 147,
+    "teacher_executed": true,
+    "controlled_perturbation": true,
+    "replay_prefix_steps": 100,
+    "final_status": {
+      "eval_success": true,
+      "take_action_cnt": 1303,
+      "step_lim": 10000,
+      "actual_seed": 100000,
+      "policy_actions": 0,
+      "native_actions": 1203
+    },
+    "successful_teacher_candidate": true,
+    "native_steps": "/data/chenyiteng/deployment-20261202/visual-steering56/results/recovery-1203-02/native_steps"
+  },
+  "lerobot": {
+    "format": "recovery-teacher-only-lerobot-v2.1-sample",
+    "source_export": "/data2/chenyiteng/visual-steering-20261203/recovery-1203-02/export",
+    "canonical_template": "/data/chenyiteng/datasets/robotwin2/canonical/place-a2b-left-aloha-clean50-20261023",
+    "output": "/data2/chenyiteng/visual-steering-20261203/recovery-1203-02/lerobot",
+    "task_name": "place_a2b_left",
+    "native_success": true,
+    "supervision": "teacher_only",
+    "episodes": 1,
+    "frames": 1193,
+    "text_entries": 1,
+    "fps": 50,
+    "image_shapes_chw": {
+      "observation.images.cam_high": [
+        3,
+        240,
+        320
+      ],
+      "observation.images.cam_left_wrist": [
+        3,
+        240,
+        320
+      ],
+      "observation.images.cam_right_wrist": [
+        3,
+        240,
+        320
+      ]
+    },
+    "numeric_cast": {
+      "observation.state": {
+        "arrow_type": "fixed_size_list<element: float>[14]",
+        "max_abs_error": 2.384185793236071e-08,
+        "stored_sha256": "324a4bfb039f1518834cd10830290ee8ff321f59250fe15b7d4d447744ddcf33"
+      },
+      "action": {
+        "arrow_type": "fixed_size_list<element: float>[14]",
+        "max_abs_error": 2.384185793236071e-08,
+        "stored_sha256": "5e6f3d6e4b7ddc1af62b19f7942644db9e58ff9202a6c5c39dd367ac8620f0b4"
+      }
+    },
+    "original_samples_sha256": "52dc85e7befc4524492637a0317bffd5fa99c1d9ce2c35b37050c039402582df",
+    "action_alignment": "recorded pre-action state/image paired with that executed action14",
+    "language": "recorded training_text, no rewrite",
+    "images": "actual RGB pixels, no resize",
+    "normalization": "loader retains existing Sidney mean/std; no normalization asset generated",
+    "ready_for_formal_training": false
+  },
+  "loader": {
+    "mode": "data",
+    "dataset": "/data2/chenyiteng/visual-steering-20261203/recovery-1203-02/lerobot",
+    "stats_sha256": "dce9aa230699df9ba9e6a8cc88c2bdb2b838e564000305df06b1845b811320cf",
+    "loader_source": "/data/chenyiteng/deployment-20261202/visual-steering56/rlinf/rlinf/data/datasets/openpi_rlinf/official_sft_data_loader.py",
+    "openpi_loader_source": "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/lib/python3.11/site-packages/openpi/training/data_loader.py",
+    "lerobot_version": "0.3.3",
+    "actions_shape": [
+      1,
+      50,
+      32
+    ],
+    "state_shape": [
+      1,
+      32
+    ],
+    "images": {
+      "base_0_rgb": [
+        1,
+        3,
+        224,
+        224
+      ],
+      "left_wrist_0_rgb": [
+        1,
+        3,
+        224,
+        224
+      ],
+      "right_wrist_0_rgb": [
+        1,
+        3,
+        224,
+        224
+      ]
+    },
+    "use_quantile_norm": false,
+    "asset_id": "robotwin",
+    "finite_batch": true
+  },
+  "actual_execution_counts": {
+    "prefix_replay": 100,
+    "perturbation": 10,
+    "teacher": 1193
+  },
+  "original_receipt_note": "The original receipt policy_actions=147 and policy_status describe the reference rollout; this recovery replays 100 of those actions and calls no VLA."
+}

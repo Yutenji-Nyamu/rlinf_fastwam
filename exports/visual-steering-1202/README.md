@@ -1,48 +1,74 @@
-# Agent visual steering · 2026-12-02
+# Agent visual steering · 当前入口（2026-12-03）
 
-用已有 RPent＋RoboTwin＋Sidney π0.5，先把 agent 给出的抓取/放置点与子指令真正送入 VLA，再用相同示教构造语言/视觉两份数据做 SFT。
+目标是用 **Codex agent＋RPent＋RoboTwin＋Sidney π0.5**，让 VLA 接收当前子指令与视觉提示。正式数据计划覆盖 **50 任务×50 局**，合为一份含新子任务文字、新视觉标记的 `joint`，只做 **一次视觉＋语言 SFT**。
 
-[唯一实现总览](../../docs/rpent_robotwin_pi05/visual_steering_20261202/04_BASELINE_AND_ENGINEERING_TREE.md)集中说明工程树、来源与取舍；本页记录执行入口和运行回执。
+先看[真实输入输出与联合训练样例](../../docs/rpent_robotwin_pi05/visual_steering_20261202/11_INPUT_OUTPUT_EXAMPLES.md)，再看[50任务数据与标注](../../docs/rpent_robotwin_pi05/visual_steering_20261202/12_ROBOTWIN50_DATA_AND_LABELS.md)。[实现总览](../../docs/rpent_robotwin_pi05/visual_steering_20261202/04_BASELINE_AND_ENGINEERING_TREE.md)说明工程树与取舍。
 
-## 执行顺序
+## 当前已跑通什么
 
-执行顺序：**在线短测 → 当前Dojo GRPO到300轮 → 语言SFT 50k → 视觉SFT 50k → 原FastWAM EXPO → RLT**。短测、数据、两步更新与精确重载已通过，GRPO已接回，正式SFT队列已启用并等待GRPO完成。
+| 部分 | 真实结果与入口 |
+|---|---|
+| 原模型执行 | 尚未进行本项目 SFT 的多任务 π0.5，在 A2B-left / seed100000 的完整文字＋旧标记输入下，执行 **50＋50＋47＝147 动作，原生成功**，无 teacher 接管。[过程图](public/behavior-147-actions.png) |
+| 标记遵循诊断 | 同初景、同一句“放到十字处”，只把十字从左移到右；两次均147动作放左，右十字未被遵循。首个实收RPC的文字/state/腕图相同，头图变化880像素。[实际输入和结果](public/marker-follow-pair.png) · [数值回执](public/marker-follow-1203.json) |
+| Codex 常驻 monitor | Codex 原生 SDK 看图选点、注册监视代码，单次 `run_monitored_policy` 内连续执行 **146 动作／3 块**；开爪事件召回 agent，重新观察后原生成功并 finish。[实际记录](public/agent-monitor-transcript.json) |
+| 新标记可见性 | 共享绘图器采用更大的彩色核心与黑边，服务器实际 OpenPI→PyTorch 预处理后仍清晰；旧／新只改变画法，点坐标相同。[真实224输入](public/marker-224-openpi.png) |
+| 联合训练数据小样例 | `joint-v3` 已构建 **A2B 153 帧／3 段＋stack2 311 帧／2 段**，共464帧；新 `Current instruction` 与固定子任务路径已进入训练输入，原 state/action 精确保留。[图与数值](public/joint-samples.json) |
+| 真实数据加载 | RLinf→已安装 OpenPI loader 读取 joint-v3 通过：三相机各 `[1,3,224,224]`、state `[1,32]`、action `[1,50,32]`，原 mean/std，批次有限值。[loader回执](public/joint-loader.json) |
+| 恢复采集 | 重放100动作→提前开爪10动作→本窗口Codex程序重新抓放，最终原生成功；1193个teacher样本已含纠正文字与实际TCP抓放点，转LeRobot并通过原OpenPI loader。[真实图](public/recovery-example-1203.png) · [数据与程序来源](public/recovery-example-1203.json) |
+| 两卡 SFT 性能 | 物理 **H100 5/6**，每卡 **microbatch8、累积1、global16**；原训练循环4步短测中，第2–4步均值 **0.6403秒／更新**。正式50k日程不变。[实测与口径](training/MICROBATCH_BENCHMARK.md) |
 
-1. RPent 接线已通过 CPU 检查：新增 `pi05_act(instruction=..., guidance=...)`；原调用不变。
-2. 冻结模型在线短测：A2B-left / demo_clean / seed 100000，单块 50 动作，核对实际 RPC 输入与仿真执行。
-3. 从固定版本原始示教重标：先左右各一局，再各 50 局；保留 canonical 的动作、状态与任务文本。
-4. RLinf 原 SFT 两次真实更新、完整存盘、重载；正式语言/视觉两分支共用配方。
-5. 已将验收通过的正式 SFT 排在 GRPO 后；恢复数据留到第一版 SFT 对照之后。
+**完整50任务源包已恢复，CPU正在准备全部2500局关键帧；逐局细粒度标注尚未齐，正式50任务 joint SFT 尚未启动。** [源包完成回执](public/robotwin50-source-1203.json)。已有两条joint专家样例和一条成功恢复样例均通过原loader。
 
-## 保留的模型合同
+## 下一步与执行顺序
 
-Sidney revision `e49e2ab6c11f07511573b67261bd129e88d0a416`；H50/M10、三相机、absolute QPOS14、原 mean/std、内部 32D padding。头图标记，双腕原样。已验收 RPent 起点 `3d2d6798855e7be1c7d88d49730a98653c26ab76`；新版独立分支起点 `d712902bf7f037bb0855f5f36e23fbaecd37b458`。
+已完成全量原包恢复 → 当前准备逐局关键帧，结合专家源码、真实图像和事件补子任务／边界 → 构建一份完整 `joint`。目标根为 `/data2/chenyiteng/visual-steering-20261203/robotwin50/joint`，完成记录为 `BUILD_COMPLETE.json`。
 
-抓放点始终使用当前原图像素坐标。320×240推理图与640×480训练图由共享绘图器按同一参照尺寸比例绘制并取整；显式尺寸参数仍表示原图像素，已有640×480数据的绘制保持原样。同一子步骤跨H50调用保留原抓放点，新建或修改子步骤时由agent重新给点。
+正式顺序为 **当前 Dojo GRPO 到300轮 → 一次 joint 视觉＋语言 SFT 50k → 原 FastWAM EXPO → RLT**；SFT 同时等待 GRPO 与完整 joint 数据。保留既有 waiter 和共享 Ray。成功恢复段后续沿同一数据／动作接口纳入，不另开语言训练组。
 
-## 来源与选择
+本轮在线短测已于13:08交还5/6卡；GRPO从CP124续训，并在13:26:55完整保存新CP125，已继续下一轮。[交还与新检查点回执](public/grpo-return-1203.json)。原owner识别native退出后，沿既有清理、最新完整检查点重启，异常分片日志另存；[实现与检查](../../docs/rpent_robotwin_pi05/visual_steering_20261202/13_OPERATION_AND_RECOVERY.md)。
 
-- [GR00T 2 附录 G.2](https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf)：抓取圆点、释放十字、左洋红右青；从示教夹爪事件提取末端位姿，投影到相机图像。像素大小和 RoboTwin 夹爪事件阈值是本项目显式实现设置。
-- [Sidney 模型](https://huggingface.co/SidneyXie/pi05_robotwin)：模型、归一化、动作及 AdamW/学习率配方；训练侧按实际代码匹配其设置。
-- [HINT](https://github.com/robot-hint/HINT)：π0.5 全参数视觉提示 SFT 的实现参考；第一版不加入它的 mask attention 方法。
-- [Action-Sketcher](https://arxiv.org/html/2601.01618v1)：A2B 左右任务选择依据。沿用已有原生任务与数据。
-- [Agentic-Teacher](https://arxiv.org/html/2611.17394v1)：后续真实失败 → 回放前缀 → agent 程序修复 → 成功轨迹 SFT 的恢复数据主干。
+## 共享接口与代码
 
-## 代码与当前证据
+```text
+Codex 看原图，给当前指令＋原图像素中的点／路径
+  → RPent 运行 VLA；常驻 monitor 触发后才返回 agent 重规划
+  → 共享 renderer 改头图；双腕图和 state 保留
+  → π0.5 输出 H50 原关节动作 → 环境执行并返回新观测
 
-- `inference/`：共享标记器、已验收基线的最小补丁、真实 RPC 短测。
-- `data/`：固定原包恢复、夹爪事件/相机投影、匹配语言/视觉数据生成。
-- `training/`：原 RLinf SFT 适配、两卡配置、真实更新与重载检查。
-- `ops/`：已验证交接机制的本任务参数；本地 `private/` 是现场临时回执，不发布。
+原专家示教＋真实子任务标注
+  → 同一 renderer 画 TCP 路径／适用事件点＋新训练文字
+  → 一份 joint → 一次 SFT
+```
 
-当前已确认结果（2026-12-02）：
+- [推理入口](inference/agent_tools.py)：agent 写一次 monitor，局部持续执行原 VLA；[共享绘图入口](inference/visual_guidance.py)兼容原单臂抓放点及新 `robotwin50-guidance-v1`。
+- [路径实现](inference/visual_path_guidance.py)：`paths` 支持两臂、按时间排列的像素路径；可选 `event_points`、目标框／方向箭头。训练与推理经过同一 dispatch。同子任务保持参考路径，切子任务时更换。
+- [数据流水线](data/robotwin50_pipeline.py)：恢复原记录、准备真实标注请求、接收逐局标注、合并 joint；[数据说明](data/README.md)保留原 A2B 入口。
+- [训练入口](training/README.md)和[正式配置](training/config/sidney_visual.yaml)：原 RLinf SFT／OpenPI loader／flow-matching loss；[队列挂钩](ops/formal_before_expo.py)衔接既有顺序。`private/` 为现场临时证据，不发布。
 
-- 推理：旧分支33项、新版106项CPU测试通过，route无critical/major。真实Codex `gpt-6.1-sol / xhigh`经原生SDK看图选点，一次调用`pi05_act`执行50动作后finish；实收文字与头图核对通过，双腕和state保持原样。本次单调用的`native_success=false`。[实收标记头图](public/agent-policy-head.png) · [接线回执](public/agent-wiring-evidence.json)
-- 数据：原生 A2B 左右各 50 局，合计 14,800 帧，raw/marked 已完成；真实 OpenPI loader 已读取 TCP 标注样本。100 局均为单臂一次抓放，左右臂各 42/58 局。
-- SFT：物理5/6卡两次真实更新通过，loss 0.0234/0.0259，视觉、语言、action expert及其余参数均测得非零变化；CP2的full_weights与两份分片合计82,869,289,080字节，namespace清理完成。CPU重载813个tensor与保存值逐项精确一致。[更新/存盘](public/sft-acceptance.json) · [精确重载](public/checkpoint-reload.json)
-- 接续：GRPO已从CP87恢复并完整存下新CP88。[续训回执](public/grpo-return.json)。23:46:30正式队列启用，waiter PID 729845不变，formal尚未开始；顺序为GRPO到300轮→语言50k→视觉50k→EXPO→RLT。正式输出位于 `/data2/chenyiteng/visual-steering-20261202/`。[排队回执](public/formal-queue-armed.json)
-- 发布：训练源码与本批文档已推[同一大仓SFT分支](https://github.com/Yutenji-Nyamu/rlinf_fastwam/tree/codex/visual-steering-sft-20261202)；两RPent分支已推送，旧链提交`a7ff503e73a91619f9d707e1c773811b2bd47f77`，新版`b5a9ab356a8c6f214dc6b876a17a5ae30918eb5d`。[远端核对回执](public/published-rpent.json)
+模型合同继续是 Sidney revision `e49e2ab6c11f07511573b67261bd129e88d0a416`：**H50／M10、三相机、absolute QPOS14、原 mean/std、内部补到32维**。全参数 FP32 master／BF16 compute；两卡 global16，AdamW 和50k预算沿原配方。
 
-[实现树总文档](../../docs/rpent_robotwin_pi05/visual_steering_20261202/04_BASELINE_AND_ENGINEERING_TREE.md)组织各分支、代码、来源、取舍与依赖；[轻量数据回执](public/data-summary.json)保存100局统计。
+点与路径使用各自原头图的像素坐标。新点标记在640×480上为圆半径12／十字半长20／线宽7／黑边5，320×240按比例取整为6／10／4／3；旧数据保留历史像素，新数据使用共享新绘图器。
 
-细粒度来源见[08 来源矩阵](../../docs/rpent_robotwin_pi05/visual_steering_20261202/08_RECIPE_SOURCE_MATRIX.md)，研究边界集中在[RESEARCH_CAVEATS](../../docs/rpent_robotwin_pi05/visual_steering_20261202/RESEARCH_CAVEATS.md)。
+## 来源与分支
+
+| 来源 | 复用部分 |
+|---|---|
+| [GR00T 2 G.2](https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf) | 抓放事件点；p.107时间着色末端路径。TCP投影、双臂 schema 和绘图尺寸为 RoboTwin 适配 |
+| [Action-Sketcher C.3](https://arxiv.org/html/2601.01618v1#A3.SS3) | 同子任务动作共享参考草图；这里据真实示教构造固定 TCP 路径 |
+| [RACER III-C.2](https://arxiv.org/html/2409.14674v1#S3.SS3.SSS2) | `Task goal`＋`Current instruction` 的联合文字组织 |
+| [Sidney](https://huggingface.co/SidneyXie/pi05_robotwin)／[HINT](https://github.com/robot-hint/HINT) | 前者提供模型、动作、归一化与优化配方；后者提供 π0.5 视觉提示全参数 SFT 参考 |
+| [Agentic-Teacher](https://arxiv.org/html/2611.17394v1)／[RACER III-B.2](https://arxiv.org/html/2409.14674v1#S3.SS2.SSS2) | 程序恢复主干／受控扰动后纠正并按成功筛选；本轮一条成功teacher续段已实际导出 |
+
+源码归入既有 [SFT分支](https://github.com/Yutenji-Nyamu/rlinf_fastwam/tree/codex/visual-steering-sft-20261202)、[RPent旧链分支](https://github.com/Yutenji-Nyamu/rlinf_fastwam/tree/codex/rpent-visual-steering-20261202)、[RPent新版分支](https://github.com/Yutenji-Nyamu/rlinf_fastwam/tree/codex/rpent-latest-visual-steering-20261202)。旧链验收起点为 `3d2d6798855e7be1c7d88d49730a98653c26ab76`，新版起点为 `d712902bf7f037bb0855f5f36e23fbaecd37b458`；每批实际发布提交以[发布回执](public/published-rpent.json)为准。
+
+## 12月2日历史验收
+
+以下保留最初接线与 SFT 验收，当前数据范围和执行顺序以上文为准。
+
+- **接线**：旧链33项／新版106项CPU检查；Codex看图选点后单次执行50动作并finish，`native_success=false`。实收头图／文字核对通过，双腕与state不变。[回执](public/agent-wiring-evidence.json)
+- **旧双点数据**：A2B左右各50局，共100局／14,800帧；每局单臂一次抓放，左／右臂42／58局，raw/marked已完成。这版保留任务级文字。[统计](public/data-summary.json)
+- **更新与存盘**：物理5/6两次真实更新，loss 0.0234／0.0259，四类参数均有非零变化；CP2 full_weights＋两分片合计82,869,289,080字节，namespace清理完成。[验收](public/sft-acceptance.json)
+- **精确重载**：实际加载813个tensor，dtype／shape／值逐项一致。[回执](public/checkpoint-reload.json)
+- **训练接续**：GRPO从CP87恢复并写出CP88；当晚首次启用队列，后续已改为当前的一次 joint SFT 路线。[续训](public/grpo-return.json) · [历史排队](public/formal-queue-armed.json)
+
+细项来源见[08来源矩阵](../../docs/rpent_robotwin_pi05/visual_steering_20261202/08_RECIPE_SOURCE_MATRIX.md)，研究边界集中于[RESEARCH_CAVEATS](../../docs/rpent_robotwin_pi05/visual_steering_20261202/RESEARCH_CAVEATS.md)。

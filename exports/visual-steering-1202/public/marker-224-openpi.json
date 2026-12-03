@@ -1,0 +1,482 @@
+{
+  "resize_backend": "openpi",
+  "reference_wh": [
+    640,
+    480
+  ],
+  "rows": [
+    {
+      "label": "A2B ep0 frame 0 / original",
+      "native_wh": [
+        640,
+        480
+      ],
+      "profiles": {
+        "old": {
+          "reference_radius_half_width_outline": [
+            6,
+            10,
+            3,
+            0
+          ],
+          "native_pixels": {
+            "radius_px": 6,
+            "cross_half_length_px": 10,
+            "cross_width_px": 3,
+            "outline_px": 0
+          },
+          "ideal_224_pixels": {
+            "grasp_color_diameter": 4.55,
+            "release_color_span": 7.35,
+            "release_color_width": 1.0499999999999998,
+            "outline": 0.0
+          }
+        },
+        "2x_outline": {
+          "reference_radius_half_width_outline": [
+            12,
+            20,
+            7,
+            5
+          ],
+          "native_pixels": {
+            "radius_px": 12,
+            "cross_half_length_px": 20,
+            "cross_width_px": 7,
+            "outline_px": 5
+          },
+          "ideal_224_pixels": {
+            "grasp_color_diameter": 8.75,
+            "release_color_span": 14.35,
+            "release_color_width": 2.4499999999999997,
+            "outline": 1.75
+          }
+        }
+      }
+    },
+    {
+      "label": "A2B ep0 frame 58 / original",
+      "native_wh": [
+        640,
+        480
+      ],
+      "profiles": {
+        "old": {
+          "reference_radius_half_width_outline": [
+            6,
+            10,
+            3,
+            0
+          ],
+          "native_pixels": {
+            "radius_px": 6,
+            "cross_half_length_px": 10,
+            "cross_width_px": 3,
+            "outline_px": 0
+          },
+          "ideal_224_pixels": {
+            "grasp_color_diameter": 4.55,
+            "release_color_span": 7.35,
+            "release_color_width": 1.0499999999999998,
+            "outline": 0.0
+          }
+        },
+        "2x_outline": {
+          "reference_radius_half_width_outline": [
+            12,
+            20,
+            7,
+            5
+          ],
+          "native_pixels": {
+            "radius_px": 12,
+            "cross_half_length_px": 20,
+            "cross_width_px": 7,
+            "outline_px": 5
+          },
+          "ideal_224_pixels": {
+            "grasp_color_diameter": 8.75,
+            "release_color_span": 14.35,
+            "release_color_width": 2.4499999999999997,
+            "outline": 1.75
+          }
+        }
+      }
+    },
+    {
+      "label": "Actual agent scene / original PNG",
+      "native_wh": [
+        320,
+        240
+      ],
+      "profiles": {
+        "old": {
+          "reference_radius_half_width_outline": [
+            6,
+            10,
+            3,
+            0
+          ],
+          "native_pixels": {
+            "radius_px": 3,
+            "cross_half_length_px": 5,
+            "cross_width_px": 2,
+            "outline_px": 0
+          },
+          "ideal_224_pixels": {
+            "grasp_color_diameter": 4.8999999999999995,
+            "release_color_span": 7.699999999999999,
+            "release_color_width": 1.4,
+            "outline": 0.0
+          }
+        },
+        "2x_outline": {
+          "reference_radius_half_width_outline": [
+            12,
+            20,
+            7,
+            5
+          ],
+          "native_pixels": {
+            "radius_px": 6,
+            "cross_half_length_px": 10,
+            "cross_width_px": 4,
+            "outline_px": 3
+          },
+          "ideal_224_pixels": {
+            "grasp_color_diameter": 9.1,
+            "release_color_span": 14.7,
+            "release_color_width": 2.8,
+            "outline": 2.0999999999999996
+          }
+        }
+      }
+    }
+  ],
+  "model_preprocessing_receipts": [
+    {
+      "backend": "openpi",
+      "native_shape": [
+        480,
+        640,
+        3
+      ],
+      "before_model_preprocess": {
+        "base_0_rgb": [
+          224,
+          224,
+          3
+        ],
+        "left_wrist_0_rgb": [
+          224,
+          224,
+          3
+        ],
+        "right_wrist_0_rgb": [
+          224,
+          224,
+          3
+        ]
+      },
+      "after_model_preprocess": [
+        224,
+        224,
+        3
+      ],
+      "dtype": "float32",
+      "range": [
+        -1.0,
+        1.0
+      ],
+      "normalized_tensor_sha256": "4228f10b497a371fa9b76d097aef08f0d80298f25bc2eeec9f091d7061e0f494",
+      "tensor_file": "row-0-old-model.npy",
+      "sources": [
+        {
+          "callable": "ResizeImages",
+          "path": "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/lib/python3.11/site-packages/openpi/transforms.py",
+          "source_sha256": "c17e72010542496e00514cf40002870cac6bc2e8705bdf9068803bed61a01f4e"
+        },
+        {
+          "callable": "Observation.from_dict",
+          "path": "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/lib/python3.11/site-packages/openpi/models/model.py",
+          "source_sha256": "53d2aad99728e7b2e5726fd3fc2f83f3f7edb20c0a03720c67a728a4f83b3d53"
+        },
+        {
+          "callable": "preprocess_observation_pytorch",
+          "path": "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/lib/python3.11/site-packages/openpi/models_pytorch/preprocessing_pytorch.py",
+          "source_sha256": "0a2f77871e4f8beb0753bb4a154f82fe7868be187135031e7333cd63c2981e54"
+        }
+      ]
+    },
+    {
+      "backend": "openpi",
+      "native_shape": [
+        480,
+        640,
+        3
+      ],
+      "before_model_preprocess": {
+        "base_0_rgb": [
+          224,
+          224,
+          3
+        ],
+        "left_wrist_0_rgb": [
+          224,
+          224,
+          3
+        ],
+        "right_wrist_0_rgb": [
+          224,
+          224,
+          3
+        ]
+      },
+      "after_model_preprocess": [
+        224,
+        224,
+        3
+      ],
+      "dtype": "float32",
+      "range": [
+        -1.0,
+        1.0
+      ],
+      "normalized_tensor_sha256": "34027e76730ecc18c9f5726e90d28a7e97f4e729a65d288503c855efef49e493",
+      "tensor_file": "row-0-2x_outline-model.npy",
+      "sources": [
+        {
+          "callable": "ResizeImages",
+          "path": "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/lib/python3.11/site-packages/openpi/transforms.py",
+          "source_sha256": "c17e72010542496e00514cf40002870cac6bc2e8705bdf9068803bed61a01f4e"
+        },
+        {
+          "callable": "Observation.from_dict",
+          "path": "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/lib/python3.11/site-packages/openpi/models/model.py",
+          "source_sha256": "53d2aad99728e7b2e5726fd3fc2f83f3f7edb20c0a03720c67a728a4f83b3d53"
+        },
+        {
+          "callable": "preprocess_observation_pytorch",
+          "path": "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/lib/python3.11/site-packages/openpi/models_pytorch/preprocessing_pytorch.py",
+          "source_sha256": "0a2f77871e4f8beb0753bb4a154f82fe7868be187135031e7333cd63c2981e54"
+        }
+      ]
+    },
+    {
+      "backend": "openpi",
+      "native_shape": [
+        480,
+        640,
+        3
+      ],
+      "before_model_preprocess": {
+        "base_0_rgb": [
+          224,
+          224,
+          3
+        ],
+        "left_wrist_0_rgb": [
+          224,
+          224,
+          3
+        ],
+        "right_wrist_0_rgb": [
+          224,
+          224,
+          3
+        ]
+      },
+      "after_model_preprocess": [
+        224,
+        224,
+        3
+      ],
+      "dtype": "float32",
+      "range": [
+        -1.0,
+        1.0
+      ],
+      "normalized_tensor_sha256": "0149d1d6871ee2e7b79c3397a9e99273bf2ae40e0683999dd85bead181330eec",
+      "tensor_file": "row-1-old-model.npy",
+      "sources": [
+        {
+          "callable": "ResizeImages",
+          "path": "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/lib/python3.11/site-packages/openpi/transforms.py",
+          "source_sha256": "c17e72010542496e00514cf40002870cac6bc2e8705bdf9068803bed61a01f4e"
+        },
+        {
+          "callable": "Observation.from_dict",
+          "path": "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/lib/python3.11/site-packages/openpi/models/model.py",
+          "source_sha256": "53d2aad99728e7b2e5726fd3fc2f83f3f7edb20c0a03720c67a728a4f83b3d53"
+        },
+        {
+          "callable": "preprocess_observation_pytorch",
+          "path": "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/lib/python3.11/site-packages/openpi/models_pytorch/preprocessing_pytorch.py",
+          "source_sha256": "0a2f77871e4f8beb0753bb4a154f82fe7868be187135031e7333cd63c2981e54"
+        }
+      ]
+    },
+    {
+      "backend": "openpi",
+      "native_shape": [
+        480,
+        640,
+        3
+      ],
+      "before_model_preprocess": {
+        "base_0_rgb": [
+          224,
+          224,
+          3
+        ],
+        "left_wrist_0_rgb": [
+          224,
+          224,
+          3
+        ],
+        "right_wrist_0_rgb": [
+          224,
+          224,
+          3
+        ]
+      },
+      "after_model_preprocess": [
+        224,
+        224,
+        3
+      ],
+      "dtype": "float32",
+      "range": [
+        -1.0,
+        1.0
+      ],
+      "normalized_tensor_sha256": "c771fb1b59269fdaa16e23da742ac0ed9b87ab23bba98bf1ffe4f003aa7786e7",
+      "tensor_file": "row-1-2x_outline-model.npy",
+      "sources": [
+        {
+          "callable": "ResizeImages",
+          "path": "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/lib/python3.11/site-packages/openpi/transforms.py",
+          "source_sha256": "c17e72010542496e00514cf40002870cac6bc2e8705bdf9068803bed61a01f4e"
+        },
+        {
+          "callable": "Observation.from_dict",
+          "path": "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/lib/python3.11/site-packages/openpi/models/model.py",
+          "source_sha256": "53d2aad99728e7b2e5726fd3fc2f83f3f7edb20c0a03720c67a728a4f83b3d53"
+        },
+        {
+          "callable": "preprocess_observation_pytorch",
+          "path": "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/lib/python3.11/site-packages/openpi/models_pytorch/preprocessing_pytorch.py",
+          "source_sha256": "0a2f77871e4f8beb0753bb4a154f82fe7868be187135031e7333cd63c2981e54"
+        }
+      ]
+    },
+    {
+      "backend": "openpi",
+      "native_shape": [
+        240,
+        320,
+        3
+      ],
+      "before_model_preprocess": {
+        "base_0_rgb": [
+          224,
+          224,
+          3
+        ],
+        "left_wrist_0_rgb": [
+          224,
+          224,
+          3
+        ],
+        "right_wrist_0_rgb": [
+          224,
+          224,
+          3
+        ]
+      },
+      "after_model_preprocess": [
+        224,
+        224,
+        3
+      ],
+      "dtype": "float32",
+      "range": [
+        -1.0,
+        1.0
+      ],
+      "normalized_tensor_sha256": "df895b51aa3db1685c2aa9d444efc406ff10faa0c7b5b50bd00788e4d7d1c92a",
+      "tensor_file": "row-2-old-model.npy",
+      "sources": [
+        {
+          "callable": "ResizeImages",
+          "path": "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/lib/python3.11/site-packages/openpi/transforms.py",
+          "source_sha256": "c17e72010542496e00514cf40002870cac6bc2e8705bdf9068803bed61a01f4e"
+        },
+        {
+          "callable": "Observation.from_dict",
+          "path": "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/lib/python3.11/site-packages/openpi/models/model.py",
+          "source_sha256": "53d2aad99728e7b2e5726fd3fc2f83f3f7edb20c0a03720c67a728a4f83b3d53"
+        },
+        {
+          "callable": "preprocess_observation_pytorch",
+          "path": "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/lib/python3.11/site-packages/openpi/models_pytorch/preprocessing_pytorch.py",
+          "source_sha256": "0a2f77871e4f8beb0753bb4a154f82fe7868be187135031e7333cd63c2981e54"
+        }
+      ]
+    },
+    {
+      "backend": "openpi",
+      "native_shape": [
+        240,
+        320,
+        3
+      ],
+      "before_model_preprocess": {
+        "base_0_rgb": [
+          224,
+          224,
+          3
+        ],
+        "left_wrist_0_rgb": [
+          224,
+          224,
+          3
+        ],
+        "right_wrist_0_rgb": [
+          224,
+          224,
+          3
+        ]
+      },
+      "after_model_preprocess": [
+        224,
+        224,
+        3
+      ],
+      "dtype": "float32",
+      "range": [
+        -1.0,
+        1.0
+      ],
+      "normalized_tensor_sha256": "626b6abfcf4a3d9480acd5d52e50a7fa95f542e6ff8f3d8be6a90eced4ead68e",
+      "tensor_file": "row-2-2x_outline-model.npy",
+      "sources": [
+        {
+          "callable": "ResizeImages",
+          "path": "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/lib/python3.11/site-packages/openpi/transforms.py",
+          "source_sha256": "c17e72010542496e00514cf40002870cac6bc2e8705bdf9068803bed61a01f4e"
+        },
+        {
+          "callable": "Observation.from_dict",
+          "path": "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/lib/python3.11/site-packages/openpi/models/model.py",
+          "source_sha256": "53d2aad99728e7b2e5726fd3fc2f83f3f7edb20c0a03720c67a728a4f83b3d53"
+        },
+        {
+          "callable": "preprocess_observation_pytorch",
+          "path": "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/lib/python3.11/site-packages/openpi/models_pytorch/preprocessing_pytorch.py",
+          "source_sha256": "0a2f77871e4f8beb0753bb4a154f82fe7868be187135031e7333cd63c2981e54"
+        }
+      ]
+    }
+  ]
+}

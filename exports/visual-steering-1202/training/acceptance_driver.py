@@ -15,6 +15,7 @@ DEFAULT_NAMESPACES = {
     "sidney_visual_acceptance": "VisualSteeringSftAcceptance",
     "sidney_language": "VisualSteeringSftLanguage",
     "sidney_visual": "VisualSteeringSftVisual",
+    "sidney_visual_benchmark": "VisualSteeringSftBenchmark",
 }
 
 
@@ -25,6 +26,7 @@ def main():
     parser.add_argument("--receipt-dir", type=Path, required=True)
     parser.add_argument("--config-name", choices=list(DEFAULT_NAMESPACES), default="sidney_visual_acceptance")
     parser.add_argument("--namespace")
+    parser.add_argument("--microbatch", type=int, choices=(1, 2, 4, 8), default=1)
     parser.add_argument("--legacy-ops", type=Path, default=Path(
         "/data/chenyiteng/results/server-maintenance-20260911/grpo-seed42-half/ops.py"
     ))
@@ -54,16 +56,31 @@ def main():
 
     with initialize_config_dir(version_base="1.1", config_dir=str(args.config_dir.resolve())):
         cfg = compose(config_name=args.config_name)
+    benchmark = args.config_name == "sidney_visual_benchmark"
+    overrides = []
+    if benchmark:
+        assert cfg.runner.max_steps == 4 and cfg.runner.save_interval == -1
+        cfg.actor.micro_batch_size = args.microbatch
+        cfg.actor.benchmark_output_dir = str(args.receipt_dir.resolve() / "benchmark")
+        cfg.runner.logger.log_path = str(args.receipt_dir.resolve())
+        cfg.runner.logger.experiment_name = "metrics"
+        overrides = [
+            f"actor.micro_batch_size={cfg.actor.micro_batch_size}",
+            f"actor.benchmark_output_dir={cfg.actor.benchmark_output_dir}",
+            f"runner.logger.log_path={cfg.runner.logger.log_path}",
+            "runner.logger.experiment_name=metrics",
+        ]
     if args.config_name == "sidney_visual_acceptance":
         assert cfg.runner.max_steps == 2 and cfg.runner.save_interval == 2
     assert str(cfg.cluster.component_placement.actor.placement) == "5,6"
     assert cfg.actor.global_batch_size == 16
     checkpoint_root = Path(cfg.runner.logger.log_path) / cfg.runner.logger.experiment_name / "checkpoints"
-    resume = latest_complete(checkpoint_root)
+    resume = None if benchmark else latest_complete(checkpoint_root)
     if resume is not None:
         cfg.runner.resume_dir = str(resume)
     OmegaConf.save(cfg, args.receipt_dir / "resolved.yaml", resolve=True)
-    install_checkpoint_rotation(SFTRunner, checkpoint_root)
+    if not benchmark:
+        install_checkpoint_rotation(SFTRunner, checkpoint_root)
 
     Cluster.NAMESPACE = namespace
     ops.save(args.receipt_dir / "driver-identity.json", {
@@ -79,9 +96,9 @@ def main():
     signal.signal(signal.SIGTERM, terminate)
     started = time.time()
     outcome = {"namespace": namespace, "started": started, "exit_code": 1, "cleanup_completed": False}
-    entry = runtime / "examples/sft/train_vla_sft.py"
+    entry = (Path(__file__).resolve().parent / "benchmark_entry.py") if benchmark else runtime / "examples/sft/train_vla_sft.py"
     sys.argv = [str(entry), "--config-path", str(args.config_dir.resolve()),
-                "--config-name", args.config_name]
+                "--config-name", args.config_name, *overrides]
     if resume is not None:
         sys.argv.append(f"runner.resume_dir={resume}")
     try:

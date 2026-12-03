@@ -30,7 +30,7 @@ def test_disc_plus_arm_color_and_original_pixels():
     source = np.zeros((48, 64, 3), dtype=np.uint8)
     markers = {"arm": "left", "grasp": [12, 12], "release": [40, 28]}
     result = guidance_module.render_guidance(
-        source, markers, radius_px=6, cross_half_length_px=10, cross_width_px=3
+        source, markers, radius_px=6, cross_half_length_px=10, cross_width_px=3, outline_px=0
     )
     np.testing.assert_array_equal(result[12, 12], [255, 0, 255])
     np.testing.assert_array_equal(result[28, 40], [255, 0, 255])
@@ -44,11 +44,11 @@ def test_disc_plus_arm_color_and_original_pixels():
 
 
 @pytest.mark.parametrize(
-    "height,width,radius,half_length,line_width",
-    [(480, 640, 6, 10, 3), (240, 320, 3, 5, 2)],
+    "height,width,radius,half_length,line_width,outline",
+    [(480, 640, 12, 20, 7, 5), (240, 320, 6, 10, 4, 3)],
 )
 def test_default_sizes_follow_resolution_without_scaling_coordinates(
-    height, width, radius, half_length, line_width
+    height, width, radius, half_length, line_width, outline
 ):
     source = np.zeros((height, width, 3), dtype=np.uint8)
     markers = {"arm": "left", "grasp": [40, 40], "release": [100, 100]}
@@ -60,7 +60,7 @@ def test_default_sizes_follow_resolution_without_scaling_coordinates(
     assert colored[40, 40] and colored[100, 100]
     assert colored[40, 40 + radius] and not colored[40, 41 + radius]
     assert colored[100, 100 + half_length] and not colored[100, 101 + half_length]
-    assert colored[90:111, 100 + half_length - 1].sum() == line_width
+    assert colored[:, 100 + half_length - 1].sum() == line_width
     assert not source.any()
     assert receipt["guidance"]["grasp"] == [40.0, 40.0]
     assert receipt["guidance"]["release"] == [100.0, 100.0]
@@ -72,9 +72,11 @@ def test_default_sizes_follow_resolution_without_scaling_coordinates(
     assert (style["radius_px"], style["cross_half_length_px"], style["cross_width_px"]) == (
         radius, half_length, line_width
     )
+    assert style["outline_px"] == outline
+    assert style["outline_rgb"] == [0, 0, 0]
     if width == 640:
         fixed = guidance_module.render_guidance(
-            source, markers, radius_px=6, cross_half_length_px=10, cross_width_px=3
+            source, markers, radius_px=12, cross_half_length_px=20, cross_width_px=7, outline_px=5
         )
         np.testing.assert_array_equal(marked, fixed)
 
@@ -83,12 +85,25 @@ def test_explicit_sizes_remain_native_pixels_at_320():
     source = np.zeros((240, 320, 3), dtype=np.uint8)
     markers = {"arm": "right", "grasp": [40, 40], "release": [100, 100]}
     marked = guidance_module.render_guidance(
-        source, markers, radius_px=6, cross_half_length_px=10, cross_width_px=3
+        source, markers, radius_px=6, cross_half_length_px=10, cross_width_px=3, outline_px=0
     )
     colored = np.any(marked, axis=-1)
     assert colored[40, 46] and not colored[40, 47]
     assert colored[100, 110] and not colored[100, 111]
     assert colored[90:111, 109].sum() == 3
+
+
+@pytest.mark.parametrize("height,width,radius,half,outline", [(480, 640, 12, 20, 5), (240, 320, 6, 10, 3)])
+def test_outline_preserves_color_centers_and_stops_at_declared_extent(height, width, radius, half, outline):
+    source = np.full((height, width, 3), 255, dtype=np.uint8)
+    result = guidance_module.render_guidance(
+        source, {"arm": "right", "grasp": [40, 40], "release": [100, 100]}
+    )
+    for y, x, core in ((40, 40, radius), (100, 100, half)):
+        np.testing.assert_array_equal(result[y, x + core], [0, 255, 255])
+        np.testing.assert_array_equal(result[y, x + core + outline], [0, 0, 0])
+        np.testing.assert_array_equal(result[y, x + core + outline + 1], [255, 255, 255])
+    assert (source == 255).all()
 
 
 def test_guidance_is_call_local_and_legacy_is_exact():
@@ -138,3 +153,61 @@ def test_points_use_original_head_pixel_space(point):
         guidance_module.render_guidance(
             np.zeros((48, 64, 3), dtype=np.uint8), {"arm": "left", "release": point}
         )
+
+
+@pytest.mark.parametrize("height,width", [(480, 640), (240, 320)])
+def test_shared_path_schema_preserves_both_arms_events_and_training_metadata(height, width):
+    source = np.full((height, width, 3), 255, dtype=np.uint8)
+    guidance = {
+        "schema": "robotwin50-guidance-v1", "frame_id": "native/7",
+        "paths": [
+            {"arm": "left", "uv": [[20, 20], [50, 20], [80, 20]], "native_frames": [7, 8, 9]},
+            {"arm": "right", "uv": [[20, 60], [80, 60]]},
+        ],
+        "event_points": [
+            {"arm": "left", "kind": "grasp", "uv": [130, 40]},
+            {"arm": "right", "kind": "release", "uv": [180, 80]},
+        ],
+        "primitives": [{"arm": "left", "kind": "box", "xyxy": [210, 20, 240, 50]}],
+    }
+    observation = {"views": {"head": {"rgb": source}}, "task_language": "move both objects"}
+    attached = guidance_module.attach_guidance(observation, guidance=guidance)
+    marked, receipt = guidance_module.mark_head_and_receipt(attached, source)
+    assert receipt["guidance"]["paths"][0]["native_frames"] == [7, 8, 9]
+    assert receipt["guidance"]["frame_id"] == "native/7"
+    assert receipt["guidance"]["schema"] == "robotwin50-guidance-v1"
+    for y, x, color in (
+        (20, 70, [255, 0, 255]), (60, 50, [0, 255, 255]),
+        (40, 130, [255, 0, 255]), (80, 180, [0, 255, 255]),
+        (20, 225, [255, 0, 255]),
+    ):
+        np.testing.assert_array_equal(marked[y, x], color)
+    assert (source == 255).all()
+    assert guidance["paths"][0]["uv"] == [[20, 20], [50, 20], [80, 20]]
+    data_spec = importlib.util.spec_from_file_location(
+        "dataset_guidance_shim", Path(__file__).parents[1] / "data" / "robotwin50_guidance.py"
+    )
+    data_module = importlib.util.module_from_spec(data_spec)
+    data_spec.loader.exec_module(data_module)
+    np.testing.assert_array_equal(
+        data_module.render_guidance(source, guidance, guidance_module), marked
+    )
+
+
+def test_path_null_projection_break_is_not_drawn_across():
+    source = np.full((240, 320, 3), 255, dtype=np.uint8)
+    marked = guidance_module.render_guidance(source, {
+        "schema": "robotwin50-guidance-v1",
+        "paths": [{"arm": "right", "uv": [[20, 20], [40, 20], None, [80, 20], [100, 20]]}],
+    })
+    np.testing.assert_array_equal(marked[20, 60], [255, 255, 255])
+    assert not np.array_equal(marked[20, 30], source[20, 30])
+    assert not np.array_equal(marked[20, 90], source[20, 90])
+
+
+def test_path_pixels_are_validated_against_original_head_resolution():
+    with pytest.raises(ValueError, match="outside original 320x240"):
+        guidance_module.render_guidance(np.zeros((240, 320, 3), dtype=np.uint8), {
+            "schema": "robotwin50-guidance-v1",
+            "paths": [{"arm": "left", "uv": [[0, 0], [320, 20]]}],
+        })
