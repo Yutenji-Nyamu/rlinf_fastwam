@@ -58,6 +58,12 @@ def system_prompt(
                 "Select new points from the current observation only when starting or revising the substep. "
                 "The legacy prompt= argument is log-only."
             )
+        from os import environ
+        if environ.get("RPENT_VISUAL_STAGE_TOOLS") == "1" and (variables or {}).get(
+            "policy_backend", (variables or {}).get("vla_backend")
+        ) == "pi05":
+            from robots.robotwin.agent_tools import monitor_prompt
+            prompt = monitor_prompt(prompt)
         return prompt
 
     if variables.get("policy_backend") == "uniwam":

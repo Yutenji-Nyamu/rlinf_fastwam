@@ -1,10 +1,12 @@
 # Copyright 2026 The RPent Authors.
 # SPDX-License-Identifier: Apache-2.0
 
-"""Opt-in stage feedback and visual grounding on existing RoboTwin primitives."""
+"""Resident agent-written monitoring and grounding on existing RoboTwin tools."""
 
 from __future__ import annotations
 
+from copy import deepcopy
+import hashlib
 import io
 import time
 from collections.abc import Callable
@@ -16,7 +18,7 @@ from rpent.tools import ToolResult, iter_tools, tool
 
 
 class GuidedStageTools:
-    """Return stage events to the existing planner without changing its plan."""
+    """Keep policy execution local until the registered function requests the agent."""
 
     def __init__(
         self,
@@ -32,6 +34,125 @@ class GuidedStageTools:
         self.completion_checker = completion_checker
         self.clock = clock
         self.closed_threshold = closed_threshold
+        self._monitor = None
+        self._monitor_name = None
+        self._monitor_sha256 = None
+        self._monitor_memory = {}
+        self._monitor_include_head_rgb = False
+
+    @tool
+    def register_monitor(
+        self, *, code: str, name: str = "monitor", include_head_rgb: bool = False
+    ) -> ToolResult:
+        """Compile and retain agent-written monitor(ctx) once for this subtask.
+
+        The function returns False to keep the VLA running, or
+        {"trigger": True, "reason": "..."} to recall the agent. ctx contains
+        robot_state, before_robot_state, per_step, episode_status, elapsed_s,
+        executed_steps, chunk_index and persistent memory. np is available.
+        Opt into head_rgb only when the function needs current image pixels.
+        The function must only inspect observations and update its memory.
+        """
+        namespace = {"np": np}
+        exec(compile(code, f"<robotwin-monitor:{name}>", "exec"), namespace)
+        monitor = namespace.get("monitor")
+        if not callable(monitor):
+            raise ValueError("monitor code must define callable monitor(ctx)")
+        self._monitor = monitor
+        self._monitor_name = name
+        self._monitor_sha256 = hashlib.sha256(code.encode("utf-8")).hexdigest()
+        self._monitor_memory = {}
+        self._monitor_include_head_rgb = include_head_rgb
+        return ToolResult(data={
+            "registered": True, "monitor_name": name,
+            "source_sha256": self._monitor_sha256,
+            "include_head_rgb": include_head_rgb,
+        })
+
+    @tool
+    def run_monitored_policy(
+        self,
+        *,
+        instruction: str,
+        guidance: dict[str, Any],
+        max_chunks: int | None = None,
+    ) -> ToolResult:
+        """Keep the original VLA running inside this call until the monitor fires or the episode ends.
+
+        After each original H50 call, evaluate the already registered function.
+        False continues directly to the next H50 without returning to the
+        planner or invoking a language model. True returns a reason and the
+        usual fresh Toolkit observation. max_chunks is an optional run budget,
+        not a monitor condition or a periodic high-level replanning schedule.
+        """
+        if self._monitor is None:
+            raise RuntimeError("register_monitor must be called before running the policy")
+        if max_chunks is not None and (type(max_chunks) is not int or max_chunks < 1):
+            raise ValueError("max_chunks must be a positive integer or null")
+        started = self.clock()
+        executed = chunks = checks = 0
+        trigger = "run_budget"
+        decision = {"trigger": False, "reason": ""}
+        while max_chunks is None or chunks < max_chunks:
+            env = self.primitives.env
+            status = self.primitives.status()
+            if status.get("eval_success") is True:
+                trigger = "native_success"
+                break
+            if env.terminated or env.truncated:
+                trigger = "episode_terminal"
+                break
+            before = deepcopy(env.last_info["robot_state"])
+            result = self.primitives.pi05_act(
+                chunks=1, use_length=50, instruction=instruction, guidance=guidance
+            )
+            count = int(result.data["executed_steps"])
+            if count == 0:
+                trigger = result.data["stop_reason"]
+                break
+            chunks += 1
+            executed += count
+            status = self.primitives.status()
+            context = {
+                "before_robot_state": before,
+                "robot_state": deepcopy(env.last_info["robot_state"]),
+                "per_step": deepcopy(env.last_info.get("per_step", [])),
+                "episode_status": deepcopy(status),
+                "elapsed_s": self.clock() - started,
+                "executed_steps": executed, "chunk_index": chunks,
+                "memory": self._monitor_memory,
+            }
+            if self._monitor_include_head_rgb:
+                context["head_rgb"] = np.asarray(env.render_camera("head"))
+            value = self._monitor(context)
+            checks += 1
+            if isinstance(value, (bool, np.bool_)):
+                decision = {"trigger": bool(value), "reason": "monitor returned true" if value else ""}
+            elif isinstance(value, dict) and isinstance(value.get("trigger"), (bool, np.bool_)):
+                decision = {**value, "trigger": bool(value["trigger"])}
+            else:
+                raise TypeError("monitor must return a boolean or a mapping with boolean trigger")
+            if decision["trigger"]:
+                trigger = "monitor"
+                break
+            if status.get("eval_success") is True:
+                trigger = "native_success"
+                break
+            if env.terminated or env.truncated:
+                trigger = "episode_terminal"
+                break
+        return ToolResult(data={
+            "trigger": trigger,
+            "monitor_triggered": decision["trigger"],
+            "monitor_decision": decision,
+            "monitor_name": self._monitor_name,
+            "monitor_source_sha256": self._monitor_sha256,
+            "monitor_checks": checks,
+            "executed_steps": executed, "executed_chunks": chunks,
+            "elapsed_s": self.clock() - started,
+            "episode_status": self.primitives.status(),
+            "task_success": self.primitives.status().get("eval_success") is True,
+        })
 
     @tool(readonly=True)
     def observe_stage(self) -> ToolResult:
@@ -171,7 +292,54 @@ def install_agent_tools(
         primitives, grounder=grounder, completion_checker=completion_checker
     )
     for definition in iter_tools(tools):
+        if definition.name == "pi05_stage":
+            continue
         if definition.name == "ground_head" and grounder is None:
             continue
         toolkit.add_tool(definition)
     return tools
+
+
+def monitor_prompt(prompt: dict[str, Any]) -> dict[str, Any]:
+    """Describe the opt-in resident monitor using the original planner prompt."""
+    prompt = dict(prompt)
+    prompt["POLICY CONTRACT"] = (
+        "Use run_monitored_policy for Sidney pi0.5 motion: the tool internally reuses "
+        "the original pi05_act, three RGB cameras, absolute QPOS14 and H50/M10."
+    )
+    prompt["POLICY INSTRUCTION"] = (
+        "Preserve the complete current subtask, object identities, acting arm and spatial relations. "
+        "Use the joint training text format: Task goal: <complete user goal>\\n"
+        "Current instruction: <current concrete subtask>. "
+        "Register a lightweight monitor(ctx) once, then call run_monitored_policy with the "
+        "full instruction and guidance. The VLA continues within that tool call while the "
+        "function returns False; do not arrange a high-level agent turn after every H50."
+    )
+    if isinstance(prompt.get("VISUAL GUIDANCE"), str):
+        prompt["VISUAL GUIDANCE"] = prompt["VISUAL GUIDANCE"].replace(
+            "Use pi05_act(", "Use run_monitored_policy("
+        )
+    prompt["RESIDENT MONITOR"] = (
+        "Use register_monitor(code=..., name=..., include_head_rgb=False). Define monitor(ctx) "
+        "returning False while execution should continue, or {trigger: True, reason: ...} "
+        "when new agent reasoning is needed. ctx supplies before_robot_state, robot_state, "
+        "per_step, episode_status, elapsed_s, executed_steps, chunk_index and persistent memory; "
+        "np is available. Enable head_rgb only if your function uses image pixels. "
+        "Keep the function short and observation-only; do not call any language model or robot "
+        "control from it. Gripper qpos_target14 positions are left=6 and right=13. "
+        "A closed-to-open crossing from <=0.5 to >0.5 can request a release check. "
+        "The native episode end also returns automatically. On a trigger, inspect its reason "
+        "and the new observation, then continue, revise the substep, or finish according to "
+        "native success. Keep original grasp/release pixels for the same substep, including "
+        "the original grasp point after grasping. max_chunks is an optional explicit run budget."
+    )
+    prompt["PATH GUIDANCE"] = (
+        'For motion/contact or two-arm subtasks, guidance may use schema "robotwin50-guidance-v1": '
+        'paths=[{arm:"left" or "right",uv:[[u0,v0],[u1,v1],...]}], with each path in expected '
+        'temporal order and original current head-image pixels. Add event_points=[{arm:..., '
+        'kind:"grasp" or "release",uv:[u,v]}] only when the subtask actually has that event. '
+        'An arm need not release an object. Use a short visual sketch appropriate to the current '
+        'subtask; keep the same reference sketch until the monitor returns and you update it. '
+        'The original single-arm grasp/release guidance is also supported.'
+    )
+    return prompt

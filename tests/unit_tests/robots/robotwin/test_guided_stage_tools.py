@@ -4,6 +4,7 @@
 """CPU contracts through the real primitive; fake only policy/environment edges."""
 
 import io
+import inspect
 from types import SimpleNamespace
 
 import numpy as np
@@ -52,9 +53,13 @@ def fixture(grippers, *, success_at=None, chunk_seconds=1.0):
         return {}, None, env.terminated, False, env.last_info
 
     env.chunk_step = chunk_step
+    backend_key = (
+        "policy_backend" if "policy_backend" in inspect.signature(RoboTwinPrimitives).parameters
+        else "vla_backend"
+    )
     primitive = RoboTwinPrimitives(
         env=env, model=SimpleNamespace(infer=infer), seed=100000,
-        check_cancelled=lambda: None, policy_backend="pi05",
+        check_cancelled=lambda: None, **{backend_key: "pi05"},
     )
     primitive._build_lingbot_observation = lambda: {
         "views": {name: {"rgb": rgb} for name in ("head", "left_wrist", "right_wrist")},
@@ -128,7 +133,59 @@ def test_optional_grounder_controls_tool_exposure():
     registered = []
     toolkit = SimpleNamespace(add_tool=lambda definition: registered.append(definition.name))
     install_agent_tools(toolkit, tools.primitives)
-    assert set(registered) == {"observe_stage", "pi05_stage"}
+    expected = {"observe_stage", "register_monitor", "run_monitored_policy"}
+    assert set(registered) == expected
     registered.clear()
     install_agent_tools(toolkit, tools.primitives, grounder=SimpleNamespace())
-    assert set(registered) == {"observe_stage", "pi05_stage", "ground_head"}
+    assert set(registered) == expected | {"ground_head"}
+
+
+def test_resident_monitor_continues_without_an_agent_turn_until_triggered():
+    tools, observations = fixture([np.zeros(50)] * 3)
+    def forbidden_checker(*args):
+        raise AssertionError("resident monitor must not call a VLM checker")
+    tools.completion_checker = forbidden_checker
+    source = '''def monitor(ctx):
+    ctx["memory"]["seen"] = ctx["memory"].get("seen", 0) + 1
+    assert ctx["head_rgb"].shape == (240, 320, 3)
+    if ctx["memory"]["seen"] == 3:
+        return {"trigger": True, "reason": "test_observation_count"}
+    return False
+'''
+    registration = tools.register_monitor(code=source, include_head_rgb=True).data
+    result = tools.run_monitored_policy(instruction=INSTRUCTION, guidance=GUIDANCE).data
+    assert result["trigger"] == "monitor" and result["monitor_triggered"]
+    assert result["monitor_decision"]["reason"] == "test_observation_count"
+    assert result["monitor_checks"] == 3 and result["executed_steps"] == 150
+    assert result["monitor_source_sha256"] == registration["source_sha256"]
+    assert tools._monitor_memory == {"seen": 3} and len(observations) == 3
+    assert all(obs["task_language"] == INSTRUCTION for obs in observations)
+    assert all(obs["_policy_guidance"]["grasp"] == [100.0, 80.0] for obs in observations)
+
+
+def test_false_monitor_has_no_implicit_45_second_replanning():
+    tools, observations = fixture([np.zeros(50)] * 2, chunk_seconds=60.0)
+    tools.register_monitor(code="def monitor(ctx):\n    return False\n")
+    result = tools.run_monitored_policy(
+        instruction=INSTRUCTION, guidance=GUIDANCE, max_chunks=2
+    ).data
+    assert result["trigger"] == "run_budget" and not result["monitor_triggered"]
+    assert result["elapsed_s"] == 120.0 and len(observations) == 2
+
+
+def test_g2_example_monitor_detects_executed_release_inside_chunk():
+    from pathlib import Path
+    import robots.robotwin.agent_tools as module
+
+    second = np.zeros(50)
+    second[9:15] = 1.0
+    tools, observations = fixture([np.zeros(50), second])
+    source = Path(module.__file__).with_name("g2_monitor_example.py").read_text()
+    tools.register_monitor(code=source, name="g2_events")
+    result = tools.run_monitored_policy(instruction=INSTRUCTION, guidance=GUIDANCE).data
+    assert result["monitor_decision"] == {
+        "trigger": True, "reason": "gripper_open_transition",
+        "arm": "left", "chunk_action_offset": 10,
+    }
+    assert result["executed_steps"] == 100 and len(observations) == 2
+    assert result["task_success"] is False
