@@ -90,8 +90,12 @@ def export(records_root: Path, output: Path, threshold: float, teacher_only: boo
                     image_shape=head.shape,
                     frame_id=f"recovery/frame-{index}",
                 )
-                marked = render_guidance(head, guidance) if guidance else head
-                marked_frames += guidance is not None
+                guidance = {"schema": "gr00t2-points-v1", "frame_id": f"recovery/frame-{index}",
+                            "event_points": ([{"arm": guidance["arm"], "kind": kind, "uv": guidance[kind]}
+                                              for kind in ("grasp", "release") if guidance.get(kind) is not None]
+                                             if guidance else [])}
+                marked = render_guidance(head, guidance)
+                marked_frames += bool(guidance["event_points"])
                 image_dir = output / "images" / f"frame-{index:06d}"
                 image_dir.mkdir(parents=True)
                 images = {
@@ -146,6 +150,7 @@ def export(records_root: Path, output: Path, threshold: float, teacher_only: boo
         "projection": "event TCP world point with each current image's recorded K/extrinsic_cv",
         "action_alignment": "pre-action observation/state paired with that executed action14",
         "language": "recorded instruction preserved; no generated stage rewrite",
+        "guidance_schema": "gr00t2-points-v1",
         "requested_agent_pixels_used_for_labels": False,
         "samples": "samples.jsonl",
     }

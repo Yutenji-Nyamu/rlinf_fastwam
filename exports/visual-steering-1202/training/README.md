@@ -6,7 +6,7 @@
 
 `examples/sft/train_vla_sft.py → FSDPVlaSftWorker → official OpenPI loader → OpenPi0ForRLActionPrediction.sft_forward → 原 flow-matching MSE`。
 
-正式仅 `sidney_visual`：读全部50任务的joint数据，头图含当前子任务路径/事件点，文字为 `Task goal: 原目标\nCurrent instruction: 当前具体子指令`；双腕、状态和原专家动作继续复用。一个模型同时学习新增语言和视觉条件。配置保留 `pi05_sidney_robotwin`、absolute QPOS14、H50、mean/std 和原模型 `norm_stats.json`；关闭专家单独训练及 LoRA。
+正式仅 `sidney_visual`：读全部50任务的joint数据，头图使用统一GR00T2抓取圆点/释放十字、不加线，文字为 `Task goal: 原目标\nCurrent instruction: 当前具体子指令`；双腕、状态和原专家动作继续复用。一个模型同时学习新增语言和视觉条件。配置保留 `pi05_sidney_robotwin`、absolute QPOS14、H50、mean/std 和原模型 `norm_stats.json`；关闭专家单独训练及 LoRA。
 
 优化整套来自 [Sidney 的 train_config.json](https://huggingface.co/SidneyXie/pi05_robotwin/raw/main/train_config.json)：batch_size16，AdamW LR2.5e-5，β(.9,.95)，eps1e-8，WD.01，clip1，warmup1k，decay30k至2.5e-6，seed1000。本项目将batch明确为两卡合计global16；1/2/4/8实测后，正式选每卡microbatch8、累计1次，0.6403秒/更新。原两步验收保留micro1、累计8。调度分支 `lerobot_cosine_decay_with_warmup` 按 [LeRobot原公式](https://github.com/huggingface/lerobot/blob/main/src/lerobot/optim/schedulers.py#L119)：预热倍率(step+1)/(1000+1)，随后cosine按绝对step/30000计算，30k后维持最终LR。正式单次50k沿用原配方预算；2步验收只跑正式日程前两步，不缩改warmup或损失。
 

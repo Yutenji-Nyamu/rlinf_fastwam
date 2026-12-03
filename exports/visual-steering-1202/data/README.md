@@ -1,10 +1,10 @@
 # RoboTwin50联合数据与A2B投影起点
 
-2026-12-03：正式目标是全部50任务×50局，一份数据同时增加当前子指令和视觉提示。现有 `robotwin50_restore_sources.py → robotwin50_pipeline.py prepare/ingest/build` 复用原动作、补几何、生成关键帧标注请求并合并真实标注。两条joint-v3实样共464帧，通过真实OpenPI loader；图、全文字与数字见[样例页](../../../docs/rpent_robotwin_pi05/visual_steering_20261202/11_INPUT_OUTPUT_EXAMPLES.md)，完整50任务入口见[12](../../../docs/rpent_robotwin_pi05/visual_steering_20261202/12_ROBOTWIN50_DATA_AND_LABELS.md)。
+2026-12-03：正式目标是全部50任务×50局，一份数据同时增加当前子指令和视觉提示。现有 `robotwin50_restore_sources.py → robotwin50_pipeline.py prepare/ingest/build` 复用原动作、补几何、生成关键帧标注请求并合并真实标注。两条sample-joint-points-v1实样共464帧，通过真实OpenPI loader；图、全文字与数字见[样例页](../../../docs/rpent_robotwin_pi05/visual_steering_20261202/11_INPUT_OUTPUT_EXAMPLES.md)，完整50任务入口见[12](../../../docs/rpent_robotwin_pi05/visual_steering_20261202/12_ROBOTWIN50_DATA_AND_LABELS.md)。
 
-**13:24:52状态：50/50原包已齐，共22.15GiB，最后一包固定版本SHA256匹配。** 全量CPU prepare已自动开始，回执已记录125局，最近为`blocks_ranking_rgb/episode24`、state对齐误差0。它继续为全部任务生成真实关键帧标注请求；语义标注尚未齐，完整joint尚未生成。见[源包与prepare回执](../public/robotwin50-source-1203.json)。
+**12月3日全量prepare已完成：50任务2500局，对齐误差0；101局labeled、2399局待真实语义标注。** 当前点式样例464帧通过原loader。[全量统计](../public/preparation-summary-1203.json)。
 
-以下A2B100记录保留为已验收的投影与短测起点；正式joint使用新加粗样式、子任务固定路径和新增阶段文字。
+以下A2B100记录保留为已验收的投影与短测起点；正式joint使用统一GR00T2圆点/十字、不加线，同时加入真实阶段文字；训练与在线共用gr00t2-points-v1。
 
 输入是已有 canonical `place-a2b-left-aloha-clean50-20261023` 和 `place-a2b-right-aloha-clean50-20261023`：各 50 局，共 14,800 帧。原权重的动作契约不变：14 维绝对关节／夹爪，3 相机，50 Hz；H50 动作块继续由训练 loader 构造。
 

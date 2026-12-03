@@ -14,11 +14,11 @@ paths+=list((base/'data/annotations').rglob('*.json'))
 for n in ['build_public_payload.py','activate_formal_queue.py','formal_before_expo.py','prepare_formal_hook.py','verify_formal_hook.py','pose_job.py','prepare_slot.py','prepare_scope.py','configure_slot.py','prepare_retry_slot.py','prepare_sft_command.py','prepare_online_1203.py','add_behavior_1203.py','arm_online_1203.py','single_sft_queue_1203.py']:
  paths.append(base/'ops'/n)
 paths+=list((base/'ops/native-wait').glob('*.py'))+list((base/'ops/native-wait').glob('*.md'))
-for n in ['prepare_slot6_1203.py','arm_slot6_1203.py','add_marker_follow_check_1203.py','prepare_recovery_retry_1203.py','route_formal50_1203.py','verify_grpo_return_1203.py','current_status_1203.py','collect_result_bundle_1203.py','export_recovery_dataset_1203.py','collect_recovery_reading_1203.py','render_reading_results_1203.py','render_recovery_reading_1203.py','resume_sources_1203.py','finish_source_transfer_1203.py','record_source_ready_1203.py']:
+for n in ['prepare_slot6_1203.py','arm_slot6_1203.py','add_marker_follow_check_1203.py','prepare_recovery_retry_1203.py','route_formal50_1203.py','verify_grpo_return_1203.py','current_status_1203.py','collect_result_bundle_1203.py','export_recovery_dataset_1203.py','collect_recovery_reading_1203.py','render_reading_results_1203.py','render_recovery_reading_1203.py','resume_sources_1203.py','finish_source_transfer_1203.py','record_source_ready_1203.py','build_points_samples_1203.py','normalize_recovery_points_1203.py','update_points_prompts_1203.py']:
  paths.append(base/'ops'/n)
 paths.append(base/'README.md')
 docs=root/'docs/rpent_robotwin_pi05/visual_steering_20261202'
-for n in ['02_EXISTING_STACK.md','03_LITERATURE_AND_CHOICES.md','04_BASELINE_AND_ENGINEERING_TREE.md','06_RECOVERY_SOURCES.md','07_RECOVERY_SANDBOX_PLAN.md','08_RECIPE_SOURCE_MATRIX.md','09_TRAINING_AND_MULTITASK.md','10_AGENT_TOOLS_AND_RECOVERY.md','11_INPUT_OUTPUT_EXAMPLES.md','12_ROBOTWIN50_DATA_AND_LABELS.md','13_OPERATION_AND_RECOVERY.md','ROBOTWIN50_COVERAGE.json','RESEARCH_CAVEATS.md']:
+for n in ['02_EXISTING_STACK.md','03_LITERATURE_AND_CHOICES.md','04_BASELINE_AND_ENGINEERING_TREE.md','06_RECOVERY_SOURCES.md','07_RECOVERY_SANDBOX_PLAN.md','08_RECIPE_SOURCE_MATRIX.md','09_TRAINING_AND_MULTITASK.md','10_AGENT_TOOLS_AND_RECOVERY.md','11_INPUT_OUTPUT_EXAMPLES.md','12_ROBOTWIN50_DATA_AND_LABELS.md','13_OPERATION_AND_RECOVERY.md','14_REQUEST_AUDIT.md','ROBOTWIN50_COVERAGE.json','RESEARCH_CAVEATS.md']:
  paths.append(docs/n)
 paths+=list((docs/'evidence').glob('robotwin50_*.json'))
 paths+=list((base/'public').glob('*')) if (base/'public').exists() else []

@@ -18,7 +18,7 @@ from build_visual_pair import (HEAD, ImageStats, calibration_at, decode_image,
     write_json, write_jsonl)
 from robotwin50_native import load_native, project_path
 from robotwin50_language import automatic_labels, validate_labels, training_text
-from robotwin50_guidance import render_guidance
+from robotwin50_guidance import render_guidance, select_point_events
 
 CAMS = [HEAD, "observation.images.cam_left_wrist", "observation.images.cam_right_wrist"]
 
@@ -133,27 +133,13 @@ def prepare(args, manifest: dict):
         "requests": sum(row["status"] != "labeled" for row in receipts), "receipts": receipts})
 
 
-def frame_geometry(native: dict, frame: int, segment: dict, rgb: np.ndarray, path_points: int, primitives: list):
+def frame_geometry(native: dict, frame: int, segment: dict, rgb: np.ndarray, segments: list):
     indices = native["indices"]
     native_frame = int(indices[frame])
-    start = int(indices[segment["start_frame"]])
-    end = int(indices[segment["end_frame"]])
-    # One reference path per semantic subtask, held until its monitor fires.
-    # Match the online agent's persistent guidance; do not silently shrink it
-    # every policy frame. Action-Sketcher C.3 likewise shares a subtask sketch.
-    sample_indices = np.unique(np.linspace(start, end, min(path_points, end - start + 1), dtype=int))
     intr = calibration_at(native["intrinsic"], native_frame, (3, 3))
     extr = calibration_at(native["extrinsic"], native_frame, (3, 4))
-    paths = []
-    for arm in segment["arms"]:
-        tcp = native["arms"][arm]["tcp"][sample_indices]
-        paths.append({"arm": arm, "native_frames": sample_indices.tolist(),
-                      "tcp_world_wxyz": tcp.tolist(), "uv": project_path(tcp[:, :3], intr, extr, rgb.shape)})
     points = []
-    events = segment.get("verified_events", [])
-    releases = [int(event["native_frame"]) for event in events if event["kind"] == "release"]
-    if releases and native_frame > max(releases):
-        events = []
+    events = select_point_events(segments, segment, native_frame)
     for event in events:
         arm, at, kind = event["arm"], int(event["native_frame"]), event["kind"]
         if arm not in segment["arms"] or kind not in ("grasp", "release") or not 0 <= at < len(native["arms"][arm]["tcp"]):
@@ -161,7 +147,7 @@ def frame_geometry(native: dict, frame: int, segment: dict, rgb: np.ndarray, pat
         uv = project_path(native["arms"][arm]["tcp"][[at], :3], intr, extr, rgb.shape)[0]
         if uv is not None:
             points.append({"arm": arm, "kind": kind, "uv": uv, "native_frame": at})
-    return {"schema": "robotwin50-guidance-v1", "paths": paths, "event_points": points, "primitives": primitives}
+    return {"schema": "gr00t2-points-v1", "event_points": points}
 
 
 def build(args, manifest: dict):
@@ -212,8 +198,7 @@ def build(args, manifest: dict):
             image_stats, heads, sidecar = ImageStats(), [], []
             for frame, segment in enumerate(per_frame):
                 rgb = decode_image(table[HEAD][frame].as_py(), source["root"])
-                guidance = frame_geometry(native, frame, segment, rgb, args.path_points,
-                                          labels.get("primitives_by_frame", {}).get(str(frame), []))
+                guidance = frame_geometry(native, frame, segment, rgb, segments)
                 marked = render_guidance(rgb, guidance, point_renderer)
                 image_stats.add(marked)
                 heads.append(encoded_png(marked))
@@ -233,8 +218,7 @@ def build(args, manifest: dict):
             episode_metas.append({"episode_index": new_episode, "length": len(prompts), "tasks": list(dict.fromkeys(texts))})
             write_jsonl(args.output / "labels" / f"episode_{new_episode:06d}.jsonl", sidecar)
             write_json(args.output / "annotations" / f"episode_{new_episode:06d}.json", labels)
-            # Full poses preserve orientation and timing beyond the rendered
-            # path samples; neither actions nor model state are changed.
+            # Retain source geometry as metadata; no path is drawn into RGB.
             geometry = args.output / "geometry" / f"episode_{new_episode:06d}.npz"
             geometry.parent.mkdir(parents=True, exist_ok=True)
             np.savez_compressed(geometry, left_tcp=native["arms"]["left"]["tcp"], right_tcp=native["arms"]["right"]["tcp"],
@@ -265,7 +249,7 @@ def build(args, manifest: dict):
                "tasks": counts, "episodes": len(receipts), "frames": global_frame,
                "output": str(args.output), "language_complete": True,
                "action_space": "unchanged_canonical_absolute_qpos14", "fps": info["fps"],
-               "path_points": args.path_points, "path_sampling": "fixed_semantic_segment_equidistant_native_frames",
+               "guidance_schema": "gr00t2-points-v1", "visual_style": "grasp_disc_release_cross_no_lines",
                "renderer": str(Path(__file__).with_name("robotwin50_guidance.py")),
                "normalization": "reuse_Sidney_original_mean_std_no_reestimation"}
     write_json(args.output / ("BUILD_COMPLETE.json" if full else "SAMPLE_COMPLETE.json"), summary)
@@ -296,11 +280,10 @@ def main():
     parser.add_argument("--output", type=Path)
     parser.add_argument("--tasks", nargs="*")
     parser.add_argument("--limit-per-task", type=int)
-    parser.add_argument("--path-points", type=int, default=16)
     parser.add_argument("--point-renderer", type=Path, default=Path(__file__).resolve().parents[1] / "inference/visual_guidance.py")
     args = parser.parse_args()
-    if args.path_points < 2 or args.limit_per_task is not None and args.limit_per_task < 1:
-        parser.error("path-points >= 2; limit-per-task positive")
+    if args.limit_per_task is not None and args.limit_per_task < 1:
+        parser.error("limit-per-task must be positive")
     if args.mode == "prepare" and args.requests is None or args.mode == "build" and args.output is None or args.mode == "ingest" and args.responses is None:
         parser.error("prepare needs --requests; build needs --output; ingest needs --responses")
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))

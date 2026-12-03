@@ -1,90 +1,81 @@
-# Agent＋VLA：实现树与当前选择
+# Agent＋VLA：当前实现树与下一步
 
-更新：2026-12-03。先看 [真实推理与训练样例](11_INPUT_OUTPUT_EXAMPLES.md)，参数与多任务扩展看 [训练说明](09_TRAINING_AND_MULTITASK.md)，逐项原文见 [来源矩阵](08_RECIPE_SOURCE_MATRIX.md)。
+更新：2026-12-03。**主线固定为：Codex＋RPent＋RoboTwin 2.0＋现有多任务π0.5；一份同时增加细语言和视觉提示的数据，一次SFT。视觉先统一GR00T2抓取圆点／释放十字，不加线。**
 
-目标：让同一个π0.5在 **RoboTwin全部50任务** 上遵循agent给出的当前语言指令与视觉提示。把原示教补成 **一份同时含新语言、新视觉标签的数据，做一次SFT**；原模型与更新模型沿同一推理链评价。实际队列只有 `sidney_visual`。
+只需先看本页和[11图文样例](11_INPUT_OUTPUT_EXAMPLES.md)；batch及全部训练参数见[09](09_TRAINING_AND_MULTITASK.md)。[14逐项核对](14_REQUEST_AUDIT.md)区分已交付、待完成和本轮纠正。
 
-## 实现是一棵树
+## 1. 实现树
 
 ```text
-树干：现有Sidney多任务π0.5＋RPent＋RoboTwin 2.0
-├─ A1 推理：Codex看原图 → 子指令/动作臂/点或路径 → 标记头图 → VLA动作
-│  ├─ B1 常驻监视：Codex写monitor → VLA持续执行 → 函数触发才召回Codex
-│  └─ C1 定位工具：grounding找点；需要物体轮廓时调用SAM
-├─ A2 数据：50任务原专家轨迹 → 当前子指令＋同段视觉提示＋原动作
-│  ├─ 视觉：抓放点／有序TCP路径，支持双臂；训练推理共用绘图器
-│  ├─ 语言：专家阶段顺序＋真实多视图/夹爪事件 → 对象/动作/关系/动作臂
-│  └─ B2 恢复：实际失败或明确受控扰动 → 当前状态 → agent修复 → 成功动作
-├─ A3 一次视觉＋语言SFT：原Sidney初始化，全参数更新
-└─ A4 评价：训练前/后，检查目标遵循、阶段完成和原生任务成功
+树干：同一视觉语言接口 → 一个π0.5 → 原RoboTwin动作与成功判定
+├─ 推理：Codex看原图 → 当前子指令＋动作臂＋抓放点
+│        → 固定绘图器标记头图 → π0.5输出H50 → 执行QPOS14
+│  ├─ 常驻监视：Codex写函数 → VLA连续执行 → 函数触发才召回Codex
+│  └─ 定位辅助：agent按需调用grounding；SAM可提供区域/点
+├─ 数据：原50任务专家轨迹 → 语义分段 → 当前子指令＋真实事件点
+│  └─ 恢复支路：失败/受控扰动 → 重放到介入状态 → 程序纠正 → 成功续段
+├─ 训练：上述语言和视觉增量进入同一份joint → 一次全参数SFT
+└─ 评价：同一推理链比较SFT前后，逐任务记录目标遵循与任务成功
 
-定位增强：grounding/SAM为agent或监视函数提供点、框、轮廓
-mask表达：已有分割标注时接入；普通点/路径接口无需先启动SAM
+暂缓表达扩展：路径、mask、箭头；不混入当前点式接口。
 ```
 
-常驻监视和一条受控恢复样例已验收；下一步完成全50任务数据与标注，正式SFT同时等待完整joint和GRPO到300轮。旧A2B100局只用于调通与短测，正式数据入口已改为50任务joint。
+## 2. 推理：谁负责什么
 
-## 每层参考什么、实际做什么
+**RPent是agent与机器人之间的工具执行框架**：提供观察、原语、策略调用、执行捕获和结果返回。Codex负责看图、拆任务、给指令/目标和编写监视函数；π0.5把当下图像、状态、文字转成连续机器人动作。已有旧链保留为运行起点；最新版RPent沿独立分支接相同接口。[组件与源码](02_EXISTING_STACK.md)
 
-**G.2是NVIDIA《GR00T 2》白皮书的附录G.2，讨论Agentic Manipulation；不是模型或独立组件。** [原文pp.102–107](https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=102)。
+Codex沿已验收的官方SDK/app-server及本机认证入口接入。当前实际使用gpt-6.1-sol；不用另造模型代理。SAM负责找物体区域，不负责绘图或决定任务；确定点以后，固定的本地绘图函数即可画圆点/十字。[工具实现](10_AGENT_TOOLS_AND_RECOVERY.md)
 
-| 分支 | 做法与依据 | 本项目实现和状态 |
-|---|---|---|
-| A1视觉指挥 | G.2：动作臂、抓取圆点、释放十字、当前子任务语言；RPent承接工具与执行 | `inference/visual_guidance.py`；原任务147动作成功；同图同文改十字后仍两次放左，右侧标记未遵循；新版加粗图已过实际224预处理 |
-| A2数据 | G.2视觉投影；VP-VLA专家程序辅助分段；RACER任务目标＋当前细指令 | `data/robotwin50_*.py`；50任务源包已齐，全量关键帧准备中；两条联合样例已通过原loader，下一步补全逐局语义标签 |
-| A3 SFT | 基座与配方沿[Sidney](https://huggingface.co/SidneyXie/pi05_robotwin/raw/main/train_config.json)；[HINT](https://github.com/robot-hint/HINT)参照π0.5全参数、双卡适配 | `training/`；两步更新/存盘/813个tensor精确重载已通；正式仅一组 |
-| A4评价 | G.2同初景不同目标请求检查指令遵循；本轮只比较SFT前后 | 沿A1执行，记录实际目标/落点/原生成功；同seed的left/right任务并不自动同初景 |
-| B1常驻监视 | CaM程序监视思路；G.2释放/完成/超时仅作为可选函数示例 | 真实Codex已自己写并注册函数，一次`run_monitored_policy`执行146动作/3块，开爪触发才返回agent，原生成功 |
-| B2恢复教师 | [Agentic-Teacher §3、附录A–D](https://arxiv.org/html/2611.17394v1)的程序修复；RACER的受控扰动后纠正 | 已完成100动作前缀＋提前开爪10动作＋1193动作教师续段，原生成功；teacher-only带纠正文字/抓放点的LeRobot数据通过原loader |
-| C1定位/分割 | RPent已有GroundingAgent、Sam3Client；HINT用grounding框初始化SAM2.1并跟踪 | `ground_head(query)`已接可选工具，返回原头图像素点；固定绘图器再画标记 |
-| C2路径/区域 | G.2 p.107早期仿真接口有时间着色EEF路径；[Action-Sketcher](https://arxiv.org/html/2601.01618v1)用动作草图；HINT用mask及attention bias | path取示教TCP序列；mask取对象分割。分别实施，贴mask不等同完整HINT |
+统一文字是 `Task goal: 原目标\nCurrent instruction: 当前子任务`；统一新视觉记录为：
 
-代码路径相对 `exports/visual-steering-1202/`。细节和恢复样本状态见 [工具与恢复说明](10_AGENT_TOOLS_AND_RECOVERY.md)。
+```json
+{
+  "schema": "gr00t2-points-v1",
+  "event_points": [
+    {"arm": "left", "kind": "grasp", "uv": [174, 126]},
+    {"arm": "left", "kind": "release", "uv": [110, 188]}
+  ]
+}
+```
 
-## 一次推理传什么
+坐标是各自原始头图像素。左臂洋红、右臂青色；抓取实心圆，释放加号十字，均加黑边。640×480用圆半径12、十字半长20、线宽7、黑边5；320×240按比例为6/10/4/3。样式与相对尺寸参照[GR00T2 Figure8及G.2](https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=102)，具体像素值为本项目选择。训练、在线、恢复共用一个renderer；新主入口拒绝路径格式，旧flat双点参数只为已有记录兼容。
 
-RPent是工具执行框架：Codex看相机图、推理并调用工具，RPent管理策略RPC、仿真、返回图和执行日志。Codex沿已跑通的官方SDK/app-server和本机账号认证接入。
+π0.5收到**标记头图＋原双腕图＋state14＋上述文字**，按原H50/M10、absolute QPOS14、Sidney mean/std执行；内部padding32不改真实动作维数。
 
-实际工具输入为 `instruction＋guidance`。点提示用 `arm/grasp/release`，例如“用左臂把蓝色洗手皂移到绿色玩具车左边”，抓点`[174,126]`、放点`[110,188]`；新路径接口用 `robotwin50-guidance-v1` 的 `paths/event_points`，两者接同一绘图器。绘图器只修改头图：左臂洋红、右臂青色，抓取画圆点、释放画十字；双腕原样。坐标为原图像素，图案尺寸随分辨率缩放。
+**常驻监视已经实际跑通。** Codex调用register_monitor写函数，一次run_monitored_policy内部连续跑VLA，每块后函数检查块内逐动作反馈；返回False就继续，不调用大模型，触发时才带新观测返回Codex。一次实际回合146动作/3块后因开爪触发并原生成功。监视机制直接参考[Code-as-Monitor](https://arxiv.org/html/2412.04455v2#S3.SS3)；释放/超时只是可编写的触发条件，不是监视机制的全部。
 
-π0.5接收**标记头图＋双腕图＋14维状态＋当前文字**，输出H50动作块，RoboTwin执行后返回新图和状态。仍用原Sidney权重、M10去噪、absolute QPOS14、原mean/std、内部32维padding。同一子任务跨动作块保留原抓放点，新子任务或修正目标由agent重给。
+**当前遵循能力的实际现象：** 同初景、同一句“放到十字处”，只把释放十字从左改右，原模型两次都把肥皂放左。右侧标记未被遵循。首个RPC文字/state/腕图一致，仅头图880像素不同。[两次实际输入和结果](11_INPUT_OUTPUT_EXAMPLES.md#1-现在能不能跟标记走)
 
-agent先调用 `register_monitor(code)`，注册自己编写的 `monitor(ctx)`；随后一次 `run_monitored_policy` 在工具内部连续执行原H50策略。函数可看逐动作夹爪/状态，也可按需看当前头图，保留局部memory。返回False继续VLA；返回触发理由才把新图交回agent。释放监视只是一个可替换的例子。原生终止也正常结束执行。
+## 3. 数据：一条真实轨迹如何变成增强样本
 
-已有原任务文字＋旧小标记连续执行147动作、`native_success=true`。随后采用新加粗标记，固定同初景、同一句“放到十字处”，只把释放十字`[110,188]`改为`[230,188]`：两次均执行147动作，肥皂都在车左侧；右侧标记未被遵循。首个实际RPC的文字、state、腕图一致，头图改变880像素。看 [两次输入与最终图](11_INPUT_OUTPUT_EXAMPLES.md)。
+**GR00T2的G.2是白皮书附录“Agentic Manipulation”，不是另一个模型。** 它提供当前子任务语言、真实抓放事件投影、抓取圆点/释放十字和动作臂颜色的依据。[pp102–104](https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=102)
 
-## 数据与语言怎样标
+1. 复用原canonical成功动作和三相机图；原HDF提供TCP、夹爪与相机标定。按原转换保持观测/state对应t、动作对应t+1。
+2. 专家源码给出对象、动作臂和步骤候选；真实多视图、夹爪事件与状态落实语义边界。当前语言写具体对象、动作和目的地，进入逐帧task_index。
+3. 从已核实的抓放事件取TCP，按**当前帧**相机投影；抓前显示下一抓取及其后释放，持物保持同一对，释放帧仍保留，之后清除或切下一对。语言从“接近抓取”切到“搬运放置”时，视觉点仍是同一对。
+4. 保留原动作/state/腕图；只增加当前子指令、头图标记和可追溯sidecar。
 
-已有50任务各50局canonical专家动作。恢复固定版本原生包以取得相机内外参、末端/夹爪状态；保留三相机、状态、动作和原任务文字，新增当前子指令与视觉标签。下述A2B100是已跑通的投影起点：
+例子：右臂把粉色小车放到手机左侧。0–58帧“接近并抓小车”，59–140帧“抬起并放到手机左侧”，141–152帧“保持夹爪打开”；前两段使用同一抓放点，最后一段不画点。两条新版联合样例合计464帧，已通过原OpenPI loader；state/action逐值保持。[逐帧图与JSON](11_INPUT_OUTPUT_EXAMPLES.md)
 
-1. 从夹爪开合找抓取/释放事件；阈值0.5是本项目实现设置。
-2. 按机器人源码EEF转TCP：`p_tcp=p_eef+R(q_wxyz)·[0.12,0,0]`，再用当前帧相机内外参投影。
-3. 抓前标下一对抓放点；持物保留该对；释放事件帧仍保留，后续帧去掉或切下一对。canonical图/state对应native t，动作对应t+1，100局对齐已通过。
-4. 旧A2B100只保留原整任务文字。新joint样例增加真实阶段文字：例如“右臂接近并抓粉色小车”→“把小车放到金属手机左侧”→“保持右夹爪张开”。训练字符串是 `Task goal: 原目标\nCurrent instruction: 当前子指令`；段界、证据帧与来源随样本保存。
+语言组织参考[RACER的Task goal＋Current instruction](https://arxiv.org/html/2409.14674v1#S3.SS3.SSS2)，专家程序/关键帧辅助标注参考[VP-VLA §3.3](https://arxiv.org/html/2603.22003v3#S3.SS3)。按压、开门等任务仍要根据真实语义标注；不能把闭爪都当成抓物体。当前点接口允许无真实抓放的片段event_points为空，保留具体语言；这类任务的视觉语义仍需补齐，是下一项数据设计工作。
 
-多步骤任务按G.2补“当前要完成的动作＋对象＋位置＋动作臂”，文字范围对齐对应示教片段；先复用原专家阶段和对象元数据，再补缺失标注。不把“抓/放”两个词机械替换整条指令。[多任务扩展](09_TRAINING_AND_MULTITASK.md)。
+**50任务当前进度：** 50个原包和2500局CPU准备全部完成、state对齐误差0；101局已有阶段标签（stack2/3共100局＋A2B一局），2399局已有真实关键帧请求、等待语义标注。完整joint尚未构建。[全50覆盖与流水线](12_ROBOTWIN50_DATA_AND_LABELS.md)
 
-正式数据目标：`/data2/chenyiteng/visual-steering-20261203/robotwin50/joint`。只有50任务×50局且语言标注齐备才写 `BUILD_COMPLETE.json`，正式队列等待这个产物。50任务的覆盖、表达与采集入口见 [12](12_ROBOTWIN50_DATA_AND_LABELS.md)。
+**恢复已有一条成功样例：** 重放100动作→主动开爪10动作→Codex程序纠正1193动作，原生成功；teacher段带纠正语言和同式抓放点，已过原loader。程序接管沿[Agentic-Teacher](https://arxiv.org/html/2611.17394v1)，受控扰动后专家纠正沿[RACER](https://arxiv.org/html/2409.14674v1#S3.SS2.SSS2)。这条是受控扰动恢复；自然失败的自动批量采集仍待接续。[实现和实际程序](10_AGENT_TOOLS_AND_RECOVERY.md)
 
-## 两卡训练：来源与含义
+## 4. 训练：保留一条主线
 
-沿原π0.5 flow-matching：专家动作块加噪，模型结合图像、状态、文字预测去噪速度，用MSE更新视觉、语言、action expert全部参数；agent不参加反向传播。
+一次SFT联合更新视觉、语言和action expert，沿原OpenPI flow-matching loss；agent不参加反向传播。模型、归一化、LR日程和50k步预算主要沿[Sidney权重配方](https://huggingface.co/SidneyXie/pi05_robotwin/raw/main/train_config.json)，[HINT](https://github.com/robot-hint/HINT)提供π0.5全参数视觉提示适配参照。
 
-| 项目 | 配置、含义与来源 |
-|---|---|
-| 预算 | 单次50k沿Sidney配方；这是基座配方起点，G.2原文用20k |
-| global batch16 | 每次optimizer更新合计16个样本；Sidney公开batch_size=16，本项目将其落实为global16 |
-| microbatch/累计 | 正式选每卡8×2卡×累计1=16；实测1/2/4/8平均更新4.67/2.08/1.13/0.6403秒；原acceptance保留每卡1 |
-| FULL_SHARD | 两卡分摊参数、梯度、优化器状态，共同训练一个模型 |
-| 精度 | FP32主参数/优化器，BF16计算；已通过更新与保存重载 |
-| 优化器 | AdamW，LR2.5e-5，β(.9,.95)，eps1e-8，WD.01，clip1；来自Sidney |
-| 日程 | warmup1k，cosine到30k，之后维持2.5e-6；seed1000 |
-| 保存 | 原RLinf SFT runner，完整保存恢复，正式输出在本人Data2 |
+两张H100物理5/6：**global16＝每卡8×2卡×累积1**，FULL_SHARD；AdamW峰值LR2.5e-5，warmup1k、cosine到30k降至2.5e-6；FP32主参数/BF16计算。固定global16实测micro1/2/4/8后选择8，平均0.6403秒/更新；batch来源、影响、其他模型及显存实测统一见[09](09_TRAINING_AND_MULTITASK.md)。
 
-增大microbatch提高单次前反向并行样本数与显存需求、减少累计次数；保持global16不改每次更新样本量。是否更快以实际步时/显存决定，见 [09](09_TRAINING_AND_MULTITASK.md)。
+历史验收完成两步真实更新、完整保存、813个tensor精确重载；正式SFT尚未开始。只有完整50任务joint建成，且当前GRPO完成300轮，才启动sidney_visual；没有额外语言训练组。评价只沿同一接口比较训练前后，覆盖50任务。
 
-## 执行顺序
+## 5. 接下来按什么顺序
 
-**在线短测优先 → 当前GRPO完成300轮 → 一次视觉＋语言SFT → 原EXPO → RLT。** 队列已取消 `sidney_language`，只留 `sidney_visual`。
+1. 当前接口已收敛：点样式、schema、阶段文字和恢复数据一致；新版样例与实际loader已验收。
+2. 继续全50语义标注：先复用源码/实录可精确对齐的抓放步骤，再细看按压、开门、倾倒和双臂交接；补明确视觉语义后统一写回同一annotation目录。
+3. 构建完整joint并用原loader读取；在线必要短测优先排卡。
+4. GRPO300后做一次视觉＋语言SFT，再用同一agent链逐任务评价。原EXPO、RLT保持后续顺序。
 
-本轮持续更新GRPO恢复、microbatch测量、连续推理和恢复样本，分别从 [样例页](11_INPUT_OUTPUT_EXAMPLES.md)、[训练页](09_TRAINING_AND_MULTITASK.md)、[工具页](10_AGENT_TOOLS_AND_RECOVERY.md)进入。原SFT验收回执：[两步更新/保存](../../../exports/visual-steering-1202/public/sft-acceptance.json) · [813个tensor精确重载](../../../exports/visual-steering-1202/public/checkpoint-reload.json)。
+当前源码与轻量证据发布到原大仓的[SFT分支](https://github.com/Yutenji-Nyamu/rlinf_fastwam/tree/codex/visual-steering-sft-20261202)、[旧RPent分支](https://github.com/Yutenji-Nyamu/rlinf_fastwam/tree/codex/rpent-visual-steering-20261202)、[最新RPent分支](https://github.com/Yutenji-Nyamu/rlinf_fastwam/tree/codex/rpent-latest-visual-steering-20261202)。运行与自动恢复见[13](13_OPERATION_AND_RECOVERY.md)。

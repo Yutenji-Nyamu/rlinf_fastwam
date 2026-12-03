@@ -1,66 +1,91 @@
-# 训练参数、语言标注与多任务接法
+# Batch、两卡训练与完整配方
 
-2026-12-03。按最新决定，**RoboTwin全部50任务，共用一份视觉＋细粒度语言增强数据，只做一次π0.5 SFT**；语言-only组取消。A2B100局用于已验收短测，正式目标覆盖50×50局。数据覆盖和可运行入口见[12](12_ROBOTWIN50_DATA_AND_LABELS.md)，正式配置见 [sidney_sft_base.yaml](../../../exports/visual-steering-1202/training/config/sidney_sft_base.yaml)。
+2026-12-03。当前只做**一份视觉＋细语言增强数据、一次全参数 π0.5 SFT**。batch 的数值、硬件并行方式、训练预算是三个不同决定。本文拆开讲清；图和真实样本见[11](11_INPUT_OUTPUT_EXAMPLES.md)。
 
-## 1. 哪些是原配方，哪些是两卡设置
+## 1. Batch 到底数什么
 
-主来源是所用权重自己的 [Sidney train_config.json](https://huggingface.co/SidneyXie/pi05_robotwin/raw/main/train_config.json)。我们继承这套优化配方；GR00T 2提供抓放点与阶段指挥接口，HINT提供π0.5全模块适配与阶段语义的参照。
+一次 optimizer update 前，模型看若干训练样本，把它们的梯度平均后更新一次参数。**global batch 就是这次更新合计用了多少个样本。** 本项目一个样本是“当前三相机图像＋状态＋文字 → 未来 H50 动作块”。batch16 是16个这样的窗口，不是16局、16任务、16个仿真环境，也不是16个单步动作。
 
-| 项目 | 当前值与含义 | 来源/性质 |
+```text
+global batch B = 数据并行份数 D × 每卡 microbatch m × 梯度累积次数 A
+当前：16 = 2 × 8 × 1
+旧验收：16 = 2 × 1 × 8
+```
+
+m=8：每张卡一次前向/反向同时处理8个窗口；两卡读不同样本，总共16个，随后更新一次。m=1、A=8：两卡每次各处理1个，先后累积8次梯度再更新；中间不改模型参数。正确缩放 loss 后，两种设置的有效 batch 相同，随机数和浮点运算顺序可能不同。
+
+**batch 不是 GPU 数。** D 是数据并行份数；tensor/pipeline parallel 把同一个样本的模型计算分给多卡，不直接把样本数乘上总卡数。本项目两张 FSDP rank 各读不同样本，所以 D=2。[PyTorch FSDP](https://docs.pytorch.org/docs/stable/fsdp.html) · [Transformers 参数定义](https://huggingface.co/docs/transformers/main/en/main_classes/trainer)
+
+## 2. 它分别影响什么
+
+| 改哪个量 | 直接影响 | 本项目的直观例子 |
 |---|---|---|
-| 训练步数 | 50,000次optimizer更新 | Sidney `steps`；目前预算沿用原训练，不是论文针对100局定出的数值 |
-| global batch | 16个“当前观测→未来H50动作”样本/更新，两卡合计 | 数值取Sidney `batch_size=16`；原公开配置未给GPU数/累积方式，两卡global口径由本项目明确 |
-| microbatch | 正式每卡每次forward/backward放8个样本 | 1/2/4/8各完成4次真实更新后选定；原Sidney配置未规定我们的microbatch |
-| 累积次数 | 1；`8×2卡×1=16`，每个micro batch后完成一次optimizer更新 | 实际 `FSDPSftWorker.__init__` L46–56、`run_training` L140–174；历史acceptance显式保留micro1/累积8 |
-| 优化器 | AdamW，LR峰值2.5e-5，β=(.9,.95)，ε=1e-8，WD=.01，梯度裁剪1.0 | Sidney `optimizer` 与 `policy.optimizer_*` |
-| LR日程 | 预热1,000；cosine到30,000时降至2.5e-6；之后保持最低LR到50k | Sidney `scheduler`；按[LeRobot实际公式](https://github.com/huggingface/lerobot/blob/main/src/lerobot/optim/schedulers.py#L119)接入，非另拼一个RLinf默认日程 |
-| 更新范围 | 视觉编码器、语言/连接层、动作expert与投影联合更新；不用LoRA | Sidney `freeze_vision_encoder=false / train_expert_only=false / use_peft=false`；本任务已验收四类参数有真实更新 |
-| FULL_SHARD | 两卡分摊参数、梯度和optimizer状态，计算时按需聚合 | 本机RLinf/FSDP部署选项；不是GR00T 2给我们的batch配置。功能语义见[PyTorch](https://docs.pytorch.org/docs/2.15/fsdp.html#torch.distributed.fsdp.ShardingStrategy) |
-| 数值精度 | FP32主参数/优化器，BF16前向计算，梯度归约FP32；FM MSE入口转FP32 | 已验收的RLinf接入选择，精确修复见[08第10节](08_RECIPE_SOURCE_MATRIX.md#10-两卡-sft-的实际-dtype-适配)；没有新增loss |
-| 图像增强 | 关闭随机增强；三相机输入224² | Sidney `image_transforms.enable=false / image_resolution`；标记作为头图像素进入模型 |
-| gradient checkpointing | Sidney原配置为true；当前RLinf入口false，但实际Gemma expert训练forward内部启用自身检查点 | 本地实际 `gemma_pytorch.py` L131–142；短测沿用这条已验收行为 |
-| 保存/seed/loader | 每5,000步保存；seed1000；每rank loader workers4 | 数值取Sidney；RLinf保存完整续训分片及full_weights，保留策略沿用已实现机制 |
+| global batch B | 一次梯度平均多少样本、梯度噪声；固定更新次数时也改变总供数 | B16、50k更新＝80万个窗口；B32、50k＝160万个 |
+| microbatch m | 一次计算的激活显存、GPU并行利用、单次前反向时间 | m1→8需要更多激活显存，但减少累积与反复调度 |
+| 累积 A | 同一次更新里做多少轮串行前反向；用时间换较低激活显存 | B16、D2下，m1/A8和m8/A1有效样本量相同 |
+| 数据并行 D | 同时处理样本的设备数，同时引入通信 | 若m/A不变，2卡改4卡会把B翻倍 |
+| 更新步数 S | optimizer和LR scheduler走多少次 | 固定80万窗口，B16要50k更新，B32只要25k |
+| H50、图像分辨率/视角、文字长度 | 单样本的计算量与显存，进而限制可用m | H50是动作序列长度；不会让batch16变成800个独立样本 |
 
-**50k具体是多少数据？** 每次采16个动作窗口，50k共80万个窗口。50个现有canonical根合计549,787帧，约1.46遍；其中`pi0-aloha-clean50-v1`与`adjust_bottle`已通过episode0的139帧state和next-action精确匹配。旧A2B100局14,800帧对应54遍，仅是短测数据尺度。一个样本含50步动作，不把帧数再独立乘50；实际供数沿原loader。
+较大的B平均掉更多采样噪声；若样本独立，均值方差约随1/B下降。但同一轨迹相邻帧高度相关，16个相邻窗口的信息量不等于16个独立场景。超过任务/训练阶段对应的有效批量后，继续增大B的计算收益会下降。这不是“越大越准”或“越小越泛化”的固定规律。[McCandlish等，gradient noise scale](https://arxiv.org/abs/1812.06162)
 
-H50是每个训练目标的动作长度；14是物理动作维数，按原接口padding到32。`num_steps=10`是推理去噪步数；SFT直接调用原OpenPI flow-matching forward采噪声/时间并算MSE，不在每个训练样本里执行10轮完整rollout。源码为 `openpi_action_model.py` L377–414 → `pi0_pytorch.py` L316–373。
+**B变了，要一起看学习率、更新次数和数据采样。** 大batch经常配更大的LR及warmup；经典线性LR缩放来自特定SGD训练条件，不能直接套到我们的AdamW。Adam/RMSprop的平方根缩放同样有适用假设。因此这轮只调整m/A提高吞吐，保留B16和Sidney LR，未新增batch对比训练。[Goyal等，SGD与warmup](https://arxiv.org/abs/1706.02677) · [Malladi等，adaptive optimizer scaling](https://arxiv.org/abs/2205.10287)
 
-**microbatch已选8。** 固定global16，每卡micro1/2/4/8对应累积8/4/2/1，已各完成4次真实更新；排除首步后分别为 **4.673 / 2.084 / 1.130 / 0.6403秒每次更新**。micro8约24.99样本/秒，两rank allocated峰值约38.06GiB、reserved分别66.62/65.85GiB。计时覆盖全部累积与optimizer更新，前后均CUDA同步；micro1/2/4的实际loader batch和全部forward次数也已交叉核对。正式base已设micro8/global16/累积1，历史acceptance显式保留micro1。完整口径见[13运行审计](13_OPERATION_AND_RECOVERY.md)，可运行入口与全部实测表见[独立短测](../../../exports/visual-steering-1202/training/MICROBATCH_BENCHMARK.md)，正式50k日程保持原配方。
+现有50任务共549,787个观测帧。50k×16=800,000个采样窗口，约1.46遍帧级数据；50k×32约2.91遍。窗口重叠、采样/末端padding按原loader执行，这不是独立完成1.46次全部机器人任务。若改B而想保持总供数，应同时重算步数、warmup与保存间隔；不能只比较相同“50k”的结果。
 
-HINT的π0.5是另一套完整配方：batch32、LR2e-5→2e-7、warmup5k、sort50k/spell与peg80k；源码`fsdp_devices=2`且不冻结参数。这里取它“用同式视觉接口更新π0.5”的方法依据，优化参数继续用Sidney整套。[HINT Supp.I.1/Table S1](https://arxiv.org/html/2609.02653v3#Sx1.SS1) · [训练配置L388–553](https://github.com/robot-hint/HINT/blob/main/policy/pi/src/openpi/training/config.py#L388)
+**50个任务不要求batch≥50。** 一个batch可以只含其中部分任务，多个更新累积覆盖50任务。当前沿原loader按帧采样，长轨迹贡献更多样本；任务均衡属于采样权重设置，和batch本身是两回事。多任务评价则逐任务报告成功率，并给50任务等权均值。
 
-## 2. 当前文字标到了什么程度
+## 3. 其他模型怎么设：看训练阶段和口径
 
-**旧A2B100只有原整任务文字；新joint-v3已同时加入当前子指令和视觉提示。** 两条实样已构建：A2B153帧/3段，stack2 311帧/2段；实际OpenPI loader已读取三张224图、32维padding状态及H50动作。`Task goal`保留原目标，`Current instruction`写本段具体动作、对象、动作臂与关系。看[真实图与文本](11_INPUT_OUTPUT_EXAMPLES.md)。全50的真实标注与合并入口见[12](12_ROBOTWIN50_DATA_AND_LABELS.md)。
+下表是具体论文/仓库配方，不把一个数当成该模型所有任务的固定值。预训练通常数据更大、设备更多；小数据适配的batch常更小。
 
-GR00T 2 G.2 p103明确：已有子任务标签就用子任务，没有则用整任务；p104的YAM逐步指令包含动作臂。因A2B本身是一轮抓放，整任务能覆盖这一轮动作；多轮抓放任务需要真正切出“当前哪一件、放到哪里”。[G.2 pp103–104](https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=103)
+| 模型与具体配置 | batch及并行口径 | 原始依据 |
+|---|---|---|
+| 所用Sidney π0.5 RoboTwin | 配置batch_size=16、50k步；公开JSON未给启动卡数/累积方式。我们明确采用**global16** | [权重作者配置](https://huggingface.co/SidneyXie/pi05_robotwin/raw/main/train_config.json) |
+| 官方OpenPI π0.5 | TrainConfig默认global32；pi05_droid_finetune 32、pi05_aloha_pen_uncap 64、pi05_libero 256、pi05_full_droid_finetune 256 | [官方训练配置](https://github.com/Physical-Intelligence/openpi/blob/main/src/openpi/training/config.py) |
+| HINT π0.5 | pi05_piper_sort_HINT global32、fsdp_devices=2、50k步；LR2e-5，warmup5k | [作者配置](https://github.com/robot-hint/HINT/blob/main/policy/pi/src/openpi/training/config.py) |
+| GR00T 2，G.2 agentic适配 | YAM global320/32张GB300；Dexter混合批448/64张GB300，平均YAM320＋Dexter128；20k步、AdamW5e-5 | [白皮书Table21，p104](https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=104) |
+| OpenVLA，OXE预训练 | global2048＝64卡×每卡32；Bridge配置global256＝8卡×32 | [作者预训练配置](https://github.com/openvla/openvla/blob/main/prismatic/conf/vla.py) |
+| OpenVLA，LoRA微调示例 | 脚本batch16是**每进程DataLoader batch**；单卡、累积1示例才等于global16，README报告约72GB | [脚本](https://github.com/openvla/openvla/blob/main/vla-scripts/finetune.py) · [说明](https://github.com/openvla/openvla#fine-tuning-openvla-via-lora) |
+| OpenVLA-OFT | LIBERO global64＝8卡×8；ALOHA OFT+ global32＝8卡×4 | [论文附录Tables IV–IX](https://arxiv.org/html/2502.19645v1) |
+| Octo | 预训练global2048，TPUv4-128；官方微调配置global256、50k步 | [论文TableIV](https://arxiv.org/html/2405.12213v2) · [微调配置](https://github.com/octo-models/octo/blob/main/scripts/configs/finetune_config.py) · [global口径](https://github.com/octo-models/octo/blob/main/scripts/finetune.py) |
+| Diffusion Policy，image UNet配置 | 单卡DataLoader64、累积1，即global64；H16、2帧观测、执行8步 | [作者原始配置](https://github.com/real-stanford/diffusion_policy/blob/main/diffusion_policy/config/train_diffusion_unet_image_workspace.yaml) |
 
-HINT粒度更细：人工根据同步多视角视频及本体/力矩证据标交互阶段边界；Task Manager在阶段变化时给出当前指令与目标，抓取阶段关注物体，搬运/接触阶段关注目的地。其训练视觉接口由真值阶段/目标离线生成；这些标注步骤不能用“已有整任务prompt”代称。[Supp.I.1、II.1–2、III.1](https://arxiv.org/html/2609.02653v3)
+**B16是沿所用权重配方选的起点，既不是原π0.5统一默认，也不是已证明的最优batch。** GR00T2的数百batch对应其硬件、数据混合和训练方案，不能只抄这个数替换我们的优化配方。
 
-**已实现的标注/合并入口按语义子任务组织，并要求在线agent使用同一种目标＋当前指令格式。**
+## 4. 两张H100有没有用好：已完成的实际短测
 
-1. 从原专家任务程序读取对象、目的地、动作臂及步骤顺序。抓放任务以实录事件对齐；按压、旋转、开门和双臂协作通过专家源码＋关键帧/视频标注真实边界，不能只靠夹爪事件。
-2. 每个帧段增加 `subtask_id / instruction / arm / grasp_frame / release_frame`；指令写出“哪只臂，把什么放到哪里”。把该句写入逐帧`task_index`，动作标签与state保持原值。
-3. 同一步内保留该子指令。全50任务用当前子任务的TCP路径；抓放点为有相应事件时的可选补充。抓放型步骤沿用inclusive release_frame边界，其他步骤使用实际标注边界。
+固定global16、原模型/数据/优化器，测试m1/2/4/8；每种完成4次真实更新，去掉首步，取第2–4步两rank中较慢的平均更新时间。计时包含读数、全部累积、前反向、optimizer及通信，前后CUDA同步。
 
-具体例子：`stack_blocks_three`原专家依次调用红、绿、蓝三个 `pick_and_place_block`；`info`保存三物体及各自实际动作臂。可以据此标“用实际动作臂把红块放到堆叠起点”→“把绿块放到红块上”→“把蓝块放到绿块上”，而不是整段一直说“堆三个方块”。英文句式可沿用G.2 `use the <arm> arm to ...`；具体对象/关系由该任务源码给出。[固定版本任务源码L57–108](https://github.com/RoboTwin-Platform/RoboTwin/blob/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/stack_blocks_three.py#L57)
+| 每卡micro m | 累积 A | global B | 秒/更新 |
+|---:|---:|---:|---:|
+| 1 | 8 | 16 | 4.673 |
+| 2 | 4 | 16 | 2.084 |
+| 4 | 2 | 16 | 1.130 |
+| **8** | **1** | **16** | **0.6403** |
 
-“靠近／合爪／抬升／运输／放下”是读轨迹的动作阶段；若要每阶段分别换语言，应另按HINT的边界/目标标注方法做。当前优先实现上述可直接对应任务程序的语义子任务标签；不把四个说明性阶段名宣称为已训练的细粒度指令。
+正式配置已选**每卡8、累积1**，约24.99窗口/秒。micro8时每rank峰值allocated约38.06GiB，reserved约66.62/65.85GiB，卡容量80GB。allocated是张量实际占用，reserved还包含PyTorch缓存池；nvidia-smi还会包含CUDA等开销，三者口径不同。
 
-## 3. 50任务统一复用现有示教
+FULL_SHARD在两卡分摊参数、梯度、Adam状态；计算时仍要聚合部分参数，激活、临时缓冲和输入随m变化。显存用满不是目标，实际吞吐更有意义。**在B16、D2、整数A≥1这个条件下，m8已经是最大microbatch**；改m16至少会把B增至32，属于另一个训练配方决定。当前短测选好了该B下的执行方式，没有做全局B的效果搜索。[完整测量及回执](../../../exports/visual-steering-1202/training/MICROBATCH_BENCHMARK.md)
 
-已逐个读取固定版本的50个专家任务源码，并与50个canonical根和50个官方原始包建立[覆盖清单](ROBOTWIN50_COVERAGE.json)。`total_tasks`是LeRobot中不同文字条目数，不是机器人任务种类数。范围包括抓放/堆叠、双臂共持/交接、开门/开盖、按压/转动、工具接触、摇晃/倾倒；具体表示和语言标注方式见[12](12_ROBOTWIN50_DATA_AND_LABELS.md)。
+## 5. 本次SFT究竟训练什么
 
-**复用全部2,500局成功动作，补几何与语言标签。** 50个固定版本原始ZIP共22.15GiB；现已有A2B两包，剩余48包21.58GiB。恢复HDF5用于相机标定、TCP和夹爪记录，无需重新仿真采这批动作。全任务采用同一个π0.5、同一QPOS14/H50及Sidney原norm；最终一个LeRobot根为`/data2/chenyiteng/visual-steering-20261203/robotwin50/joint`。
+沿原OpenPI flow-matching：对专家未来H50动作加噪；模型结合图、state、文字预测去噪速度，按原MSE更新。更新视觉编码器、语言/连接层与action expert全部参数；不用LoRA，agent不反传。M10是推理去噪步数，不是每个训练样本都跑10次环境或10轮完整采样。
 
-新增子指令按episode、帧段增量并入同一annotation目录，build写入同一dataset的逐帧`task_index`；原文字留在`original_instruction` sidecar。A2B＋stack2各一条只是检查数据转换的联合样例，完整目标仍是全部50任务。无夹爪事件的任务保留TCP路径并进入真实关键帧标注，不遗漏。
+| 参数 | 当前实际设置 | 依据 |
+|---|---|---|
+| 初始化/动作合同 | Sidney多任务π0.5；三相机224²、QPOS14、H50、内部padding32、原mean/std | 当前已跑通权重与原OpenPI数据入口 |
+| 预算/供数 | 50k更新、global16、micro8×2卡×累积1；seed1000、每rank workers4 | 数值沿Sidney；micro来自上表实测 |
+| AdamW | 峰值LR2.5e-5，β(.9,.95)，eps1e-8，weight decay.01，clip1 | Sidney优化配置 |
+| LR日程 | warmup1000；cosine到30k时为2.5e-6，之后到50k保持最低值 | Sidney，按[LeRobot实际日程公式](https://github.com/huggingface/lerobot/blob/main/src/lerobot/optim/schedulers.py)接入 |
+| 分片/精度 | FULL_SHARD；FP32主参数和优化器、BF16计算、FP32梯度归约/FM MSE入口 | RLinf部署适配，已通过真实更新/存盘/重载 |
+| 图像增强/检查点 | 随机图像增强关闭；RLinf显式gradient checkpointing false，Gemma expert训练forward内部仍用自身checkpoint | 前者Sidney；后者当前实际代码行为 |
+| 保存 | 每5000步；完整续训分片及full weights | 原RLinf SFT runner；历史2步更新后813 tensors精确重载通过 |
 
-**需要新采的是新增行为与恢复状态。** 例如更换原任务未覆盖的对象/顺序，或从π0.5真实抓空、错放后的状态完成恢复：先执行教师程序得到成功续段，再记录观察、实际执行动作、子指令及标记，回灌同一视觉＋语言SFT。恢复采集另见[06](06_RECOVERY_SOURCES.md)，不把当前100局成功示教说成已有恢复数据。
+实现与配置：[sidney_sft_base.yaml](../../../exports/visual-steering-1202/training/config/sidney_sft_base.yaml)、[训练入口](../../../exports/visual-steering-1202/training/README.md)、[dtype适配依据](08_RECIPE_SOURCE_MATRIX.md#10-两卡-sft-的实际-dtype-适配)。
 
-## 4. 多任务评价需要改哪里
+## 6. 数据与执行顺序
 
-继续只训练一个模型，评价同一模型在50任务上的表现。推理入口把单个`task_name/seed`扩成50任务清单；同一权重逐任务重置RoboTwin，沿同一RPent工具和agent配置执行，保存每个任务自己的原生成功结果及子任务日志。
+原成功动作复用，新增阶段语言和GR00T2式抓放点合在同一帧；不再建语言单独组。训练字符串统一 `Task goal: ...\nCurrent instruction: ...`。目前正式50任务所需2500局已完成原包/对齐/关键帧准备，101局有阶段标签、2399局待真实语义标注；两条点式联合样例及一条恢复样例通过原loader。[数据进度](12_ROBOTWIN50_DATA_AND_LABELS.md)
 
-报告每项成功数/总局数和50任务等权平均，同时从日志看选对对象、选对位置、完成到第几个子任务。训练前后共用评价任务、场景seed和动作预算，不增加语言单独训练组。任务总成功沿RoboTwin原判定；子任务完成查看原专家阶段关系和执行图像。
-
-数据侧合并episode编号、全局frame索引和文字`task_index`，保留每条样本的任务/子任务来源；相机、14维动作和统计继续沿Sidney合同。沿原loader按帧采样；只有全部50×50局及真实语言标签齐全，builder才生成正式`BUILD_COMPLETE.json`供队列使用。样例仅生成`SAMPLE_COMPLETE.json`；正式队列状态由根窗口维护。
+队列仍为：**在线短测优先 → GRPO300 → 完整joint的一次视觉＋语言SFT → 原EXPO → RLT**。正式SFT同时等待完整joint数据；随后沿同一agent、任务seed和动作预算评价训练前后，逐任务汇报50任务结果。

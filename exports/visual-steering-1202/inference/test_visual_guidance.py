@@ -156,58 +156,43 @@ def test_points_use_original_head_pixel_space(point):
 
 
 @pytest.mark.parametrize("height,width", [(480, 640), (240, 320)])
-def test_shared_path_schema_preserves_both_arms_events_and_training_metadata(height, width):
+def test_current_points_match_accepted_disc_plus_pixels_without_connecting_lines(height, width):
     source = np.full((height, width, 3), 255, dtype=np.uint8)
-    guidance = {
-        "schema": "robotwin50-guidance-v1", "frame_id": "native/7",
-        "paths": [
-            {"arm": "left", "uv": [[20, 20], [50, 20], [80, 20]], "native_frames": [7, 8, 9]},
-            {"arm": "right", "uv": [[20, 60], [80, 60]]},
-        ],
-        "event_points": [
-            {"arm": "left", "kind": "grasp", "uv": [130, 40]},
-            {"arm": "right", "kind": "release", "uv": [180, 80]},
-        ],
-        "primitives": [{"arm": "left", "kind": "box", "xyxy": [210, 20, 240, 50]}],
-    }
-    observation = {"views": {"head": {"rgb": source}}, "task_language": "move both objects"}
-    attached = guidance_module.attach_guidance(observation, guidance=guidance)
-    marked, receipt = guidance_module.mark_head_and_receipt(attached, source)
-    assert receipt["guidance"]["paths"][0]["native_frames"] == [7, 8, 9]
-    assert receipt["guidance"]["frame_id"] == "native/7"
-    assert receipt["guidance"]["schema"] == "robotwin50-guidance-v1"
-    for y, x, color in (
-        (20, 70, [255, 0, 255]), (60, 50, [0, 255, 255]),
-        (40, 130, [255, 0, 255]), (80, 180, [0, 255, 255]),
-        (20, 225, [255, 0, 255]),
-    ):
-        np.testing.assert_array_equal(marked[y, x], color)
-    assert (source == 255).all()
-    assert guidance["paths"][0]["uv"] == [[20, 20], [50, 20], [80, 20]]
-    data_spec = importlib.util.spec_from_file_location(
-        "dataset_guidance_shim", Path(__file__).parents[1] / "data" / "robotwin50_guidance.py"
-    )
-    data_module = importlib.util.module_from_spec(data_spec)
-    data_spec.loader.exec_module(data_module)
-    np.testing.assert_array_equal(
-        data_module.render_guidance(source, guidance, guidance_module), marked
-    )
+    old = {"arm": "left", "grasp": [50, 60], "release": [200, 60]}
+    guidance = {"schema": "gr00t2-points-v1", "event_points": [
+        {"arm": "left", "kind": "grasp", "uv": [50, 60]},
+        {"arm": "left", "kind": "release", "uv": [200, 60]}]}
+    marked = guidance_module.render_guidance(source, guidance)
+    np.testing.assert_array_equal(marked, guidance_module.render_guidance(source, old))
+    np.testing.assert_array_equal(marked[60, 125], source[60, 125])
+    data_spec = importlib.util.spec_from_file_location("data_points", Path(__file__).parents[1]/"data/robotwin50_guidance.py")
+    data_module = importlib.util.module_from_spec(data_spec);data_spec.loader.exec_module(data_module)
+    np.testing.assert_array_equal(data_module.render_guidance(source, guidance, guidance_module), marked)
 
 
-def test_path_null_projection_break_is_not_drawn_across():
+def test_point_schema_allows_two_arms_and_no_actual_event():
     source = np.full((240, 320, 3), 255, dtype=np.uint8)
-    marked = guidance_module.render_guidance(source, {
-        "schema": "robotwin50-guidance-v1",
-        "paths": [{"arm": "right", "uv": [[20, 20], [40, 20], None, [80, 20], [100, 20]]}],
-    })
-    np.testing.assert_array_equal(marked[20, 60], [255, 255, 255])
-    assert not np.array_equal(marked[20, 30], source[20, 30])
-    assert not np.array_equal(marked[20, 90], source[20, 90])
+    guidance = {"schema": "gr00t2-points-v1", "event_points": [
+        {"arm": "left", "kind": "grasp", "uv": [50, 60]},
+        {"arm": "right", "kind": "release", "uv": [200, 60]}]}
+    result = guidance_module.render_guidance(source, guidance)
+    np.testing.assert_array_equal(result[60, 50], [255, 0, 255])
+    np.testing.assert_array_equal(result[60, 200], [0, 255, 255])
+    np.testing.assert_array_equal(guidance_module.render_guidance(source,
+        {"schema": "gr00t2-points-v1", "event_points": []}), source)
+    with pytest.raises(ValueError, match="archived"):
+        guidance_module.render_guidance(source, {"schema": "robotwin50-guidance-v1", "paths": []})
 
 
-def test_path_pixels_are_validated_against_original_head_resolution():
-    with pytest.raises(ValueError, match="outside original 320x240"):
-        guidance_module.render_guidance(np.zeros((240, 320, 3), dtype=np.uint8), {
-            "schema": "robotwin50-guidance-v1",
-            "paths": [{"arm": "left", "uv": [[0, 0], [320, 20]]}],
-        })
+def test_pair_survives_language_subtask_boundary_and_ends_after_release():
+    spec = importlib.util.spec_from_file_location("events", Path(__file__).parents[1]/"data/robotwin50_guidance.py")
+    module = importlib.util.module_from_spec(spec);spec.loader.exec_module(module)
+    grasp = dict(arm="right", kind="grasp", native_frame=58)
+    release = dict(arm="right", kind="release", native_frame=140)
+    segments = [dict(arms=["right"], verified_events=[grasp]),
+                dict(arms=["right"], verified_events=[grasp, release]),
+                dict(arms=["right"], verified_events=[])]
+    for frame, segment in [(0, segments[0]), (58, segments[0]), (59, segments[1]), (140, segments[1])]:
+        assert module.select_point_events(segments, segment, frame) == [grasp, release]
+    assert module.select_point_events(segments, segments[2], 141) == []
+    assert module.select_point_events(segments, segments[1], 141) == []

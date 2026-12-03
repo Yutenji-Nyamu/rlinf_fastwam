@@ -1,5 +1,5 @@
 Run one visual-guidance integration check on the current episode.
 Observe the current original head RGB image and read the native task instruction.
 Choose the acting arm, one grasp pixel on the target object, and one release pixel at the task's requested destination. Use original image pixel coordinates (u, v).
-Call pi05_act exactly once with chunks=1, use_length=50, instruction=the complete task instruction, and guidance={arm, grasp, release, frame_id}. Explicitly name the chosen acting arm in instruction, while preserving the object identities and spatial relation in the native instruction.
+Call pi05_act exactly once with chunks=1, use_length=50, instruction="Task goal: <native goal>\nCurrent instruction: <complete current subtask>", and guidance={schema: "gr00t2-points-v1", event_points: [{arm, kind: "grasp", uv: grasp_pixel}, {arm, kind: "release", uv: release_pixel}], frame_id}. Explicitly name the chosen acting arm in the current instruction, while preserving the object identities and spatial relation in the native instruction.
 Inspect the returned execution result and resulting observation, then call finish. Report the selected points, executed action count, and returned native task status. All robot movement in this check must come from that single pi05_act call.

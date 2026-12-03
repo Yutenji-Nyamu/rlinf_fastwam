@@ -2,7 +2,7 @@
 
 目标是用 **Codex agent＋RPent＋RoboTwin＋Sidney π0.5**，让 VLA 接收当前子指令与视觉提示。正式数据计划覆盖 **50 任务×50 局**，合为一份含新子任务文字、新视觉标记的 `joint`，只做 **一次视觉＋语言 SFT**。
 
-先看[真实输入输出与联合训练样例](../../docs/rpent_robotwin_pi05/visual_steering_20261202/11_INPUT_OUTPUT_EXAMPLES.md)，再看[50任务数据与标注](../../docs/rpent_robotwin_pi05/visual_steering_20261202/12_ROBOTWIN50_DATA_AND_LABELS.md)。[实现总览](../../docs/rpent_robotwin_pi05/visual_steering_20261202/04_BASELINE_AND_ENGINEERING_TREE.md)说明工程树与取舍。
+本轮漏项和已交付清单见[14](../../docs/rpent_robotwin_pi05/visual_steering_20261202/14_REQUEST_AUDIT.md)。先看[真实输入输出与联合训练样例](../../docs/rpent_robotwin_pi05/visual_steering_20261202/11_INPUT_OUTPUT_EXAMPLES.md)，再看[50任务数据与标注](../../docs/rpent_robotwin_pi05/visual_steering_20261202/12_ROBOTWIN50_DATA_AND_LABELS.md)。[实现总览](../../docs/rpent_robotwin_pi05/visual_steering_20261202/04_BASELINE_AND_ENGINEERING_TREE.md)说明工程树与取舍。
 
 ## 当前已跑通什么
 
@@ -12,16 +12,16 @@
 | 标记遵循诊断 | 同初景、同一句“放到十字处”，只把十字从左移到右；两次均147动作放左，右十字未被遵循。首个实收RPC的文字/state/腕图相同，头图变化880像素。[实际输入和结果](public/marker-follow-pair.png) · [数值回执](public/marker-follow-1203.json) |
 | Codex 常驻 monitor | Codex 原生 SDK 看图选点、注册监视代码，单次 `run_monitored_policy` 内连续执行 **146 动作／3 块**；开爪事件召回 agent，重新观察后原生成功并 finish。[实际记录](public/agent-monitor-transcript.json) |
 | 新标记可见性 | 共享绘图器采用更大的彩色核心与黑边，服务器实际 OpenPI→PyTorch 预处理后仍清晰；旧／新只改变画法，点坐标相同。[真实224输入](public/marker-224-openpi.png) |
-| 联合训练数据小样例 | `joint-v3` 已构建 **A2B 153 帧／3 段＋stack2 311 帧／2 段**，共464帧；新 `Current instruction` 与固定子任务路径已进入训练输入，原 state/action 精确保留。[图与数值](public/joint-samples.json) |
-| 真实数据加载 | RLinf→已安装 OpenPI loader 读取 joint-v3 通过：三相机各 `[1,3,224,224]`、state `[1,32]`、action `[1,50,32]`，原 mean/std，批次有限值。[loader回执](public/joint-loader.json) |
+| 联合训练数据小样例 | `sample-joint-points-v1` 已构建 **A2B 153 帧／3 段＋stack2 311 帧／2 段**，共464帧；新 `Current instruction` 与同式抓放点已进入训练输入，原 state/action 精确保留。[图与数值](public/joint-points-samples.json) |
+| 真实数据加载 | RLinf→已安装 OpenPI loader 读取 sample-joint-points-v1 通过：三相机各 `[1,3,224,224]`、state `[1,32]`、action `[1,50,32]`，原 mean/std，批次有限值。[loader回执](public/joint-points-loader.json) |
 | 恢复采集 | 重放100动作→提前开爪10动作→本窗口Codex程序重新抓放，最终原生成功；1193个teacher样本已含纠正文字与实际TCP抓放点，转LeRobot并通过原OpenPI loader。[真实图](public/recovery-example-1203.png) · [数据与程序来源](public/recovery-example-1203.json) |
 | 两卡 SFT 性能 | 物理 **H100 5/6**，每卡 **microbatch8、累积1、global16**；原训练循环4步短测中，第2–4步均值 **0.6403秒／更新**。正式50k日程不变。[实测与口径](training/MICROBATCH_BENCHMARK.md) |
 
-**完整50任务源包已恢复，CPU正在准备全部2500局关键帧；逐局细粒度标注尚未齐，正式50任务 joint SFT 尚未启动。** [源包完成回执](public/robotwin50-source-1203.json)。已有两条joint专家样例和一条成功恢复样例均通过原loader。
+**完整50任务2500局CPU prepare已结束，101局已标、2399局待真实语义标注；正式50任务joint与SFT尚未完成。** [源包完成回执](public/robotwin50-source-1203.json)。已有两条joint专家样例和一条成功恢复样例均通过原loader。
 
 ## 下一步与执行顺序
 
-已完成全量原包恢复 → 当前准备逐局关键帧，结合专家源码、真实图像和事件补子任务／边界 → 构建一份完整 `joint`。目标根为 `/data2/chenyiteng/visual-steering-20261203/robotwin50/joint`，完成记录为 `BUILD_COMPLETE.json`。
+已完成全量原包与关键帧准备 → 结合专家源码、真实图像和事件补2399局子任务／边界 → 构建一份完整 `joint`。目标根为 `/data2/chenyiteng/visual-steering-20261203/robotwin50/joint`，完成记录为 `BUILD_COMPLETE.json`。
 
 正式顺序为 **当前 Dojo GRPO 到300轮 → 一次 joint 视觉＋语言 SFT 50k → 原 FastWAM EXPO → RLT**；SFT 同时等待 GRPO 与完整 joint 数据。保留既有 waiter 和共享 Ray。成功恢复段后续沿同一数据／动作接口纳入，不另开语言训练组。
 
@@ -47,14 +47,14 @@ Codex 看原图，给当前指令＋原图像素中的点／路径
 
 模型合同继续是 Sidney revision `e49e2ab6c11f07511573b67261bd129e88d0a416`：**H50／M10、三相机、absolute QPOS14、原 mean/std、内部补到32维**。全参数 FP32 master／BF16 compute；两卡 global16，AdamW 和50k预算沿原配方。
 
-点与路径使用各自原头图的像素坐标。新点标记在640×480上为圆半径12／十字半长20／线宽7／黑边5，320×240按比例取整为6／10／4／3；旧数据保留历史像素，新数据使用共享新绘图器。
+当前统一gr00t2-points-v1，不加线；点使用各自原头图像素坐标。新点标记在640×480上为圆半径12／十字半长20／线宽7／黑边5，320×240按比例取整为6／10／4／3；旧数据保留历史像素，新数据使用共享新绘图器。
 
 ## 来源与分支
 
 | 来源 | 复用部分 |
 |---|---|
-| [GR00T 2 G.2](https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf) | 抓放事件点；p.107时间着色末端路径。TCP投影、双臂 schema 和绘图尺寸为 RoboTwin 适配 |
-| [Action-Sketcher C.3](https://arxiv.org/html/2601.01618v1#A3.SS3) | 同子任务动作共享参考草图；这里据真实示教构造固定 TCP 路径 |
+| [GR00T 2 G.2](https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf) | 当前子任务文字与抓放事件点；TCP投影、双臂schema和绘图尺寸为RoboTwin适配；p107路径暂缓 |
+| [Action-Sketcher C.3](https://arxiv.org/html/2601.01618v1#A3.SS3) | 后续草图表达依据；本轮路径暂缓，不混入当前数据 |
 | [RACER III-C.2](https://arxiv.org/html/2409.14674v1#S3.SS3.SSS2) | `Task goal`＋`Current instruction` 的联合文字组织 |
 | [Sidney](https://huggingface.co/SidneyXie/pi05_robotwin)／[HINT](https://github.com/robot-hint/HINT) | 前者提供模型、动作、归一化与优化配方；后者提供 π0.5 视觉提示全参数 SFT 参考 |
 | [Agentic-Teacher](https://arxiv.org/html/2611.17394v1)／[RACER III-B.2](https://arxiv.org/html/2409.14674v1#S3.SS2.SSS2) | 程序恢复主干／受控扰动后纠正并按成功筛选；本轮一条成功teacher续段已实际导出 |

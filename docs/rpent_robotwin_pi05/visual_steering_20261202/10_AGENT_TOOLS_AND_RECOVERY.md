@@ -1,6 +1,6 @@
 # 阶段观察、定位与一条恢复示教
 
-当前只训练**视觉提示＋整任务目标/当前子指令的一个 π0.5 SFT 分支**，面向RoboTwin全部50任务。推理已跑通真实Codex注册常驻监视函数；数据侧已接同子任务固定路径和细粒度语言。总入口仍为 [04 实现树](04_BASELINE_AND_ENGINEERING_TREE.md)。
+当前只训练**视觉提示＋整任务目标/当前子指令的一个 π0.5 SFT 分支**，面向RoboTwin全部50任务。推理已跑通真实Codex注册常驻监视函数；数据侧统一为GR00T2抓放点和细粒度语言；当前不加线。总入口仍为 [04 实现树](04_BASELINE_AND_ENGINEERING_TREE.md)。
 
 ## B1：agent 写监视函数，VLA 持续执行，触发才召回 agent
 
@@ -16,7 +16,7 @@
 | `run_monitored_policy` | 完整 `instruction`、`guidance`；可选执行预算 `max_chunks` | 一次工具调用里连续执行原 `pi05_act(chunks=1,use_length=50)`；每块后只运行监视函数，False 直接继续 |
 | `observe_stage` | 无 | 读取当前原生状态和夹爪反馈 |
 
-`ctx` 提供动作块前后机器人状态、块内逐动作 `per_step`、原生状态、累计动作数、块号、已用时间和函数自己的 `memory`。设置 `include_head_rgb=True` 才读取当前头图。函数返回 `{"trigger": True, "reason": "..."}` 后，工具返回原因，原 Toolkit 提供新观测，agent 决定继续、修正步骤或结束。原生成功/终止也直接结束调用。**监视函数与该工具循环不调用高层模型，False直接继续原VLA；`max_chunks` 只是明确指定的短测预算。** 同一子步骤保持原文字、参考路径与可选抓放点，持物后也保留原抓点。
+`ctx` 提供动作块前后机器人状态、块内逐动作 `per_step`、原生状态、累计动作数、块号、已用时间和函数自己的 `memory`。设置 `include_head_rgb=True` 才读取当前头图。函数返回 `{"trigger": True, "reason": "..."}` 后，工具返回原因，原 Toolkit 提供新观测，agent 决定继续、修正步骤或结束。原生成功/终止也直接结束调用。**监视函数与该工具循环不调用高层模型，False直接继续原VLA；`max_chunks` 只是明确指定的短测预算。** 同一子步骤保持当前文字与抓放点，持物后保留原抓点。当前schema为gr00t2-points-v1，原目标和当前细指令共同传入。
 
 ```python
 register_monitor(code=agent_written_monitor, name="current_subtask")
@@ -104,14 +104,14 @@ run_monitored_policy(instruction=current_instruction, guidance=current_guidance)
 
 记录中的 `requested_policy_guidance` 保存先前 agent 的原图坐标来源；训练标记仍从此次实际 TCP/夹爪事件、当前相机 K/外参重新投影生成。记录采用原生图像尺寸，随后由现有数据转换器统一训练图像。
 
-## C2：路径已接线，mask保留为区域接口
+## C2：路径与mask暂缓，当前只有同式点标记
 
-抓放双点表达“哪里抓、哪里放”，路径表达中间经过的位置，mask表达目标区域。当前50任务主干已采用**同一语义子任务的固定TCP参考路径＋可选抓放事件点**；子任务切换时再换参考路径与当前指令。它对应[G.2 p.107路径接口](https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=107)及Action-Sketcher同子任务共享草图的组织方式，细项见 [08](08_RECIPE_SOURCE_MATRIX.md) 与 [12](12_ROBOTWIN50_DATA_AND_LABELS.md)。
+路径表达中间运动位置，mask表达目标区域；依据仍保存在[08](08_RECIPE_SOURCE_MATRIX.md)。按12月3日最新要求，当前推理、普通训练和恢复数据都使用GR00T2式抓取圆点/释放十字，不加路径、框或箭头。
 
-数据和在线推理均经过共享的`visual_guidance.render_guidance`，再分发到 [visual_path_guidance.py](../../../exports/visual-steering-1202/inference/visual_path_guidance.py)。agent提交`schema: robotwin50-guidance-v1`及`paths:[{arm:"left"|"right",uv:[[u0,v0],...]}]`：路径点按期望时间排列，坐标仍为当前原始头图像素；双臂各一条，可附实际抓放点、框或方向箭头。
+[visual_guidance.py](../../../exports/visual-steering-1202/inference/visual_guidance.py)共用schema、样式与POINT_GUIDANCE_PROMPT。旧/新RPent直接策略调用和常驻monitor都取这段提示；数据和恢复输出同一event_points列表。旧flat双点记录保留兼容，path schema在当前入口停用。
 
-**v3联合样例已真实生成并通过OpenPI loader：2局464帧。** A2B左episode0为153帧、3段当前指令；stack2 episode0为311帧、2段颜色/堆叠指令，同子任务内参考路径固定。native/canonical状态误差为0，[样本回执](../../../exports/visual-steering-1202/public/joint-samples.json)与[实际loader回执](../../../exports/visual-steering-1202/public/joint-loader.json)保存了结果；三路图像为`[1,3,224,224]`，state为`[1,32]`，动作目标为`[1,50,32]`，沿Sidney原统计。
+当前两条点式样例共464帧，通过原loader；恢复1193帧sidecar也已统一，抽取四帧重新渲染与已有像素相同。[当前样例](11_INPUT_OUTPUT_EXAMPLES.md) · [旧/新适配器检查](../../../exports/visual-steering-1202/public/points-adapter-tests-1203.json)
 
-mask仍可由现有SAM组件按需产生区域；将它作为训练条件时，按HINT/VP-VLA的阶段与目标定义组织对应标签。当前落地的是上述路径、可选事件和当前语言这一条共同输入链。
+SAM若后续作为监视输入，应在执行端先更新被跟踪目标的位置/区域，再由常驻函数计算触发条件；仅返回一次静态mask还不是完整视觉监视。当前实际验收的是机器人夹爪反馈监视，分割/跟踪接入仍待运行。
 
-实现边界与尚待实测部分集中在 [RESEARCH_CAVEATS](RESEARCH_CAVEATS.md)。
+实现边界与尚待实测部分集中在[RESEARCH_CAVEATS](RESEARCH_CAVEATS.md)。

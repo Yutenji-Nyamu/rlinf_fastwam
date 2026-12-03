@@ -43,8 +43,8 @@ def build_changes(repo: Path) -> dict[str, tuple[str, str]]:
     ) -> ToolResult:
         """Run Sidney QPOS14 H50/M10 with call-local instruction and head markers.
 
-        guidance is {arm: left|right, grasp: [u,v]|null, release: [u,v]|null,
-        frame_id: optional source-frame label}. Coordinates use the original
+        guidance is {schema: gr00t2-points-v1, event_points: [
+        {arm: left|right, kind: grasp|release, uv: [u,v]}], frame_id: optional label}. Coordinates use the original
         head RGB. Grasp is a disc and release a plus; left is magenta and right
         cyan. Points remain fixed for this call. The legacy prompt is log-only.
         """
@@ -121,7 +121,7 @@ def build_changes(repo: Path) -> dict[str, tuple[str, str]]:
 
     name = "robots/robotwin/prompt_bundle.py"
     old = text = read(name)
-    text = swap(text, "from collections.abc import Mapping\n", "import os\nfrom collections.abc import Mapping\n")
+    text = swap(text, "from collections.abc import Mapping\n", "import os\nfrom collections.abc import Mapping\nfrom robots.robotwin.visual_guidance import POINT_GUIDANCE_PROMPT\n")
     anchor = '    if variables.get("policy_backend") == "uniwam":\n'
     branch = '''    if variables.get("policy_backend") == "pi05":
         prompt = (
@@ -141,16 +141,7 @@ def build_changes(repo: Path) -> dict[str, tuple[str, str]]:
                 "and spatial relations. All robot motion must come from pi05_act. Observe after each call."
             )
         if mode == "visual":
-            prompt["VISUAL GUIDANCE"] = (
-                "Select the acting arm and grasp/release points in original head RGB pixels (u,v). "
-                "Use pi05_act(instruction=..., guidance={arm: left|right, grasp: [u,v] or null, "
-                "release: [u,v] or null, frame_id: source frame label}). The tool renders a grasp disc "
-                "and release plus, magenta for left and cyan for right. Keep the full instruction. "
-                "Reuse the original grasp and release coordinates in each H50 call for the same "
-                "grasp-release substep, including the original grasp point after grasping. "
-                "Select new points from the current observation only when starting or revising the substep. "
-                "The legacy prompt= argument is log-only."
-            )
+            prompt["VISUAL GUIDANCE"] = POINT_GUIDANCE_PROMPT
         return prompt
 
 '''
