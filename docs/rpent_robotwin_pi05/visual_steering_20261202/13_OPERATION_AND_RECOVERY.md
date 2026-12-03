@@ -83,7 +83,7 @@ cuda.synchronize → 开始计时
  → SFTRunner等待两rank返回 → 下一次更新
 ```
 
-对应原源码为 [`FSDPSftWorker.run_training`](../../../rlinf/workers/sft/fsdp_sft_worker.py) 和 [`SFTRunner.run`](../../../rlinf/runners/sft_runner.py)。`loss.detach().item()` 在每个 micro batch 取数；`grad_norm`、各 micro batch 的平均 loss 经同步规约后才返回。测量 worker 直接写 `rank0.jsonl/rank1.jsonl`，没有把 loss 放进异步 callback 队列后提前结束计时。
+对应原源码为 [`FSDPSftWorker.run_training`](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/46163a54d78cee2b18212d45915cb6155e9fbf4f/rlinf/workers/sft/fsdp_sft_worker.py) 和 [`SFTRunner.run`](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/46163a54d78cee2b18212d45915cb6155e9fbf4f/rlinf/runners/sft_runner.py)。`loss.detach().item()` 在每个 micro batch 取数；`grad_norm`、各 micro batch 的平均 loss 经同步规约后才返回。测量 worker 直接写 `rank0.jsonl/rank1.jsonl`，没有把 loss 放进异步 callback 队列后提前结束计时。
 
 batch 配置从 `cfg.actor.micro_batch_size` 进入原官方 loader：RLinf 先传 `micro × world_size` 给 OpenPI；OpenPI 的 PyTorch loader 按已初始化的分布式 world size 划分，并使用 `DistributedSampler(drop_last=True)`。原 `sft_forward` 对整批 observation/actions 执行前向并对 loss 求均值，没有选取 batch 的第一个样本。worker 的 `gradient_accumulation = global_batch_size // micro_batch_size // world_size`，一次 `run_training` 在整个循环后只做一次 optimizer update。
 
