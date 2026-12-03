@@ -45,3 +45,22 @@ def test_replay_does_not_overwrite_original_policy_steps(tmp_path):
         assert (saved["action14"] == 1).all()
     with np.load(tmp_path / "prefix_replay/step-000000.npz") as saved:
         assert (saved["action14"] == 2).all()
+
+
+def test_controlled_perturbation_is_recorded_as_its_own_phase(tmp_path):
+    action = np.zeros(14)
+    action[6] = 1.0
+    labels = {
+        "phase": "perturbation", "instruction": "place A left of B",
+        "original_instruction": "place A left of B", "instruction_source": "original_task",
+    }
+    record_step(tmp_path, labels, 100, {}, action, {},
+                {"eval_success": False, "take_action_cnt": 101})
+    metadata = json.loads((tmp_path / "perturbation/steps.jsonl").read_text())
+    assert metadata["phase"] == "perturbation"
+    assert metadata["before_action_count"] == 100
+    assert metadata["original_instruction"] == labels["original_instruction"]
+    assert metadata["instruction_source"] == "original_task"
+    with np.load(tmp_path / "perturbation/step-000100.npz", allow_pickle=False) as saved:
+        np.testing.assert_array_equal(saved["action14"], action)
+    assert not (tmp_path / "teacher").exists()

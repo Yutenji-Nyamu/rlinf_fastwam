@@ -6,14 +6,17 @@
 Coordinates are (u, v) pixels in the original head-camera image. The marker
 semantics follow GR00T 2, Appendix G.2: grasp=disc, release=plus; left=magenta,
 right=cyan. Default sizes use a 640x480 reference and scale with image size;
-explicit size arguments remain original-image pixels. These sizes are rendering
-choices, not paper values.
+explicit size arguments remain original-image pixels. The 640x480 defaults are
+radius 12, cross half-length 20, width 7 and black outline 5. These are project
+choices informed by measured Figure 8 proportions, not author hyperparameters.
 """
 
 from __future__ import annotations
 
 import hashlib
+import importlib.util
 import json
+from functools import lru_cache, partial
 from pathlib import Path
 from typing import Any
 
@@ -22,10 +25,25 @@ import numpy as np
 
 ARM_RGB = {"left": (255, 0, 255), "right": (0, 255, 255)}
 MARKER_REFERENCE_SIZE_WH = (640, 480)
-GRASP_RADIUS_PX = 6
-RELEASE_HALF_LENGTH_PX = 10
-RELEASE_WIDTH_PX = 3
+GRASP_RADIUS_PX = 12
+RELEASE_HALF_LENGTH_PX = 20
+RELEASE_WIDTH_PX = 7
+OUTLINE_PX = 5
+OUTLINE_RGB = (0, 0, 0)
 RECEIPT_KEY = "_visual_guidance_receipt"
+PATH_GUIDANCE_SCHEMA = "robotwin50-guidance-v1"
+
+
+@lru_cache(maxsize=1)
+def _path_guidance_module():
+    # Offline data also loads this file directly via importlib, without adding
+    # the inference directory to sys.path. Resolve the shared sibling by file.
+    spec = importlib.util.spec_from_file_location(
+        "_shared_visual_path_guidance", Path(__file__).with_name("visual_path_guidance.py")
+    )
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 def _rgb(image: np.ndarray) -> np.ndarray:
@@ -37,6 +55,8 @@ def _rgb(image: np.ndarray) -> np.ndarray:
 
 def normalize_guidance(guidance: dict[str, Any], image_shape) -> dict[str, Any]:
     """Validate a JSON guidance object and retain its source-frame identifier."""
+    if isinstance(guidance, dict) and guidance.get("schema") == PATH_GUIDANCE_SCHEMA:
+        return _path_guidance_module().normalize_path_guidance(guidance, image_shape)
     if not isinstance(guidance, dict) or guidance.get("arm") not in ARM_RGB:
         raise ValueError("guidance.arm must be 'left' or 'right'")
     height, width = image_shape[:2]
@@ -71,6 +91,7 @@ def _marker_dimensions(
     radius_px: int | None = None,
     cross_half_length_px: int | None = None,
     cross_width_px: int | None = None,
+    outline_px: int | None = None,
 ) -> dict[str, int]:
     """Round scaled defaults to nearest pixels; explicit sizes stay literal."""
     scale = min(
@@ -82,12 +103,14 @@ def _marker_dimensions(
         ("radius_px", radius_px, GRASP_RADIUS_PX),
         ("cross_half_length_px", cross_half_length_px, RELEASE_HALF_LENGTH_PX),
         ("cross_width_px", cross_width_px, RELEASE_WIDTH_PX),
+        ("outline_px", outline_px, OUTLINE_PX),
     ):
+        minimum = 0 if name == "outline_px" else 1
         if value is None:
-            dimensions[name] = max(1, int(reference * scale + 0.5))
+            dimensions[name] = max(minimum, int(reference * scale + 0.5))
         else:
-            if isinstance(value, bool) or not isinstance(value, int) or value < 1:
-                raise ValueError("marker dimensions must be positive integer pixels")
+            if isinstance(value, bool) or not isinstance(value, int) or value < minimum:
+                raise ValueError("marker dimensions must be integer pixels; only outline may be zero")
             dimensions[name] = value
     if cross_width_px is not None and cross_width_px % 2 != 1:
         raise ValueError("explicit cross_width_px must be odd")
@@ -101,6 +124,7 @@ def render_guidance(
     radius_px: int | None = None,
     cross_half_length_px: int | None = None,
     cross_width_px: int | None = None,
+    outline_px: int | None = None,
 ) -> np.ndarray:
     """Return a marked copy with coordinates in original-image pixels.
 
@@ -108,16 +132,27 @@ def render_guidance(
     round half up and use at least one pixel. Explicit dimensions keep their
     original pixel meaning (including the odd-width requirement). An even
     scaled cross width uses the extra pixel on the negative-coordinate side.
+    Black outlines improve contrast after the policy's 224-pixel resizing.
     """
     image = _rgb(image_rgb)
     output = image.copy()
     if guidance is None:
         return output
     guidance = normalize_guidance(guidance, image.shape)
-    dimensions = _marker_dimensions(image.shape, radius_px, cross_half_length_px, cross_width_px)
+    if guidance.get("schema") == PATH_GUIDANCE_SCHEMA:
+        return _path_guidance_module().render_path_guidance(
+            image, guidance,
+            point_renderer=partial(
+                render_guidance, radius_px=radius_px,
+                cross_half_length_px=cross_half_length_px,
+                cross_width_px=cross_width_px, outline_px=outline_px,
+            ),
+        )
+    dimensions = _marker_dimensions(image.shape, radius_px, cross_half_length_px, cross_width_px, outline_px)
     radius_px = dimensions["radius_px"]
     cross_half_length_px = dimensions["cross_half_length_px"]
     cross_width_px = dimensions["cross_width_px"]
+    outline_px = dimensions["outline_px"]
     height, width = image.shape[:2]
     color = np.asarray(ARM_RGB[guidance["arm"]], dtype=np.uint8)
     for kind in ("grasp", "release"):
@@ -125,17 +160,22 @@ def render_guidance(
             continue
         u, v = (int(np.rint(value)) for value in guidance[kind])
         u, v = min(u, width - 1), min(v, height - 1)
-        extent = radius_px if kind == "grasp" else cross_half_length_px
+        extent = (radius_px if kind == "grasp" else cross_half_length_px) + outline_px
         x0, x1 = max(0, u - extent), min(width, u + extent + 1)
         y0, y1 = max(0, v - extent), min(height, v + extent + 1)
         yy, xx = np.ogrid[y0:y1, x0:x1]
         if kind == "grasp":
             mask = (xx - u) ** 2 + (yy - v) ** 2 <= radius_px**2
+            outer = (xx - u) ** 2 + (yy - v) ** 2 <= (radius_px + outline_px)**2
         else:
             low, high = -(cross_width_px // 2), (cross_width_px - 1) // 2
-            mask = ((low <= xx - u) & (xx - u <= high)) | (
-                (low <= yy - v) & (yy - v <= high)
-            )
+            dx, dy = xx - u, yy - v
+            mask = ((abs(dx) <= cross_half_length_px) & (low <= dy) & (dy <= high)) | (
+                (abs(dy) <= cross_half_length_px) & (low <= dx) & (dx <= high))
+            outer = ((abs(dx) <= extent) & (low - outline_px <= dy) & (dy <= high + outline_px)) | (
+                (abs(dy) <= extent) & (low - outline_px <= dx) & (dx <= high + outline_px))
+        if outline_px:
+            output[y0:y1, x0:x1][outer] = OUTLINE_RGB
         output[y0:y1, x0:x1][mask] = color
     return output
 
@@ -188,6 +228,7 @@ def mark_head_and_receipt(observation: dict[str, Any], head: np.ndarray):
             "arm_rgb": {key: list(value) for key, value in ARM_RGB.items()},
             "reference_head_size_wh": list(MARKER_REFERENCE_SIZE_WH),
             "dimension_units": "rendered_head_pixels",
+            "outline_rgb": list(OUTLINE_RGB),
             "size_scale": min(
                 head.shape[1] / MARKER_REFERENCE_SIZE_WH[0],
                 head.shape[0] / MARKER_REFERENCE_SIZE_WH[1],

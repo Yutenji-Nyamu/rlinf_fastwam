@@ -174,6 +174,18 @@ class RoboTwinToolkit(Toolkit):
                 definition.with_handler(handler), replace=definition.name == "finish"
             )
         self.add_tool(self.render)
+        from os import environ
+
+        if environ.get("RPENT_VISUAL_STAGE_TOOLS") == "1":
+            from robots.robotwin.agent_tools import install_agent_tools
+
+            grounder = None
+            grounding_model = environ.get("RPENT_GROUNDING_MODEL")
+            if grounding_model:
+                from components.models.molmo.grounding_agent import GroundingAgent
+
+                grounder = GroundingAgent(grounding_model)
+            install_agent_tools(self, self._primitives, grounder=grounder)
         if self._mode == "exploration":
             self.add_tool(
                 self._primitives.finish.with_handler(self._guarded_finish), replace=True

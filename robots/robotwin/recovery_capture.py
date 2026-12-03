@@ -29,8 +29,8 @@ def capture_before(env, sub_env, camera_meta) -> dict:
 def record_step(directory, labels, index, before, action, after, status) -> None:
     """Persist the submitted action and post-execution state only after it executes."""
     phase = labels["phase"]
-    if phase not in {"policy", "prefix_replay", "teacher"}:
-        raise ValueError("capture phase must be policy, prefix_replay or teacher")
+    if phase not in {"policy", "prefix_replay", "perturbation", "teacher"}:
+        raise ValueError("capture phase must be policy, prefix_replay, perturbation or teacher")
     directory = Path(directory) / phase
     directory.mkdir(parents=True, exist_ok=True)
     name = f"step-{index:06d}.npz"

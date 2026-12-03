@@ -71,6 +71,12 @@ def system_prompt(
                 "revising the substep. Keep the full instruction alongside the points. "
                 "The legacy prompt= argument is log-only."
             )
+    from os import environ
+    if environ.get("RPENT_VISUAL_STAGE_TOOLS") == "1" and (variables or {}).get(
+        "policy_backend", (variables or {}).get("vla_backend")
+    ) == "pi05":
+        from robots.robotwin.agent_tools import monitor_prompt
+        prompt = monitor_prompt(prompt)
     return prompt
 
 
