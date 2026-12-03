@@ -160,6 +160,18 @@ class RoboTwinAgentEnv(RoboTwinEnv):
         truncations: list[bool] = []
         per_step: list[dict[str, Any]] = []
         frames: list[np.ndarray] = []
+        from os import environ
+
+        capture_dir = environ.get("RPENT_RECOVERY_RECORD_DIR")
+        stage_feedback = environ.get("RPENT_VISUAL_STAGE_TOOLS") == "1"
+        if capture_dir:
+            import json
+            from pathlib import Path
+            from robots.robotwin.recovery_capture import capture_before, record_step
+
+            if action_type != "qpos":
+                raise ValueError("recovery capture requires native QPOS14 actions")
+            labels = json.loads((Path(capture_dir) / "phase.json").read_text())
         executed = 0
         with sub_env.lock:
             for action in array:
@@ -167,6 +179,10 @@ class RoboTwinAgentEnv(RoboTwinEnv):
                 if _execution_should_stop(status):
                     break
                 before = status["take_action_cnt"]
+                if capture_dir:
+                    before_sample = capture_before(
+                        self, sub_env, _camera_meta(self._get_camera(sub_env, "head"))
+                    )
                 sub_env.task.take_action(action, action_type=action_type)
                 after = int(getattr(sub_env.task, "take_action_cnt", 0))
                 if after <= before:
@@ -180,7 +196,16 @@ class RoboTwinAgentEnv(RoboTwinEnv):
                 rewards.append(float(step_status["eval_success"]))
                 terminations.append(bool(step_status["eval_success"]))
                 truncations.append(bool(budget))
-                per_step.append({"episode_status": step_status})
+                step_info = {"episode_status": step_status}
+                if capture_dir or stage_feedback:
+                    step_state = self._robot_state(sub_env)
+                    step_info["qpos_target14"] = step_state["qpos_target14"].copy()
+                    if capture_dir:
+                        record_step(
+                            capture_dir, labels, before, before_sample,
+                            action, step_state, step_status,
+                        )
+                per_step.append(step_info)
                 if return_all_frames:
                     head_rgb = sub_env.task.get_obs()["observation"]["head_camera"][
                         "rgb"
