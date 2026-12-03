@@ -4,6 +4,8 @@
 
 ## B1：agent 写监视函数，VLA 持续执行，触发才召回 agent
 
+**实施顺序：先用当前推理链多跑几次，看真实常见失败；再写能识别这些问题的常驻函数。** 现有释放示例证明注册/持续执行/召回链已通。后续每类函数从实际观测条件出发，回看成功与失败片段来确定触发时机；例如已经出现的“放错请求目标侧”，需要目标位置/跟踪输入，开爪事件本身不能识别。失败分类的频次由实际回合统计，不提前假定。
+
 主干采用 [Code-as-Monitor §3.1、§3.3](https://arxiv.org/html/2412.04455v2#S3.SS3)：VLM 为当前子目标生成一次监视代码，后续用当前几何位置、历史轨迹和 NumPy 关系计算持续检查，满足召回条件才停止策略并返回原因。论文用 CoTracker 更新约束元素；本轮先使用现有机器人反馈，并允许函数按需读取当前原始头图。论文中约束函数 False 表示违约；本接口把该事件转换为 **`trigger=True` 召回 agent**，普通 `False` 则继续执行。
 
 [ReKep 主循环](https://github.com/huangwl18/ReKep/blob/main/main.py) 同样反复执行已生成的约束函数，违约时回退阶段并重新求轨迹；[Inner Monologue](https://research.google/pubs/innermonologue-embodied-reasoning-through-planning-with-language-models/) 把执行反馈写入语言上下文供下一次规划。本轮函数常驻和低开销检查的直接依据是 Code-as-Monitor；触发后的观察与再规划沿 RPent 原 agent 循环。
@@ -50,6 +52,8 @@ run_monitored_policy(instruction=current_instruction, guidance=current_guidance)
 
 ## B2：采一条程序接管的成功示教
 
+**后续采集入口固定为真实推理失败。** 先记录agent请求与策略实际执行，再从失败片段选择介入点、重放、修复、标注。下面受控掉落样例仅用于检查采集和标签，保留为独立流程样例；自然失败集合从真实回合单独建立。
+
 主线沿 [Agentic-Teacher §3.1–3.3、Appendix A–D](https://arxiv.org/html/2611.17394v1)：保留基座执行前缀，选介入状态，以程序接管；记录真实执行动作，由环境标记成功，再接回同一动作监督。任务组织与论文细项见 [07](07_RECOVERY_SANDBOX_PLAN.md) 和 [08](08_RECIPE_SOURCE_MATRIX.md)。
 
 更细的对应是：Appendix A 指定阶段入口或故障邻域、重放前缀并核对恢复后的状态/观察；Appendix B 执行不可变程序副本，依据原生成功、剩余任务完成和程序无错误验收；Appendix C 分开记录名义动作、噪声与实际执行动作，把成功修复段接到 VLA 前缀；Appendix D 从修复前基座做 SFT。
@@ -67,6 +71,8 @@ run_monitored_policy(instruction=current_instruction, guidance=current_guidance)
  → 原生 eval_success=true 后标为成功续接
  → 专家抓放事件重标 → 同一个视觉＋文字 SFT 数据入口
 ```
+
+复用当前driver时，填写`--replay-source-run`与`--replay-prefix-steps`，**不传`--perturbation-script`**。教师仍沿原原语执行并逐动作记录。先查看真实失败的目标与实际结果，再写纠正语言；点由纠正段的实际事件投影，最后与普通成功数据合入同一joint。若失败是“没有跟随新的标记目标”，还要沿该请求判断纠正是否到位；原任务的成功信号需连同请求/实际结果一起保存。
 
 原 [reset](https://github.com/Yutenji-Nyamu/rpent_robotwin_lingbotvla/blob/3d2d6798855e7be1c7d88d49730a98653c26ab76/robots/robotwin/env_server.py) 显式使用本回合固定 seed；[move_to](https://github.com/Yutenji-Nyamu/rpent_robotwin_lingbotvla/blob/3d2d6798855e7be1c7d88d49730a98653c26ab76/robots/robotwin/primitives.py) 通过 `env.plan_arm_path` 生成关节路径，`apply_qpos_updates` 组合完整左右臂 QPOS14 后逐步执行。教师不需要另造控制器。
 

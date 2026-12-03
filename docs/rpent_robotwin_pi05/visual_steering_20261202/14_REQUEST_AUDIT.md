@@ -30,7 +30,7 @@
 | 4、10：G.2是什么 | [04第3节](04_BASELINE_AND_ENGINEERING_TREE.md#3-数据一条真实轨迹如何变成增强样本)：GR00T2白皮书Agentic Manipulation附录，不是独立模型 |
 | 5：A4是什么 | 当前只保留SFT前/后同接口评价；没有θL、θV两次训练。正式权重未产生，完整评价待训练后 |
 | 6：监视如何做 | [10 B1](10_AGENT_TOOLS_AND_RECOVERY.md)：agent写常驻函数，VLA持续执行，函数触发才召回；不是每H50请求agent |
-| 7：恢复怎么做、有没有一条标好 | [11第4节](11_INPUT_OUTPUT_EXAMPLES.md#4-一条恢复数据掉落后重新抓放)：100前缀＋10扰动＋1193教师动作，成功；teacher语言/点/真实动作/loader均已交付 |
+| 7：恢复怎么做、有没有一条标好 | [11第4节](11_INPUT_OUTPUT_EXAMPLES.md#4-恢复采集与标注样例受控掉落后重新抓放)：100前缀＋10扰动＋1193教师动作，成功；teacher语言/点/真实动作/loader均已交付。此条用于检查流程，后续从自然失败采集 |
 | 8：SAM作为agent或监视工具 | [10 C1](10_AGENT_TOOLS_AND_RECOVERY.md)：ground_head已接可选工具，SAM客户端有文字/点→mask接口；分割服务与在线像素监视尚未实测 |
 | 9：path/mask打算怎么做 | 路径是中间运动位置，mask是目标区域；来源保留于08。按最新要求当前不加线，主入口停用path schema，旧实现归历史 |
 | 11：看推理输入输出 | [11第1、5节](11_INPUT_OUTPUT_EXAMPLES.md)：实际标记图、文字、state/action接口、工具返回和monitor程序；JSON可展开 |
@@ -59,4 +59,14 @@
 3. **完整joint→正式一次SFT→50任务前后评价**：依赖标签齐和GRPO300；目前没有更新模型“已经更听标记”的结果。
 4. **自然失败自动恢复批次与SAM在线分割/图像监视**：已有接口和一条受控恢复样例，尚未完成这两种实际运行。
 
-当前工作优先顺序见[04最后一节](04_BASELINE_AND_ENGINEERING_TREE.md#5-接下来按什么顺序)。本轮没有新增训练组、没有改变global batch或正式训练预算。
+当前工作优先顺序见[04最后一节](04_BASELINE_AND_ENGINEERING_TREE.md#5-接下来按什么顺序)。仍只有一个视觉＋语言SFT训练组。
+
+## 12月3日晚新批注
+
+| 请求 | 处理 |
+|---|---|
+| 恢复从真实推理失败采集 | [11第4节](11_INPUT_OUTPUT_EXAMPLES.md#4-恢复采集与标注样例受控掉落后重新抓放)和[10](10_AGENT_TOOLS_AND_RECOVERY.md)已明确：主动掉落保留为采集/标签检查样例；后续自然失败→前缀重放→程序纠正，不传perturbation脚本 |
+| 先多次推理看失败，再写监视 | [11第5节](11_INPUT_OUTPUT_EXAMPLES.md#5-推理中的监视函数实际做了什么)已改顺序：多次实际回合→失败与观测条件→对应函数→回看成功/失败片段；现有开爪示例只说明接口已通 |
+| baseline到底完成多少 | [04页首](04_BASELINE_AND_ENGINEERING_TREE.md)增加三行进度表：推理、小样本训练链已通；50任务标签/完整joint/正式SFT及前后评价待完成 |
+| 找π0.5及其他模型的50任务联合配方 | [09第3节](09_TRAINING_AND_MULTITASK.md#3-其他模型怎么设看训练阶段和口径)：Sidney、Motus π0.5、StarVLA、TurboVLA，明确clean2500与clean+randomized27500、global与每卡口径 |
+| 更大batch显存/利用率短测、刷新GRPO曲线 | B16/32/64各4次真实更新，B32最快31.11窗口/秒、整卡68.8GiB、活跃率约91%；已交回GRPO并确认完整CP147，曲线更新至147轮。详见[09](09_TRAINING_AND_MULTITASK.md)与[13](13_OPERATION_AND_RECOVERY.md) |

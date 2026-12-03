@@ -26,7 +26,8 @@ def main():
     parser.add_argument("--receipt-dir", type=Path, required=True)
     parser.add_argument("--config-name", choices=list(DEFAULT_NAMESPACES), default="sidney_visual_acceptance")
     parser.add_argument("--namespace")
-    parser.add_argument("--microbatch", type=int, choices=(1, 2, 4, 8), default=1)
+    parser.add_argument("--microbatch", type=int, choices=(1, 2, 4, 8, 16, 32, 64), default=1)
+    parser.add_argument("--global-batch", type=int, choices=(16, 32, 64, 128), default=16)
     parser.add_argument("--legacy-ops", type=Path, default=Path(
         "/data/chenyiteng/results/server-maintenance-20260911/grpo-seed42-half/ops.py"
     ))
@@ -61,11 +62,14 @@ def main():
     if benchmark:
         assert cfg.runner.max_steps == 4 and cfg.runner.save_interval == -1
         cfg.actor.micro_batch_size = args.microbatch
+        cfg.actor.global_batch_size = args.global_batch
+        assert args.global_batch % (2 * args.microbatch) == 0
         cfg.actor.benchmark_output_dir = str(args.receipt_dir.resolve() / "benchmark")
         cfg.runner.logger.log_path = str(args.receipt_dir.resolve())
         cfg.runner.logger.experiment_name = "metrics"
         overrides = [
             f"actor.micro_batch_size={cfg.actor.micro_batch_size}",
+            f"actor.global_batch_size={cfg.actor.global_batch_size}",
             f"actor.benchmark_output_dir={cfg.actor.benchmark_output_dir}",
             f"runner.logger.log_path={cfg.runner.logger.log_path}",
             "runner.logger.experiment_name=metrics",
@@ -73,7 +77,7 @@ def main():
     if args.config_name == "sidney_visual_acceptance":
         assert cfg.runner.max_steps == 2 and cfg.runner.save_interval == 2
     assert str(cfg.cluster.component_placement.actor.placement) == "5,6"
-    assert cfg.actor.global_batch_size == 16
+    assert benchmark or cfg.actor.global_batch_size == 16
     checkpoint_root = Path(cfg.runner.logger.log_path) / cfg.runner.logger.experiment_name / "checkpoints"
     resume = None if benchmark else latest_complete(checkpoint_root)
     if resume is not None:

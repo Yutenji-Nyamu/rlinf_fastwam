@@ -57,7 +57,9 @@ Current instruction: Use the right arm to lift the pink car, move it to the left
 
 第142帧当前指令是 `Use the left arm to place the green block on the red block.`，同时保留原整任务目标。两条样例合计464帧、5个语义段，原state/action保持，训练/在线调用同一renderer；原OpenPI loader已读入**三相机224²、state32、H50×32动作**，沿用Sidney原mean/std。[实际loader回执](../../../exports/visual-steering-1202/public/joint-points-loader.json)
 
-## 4. 一条恢复数据：掉落后重新抓放
+## 4. 恢复采集与标注样例：受控掉落后重新抓放
+
+**这条先用于检查接管、实际动作记录和抓放标注。后续恢复数据从真实推理失败中采集：先让当前agent＋VLA多次执行，找到实际出错位置，再重放到介入点、让Codex写修复程序。** 本条主动掉落保留为流程样例，不计入自然失败恢复批次。
 
 实际链：重放100动作 → 主动开爪10动作使肥皂掉落 → Codex按真实掉落图和参考动作编写纠正程序 → 教师1193动作，原生成功。
 
@@ -70,7 +72,7 @@ Current instruction: Regrasp the fallen blue soap with the left arm, lift it, an
 
 训练导出是1193条teacher样本：动作前图/state＋实际action。该段抓取447、释放1190，最后两帧无标记；此次已把全部sidecar统一为同一schema，四个代表帧重新渲染与原保存像素完全相同，图像/动作数据未重写。这条是**受控扰动恢复**。[样本与实际程序](../../../exports/visual-steering-1202/public/recovery-example-1203.json) · [原loader回执](../../../exports/visual-steering-1202/public/recovery-loader.json) · [统一格式回执](../../../exports/visual-steering-1202/public/recovery-points-unified.json)
 
-采集参考Agentic-Teacher程序接管，以及RACER受控扰动后纠正；具体如何重放、写程序、执行和记录见[10](10_AGENT_TOOLS_AND_RECOVERY.md)。
+采集参考Agentic-Teacher的真实失败前缀与程序接管；本条受控扰动的依据另来自RACER。后续自然失败沿前者：保留原请求、实际图/state/action和失败位置，纠正成功后补同式阶段语言与抓放点，再进入同一joint。具体入口见[10](10_AGENT_TOOLS_AND_RECOVERY.md)。
 
 ## 5. 推理中的监视函数实际做了什么
 
@@ -85,6 +87,10 @@ Codex：register_monitor(code)
 ```
 
 这是agent写常驻函数后由函数召回的实际回合，执行区间52.814秒；max_chunks=8是本次显式预算，实际用了3块。[完整监视代码](../../../exports/visual-steering-1202/public/agent-written-monitor.py) · [真实工具输入输出](../../../exports/visual-steering-1202/public/agent-monitor-tools.json) · [Codex记录](../../../exports/visual-steering-1202/public/agent-monitor-transcript.json)
+
+**后续先重复推理、归纳常见失败，再写对应函数。** 上例只验证“函数常驻→触发召回”已通；下一步把同一推理链的成功和失败片段放在一起看，明确失败出现前能观测到什么，再让Codex生成监视条件，用这些片段检查触发时机。普通区间持续运行VLA，触发才重新看图、改指令/点或接管。
+
+目前已有的实际问题是上面“请求右侧十字、实际仍放左侧”。它提供一个视觉遵循失败候选；仅看夹爪开合无法判断放错位置，需要目标位置的观测/跟踪。抓空、掉落、停滞是否常见，要由后续多次实际执行确认。常驻代码机制参考[Code-as-Monitor](https://arxiv.org/html/2412.04455v2#S3.SS3)；按本项目实际失败选择函数，是本轮确定的实施顺序。
 
 ## 6. 模型224输入里标记是否清楚
 

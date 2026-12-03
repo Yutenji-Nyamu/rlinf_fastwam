@@ -34,7 +34,7 @@ command=("$python" -u -B "$training/acceptance_driver.py" --runtime "$runtime"
   --config-dir "$training/config" --receipt-dir "$run_dir"
   --config-name "$config_name" --namespace "$namespace")
 if [[ "$config_name" == sidney_visual_benchmark ]]; then
-  command+=(--microbatch "${SFT_MICROBATCH:-1}")
+  command+=(--microbatch "${SFT_MICROBATCH:-1}" --global-batch "${SFT_GLOBAL_BATCH:-16}")
 fi
 if ((timeout_seconds > 0)); then
   command=(timeout --signal=TERM --kill-after=90s "${timeout_seconds}s" "${command[@]}")

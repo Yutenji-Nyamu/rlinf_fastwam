@@ -1,0 +1,41 @@
+{
+  "time": "2026-12-03T20:30:35.869189+08:00",
+  "latest_checkpoint": {
+    "step": 147,
+    "time": 1796300919.361711
+  },
+  "disks": "Filesystem                       Size  Used Avail Use% Mounted on\n/dev/mapper/ubuntu--vg-home--lv  2.7T  2.3T  424G  85% /home\n/dev/nvme1n1                     3.5T  3.0T  282G  92% /data\n/dev/sda1                         19T   11T  8.0T  56% /data2\n",
+  "memory": "               total        used        free      shared  buff/cache   available\nMem:           2.0Ti       192Gi       942Gi        25Gi       880Gi       1.7Ti\nSwap:          6.0Gi       2.7Gi       3.3Gi\n",
+  "gpus_5_6": [
+    "5, NVIDIA H100 80GB HBM3, GPU-3bbde6c0-3ddc-ec10-1d69-c3bc7855704e, 65831 MiB, 81559 MiB, 100 %, 38",
+    "6, NVIDIA H100 80GB HBM3, GPU-daa75ed0-9080-a1fc-cb5c-f779251d88d2, 66169 MiB, 81559 MiB, 100 %, 35"
+  ],
+  "gpus_4_7_residual": [
+    "4, NVIDIA H100 80GB HBM3, GPU-9200fbe8-fdd0-93ae-c221-5f0e9d318bf5, 4 MiB, 81559 MiB, 0 %, 34",
+    "7, NVIDIA H100 80GB HBM3, GPU-00171f89-03fd-5703-b1aa-f5a29f6067ba, 4 MiB, 81559 MiB, 0 %, 34"
+  ],
+  "data": {
+    "prepared_episodes": 2500,
+    "labeled_episodes": 101,
+    "pending_episodes": 2399,
+    "complete_joint": false,
+    "source": "same-session read of annotations/PREPARATION_REPORT.json and annotation files"
+  },
+  "formal_queue": {
+    "enabled": true,
+    "physical_gpus": [
+      5,
+      6
+    ],
+    "configs": [
+      "sidney_visual"
+    ],
+    "dataset_complete": "/data2/chenyiteng/visual-steering-20261203/robotwin50/joint/BUILD_COMPLETE.json",
+    "after": "current GRPO target 300",
+    "then": "existing EXPO and its RLT successors",
+    "time": 1796226390.7324324,
+    "updated": 1796269257.0758605,
+    "reason": "user requested one visual+language SFT; language-only run cancelled",
+    "data_scope": "all_50_tasks_joint_visual_and_current_subtask_language"
+  }
+}

@@ -29,13 +29,28 @@ m=8：每张卡一次前向/反向同时处理8个窗口；两卡读不同样本
 
 较大的B平均掉更多采样噪声；若样本独立，均值方差约随1/B下降。但同一轨迹相邻帧高度相关，16个相邻窗口的信息量不等于16个独立场景。超过任务/训练阶段对应的有效批量后，继续增大B的计算收益会下降。这不是“越大越准”或“越小越泛化”的固定规律。[McCandlish等，gradient noise scale](https://arxiv.org/abs/1812.06162)
 
-**B变了，要一起看学习率、更新次数和数据采样。** 大batch经常配更大的LR及warmup；经典线性LR缩放来自特定SGD训练条件，不能直接套到我们的AdamW。Adam/RMSprop的平方根缩放同样有适用假设。因此这轮只调整m/A提高吞吐，保留B16和Sidney LR，未新增batch对比训练。[Goyal等，SGD与warmup](https://arxiv.org/abs/1706.02677) · [Malladi等，adaptive optimizer scaling](https://arxiv.org/abs/2205.10287)
+**B变了，要一起看学习率、更新次数和数据采样。** 大batch经常配更大的LR及warmup；经典线性LR缩放来自特定SGD训练条件，不能直接套到我们的AdamW。Adam/RMSprop的平方根缩放同样有适用假设。早期固定B16只优化m/A；本轮进一步做B16/32/64、必要时128的四步吞吐短测，再据结果选择正式执行配置。[Goyal等，SGD与warmup](https://arxiv.org/abs/1706.02677) · [Malladi等，adaptive optimizer scaling](https://arxiv.org/abs/2205.10287)
 
 现有50任务共549,787个观测帧。50k×16=800,000个采样窗口，约1.46遍帧级数据；50k×32约2.91遍。窗口重叠、采样/末端padding按原loader执行，这不是独立完成1.46次全部机器人任务。若改B而想保持总供数，应同时重算步数、warmup与保存间隔；不能只比较相同“50k”的结果。
 
 **50个任务不要求batch≥50。** 一个batch可以只含其中部分任务，多个更新累积覆盖50任务。当前沿原loader按帧采样，长轨迹贡献更多样本；任务均衡属于采样权重设置，和batch本身是两回事。多任务评价则逐任务报告成功率，并给50任务等权均值。
 
 ## 3. 其他模型怎么设：看训练阶段和口径
+
+### 先看最贴近我们的RoboTwin 50任务联合训练
+
+12月3日重新核对作者模型卡、训练JSON/YAML和代码说明。以下优先选择**同一个模型联合训练50任务**的记录。
+
+| 直接参考 | 50任务数据 | batch、更新与模型合同 | 对我们最有用的部分 |
+|---|---|---|---|
+| **Sidney π0.5，当前初始化** | `robotwin_unified`，27,500局/6,075,103帧 | 配置batch16、最终50k步；H50、absolute QPOS14、三图224、LR2.5e-5 | 继续沿用当前权重、动作合同和优化器；作者JSON没有卡数/累积信息，我们的global16是明确的部署选择。[模型卡](https://huggingface.co/SidneyXie/pi05_robotwin/blob/main/README.md) · [配置](https://huggingface.co/SidneyXie/pi05_robotwin/blob/main/train_config.json) |
+| **Motus发布的π0.5 RoboTwin2** | 明确50任务joint，每任务50 clean＋500 randomized＝27,500局 | 配置batch128、步数上限1,000,000；H32、delta joint；GPU数/累积和最终训练步数未在卡中给出 | 同一π0.5可用更大batch做全50联合；按任务汇合数据、每局随机选原指令变体可参考。动作表示和H不同，保留我们的已验收合同。[作者配方](https://huggingface.co/motus-robotics/pi0.5_robotwin2/blob/main/README.md) |
+| **StarVLA / Qwen3-VL-OFT** | 明确有50×50 clean的单模型版本；另有50×550 joint版本 | All版checkpoint配置：每卡4、累积1、150k、VLM LR1e-5/action1e-4、H50、abs14；该YAML未给设备数，因此不推算global | **2500局clean联合训练50任务有直接先例**；任务列表、逐任务同模型评估可直接参考。每卡4不是global4。[官方50任务说明](https://github.com/starVLA/starVLA/blob/starVLA_dev/examples/simBenchmarks/Robotwin/README.md) · [All版实际配置](https://huggingface.co/StarVLA/Qwen3-VL-OFT-RoboTwin2-All/blob/main/config.yaml) |
+| **TurboVLA RoboTwin all50** | 50任务等权；任务内clean:randomized＝1:10 | 8卡×每卡64×累积1＝global512，150k，LR5e-5；三图224、H50、abs14；冻结BERT、训练DINOv3/交互层/ACT | 提供明确的任务均衡采样实现与完整batch口径；模型结构不同，数值用于解释采样/规模，不替换π0.5优化器。[训练说明](https://github.com/H-EmbodVis/TurboVLA/blob/main/experiments/robotwin/README.md) · [all50配置](https://github.com/H-EmbodVis/TurboVLA/blob/main/experiments/robotwin/configs/taskbalanced_all50.yaml) |
+
+**本项目选择：Sidney继续做模型/动作/优化主干；StarVLA的50×50单模型设置作为当前数据规模的直接参照；Motus用于比较π0.5的联合数据与batch范围；TurboVLA用于看清任务采样。** 我们现在是给已有多任务权重加视觉/细语言能力，新增数据2500局；原权重的27,500局预训练数据与本次新增数据分开计数。采用较大batch要依据本机吞吐测量，再一起写清更新次数与供数预算。
+
+### 其他阶段的通用参照
 
 下表是具体论文/仓库配方，不把一个数当成该模型所有任务的固定值。预训练通常数据更大、设备更多；小数据适配的batch常更小。
 
@@ -66,7 +81,17 @@ m=8：每张卡一次前向/反向同时处理8个窗口；两卡读不同样本
 
 正式配置已选**每卡8、累积1**，约24.99窗口/秒。micro8时每rank峰值allocated约38.06GiB，reserved约66.62/65.85GiB，卡容量80GB。allocated是张量实际占用，reserved还包含PyTorch缓存池；nvidia-smi还会包含CUDA等开销，三者口径不同。
 
-FULL_SHARD在两卡分摊参数、梯度、Adam状态；计算时仍要聚合部分参数，激活、临时缓冲和输入随m变化。显存用满不是目标，实际吞吐更有意义。**在B16、D2、整数A≥1这个条件下，m8已经是最大microbatch**；改m16至少会把B增至32，属于另一个训练配方决定。当前短测选好了该B下的执行方式，没有做全局B的效果搜索。[完整测量及回执](../../../exports/visual-steering-1202/training/MICROBATCH_BENCHMARK.md)
+FULL_SHARD在两卡分摊参数、梯度、Adam状态；计算时仍要聚合部分参数，激活、临时缓冲和输入随m变化。**在B16、D2、整数A≥1这个条件下，m8已经是最大microbatch**；更大的m要配更大的global B。[原micro测量](../../../exports/visual-steering-1202/training/MICROBATCH_BENCHMARK.md)
+
+**12月3日晚进一步实测global B：B32最快。** 三项仍是同一模型、数据和原优化器，每项4次更新、去掉第1次计时，无保存。
+
+| global / 每卡micro / 累积 | 秒/更新 | 窗口/秒 | 每卡张量峰值 | 每卡整卡占用峰值 | GPU活跃率5/6 |
+|---|---:|---:|---:|---:|---|
+| 16 / 8 / 1 | 0.708 | 22.60 | 38.06GiB | 67.9GiB | 74.5% / 80.7% |
+| **32 / 16 / 1** | **1.029** | **31.11** | **46.35GiB** | **68.8GiB** | **90.6% / 91.2%** |
+| 64 / 32 / 1 | 2.191 | 29.21 | 62.98GiB | 78.2–79.0GiB | 85.4% / 80.2% |
+
+B32比同次B16快37.6%；B64占用更多显存，吞吐下降，按预设收益条件停止，没有继续B128。硬件执行候选为**global32＝每卡16×2×累积1**。正式仍保留B16/50k；若采用B32，25k步对应原80万窗口，50k步对应160万窗口，正式步数和LR日程需一起选。[完整实测、缓存口径及启动回执](../../../exports/visual-steering-1202/training/GLOBAL_BATCH_BENCHMARK.md)
 
 ## 5. 本次SFT究竟训练什么
 

@@ -96,4 +96,4 @@ python data/robotwin50_pipeline.py build --manifest "$ROOT/source_manifest.json"
 
 新版两条样例实际生成于sample-joint-points-v1，state/action保持、状态对齐误差0；原OpenPI loader通过，三路224图、state32、H50×32，原mean/std。[数据回执](../../../exports/visual-steering-1202/public/joint-points-samples.json) · [loader](../../../exports/visual-steering-1202/public/joint-points-loader.json)
 
-恢复示例的1193帧另有同式纠正语言＋抓放点，已转换/加载；成功恢复段随后并入同一个训练数据方案，原前缀与扰动动作保留作来源记录。[恢复流水线](10_AGENT_TOOLS_AND_RECOVERY.md)
+恢复示例的1193帧另有同式纠正语言＋抓放点，已转换/加载，当前用于检查采集与标签。后续先重复真实推理，从实际失败采成功纠正段，再并入同一个joint；原请求、失败前缀与介入位置保留作来源记录。[恢复流水线](10_AGENT_TOOLS_AND_RECOVERY.md)

@@ -15,21 +15,25 @@ def summarize(receipt: Path):
     for rank in range(2):
         values = [json.loads(line) for line in (receipt / "benchmark" / f"rank{rank}.jsonl").read_text().splitlines()]
         assert [row["step"] for row in values] == [1, 2, 3, 4]
-        assert all(row["rank"] == rank and row["global_batch_size"] == 16 for row in values)
+        assert all(row["rank"] == rank for row in values)
         assert all(math.isfinite(row[key]) for row in values for key in ("seconds", "loss", "grad_norm"))
         rows[rank] = values
     micros = {row["micro_batch_size"] for values in rows.values() for row in values}
     assert len(micros) == 1
     micro = micros.pop()
-    assert all(row["gradient_accumulation"] == 16 // 2 // micro for values in rows.values() for row in values)
+    batches = {row["global_batch_size"] for values in rows.values() for row in values}
+    assert len(batches) == 1
+    batch = batches.pop()
+    assert batch % (2 * micro) == 0
+    assert all(row["gradient_accumulation"] == batch // 2 // micro for values in rows.values() for row in values)
     # Wall time of a distributed update follows the slower rank.
     seconds = [max(rows[rank][i]["seconds"] for rank in range(2)) for i in (1, 2, 3)]
     result = {
-        "micro_batch_size": micro, "global_batch_size": 16,
-        "gradient_accumulation": 16 // 2 // micro,
+        "micro_batch_size": micro, "global_batch_size": batch,
+        "gradient_accumulation": batch // 2 // micro,
         "timed_steps": [2, 3, 4], "step_seconds_max_rank": seconds,
         "mean_seconds": statistics.mean(seconds), "median_seconds": statistics.median(seconds),
-        "samples_per_second": 16 / statistics.mean(seconds),
+        "samples_per_second": batch / statistics.mean(seconds),
         "cleanup_completed": True,
         "ranks": {
             str(rank): {

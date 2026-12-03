@@ -17,15 +17,17 @@ from rlinf.workers.sft.fsdp_vla_sft_worker import FSDPVlaSftWorker
 class VisualSftBenchmarkWorker(FSDPVlaSftWorker):
     def run_training(self):
         assert self.cfg.runner.max_steps == 4
-        assert self.global_batch_size == 16 and self._world_size == 2
+        assert self.global_batch_size in (16, 32, 64, 128) and self._world_size == 2
         assert self.cfg.runner.save_interval == -1
         device = torch.cuda.current_device()
         torch.cuda.synchronize(device)
         torch.cuda.reset_peak_memory_stats(device)
+        started_wall = time.time()
         started = time.perf_counter()
         metrics = super().run_training()
         torch.cuda.synchronize(device)
         elapsed = time.perf_counter() - started
+        finished_wall = time.time()
         props = torch.cuda.get_device_properties(device)
         record = {
             "rank": int(self._rank),
@@ -34,6 +36,8 @@ class VisualSftBenchmarkWorker(FSDPVlaSftWorker):
             "global_batch_size": int(self.global_batch_size),
             "gradient_accumulation": int(self.gradient_accumulation),
             "seconds": elapsed,
+            "started_wall": started_wall,
+            "finished_wall": finished_wall,
             "max_memory_allocated_bytes": torch.cuda.max_memory_allocated(device),
             "max_memory_reserved_bytes": torch.cuda.max_memory_reserved(device),
             "device_total_memory_bytes": props.total_memory,
