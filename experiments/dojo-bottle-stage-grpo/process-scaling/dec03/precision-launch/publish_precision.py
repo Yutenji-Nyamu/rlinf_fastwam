@@ -15,7 +15,7 @@ git('fetch','publication',branch);head=git('rev-parse','FETCH_HEAD');files={}
 with tarfile.open(b/'results/precision-publication.tar.gz') as tf:
     for item in tf:
         assert item.isfile() and '..' not in Path(item.name).parts
-        assert item.name=='README.md' or item.name.startswith('precision-launch/')
+        assert item.name in ('README.md','RESEARCH_CAVEATS.md') or item.name.startswith('precision-launch/')
         assert Path(item.name).suffix in ('.md','.py','.json')
         content=tf.extractfile(item).read().decode('utf-8-sig')
         if item.name.endswith('.py'):ast.parse(content)
@@ -45,6 +45,8 @@ files[helper]=(live/'source'/helper).read_text()
 assert files[helper]==files[prefix+'precision-launch/fp32_master_policy.py']
 for name in ['first-update-verified.json','cpu-precision.json','config-diff.json','activation-dtype-fix.json']:
     files[prefix+'precision-launch/'+name]=(live/name).read_text()
+if (live/'resume-verified.json').exists():
+    files[prefix+'precision-launch/resume-verified.json']=(live/'resume-verified.json').read_text()
 git('read-tree',head)
 for name,content in files.items():
     content='\n'.join(line.rstrip() for line in content.splitlines())+'\n'
