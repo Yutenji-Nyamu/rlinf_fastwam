@@ -14,9 +14,7 @@ choices informed by measured Figure 8 proportions, not author hyperparameters.
 from __future__ import annotations
 
 import hashlib
-import importlib.util
 import json
-from functools import lru_cache, partial
 from pathlib import Path
 from typing import Any
 
@@ -32,18 +30,19 @@ OUTLINE_PX = 5
 OUTLINE_RGB = (0, 0, 0)
 RECEIPT_KEY = "_visual_guidance_receipt"
 PATH_GUIDANCE_SCHEMA = "robotwin50-guidance-v1"
-
-
-@lru_cache(maxsize=1)
-def _path_guidance_module():
-    # Offline data also loads this file directly via importlib, without adding
-    # the inference directory to sys.path. Resolve the shared sibling by file.
-    spec = importlib.util.spec_from_file_location(
-        "_shared_visual_path_guidance", Path(__file__).with_name("visual_path_guidance.py")
-    )
-    module = importlib.util.module_from_spec(spec)
-    spec.loader.exec_module(module)
-    return module
+POINT_GUIDANCE_SCHEMA = "gr00t2-points-v1"
+POINT_GUIDANCE_PROMPT = (
+    'Pass instruction as Task goal: <original goal>\nCurrent instruction: <specific current subtask>. '
+    'Use one format: guidance={schema:"gr00t2-points-v1",event_points:['
+    '{arm:"left" or "right",kind:"grasp" or "release",uv:[u,v]}]}. '
+    'The tool draws grasp discs and release crosses in original head-image pixels; '
+    'left is magenta, right is cyan. Do not supply paths, lines, masks, boxes or arrows. '
+    'Before a grasp mark that grasp and its following release; while holding retain '
+    'the original grasp and next release. Mark the arm(s) acting in the current subtask. '
+    'An arm may have no release. If a step has no actual grasp/release event, use an '
+    'empty event_points list and the concrete current instruction; do not invent an event. '
+    'Keep the chosen points until this subtask completes or you revise it after a trigger.'
+)
 
 
 def _rgb(image: np.ndarray) -> np.ndarray:
@@ -56,7 +55,23 @@ def _rgb(image: np.ndarray) -> np.ndarray:
 def normalize_guidance(guidance: dict[str, Any], image_shape) -> dict[str, Any]:
     """Validate a JSON guidance object and retain its source-frame identifier."""
     if isinstance(guidance, dict) and guidance.get("schema") == PATH_GUIDANCE_SCHEMA:
-        return _path_guidance_module().normalize_path_guidance(guidance, image_shape)
+        raise ValueError("Path guidance is archived; current baseline uses gr00t2-points-v1")
+    if isinstance(guidance, dict) and guidance.get("schema") == POINT_GUIDANCE_SCHEMA:
+        if guidance.get("paths") or guidance.get("primitives"):
+            raise ValueError("Current baseline uses grasp/release points only")
+        events = guidance.get("event_points")
+        if not isinstance(events, list):
+            raise ValueError("guidance.event_points must be a list, possibly empty")
+        result = {"schema": POINT_GUIDANCE_SCHEMA, "event_points": []}
+        for event in events:
+            kind = event.get("kind")
+            if kind not in ("grasp", "release"):
+                raise ValueError("Event kind must be grasp or release")
+            point = normalize_guidance({"arm": event.get("arm"), kind: event.get("uv")}, image_shape)
+            result["event_points"].append({**event, "arm": point["arm"], "kind": kind, "uv": point[kind]})
+        if "frame_id" in guidance:
+            result["frame_id"] = guidance["frame_id"]
+        return result
     if not isinstance(guidance, dict) or guidance.get("arm") not in ARM_RGB:
         raise ValueError("guidance.arm must be 'left' or 'right'")
     height, width = image_shape[:2]
@@ -139,15 +154,12 @@ def render_guidance(
     if guidance is None:
         return output
     guidance = normalize_guidance(guidance, image.shape)
-    if guidance.get("schema") == PATH_GUIDANCE_SCHEMA:
-        return _path_guidance_module().render_path_guidance(
-            image, guidance,
-            point_renderer=partial(
-                render_guidance, radius_px=radius_px,
-                cross_half_length_px=cross_half_length_px,
-                cross_width_px=cross_width_px, outline_px=outline_px,
-            ),
-        )
+    if guidance.get("schema") == POINT_GUIDANCE_SCHEMA:
+        for event in guidance["event_points"]:
+            output = render_guidance(output, {"arm": event["arm"], event["kind"]: event["uv"]},
+                radius_px=radius_px, cross_half_length_px=cross_half_length_px,
+                cross_width_px=cross_width_px, outline_px=outline_px)
+        return output
     dimensions = _marker_dimensions(image.shape, radius_px, cross_half_length_px, cross_width_px, outline_px)
     radius_px = dimensions["radius_px"]
     cross_half_length_px = dimensions["cross_half_length_px"]

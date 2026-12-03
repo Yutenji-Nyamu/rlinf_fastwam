@@ -333,13 +333,7 @@ def monitor_prompt(prompt: dict[str, Any]) -> dict[str, Any]:
         "native success. Keep original grasp/release pixels for the same substep, including "
         "the original grasp point after grasping. max_chunks is an optional explicit run budget."
     )
-    prompt["PATH GUIDANCE"] = (
-        'For motion/contact or two-arm subtasks, guidance may use schema "robotwin50-guidance-v1": '
-        'paths=[{arm:"left" or "right",uv:[[u0,v0],[u1,v1],...]}], with each path in expected '
-        'temporal order and original current head-image pixels. Add event_points=[{arm:..., '
-        'kind:"grasp" or "release",uv:[u,v]}] only when the subtask actually has that event. '
-        'An arm need not release an object. Use a short visual sketch appropriate to the current '
-        'subtask; keep the same reference sketch until the monitor returns and you update it. '
-        'The original single-arm grasp/release guidance is also supported.'
-    )
+    prompt.pop("PATH GUIDANCE", None)
+    from robots.robotwin.visual_guidance import POINT_GUIDANCE_PROMPT
+    prompt["VISUAL GUIDANCE"] = POINT_GUIDANCE_PROMPT
     return prompt

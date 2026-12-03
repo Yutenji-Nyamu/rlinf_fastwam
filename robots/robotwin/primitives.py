@@ -255,8 +255,8 @@ class RoboTwinPrimitives:
         """Run QPOS14 H50/M10 with optional call-local visual guidance.
 
         instruction overrides the policy text for this call. guidance is
-        {arm: left|right, grasp: [u,v]|null, release: [u,v]|null,
-        frame_id: optional source-frame label}; coordinates are original
+        {schema: gr00t2-points-v1, event_points: [
+        {arm: left|right, kind: grasp|release, uv: [u,v]}], frame_id: optional label}; coordinates are original
         head-image pixels. Grasp is a disc, release a plus; left is magenta,
         right cyan. Points stay fixed within this call. The legacy prompt
         argument remains log-only; omit instruction/guidance for old behavior.

@@ -1,3 +1,6 @@
+# Copyright 2026 The RPent Authors.
+# SPDX-License-Identifier: Apache-2.0
+
 """Run inside the patched RPent environment; no simulator or GPU is needed."""
 
 from types import SimpleNamespace
@@ -71,7 +74,7 @@ def test_tool_transports_effective_instruction_and_markers_to_qpos_executor():
     result = primitive.pi05_act(
         chunks=1,
         instruction="place A to the right of B",
-        guidance={"arm": "right", "release": [40, 28], "frame_id": 0},
+        guidance={"schema": "gr00t2-points-v1", "event_points": [{"arm": "right", "kind": "release", "uv": [40, 28]}], "frame_id": 0},
     )
     assert len(captured) == 1
     assert captured[0]["task_descriptions"] == ["place A to the right of B"]
