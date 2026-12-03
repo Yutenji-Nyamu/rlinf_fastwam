@@ -34,13 +34,14 @@ POINT_GUIDANCE_SCHEMA = "gr00t2-points-v1"
 POINT_GUIDANCE_PROMPT = (
     'Pass instruction as Task goal: <original goal>\nCurrent instruction: <specific current subtask>. '
     'Use one format: guidance={schema:"gr00t2-points-v1",event_points:['
-    '{arm:"left" or "right",kind:"grasp" or "release",uv:[u,v]}]}. '
-    'The tool draws grasp discs and release crosses in original head-image pixels; '
+    '{arm:"left" or "right",kind:"grasp", "contact" or "release",uv:[u,v]}]}. '
+    'The tool draws grasp/operation-contact discs and release crosses in original head-image pixels; '
     'left is magenta, right is cyan. Do not supply paths, lines, masks, boxes or arrows. '
     'Before a grasp mark that grasp and its following release; while holding retain '
     'the original grasp and next release. Mark the arm(s) acting in the current subtask. '
-    'An arm may have no release. If a step has no actual grasp/release event, use an '
-    'empty event_points list and the concrete current instruction; do not invent an event. '
+    'For pressing, opening or other non-grasp manipulation, use a contact disc at the '
+    'operation target instead of a grasp disc, and describe the action/direction in the instruction. '
+    'An arm may have no release. Do not invent a grasp or release event. '
     'Keep the chosen points until this subtask completes or you revise it after a trigger.'
 )
 
@@ -65,10 +66,11 @@ def normalize_guidance(guidance: dict[str, Any], image_shape) -> dict[str, Any]:
         result = {"schema": POINT_GUIDANCE_SCHEMA, "event_points": []}
         for event in events:
             kind = event.get("kind")
-            if kind not in ("grasp", "release"):
-                raise ValueError("Event kind must be grasp or release")
-            point = normalize_guidance({"arm": event.get("arm"), kind: event.get("uv")}, image_shape)
-            result["event_points"].append({**event, "arm": point["arm"], "kind": kind, "uv": point[kind]})
+            if kind not in ("grasp", "contact", "release"):
+                raise ValueError("Event kind must be grasp, contact or release")
+            shape_kind = "grasp" if kind == "contact" else kind
+            point = normalize_guidance({"arm": event.get("arm"), shape_kind: event.get("uv")}, image_shape)
+            result["event_points"].append({**event, "arm": point["arm"], "kind": kind, "uv": point[shape_kind]})
         if "frame_id" in guidance:
             result["frame_id"] = guidance["frame_id"]
         return result
@@ -156,7 +158,8 @@ def render_guidance(
     guidance = normalize_guidance(guidance, image.shape)
     if guidance.get("schema") == POINT_GUIDANCE_SCHEMA:
         for event in guidance["event_points"]:
-            output = render_guidance(output, {"arm": event["arm"], event["kind"]: event["uv"]},
+            shape_kind = "grasp" if event["kind"] == "contact" else event["kind"]
+            output = render_guidance(output, {"arm": event["arm"], shape_kind: event["uv"]},
                 radius_px=radius_px, cross_half_length_px=cross_half_length_px,
                 cross_width_px=cross_width_px, outline_px=outline_px)
         return output
@@ -236,6 +239,7 @@ def mark_head_and_receipt(observation: dict[str, Any], head: np.ndarray):
         original_head_sha256=hashlib.sha256(np.ascontiguousarray(head).tobytes()).hexdigest(),
         marker_style={
             "grasp": "filled_disc",
+            "contact": "filled_disc",
             "release": "plus",
             "arm_rgb": {key: list(value) for key, value in ARM_RGB.items()},
             "reference_head_size_wh": list(MARKER_REFERENCE_SIZE_WH),

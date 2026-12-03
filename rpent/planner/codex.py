@@ -903,7 +903,7 @@ def run_probe_turn(
     prompt: str,
     model: str | None,
     timeout_s: int,
-    image_bytes: bytes | None = None,
+    image_bytes: bytes | list[bytes] | None = None,
     output_schema: dict[str, Any] | None = None,
 ) -> str:
     """Run one tool-free Codex turn and return its final assistant text.
@@ -923,7 +923,7 @@ def run_probe_turn(
     classify it rather than seeing it wrapped.
 
     Args:
-        image_bytes: Optional PNG image supplied to a visual point selector.
+        image_bytes: Optional PNG image(s) supplied to a visual point selector or annotator.
         output_schema: Optional structured-output schema for the final response.
         config: Config from :func:`build_probe_config`.
         prompt: The probe prompt to send.
@@ -958,12 +958,10 @@ def run_probe_turn(
                 if image_bytes is not None:
                     import base64
 
-                    turn_input = [
-                        openai_codex.TextInput(prompt),
-                        openai_codex.ImageInput(
-                            "data:image/png;base64,"
-                            + base64.b64encode(image_bytes).decode("ascii")
-                        ),
+                    images = [image_bytes] if isinstance(image_bytes, bytes) else image_bytes
+                    turn_input = [openai_codex.TextInput(prompt)] + [
+                        openai_codex.ImageInput("data:image/png;base64," + base64.b64encode(data).decode("ascii"))
+                        for data in images
                     ]
                 if output_schema is not None:
                     turn_options["output_schema"] = output_schema
