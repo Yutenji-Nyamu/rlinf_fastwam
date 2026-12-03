@@ -1,6 +1,6 @@
 # GRPO 为什么没有持续提升，256→512是否值得做
 
-**优先查实并修复更新精度，再讨论采样翻倍。** 当前训练存在明显的BF16小更新被舍入的特征；256→512能增加每次更新看到的布局组，不能解决这个问题。正式采样仍为256，本轮没有改奖励、学习率、精度或正式预算。
+**用户已确认修复更新精度并从原始权重重新训练。** 新部署采用FP32主参数/Adam状态，保留原BF16计算和全部其他训练设置，仍为256局/轮；旧版止于完整CP154。新首轮已完整保存CP1，实际参数/优化器核验见[精度修复](precision-launch/README.md)。以下保留决定修复时的诊断与历史对照。
 
 ## 1. 最强线索：动作专家的大部分BF16权重几乎没有移动
 
@@ -22,7 +22,7 @@
 
 [RLinf issue #1649](https://github.com/RLinf/RLinf/issues/1649)报告了相同`precision:null`＋BF16原地AdamW路径，并用检查点差分定位；本轮已经在我们自己的训练上核查，而不是直接套用该issue的结论。[原始统计与源码SHA](precision-evidence.json) · [CPU读取脚本](precision_audit.py)。
 
-修复路线复用本项目SFT已跑通的**FP32主参数/优化器＋BF16计算**，接到GRPO的动作专家。先在隔离短测验证实际更新、旧CP加载、存盘重载和权重同步，保持256、G8、噪声0.5及原奖励；随后再决定正式续训点。上游当前FP32-master专用开关仍限制FSDP1/NO_SHARD，不能直接套到我们的FULL_SHARD；本项目已有的普通FP32参数＋FSDP混合精度路径更贴近现成实现。[上游配置约束](https://github.com/RLinf/RLinf/blob/main/rlinf/config.py) · [已实跑SFT精度与吞吐](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/6d4a644949142f47e32f57bca6c97b8ed42def5d/exports/visual-steering-1202/training/GLOBAL_BATCH_BENCHMARK.md)。
+已实施路线采用**FP32主参数/优化器＋原分模块计算dtype**，接到GRPO动作专家。保持256、G8、噪声0.5及原奖励，按用户要求从原始策略开始。上游FP32-master专用开关限制FSDP1/NO_SHARD，本实现使用FULL_SHARD原120个单元的MixedPrecision/CustomPolicy与原生AdamW。[实现与实测](precision-launch/README.md) · [上游配置约束](https://github.com/RLinf/RLinf/blob/main/rlinf/config.py)。
 
 ## 2. 曲线与失败阶段：主要卡在收尾，近期基本持平
 

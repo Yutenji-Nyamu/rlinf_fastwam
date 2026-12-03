@@ -1,0 +1,118 @@
+{
+  "time": 1796313579.5903096,
+  "checkpoint": "/home/chenyiteng/results/bottle-time256-fp32-56/bottles-stage-grpo/checkpoints/global_step_1",
+  "complete": {
+    "step": 1,
+    "time": 1796313254.4699855
+  },
+  "groups": {
+    "frozen_vlm/torch.float32": {
+      "tensors": 40,
+      "numel": 1049216,
+      "changed": 0,
+      "bf16_visible_changed": 0,
+      "max_delta": 0.0,
+      "changed_fraction": 0.0
+    },
+    "frozen_vlm/torch.bfloat16": {
+      "tensors": 564,
+      "numel": 3448933488,
+      "changed": 0,
+      "bf16_visible_changed": 0,
+      "max_delta": 0.0,
+      "changed_fraction": 0.0
+    },
+    "action_expert/torch.bfloat16": {
+      "tensors": 126,
+      "numel": 311427072,
+      "changed": 311425662,
+      "bf16_visible_changed": 24735944,
+      "max_delta": 1.0073184967041016e-05,
+      "changed_fraction": 0.9999954724552655
+    },
+    "action_expert/torch.float32": {
+      "tensors": 74,
+      "numel": 116505600,
+      "changed": 115454983,
+      "bf16_visible_changed": 23775895,
+      "max_delta": 1.0132789611816406e-05,
+      "changed_fraction": 0.9909822617968579
+    },
+    "unused_expert_head/torch.bfloat16": {
+      "tensors": 1,
+      "numel": 263323648,
+      "changed": 0,
+      "bf16_visible_changed": 0,
+      "max_delta": 0.0,
+      "changed_fraction": 0.0
+    },
+    "other_trainable/torch.float32": {
+      "tensors": 8,
+      "numel": 2165792,
+      "changed": 2165788,
+      "bf16_visible_changed": 402495,
+      "max_delta": 1.0132789611816406e-05,
+      "changed_fraction": 0.9999981531005747
+    }
+  },
+  "optimizer": [
+    {
+      "rank_file": "checkpoint_rank_0.pt",
+      "moment_numel": {
+        "exp_avg/torch.float32": 346711056,
+        "exp_avg_sq/torch.float32": 346711056
+      },
+      "steps": [
+        0.0,
+        2.0
+      ],
+      "finite": true,
+      "zero_step_numel": 131661824
+    },
+    {
+      "rank_file": "checkpoint_rank_1.pt",
+      "moment_numel": {
+        "exp_avg/torch.float32": 346711056,
+        "exp_avg_sq/torch.float32": 346711056
+      },
+      "steps": [
+        0.0,
+        2.0
+      ],
+      "finite": true,
+      "zero_step_numel": 131661824
+    }
+  ],
+  "frozen_vlm_exact": true,
+  "cuda_initialized": false,
+  "config_diff": {
+    "formal": {
+      "runner.resume_dir": [
+        "/home/chenyiteng/results/bottle-time256-fp32-56/bottles-stage-grpo/checkpoints/global_step_146",
+        null
+      ],
+      "actor.fsdp_config.fp32_master_native": [
+        null,
+        true
+      ],
+      "actor.model.precision": [
+        null,
+        "fp32"
+      ]
+    },
+    "final_eval": {
+      "runner.resume_dir": [
+        "/home/chenyiteng/results/bottle-time256-fp32-56/bottles-stage-grpo/checkpoints/global_step_300",
+        null
+      ],
+      "actor.fsdp_config.fp32_master_native": [
+        null,
+        true
+      ],
+      "actor.model.precision": [
+        null,
+        "fp32"
+      ]
+    }
+  }
+}

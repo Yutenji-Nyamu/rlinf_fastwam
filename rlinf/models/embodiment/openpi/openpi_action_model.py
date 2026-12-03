@@ -1387,6 +1387,11 @@ class OpenPi0ForRLActionPrediction(PI0Pytorch, BasePolicy):
             "eager"  # noqa: SLF001
         )
 
+        # FSDP master storage is FP32; retain the original Gemma activation dtype.
+        compute_dtype = getattr(self, "_fp32_master_expert_compute_dtype", None)
+        if compute_dtype is not None:
+            suffix_embs = suffix_embs.to(compute_dtype)
+
         outputs_embeds, _ = self.paligemma_with_expert.forward(
             attention_mask=full_att_2d_masks_4d,
             position_ids=position_ids,

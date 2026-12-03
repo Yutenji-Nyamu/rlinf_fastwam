@@ -164,6 +164,17 @@ class FSDPStrategy(FSDPStrategyBase):
             model_type=self.cfg.model.model_type,
         )
 
+        if self.cfg.fsdp_config.get("fp32_master_native", False):
+            from rlinf.hybrid_engines.fsdp.fp32_master_policy import fp32_master_native_policy
+
+            assert str(self.cfg.model.model_type) == "openpi"
+            assert self.cfg.model.openpi.train_expert_only
+            assert not self.cfg.fsdp_config.amp_autocast.enabled
+            assert all(x is None for x in (param_dtype, reduce_dtype, buffer_dtype))
+            auto_wrap_policy, mixed_precision = fp32_master_native_policy(
+                model, auto_wrap_policy
+            )
+
         backward_prefetch = get_backward_prefetch_strategy(
             self.cfg.fsdp_config.backward_prefetch
         )
