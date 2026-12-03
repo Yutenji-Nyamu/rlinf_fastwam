@@ -69,4 +69,6 @@
 | 先多次推理看失败，再写监视 | [11第5节](11_INPUT_OUTPUT_EXAMPLES.md#5-推理中的监视函数实际做了什么)已改顺序：多次实际回合→失败与观测条件→对应函数→回看成功/失败片段；现有开爪示例只说明接口已通 |
 | baseline到底完成多少 | [04页首](04_BASELINE_AND_ENGINEERING_TREE.md)增加三行进度表：推理、小样本训练链已通；50任务标签/完整joint/正式SFT及前后评价待完成 |
 | 找π0.5及其他模型的50任务联合配方 | [09第3节](09_TRAINING_AND_MULTITASK.md#3-其他模型怎么设看训练阶段和口径)：Sidney、Motus π0.5、StarVLA、TurboVLA，明确clean2500与clean+randomized27500、global与每卡口径 |
-| 更大batch显存/利用率短测、刷新GRPO曲线 | B16/32/64各4次真实更新，B32最快31.11窗口/秒、整卡68.8GiB、活跃率约91%；已交回GRPO并确认完整CP147，曲线更新至147轮。详见[09](09_TRAINING_AND_MULTITASK.md)与[13](13_OPERATION_AND_RECOVERY.md) |
+| 更大batch显存/利用率短测、刷新GRPO曲线 | B16/32/64各4次真实更新，B32最快31.11窗口/秒、整卡68.8GiB、活跃率约91%；已交回GRPO并确认完整CP147，曲线更新至149轮。详见[09](09_TRAINING_AND_MULTITASK.md)与[13](13_OPERATION_AND_RECOVERY.md) |
+
+| GRPO效果不佳、历史尝试、广泛查资料、256→512讨论 | 已核查真实CP148更新精度、145轮逐局阶段记录、六版历史；512保留128并发、增加两波，actor global3584→7168以保留每轮两次更新；正式未改。[诊断](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/4a1bf76afbed75ea2a0181ca6738e698b2df0e46/experiments/dojo-bottle-stage-grpo/process-scaling/dec03/README.md) |

@@ -1,5 +1,5 @@
 """Publish the same curve files using the existing fixed-account server SSH key."""
-import json,os,subprocess
+import json,os,subprocess,tarfile
 from pathlib import Path
 b=Path('/data/chenyiteng/deployment-20261202/visual-steering56');repo=b/'rlinf'
 branch='codex/dojo-bottle-stage-grpo-20261129'
@@ -24,10 +24,29 @@ block='\n\n'.join([start,'## 训练和独立评估',f'更新至第{data["complet
 assert start in readme and end in readme
 readme=readme.split(start,1)[0]+block+readme.split(end,1)[1]
 files={'README.md':readme+'\n','success.svg':svg,'curve-data.json':json.dumps(data,indent=2,ensure_ascii=False)+'\n'}
+full_files={prefix+name:content for name,content in files.items()}
+diagnostic=b/'results/grpo-diagnosis-1203.tar.gz'
+if diagnostic.is_file():
+ allowed={'dec03/README.md','dec03/RESEARCH_CAVEATS.md','dec03/precision-evidence.json',
+          'dec03/stage-analysis.json','dec03/precision_audit.py','dec03/analyze_stages.py',
+          'dec02/interpret_stages.py','dec02/stage-review-1202.md'}
+ with tarfile.open(diagnostic) as tf:
+  for member in tf:
+   assert member.isfile() and member.name in allowed
+   content=tf.extractfile(member).read().decode('utf-8-sig')
+   full_files['experiments/dojo-bottle-stage-grpo/process-scaling/'+member.name]=content
+ link='[12月3日：更新精度、历史复盘与256→512](../../dec03/README.md)'
+ full_files[prefix+'README.md']=full_files[prefix+'README.md'].replace(end,link+'\n\n'+end,1)
+
 git('read-tree',head)
-for name,content in files.items():
+for name,content in full_files.items():
+ content='\n'.join(line.rstrip() for line in content.splitlines())+'\n'
  blob=git('hash-object','-w','--stdin',input=content)
- git('update-index','--add','--cacheinfo','100644',blob,prefix+name)
+ git('update-index','--add','--cacheinfo','100644',blob,name)
+git('diff','--cached','--check',head)
+changed=git('diff','--cached','--name-only',head).splitlines()
+assert set(changed)<=set(full_files)
+
 tree=git('write-tree')
 commit=git('commit-tree',tree,'-p',head,'-m',f'Refresh bottle GRPO curves through round {data["completed"]}') if tree!=git('rev-parse',head+'^{tree}') else head
 git('push','publication',commit+':refs/heads/'+branch)

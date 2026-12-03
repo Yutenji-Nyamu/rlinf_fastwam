@@ -17,6 +17,7 @@ paths+=list((base/'ops/native-wait').glob('*.py'))+list((base/'ops/native-wait')
 for n in ['prepare_slot6_1203.py','arm_slot6_1203.py','add_marker_follow_check_1203.py','prepare_recovery_retry_1203.py','route_formal50_1203.py','verify_grpo_return_1203.py','current_status_1203.py','collect_result_bundle_1203.py','export_recovery_dataset_1203.py','collect_recovery_reading_1203.py','render_reading_results_1203.py','render_recovery_reading_1203.py','resume_sources_1203.py','finish_source_transfer_1203.py','record_source_ready_1203.py','build_points_samples_1203.py','normalize_recovery_points_1203.py','update_points_prompts_1203.py']:
  paths.append(base/'ops'/n)
 paths.append(base/'README.md')
+paths.append(base/'ops/server_delivery_1203.py')
 for n in ['prepare_global_batch_slot_1203.py','arm_global_batch_slot_1203.py','batch_slot_status_1203.py','verify_batch_grpo_return_1203.py','collect_grpo_curves_1203.py','render_grpo_curves_1203.py','plot_grpo_1203.py','publish_grpo_curves_1203.py']:
  paths.append(base/'ops'/n)
 docs=root/'docs/rpent_robotwin_pi05/visual_steering_20261202'

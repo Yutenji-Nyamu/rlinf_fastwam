@@ -2,13 +2,15 @@
 
 本页记录 GRPO 原生仿真退出后的恢复路线，以及视觉＋完整文字 SFT 的短测计时口径。任务与数据主线见 [04](04_BASELINE_AND_ENGINEERING_TREE.md)，agent 监视和恢复示教接口见 [10](10_AGENT_TOOLS_AND_RECOVERY.md)。
 
-**最新现场：12月3日20:30。** batch短测在完整CP146后接卡，20:09交回；GRPO于20:28:39完整保存新CP147，合并权重与两份续训分片已确认，继续下一轮。5/6卡现场占用65831/66169MiB、GPU活跃率均100%；4/7各留4MiB底层上下文、无计算负载。Home余424GB、Data余282GB、Data2余8.0TB，可用内存1.7TiB。[交还与新检查点](../../../exports/visual-steering-1202/public/grpo-return-batch-1203.json) · [现场记录](../../../exports/visual-steering-1202/public/server-batch-1203.json)
+**最新现场：12月3日21:12。** GRPO完整保存CP149，合并权重与两份续训分片已确认，driver存活并继续第150轮。5/6卡72945/73267MiB、GPU活跃率均100%；Home余424GB、Data余282GB、Data2余8.0TB，可用内存1.7TiB。4/7现场已有另外的进程；本轮短测和训练均限定5/6。batch短测在CP146后接卡、20:09交还，新CP147已验证恢复。[交还回执](../../../exports/visual-steering-1202/public/grpo-return-batch-1203.json) · [21:12现场](../../../exports/visual-steering-1202/public/server-delivery-1203.json)
 
-**曲线更新至147轮：** 最新固定32局独评CP140为17/32，最高仍CP70的24/32，起点17/32；最近5轮训练均值26.8%。训练256局、固定布局独评32局及同采样量历史版本沿原口径分开画。[完整曲线](../../../exports/visual-steering-1202/public/grpo-1203/curves.html) · [逐轮数据](../../../exports/visual-steering-1202/public/grpo-1203/curve-data.json)
+**曲线更新至149轮：** 最新固定32局独评CP140为17/32，最高仍CP70的24/32，起点17/32；最近5轮训练均值28.7%。训练256局、固定布局独评32局及同采样量历史版本沿原口径分开画。[完整曲线](../../../exports/visual-steering-1202/public/grpo-1203/curves.html) · [逐轮数据](../../../exports/visual-steering-1202/public/grpo-1203/curve-data.json)
 
 **更大batch实测：** B16/32/64分别22.60/31.11/29.21窗口每秒，B32最快，每卡整卡峰值68.8GiB、GPU活跃率约91%。三项各4次更新、全部清理完成，slot含启动/清理总计345.8秒；B64未带来吞吐增益，按预设条件停止，不继续B128。正式配置仍B16/50k，队列仅有sidney_visual，等GRPO300和完整joint。[实测明细](../../../exports/visual-steering-1202/training/GLOBAL_BATCH_BENCHMARK.md)
 
 此前点式统一使用CPU：464帧新样例通过原loader；1193帧恢复sidecar统一，代表帧像素保持；renderer16项检查、旧/新RPent各2项策略适配＋10项监视检查通过。本晚重读服务器标注目录：2500局prepare、101局已标、2399局待语义标签，完整joint尚未生成。[点式检查](../../../exports/visual-steering-1202/public/points-style-tests-1203.json) · [两套适配器](../../../exports/visual-steering-1202/public/points-adapter-tests-1203.json)
+
+**效果诊断新增：** CPU检查CP148发现动作专家BF16矩阵自起点仅4.57%元素改变，FP32动作专家参数99.10%；实际Adam状态也为BF16。已整理六版历史、末段失败与512候选，正式仍保持256。建议先隔离验证FP32主参数路径，再决定采样翻倍。[完整诊断与依据](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/4a1bf76afbed75ea2a0181ca6738e698b2df0e46/experiments/dojo-bottle-stage-grpo/process-scaling/dec03/README.md)。
 
 ## GRPO：让原生进程退出及时传回 owner
 
