@@ -1,6 +1,6 @@
 # Agent＋VLA：当前实现树与下一步
 
-更新：2026-12-03。**主线固定为：Codex＋RPent＋RoboTwin 2.0＋现有多任务π0.5；一份同时增加细语言和视觉提示的数据，一次SFT。视觉先统一GR00T2抓取圆点／释放十字，不加线。**
+更新：2026-12-03夜。**主线固定为：Codex＋RPent＋RoboTwin 2.0＋现有多任务π0.5；一份同时增加细语言和视觉提示的数据，一次SFT。视觉统一圆点／释放十字，不加线。非抓放任务用同样的圆点表示操作／接触位置，方向由细语言表达。**
 
 只需先看本页和[11图文样例](11_INPUT_OUTPUT_EXAMPLES.md)；batch及全部训练参数见[09](09_TRAINING_AND_MULTITASK.md)。[14逐项核对](14_REQUEST_AUDIT.md)区分已交付、待完成和本轮纠正。
 
@@ -9,19 +9,20 @@
 | 部分 | 已经做到 | 还差什么 |
 |---|---|---|
 | 推理 | Codex给细指令/点→RPent→π0.5实际执行；常驻函数触发召回；已有一次右标记未被遵循的实例 | 多次真实推理，汇总实际失败，再补针对性监视 |
-| 数据 | 50任务×50局原数据准备完成；101局有阶段标签；两条联合样例和一条受控恢复已过loader | 其余2399局语义标注、非抓放任务视觉语义、完整joint；自然失败恢复样本 |
-| 训练/评价 | 两卡真实更新、存盘、重载已通；更大batch实测B32最快 | GRPO300后一次视觉＋语言SFT；同链覆盖50任务的前后评价 |
+| 数据 | 50任务×50局原数据齐；Codex四路后台标注已启动；按铃/开盖已接同式操作点 | 全量标签与joint；50任务自然成功/失败及agent恢复采集 |
+| 训练/评价 | 两卡更新、存盘、重载已通；用户已选B32，每卡16、累积1 | 新GRPO300后先完成采集/合并，再做一次SFT和50任务前后评价 |
 
 ## 1. 实现树
 
 ```text
 树干：同一视觉语言接口 → 一个π0.5 → 原RoboTwin动作与成功判定
-├─ 推理：Codex看原图 → 当前子指令＋动作臂＋抓放点
+├─ 推理：Codex看原图 → 当前子指令＋动作臂＋抓放／操作点
 │        → 固定绘图器标记头图 → π0.5输出H50 → 执行QPOS14
 │  ├─ 常驻监视：Codex写函数 → VLA连续执行 → 函数触发才召回Codex
 │  └─ 定位辅助：agent按需调用grounding；SAM可提供区域/点
-├─ 数据：原50任务专家轨迹 → 语义分段 → 当前子指令＋真实事件点
-│  └─ 恢复支路：真实推理失败 → 重放到介入状态 → 程序纠正 → 成功续段
+├─ 数据：原50任务专家轨迹 → 语义分段 → 当前子指令＋事件／接触点
+│  ├─ 自然成功：保存实际图、状态、动作 → 同一种标注
+│  └─ 自然失败：选介入帧 → 重放前缀 → 程序纠正 → 成功前缀＋恢复段
 ├─ 训练：上述语言和视觉增量进入同一份joint → 一次全参数SFT
 └─ 评价：同一推理链比较SFT前后，逐任务记录目标遵循与任务成功
 
@@ -46,7 +47,7 @@ Codex沿已验收的官方SDK/app-server及本机认证入口接入。当前实�
 }
 ```
 
-坐标是各自原始头图像素。左臂洋红、右臂青色；抓取实心圆，释放加号十字，均加黑边。640×480用圆半径12、十字半长20、线宽7、黑边5；320×240按比例为6/10/4/3。样式与相对尺寸参照[GR00T2 Figure8及G.2](https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=102)，具体像素值为本项目选择。训练、在线、恢复共用一个renderer；新主入口拒绝路径格式，旧flat双点参数只为已有记录兼容。
+坐标是各自原始头图像素。左臂洋红、右臂青色；抓取实心圆，释放加号十字，均加黑边。640×480用圆半径12、十字半长20、线宽7、黑边5；320×240按比例为6/10/4/3。样式与相对尺寸参照[GR00T2 Figure8及G.2](https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=102)，具体像素值为本项目选择。按用户确认的扩展，`kind=contact`与抓点使用完全相同的圆，表示按压、开盖、转动等操作位置；参考[MOKA的功能/目标接触点](https://arxiv.org/abs/2403.03174)。训练、在线、恢复共用一个renderer。
 
 π0.5收到**标记头图＋原双腕图＋state14＋上述文字**，按原H50/M10、absolute QPOS14、Sidney mean/std执行；内部padding32不改真实动作维数。
 
@@ -67,9 +68,9 @@ Codex沿已验收的官方SDK/app-server及本机认证入口接入。当前实�
 
 例子：右臂把粉色小车放到手机左侧。0–58帧“接近并抓小车”，59–140帧“抬起并放到手机左侧”，141–152帧“保持夹爪打开”；前两段使用同一抓放点，最后一段不画点。两条新版联合样例合计464帧，已通过原OpenPI loader；state/action逐值保持。[逐帧图与JSON](11_INPUT_OUTPUT_EXAMPLES.md)
 
-语言组织参考[RACER的Task goal＋Current instruction](https://arxiv.org/html/2409.14674v1#S3.SS3.SSS2)，专家程序/关键帧辅助标注参考[VP-VLA §3.3](https://arxiv.org/html/2603.22003v3#S3.SS3)。按压、开门等任务仍要根据真实语义标注；不能把闭爪都当成抓物体。当前点接口允许无真实抓放的片段event_points为空，保留具体语言；这类任务的视觉语义仍需补齐，是下一项数据设计工作。
+语言组织参考[RACER的Task goal＋Current instruction](https://arxiv.org/html/2409.14674v1#S3.SS3.SSS2)，专家程序/关键帧辅助标注参考[VP-VLA §3.3](https://arxiv.org/html/2603.22003v3#S3.SS3)。无抓取的按压不再硬套抓放事件：Codex在实际头图选接触位置，细语言分别写“对准铃顶”“向下按压”“向上撤离”。[按铃与开盖实样](11_INPUT_OUTPUT_EXAMPLES.md#6-操作接触点按铃与开盖)
 
-**50任务当前进度：** 50个原包和2500局CPU准备全部完成、state对齐误差0；101局已有阶段标签（stack2/3共100局＋A2B一局），2399局已有真实关键帧请求、等待语义标注。完整joint尚未构建。[全50覆盖与流水线](12_ROBOTWIN50_DATA_AND_LABELS.md)
+**50任务当前进度：** 50个原包和2500局CPU准备完成、state对齐误差0。已启动四路Codex实际读图标注；每页4帧三视角，必要时请求更多真实帧，逐局保存标签并跳过已完成项。任务源码已全部缓存并核对固定SHA。完整joint在全量标注结束后构建。[全50覆盖与流水线](12_ROBOTWIN50_DATA_AND_LABELS.md)
 
 **恢复已有一条流程样例：** 重放100动作→主动开爪10动作→Codex程序纠正1193动作，原生成功；teacher段带纠正语言和同式抓放点，已过原loader。这条保留用于检查采集/标注。接下来沿[Agentic-Teacher](https://arxiv.org/html/2611.17394v1)，从多次真实推理的失败回合选介入位置、重放和程序纠正；不继续用主动造失败代替自然失败采集。本条受控扰动依据另见[RACER](https://arxiv.org/html/2409.14674v1#S3.SS2.SSS2)。[实现和实际程序](10_AGENT_TOOLS_AND_RECOVERY.md)
 
@@ -77,15 +78,17 @@ Codex沿已验收的官方SDK/app-server及本机认证入口接入。当前实�
 
 一次SFT联合更新视觉、语言和action expert，沿原OpenPI flow-matching loss；agent不参加反向传播。模型、归一化、LR日程和50k步预算主要沿[Sidney权重配方](https://huggingface.co/SidneyXie/pi05_robotwin/raw/main/train_config.json)，[HINT](https://github.com/robot-hint/HINT)提供π0.5全参数视觉提示适配参照。
 
-两张H100物理5/6，FULL_SHARD；AdamW峰值LR2.5e-5，warmup1k、cosine到30k降至2.5e-6；FP32主参数/BF16计算。**正式配置目前global16＝每卡8×2×累积1、50k更新。** 本轮更大batch实测以B32/micro16最快：31.11窗口/秒、每卡整卡峰值68.8GiB、GPU活跃率约91%；B64为29.21窗口/秒，整卡峰值近79GiB。B32是硬件候选，正式batch与步数尚未改动。[配方依据与完整实测](09_TRAINING_AND_MULTITASK.md)
+两张H100物理5/6，FULL_SHARD；AdamW峰值LR2.5e-5，warmup1k、cosine到30k降至2.5e-6；FP32主参数/BF16计算。**用户已选global32＝每卡16×2×累积1；保留50k更新和原LR日程，即160万个采样窗口。** B32实测31.11窗口/秒、每卡整卡峰值68.8GiB、GPU活跃率约91%；B64吞吐降至29.21窗口/秒。配置和实际compose均已更新。[配方依据与完整实测](09_TRAINING_AND_MULTITASK.md)
 
 历史验收完成两步真实更新、完整保存、813个tensor精确重载；正式SFT尚未开始。只有完整50任务joint建成，且当前GRPO完成300轮，才启动sidney_visual；没有额外语言训练组。评价只沿同一接口比较训练前后，覆盖50任务。
 
 ## 5. 接下来按什么顺序
 
-1. 更大batch短测已完成并交回GRPO，硬件候选B32；正式batch、步数与LR日程一起定，保持一次SFT。
-2. 推理支路：重复真实agent＋VLA执行，整理实际失败；据此写监视函数、选择介入点并采自然失败的成功恢复段。
-3. 数据主线：补全2399局语义标注，明确按压、开门、倾倒和双臂交接的视觉语义；构建同一份50任务joint并沿原loader读取。数据CPU工作可与GRPO并行推进。
-4. GRPO300后做一次视觉＋语言SFT，再用同一agent链逐任务评价。原EXPO、RLT保持后续顺序。
+1. **现在并行做：** 新GRPO从原始权重训练；CPU四路补全2500局细语言与点标签。在线小测仍优先。
+2. **GRPO300后排队：** 全50任务各2个固定采集seed，执行原任务动作预算；保留自然成功，真实失败交给Codex选介入帧、重放并编写/调试恢复程序，每个入口最多3次候选。
+3. **汇合数据：** 原成功示教＋自然成功＋成功恢复，统一补细语言和圆点/十字，形成一个joint。失败原片、程序和反馈另存，供失败模式分析及监视函数改进。
+4. **一次SFT：** global32、50k更新；同一模型覆盖50任务，再按任务做前后评价。原EXPO、RLT保持后续顺序。
+
+首批100局是采集流水线的起步规模；[Agentic-Teacher §3.3/附录A–C](https://arxiv.org/html/2611.17394v1)提供真实失败重放、程序修复、前缀与恢复合并、成功rollout再训练的依据。采集与SFT已接原队列，不新增定时自动化。
 
 当前源码与轻量证据发布到原大仓的[SFT分支](https://github.com/Yutenji-Nyamu/rlinf_fastwam/tree/codex/visual-steering-sft-20261202)、[旧RPent分支](https://github.com/Yutenji-Nyamu/rlinf_fastwam/tree/codex/rpent-visual-steering-20261202)、[最新RPent分支](https://github.com/Yutenji-Nyamu/rlinf_fastwam/tree/codex/rpent-latest-visual-steering-20261202)。运行与自动恢复见[13](13_OPERATION_AND_RECOVERY.md)。

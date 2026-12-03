@@ -35,29 +35,29 @@
 | 9：path/mask打算怎么做 | 路径是中间运动位置，mask是目标区域；来源保留于08。按最新要求当前不加线，主入口停用path schema，旧实现归历史 |
 | 11：看推理输入输出 | [11第1、5节](11_INPUT_OUTPUT_EXAMPLES.md)：实际标记图、文字、state/action接口、工具返回和monitor程序；JSON可展开 |
 | 12：抽训练轨迹、图、构造方式 | [11第2、3节](11_INPUT_OUTPUT_EXAMPLES.md)：A2B三段与stack2两段，新点式图、具体指令和数值；原动作保持 |
-| 13：micro/global/并行/显存、实测 | [09第1–4节](09_TRAINING_AND_MULTITASK.md)：公式与影响，四种micro真实短测；global16下选micro8、累积1 |
-| 14：只要一种SFT、语言增量合并 | 一份数据每帧同时增加细语言和视觉，不删细语言；当前101局已标，2399局待补。只训练sidney_visual |
+| 13：micro/global/并行/显存、实测 | [09第1–4节](09_TRAINING_AND_MULTITASK.md)：公式与影响，micro与global均已实测；用户已选global32、每卡16、累积1 |
+| 14：只要一种SFT、语言增量合并 | 一份数据每帧同时增加细语言和视觉，不删细语言；2500局四路后台标注进行中。只训练sidney_visual |
 | 15：恢复/增强按论文怎么实现 | [10](10_AGENT_TOOLS_AND_RECOVERY.md)、[07](07_RECOVERY_SANDBOX_PLAN.md)：实际介入、重放、程序修正、成功轨迹、动作记录、统一标注/导出；本轮已有受控恢复实样 |
 
 ## 后续纠正与最新批注
 
 | 用户纠正/追问 | 本轮实际回应 |
 |---|---|
-| 要50任务，不只是stack2/3 | 50任务2500局全部prepare完成；101局labeled、2399局请求待标注。完整joint与50任务效果还未交付，见[12](12_ROBOTWIN50_DATA_AND_LABELS.md) |
+| 要50任务，不只是stack2/3 | 50任务2500局全部prepare完成；四路Codex实际读图、补帧、逐局落标签。完整joint与50任务效果待完成，见[12](12_ROBOTWIN50_DATA_AND_LABELS.md) |
 | 标记太小，要看GR00T2 | 使用disc/plus、臂颜色与黑边，尺寸参照原Figure8可见比例；真实224图和当前样例见[11](11_INPUT_OUTPUT_EXAMPLES.md) |
 | 视觉语言增量合并，不是砍语言 | 新样例包含Task goal＋Current instruction及同式点标记；保留全部原动作，已通过原loader |
 | 常驻函数触发召回agent | 真实Codex已写函数，146动作/3块后开爪召回；程序、工具输入输出已交付 |
-| 恢复采集广泛找依据、做1–2条 | Agentic-Teacher/RACER/LIBERO-RECOVER原文细项已整理；已完成**一条受控扰动恢复**，自然失败的自动批量采集尚待接续 |
+| 恢复采集广泛找依据、做1–2条 | Agentic-Teacher/RACER/LIBERO-RECOVER原文细项已整理；一条受控扰动样例已验收；全50自然采集/失败选帧/程序纠正已实现并排队，先执行两局在线小测 |
 | GRPO错误识别、外层自动重启 | 原owner每5秒识别已有supervisor退出，归档失败日志，走原清理和完整checkpoint续训；原长等待问题已处理。底层-11原因继续由日志定位，见[13](13_OPERATION_AND_RECOVERY.md) |
 | batch16依据、其他模型、全面理解 | [09](09_TRAINING_AND_MULTITASK.md)已补公式、样本单位、噪声/LR/步数/数据相关性/显存/并行关系，原OpenPI、GR00T2、HINT、OpenVLA/OFT、Octo、Diffusion Policy原始配方表 |
 | 数据格式统一GR00T2、先不加线 | 共用gr00t2-points-v1、同一renderer与agent提示；重建464帧样例，归一1193帧恢复sidecar；两套RPent适配检查通过 |
 
 ## 明确未完成，下一步接着做
 
-1. **2399局真实语义标注**与Codex批处理执行器。prepare/ingest/build可运行，但生成请求不等于完成标签。
-2. **非抓放任务的视觉语义**：按压、开门、倾倒、姿态等需要按源码/实际视频明确；当前不硬造抓放事件，也不自动加路径。全50目标保留。
+1. **全量真实语义标注完成**。四路批处理执行器已运行，使用真实多视角图与固定源码；对仍不清楚的边界保留未完成状态，后续重试。
+2. **非抓放语义逐任务落地**：用户已批准操作/接触圆点；按铃、开盖标签和417帧联合样例通过原loader，其他任务随全量标注推进。
 3. **完整joint→正式一次SFT→50任务前后评价**：依赖标签齐和GRPO300；目前没有更新模型“已经更听标记”的结果。
-4. **自然失败自动恢复批次与SAM在线分割/图像监视**：已有接口和一条受控恢复样例，尚未完成这两种实际运行。
+4. **自然失败自动恢复实测与SAM在线分割/图像监视**：前者已接队列，后者仍按真实失败需要接入；当前可看的恢复案例仍是受控样例。
 
 当前工作优先顺序见[04最后一节](04_BASELINE_AND_ENGINEERING_TREE.md#5-接下来按什么顺序)。仍只有一个视觉＋语言SFT训练组。
 
@@ -72,3 +72,15 @@
 | 更大batch显存/利用率短测、刷新GRPO曲线 | B16/32/64各4次真实更新，B32最快31.11窗口/秒、整卡68.8GiB、活跃率约91%；已交回GRPO并确认完整CP147，曲线更新至149轮。详见[09](09_TRAINING_AND_MULTITASK.md)与[13](13_OPERATION_AND_RECOVERY.md) |
 
 | GRPO效果不佳、历史尝试、广泛查资料、256→512讨论 | 已核查真实CP148更新精度、145轮逐局阶段记录、六版历史；512保留128并发、增加两波，actor global3584→7168以保留每轮两次更新；正式未改。[诊断](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/4a1bf76afbed75ea2a0181ca6738e698b2df0e46/experiments/dojo-bottle-stage-grpo/process-scaling/dec03/README.md) |
+
+## 最新确认：同一数据、一次训练、可接续队列
+
+| 用户最新要求 | 实际落实 |
+|---|---|
+| 应用FP32修复，从头训练，其他不改 | 新部署从原始Dojo权重启动；保留256/G8/噪声0.5/LR5e-6/奖励/每轮2次更新/300轮。首轮遇到Gemma激活dtype不匹配，已按原计算dtype补回转换；新检查点证据见[13](13_OPERATION_AND_RECOVERY.md) |
+| SFT暂定32，解释50任务共识 | 正式config为global32、每卡16、累积1，50k更新；[09](09_TRAINING_AND_MULTITASK.md)对应Sidney模型/优化、StarVLA clean2500规模、Motus全50联合、Turbo任务均衡；不是通用batch数 |
+| 全50自然成功/失败与恢复都处理 | 首批50任务×2采集seed按原任务预算；成功直接保留，真实失败选介入帧、重放前缀，Codex最多3次程序修正；只把原生成功轨迹合入训练 |
+| 操作/接触点替代抓点，形式简单 | 共用圆点renderer与动作臂颜色；kind=contact；语言表达按压、旋转、抬起等，按铃/开盖实图见[11](11_INPUT_OUTPUT_EXAMPLES.md#6-操作接触点按铃与开盖) |
+| 耗时标注/采集排队，成功是否有用 | CPU标注已后台运行；新GRPO300→采集/恢复→统一标注/合并→一次SFT→原EXPO/RLT。保留专家成功、自然成功、成功恢复三类来源，监督仍用实际动作 |
+
+待逐局解决的是少量视觉边界不清与自然恢复能否成功；已完成项自动跳过，失败片段保留给下一轮修正，完整joint就绪才进入SFT。

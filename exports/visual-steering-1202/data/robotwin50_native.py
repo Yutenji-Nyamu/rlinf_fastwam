@@ -10,6 +10,22 @@ from relabel_g2 import eef_to_tcp
 
 
 def load_native(source: dict, episode: int, canonical_state: np.ndarray, canonical_action: np.ndarray) -> dict:
+    if source.get('native_format') == 'recorded_npz':
+        path=Path(source['native_root'])/f'episode_{episode:06d}.npz'
+        with np.load(path,allow_pickle=False) as saved:
+            state=saved['state'];action=saved['action']
+            if not np.array_equal(state,canonical_state) or not np.array_equal(action,canonical_action):
+                raise ValueError(f'Recorded pre-action state/action mismatch: {path}')
+            arms={arm:dict(gripper=saved[f'{arm}_gripper'],tcp=saved[f'{arm}_tcp']) for arm in ('left','right')}
+            intrinsic=saved['intrinsic'];extrinsic=saved['extrinsic']
+        events=[]
+        for arm,arrays in arms.items():
+            closed=arrays['gripper']<=source['gripper_closed_threshold']
+            for frame in np.flatnonzero(closed[1:]!=closed[:-1])+1:
+                events.append(dict(arm=arm,native_frame=int(frame),kind='close' if closed[frame] else 'open',
+                                   tcp_world=arrays['tcp'][frame,:3].tolist()))
+        return dict(path=str(path),indices=np.arange(len(state)),intrinsic=intrinsic,extrinsic=extrinsic,
+                    arms=arms,events=sorted(events,key=lambda e:(e['native_frame'],e['arm'])),state_alignment_max_error=0.)
     member = source["native_file_template"].format(episode_index=episode)
     with zipfile.ZipFile(source["native_archive"]) as archive:
         native_input = io.BytesIO(archive.read(member))

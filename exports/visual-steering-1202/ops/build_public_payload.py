@@ -10,6 +10,7 @@ paths+=list((base/'training/config').glob('*.yaml'))
 for n in ['build_visual_pair.py','inspect_schema.py','recover_sources.py','relabel_g2.py','run_prepare.sh','export_recovery_example.py','recovery_to_lerobot.py','README.md']:
  paths.append(base/'data'/n)
 paths+=list((base/'data').glob('robotwin50_*.py'))+[base/'data/export_joint_samples.py']
+paths += [base/'data'/n for n in ['annotation_frames.py','prepare_collected_successes.py','merge_joint_roots.py']]
 paths+=list((base/'data/annotations').rglob('*.json'))
 for n in ['build_public_payload.py','activate_formal_queue.py','formal_before_expo.py','prepare_formal_hook.py','verify_formal_hook.py','pose_job.py','prepare_slot.py','prepare_scope.py','configure_slot.py','prepare_retry_slot.py','prepare_sft_command.py','prepare_online_1203.py','add_behavior_1203.py','arm_online_1203.py','single_sft_queue_1203.py']:
  paths.append(base/'ops'/n)
@@ -18,6 +19,10 @@ for n in ['prepare_slot6_1203.py','arm_slot6_1203.py','add_marker_follow_check_1
  paths.append(base/'ops'/n)
 paths.append(base/'README.md')
 paths.append(base/'ops/server_delivery_1203.py')
+paths += [base/'ops'/n for n in ['before_sft_data.py','prepare_collection_queue_1203.py',
+ 'build_runtime_queue_payload.py','deploy_queue_source.py','check_collected_conversion.py','check_operation_joint.py',
+ 'render_operation_examples_1203.py','prepare_natural_pilot_1203.py','arm_natural_pilot_1203.py',
+ 'check_joint_merge.py','check_contact_adapters.py','label_natural_pilot.py','delivery_status_1204.py']]
 for n in ['prepare_global_batch_slot_1203.py','arm_global_batch_slot_1203.py','batch_slot_status_1203.py','verify_batch_grpo_return_1203.py','collect_grpo_curves_1203.py','render_grpo_curves_1203.py','plot_grpo_1203.py','publish_grpo_curves_1203.py']:
  paths.append(base/'ops'/n)
 docs=root/'docs/rpent_robotwin_pi05/visual_steering_20261202'

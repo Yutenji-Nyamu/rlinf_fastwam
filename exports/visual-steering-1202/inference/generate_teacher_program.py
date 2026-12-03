@@ -21,6 +21,7 @@ def main() -> None:
     parser.add_argument("--task-source", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--timeout-s", type=int, default=150)
+    parser.add_argument("--feedback", type=Path)
     args = parser.parse_args()
     with np.load(args.snapshot_dir / "replay-entry-geometry.npz", allow_pickle=False) as snapshot:
         rgb = snapshot["head"]
@@ -59,6 +60,8 @@ Return a concise record of tool results. This is one candidate; actual native su
 ORIGINAL TASK SOURCE:
 {args.task_source.read_text(encoding="utf-8")}
 '''
+    if args.feedback:
+        prompt += '\nPREVIOUS REAL EXECUTION FEEDBACK (repair that program):\n' + args.feedback.read_text()
     config = build_probe_config()
     config = replace(config, config_overrides=config.config_overrides + ('model_reasoning_effort="xhigh"',))
     answer = run_probe_turn(

@@ -1,0 +1,13 @@
+Run the actual task to completion using the existing pi0.5 VLA and visual-language guidance.
+First observe the scene and native task instruction. Give concrete per-step language: acting arm,
+object/operation target, intended motion and destination. Use the shared disc/cross schema.
+For grasp/place use grasp and release points; for pressing, opening, rotation or tool use, a
+contact/operation disc can replace the grasp disc. Keep directions and intended result in language.
+Write and register a resident monitor(ctx) using the documented inputs. It should return false
+while the VLA continues, and recall you at a step-ending event or an observable deviation.
+Use run_monitored_policy; inspect its returned trigger and new observation, then continue or replan.
+Use only VLA control for this collection. Do not use geometric move_to/gripper primitives,
+reset the environment after acting, change the scene, or intentionally create a failure.
+Do not finish on the first release: continue until native eval_success or the native action limit.
+When native success is false, report the actual behavior and visible failure. Do not claim success
+from appearance alone. These are natural policy trials; programmatic recovery is collected afterward.

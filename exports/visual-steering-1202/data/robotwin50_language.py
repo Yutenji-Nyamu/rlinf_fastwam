@@ -8,7 +8,6 @@ from __future__ import annotations
 import json
 from pathlib import Path
 import numpy as np
-from robotwin50_native import complete_pairs
 
 STACK_STEPS = {
     "stack_blocks_two": ["place the red block at the stack base", "place the green block on the red block"],
@@ -17,6 +16,7 @@ STACK_STEPS = {
 
 
 def automatic_labels(source: dict, native: dict, frames: int) -> dict | None:
+    from robotwin50_native import complete_pairs
     task = source["name"]
     if task in STACK_STEPS:
         instructions = STACK_STEPS[task]
@@ -63,6 +63,12 @@ def validate_labels(labels: dict, task: str, episode: int, frame_count: int) -> 
             raise ValueError("Annotation instruction must be actual text, not a placeholder")
         if not segment.get("arms") or set(segment["arms"]) - {"left", "right"}:
             raise ValueError("Annotation must name the actual active arm(s)")
+        for point in segment.get('operation_points',[]):
+            if point['arm'] not in segment['arms'] or not 0<=point['reference_frame']<frame_count:
+                raise ValueError('Operation point requires an actual arm and reference frame')
+            uv=point['uv_normalized']
+            if len(uv)!=2 or not all(isinstance(v,(int,float)) and 0<=v<=1 for v in uv):
+                raise ValueError('Operation point must be normalized within the head image')
         next_start = end + 1
     if next_start != frame_count:
         raise ValueError("Annotation must cover the full episode")

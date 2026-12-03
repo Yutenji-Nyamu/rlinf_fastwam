@@ -1,0 +1,123 @@
+{
+  "task": "click_bell",
+  "episode_index": 0,
+  "segments": [
+    {
+      "start_frame": 0,
+      "end_frame": 58,
+      "subtask_id": "prepare_click",
+      "instruction": "Position the left gripper above the white bell's top-center button, orient it downward, and close it to prepare for pressing.",
+      "arms": [
+        "left"
+      ],
+      "semantic_phase": "approach_and_prepare",
+      "physical_phase": null,
+      "verified_events": [],
+      "operation_points": [
+        {
+          "arm": "left",
+          "reference_frame": 0,
+          "uv_normalized": [
+            0.46,
+            0.531
+          ],
+          "description": "Top-center button of the white bell with a black base."
+        }
+      ]
+    },
+    {
+      "start_frame": 59,
+      "end_frame": 72,
+      "subtask_id": "press_bell",
+      "instruction": "Lower the closed left gripper vertically onto the bell's top-center button to press it, leaving the bell on the table.",
+      "arms": [
+        "left"
+      ],
+      "semantic_phase": "press",
+      "physical_phase": null,
+      "verified_events": [],
+      "operation_points": [
+        {
+          "arm": "left",
+          "reference_frame": 0,
+          "uv_normalized": [
+            0.46,
+            0.531
+          ],
+          "description": "Top-center button of the white bell with a black base."
+        }
+      ]
+    },
+    {
+      "start_frame": 73,
+      "end_frame": 79,
+      "subtask_id": "withdraw_after_press",
+      "instruction": "Raise the closed left gripper vertically away from the bell's top-center button, leaving the bell stationary on the table.",
+      "arms": [
+        "left"
+      ],
+      "semantic_phase": "withdraw",
+      "physical_phase": null,
+      "verified_events": [],
+      "operation_points": [
+        {
+          "arm": "left",
+          "reference_frame": 0,
+          "uv_normalized": [
+            0.46,
+            0.531
+          ],
+          "description": "Top-center button from which the left gripper withdraws after pressing."
+        }
+      ]
+    }
+  ],
+  "visual_semantics_pending": [],
+  "observation_notes": "Original overall goal: Press the white bell with black bottom's top center on the table. The recorded left-arm close at native frame 44 prepares the click; the pinned source explicitly excludes grasping the bell. No grasp or release is verified. Exact physical contact timing is not established.",
+  "provenance": {
+    "method": "codex_actual_multiview_and_pinned_expert_source",
+    "annotator": "gpt-6.1-sol",
+    "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/click_bell.py",
+    "source_sha256": "a0b7673e6ef842738999acbccaaa3d01f86d62a147bb8387cb92163218db48ac",
+    "evidence_frames": [
+      0,
+      11,
+      22,
+      33,
+      43,
+      44,
+      45,
+      46,
+      50,
+      54,
+      55,
+      56,
+      57,
+      58,
+      59,
+      60,
+      64,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      72,
+      73,
+      74,
+      78,
+      79
+    ],
+    "request": "/data2/chenyiteng/visual-steering-20261203/robotwin50/requests/click_bell/episode_000000.json",
+    "started": 1796309834.4431493,
+    "finished": 1796310175.271141,
+    "method_sources": [
+      "https://arxiv.org/html/2603.22003v3#S3.SS3",
+      "https://arxiv.org/html/2609.02653v3",
+      "https://arxiv.org/html/2601.01618v1#A3.SS1",
+      "https://arxiv.org/abs/2403.03174"
+    ]
+  }
+}

@@ -1,6 +1,6 @@
 # RoboTwin50：统一标记、细语言与数据进度
 
-2026-12-03。目标仍是**同一个模型覆盖全部50任务的视觉语言指令遵循**。当前统一GR00T2式抓取圆点/释放十字，先不加线；具体语义和执行臂写入当前子指令。全量任务和来源在[覆盖清单](ROBOTWIN50_COVERAGE.json)，输入样例见[11](11_INPUT_OUTPUT_EXAMPLES.md)。
+2026-12-03。目标仍是**同一个模型覆盖全部50任务的视觉语言指令遵循**。当前统一GR00T2式圆点/释放十字；非抓放任务用同一圆点表示操作/接触位置，先不加线；具体语义和执行臂写入当前子指令。全量任务和来源在[覆盖清单](ROBOTWIN50_COVERAGE.json)，输入样例见[11](11_INPUT_OUTPUT_EXAMPLES.md)。
 
 ## 1. 当前做到哪一步
 
@@ -9,10 +9,10 @@
 | 成功动作库存 | 50任务×50局＝2500局，549,787帧；复用原canonical，不重采这批成功动作 |
 | 原生几何来源 | 固定版本50个官方ZIP全部恢复，23,780,715,316 bytes；提供TCP/夹爪/相机标定 |
 | CPU prepare | **2500局全部完成**，原native与canonical state对齐最大误差0 |
-| 语义标签 | **101局labeled**：stack2/3共100局＋实际读图的A2B一局 |
-| 待标注 | **2399局**已生成多视图关键帧请求，待结合源码和真实图像补具体阶段标签 |
+| 语义标签 | 原101局为起点；四路Codex后台逐局读图补齐，已加入按铃、开盖等实际标签 |
+| 后台任务 | 按任务轮转处理剩余请求；已完成标签跳过，API/未决项记日志并可续跑 |
 | 当前真实增强小样本 | A2B＋stack2各一局，合计464帧；纯抓放点＋新子指令，原loader通过 |
-| 完整joint/正式训练 | 尚未构建；队列等全部真实标签及GRPO300 |
+| 完整joint/正式训练 | 全量标签结束后构建；GRPO后采自然成功/失败并恢复，合为一份joint，再SFT |
 
 [本轮prepare完整统计](../../../exports/visual-steering-1202/public/preparation-summary-1203.json) · [50源包回执](../../../exports/visual-steering-1202/public/robotwin50-source-1203.json)。源齐、请求齐、标签齐、训练完成是分别记录的产物。
 
@@ -24,7 +24,7 @@
 文字：Task goal: 原目标
       Current instruction: 当前具体动作＋对象＋目标关系＋动作臂
 视觉：schema=gr00t2-points-v1
-      event_points=[{arm,kind:grasp/release,uv:[u,v]}, ...]
+      event_points=[{arm,kind:grasp/contact/release,uv:[u,v]}, ...]
 ```
 
 训练、推理、恢复共用[visual_guidance.py](../../../exports/visual-steering-1202/inference/visual_guidance.py)；坐标均为各自原始头图像素，左洋红、右青色，圆点/十字有黑边。仅头图增加标记，双腕、原state/action不改。当前入口拒绝旧path格式，旧path数据保留为历史版本。
@@ -41,7 +41,7 @@
 
 ## 3. 全50任务怎样推进
 
-先按真实专家程序给出的动作类型逐组补标签；每局具体对象、执行臂和分支仍要落实。点式主线已覆盖的抓放语义直接复用；无抓放阶段先保留具体语言/原图，**接触、姿态类视觉语义是待完成项，不能据此宣称全50视觉标签已齐**。
+按实际专家源码、同步三视图和夹爪事件逐局标注。用户已确认最小扩展：非抓放操作用`contact`圆点替代同臂抓点，方向/姿态写细语言；开盖、按铃已经产出实样。其余任务沿相同接口逐局落实。
 
 | 类型 | 全部任务 | 标注重点 |
 |---|---|---|
@@ -52,10 +52,10 @@
 | 支撑＋操作 | place_bread_skillet；place_can_basket；place_object_basket；put_object_cabinet | 持锅/篮/门与操作臂的不同职责；接触段另核语义 |
 | 交接 | handover_block；handover_mic；put_bottles_dustbin | 接收臂抓取与原臂释放重叠，逐臂对齐事件 |
 | 重抓/倾倒 | hanging_mug；dump_bin_bigbin | 条件重抓/换臂；倾倒/挂接目标和姿态不能由点对完整代替 |
-| 铰接接触 | open_laptop；open_microwave | 真实接触/开盖边界；未定义的视觉接触语义待补 |
-| 直接接触 | click_alarmclock；click_bell；press_stapler；turn_switch | 对准、按压/拨动；闭爪不等于抓物，视觉语义待补 |
+| 铰接接触 | open_laptop；open_microwave | 实际接触/开盖边界、施力点，转动方向写语言 |
+| 直接接触 | click_alarmclock；click_bell；press_stapler；turn_switch | 对准、按压/拨动点；闭爪不算抓物，方向写语言 |
 | 工具接触 | beat_block_hammer；stamp_seal；scan_object | 先拿工具，再确定功能接触/扫码目标与方向 |
-| 保持与方向 | adjust_bottle；rotate_qrcode；shake_bottle；shake_bottle_horizontally | 实际抓持、姿态、转动/摇晃子指令；方向视觉语义待补 |
+| 保持与方向 | adjust_bottle；rotate_qrcode；shake_bottle；shake_bottle_horizontally | 实际抓持、姿态、转动/摇晃子指令；操作位置用圆点，方向/姿态由细语言表达 |
 
 表中50个任务沿既有[源码库存](evidence/robotwin50_source_inventory.json)；不是只做A2B和stack2。正式评价用同一个更新模型遍历50任务，报告逐任务成功率与等权平均；训练前后同场景seed、同agent和动作预算，不增加语言单独训练组。
 
@@ -67,7 +67,7 @@
 
 stack2/3已从专家固定颜色顺序、每局记录的动作臂和匹配的事件数对齐出100局。A2B一局依据实际多帧/QPOS人工读图标注：0–58接近抓车、59–140搬运放置、141–152保持开爪，末段没有退回/抬升，所以不写不存在的动作。[具体标注JSON](../../../exports/visual-steering-1202/data/annotations/place_a2b_left/episode_000000.json)
 
-其余2399局的请求含首末帧、均匀关键帧、夹爪事件邻帧的三视角图，附原文字、专家源码URL/SHA和帧号。**目前批量调用Codex/VLM的执行器尚未接好**；现有prepare/ingest/build已经可用，下一步真实读图标注后增量ingest，而不是拿“请求已生成”代替标签完成。
+其余2399局的请求含首末帧、均匀关键帧、夹爪事件邻帧的三视角图，附原文字、专家源码URL/SHA和帧号。**批量执行器已接通并启动四路CPU任务**：原关键帧每4行拆成独立图，避免整条长图缩到看不清；看不清时请求实际附加帧，每局最多3轮。事件必须与原记录匹配，操作点附可见参考帧，完成一局就保存并可续跑。任务源码全部固定SHA缓存，已消除在线取源码的依赖。
 
 ## 5. 可运行入口与已验收产物
 
@@ -87,9 +87,9 @@ python data/robotwin50_pipeline.py build --manifest "$ROOT/source_manifest.json"
   --annotations "$ROOT/annotations" --tasks place_a2b_left stack_blocks_two \
   --limit-per-task 1 --output "$ROOT/sample-joint-points-v1"
 
-# 全部真实标签齐后，生成唯一正式数据根
+# 全部真实标签齐后先构建专家部分；--resume跳过已构建的整局
 python data/robotwin50_pipeline.py build --manifest "$ROOT/source_manifest.json" \
-  --annotations "$ROOT/annotations" --output "$ROOT/joint"
+  --annotations "$ROOT/annotations" --output "$ROOT/expert-joint" --resume
 ```
 
 完整50×50且全帧真实标签齐备才写BUILD_COMPLETE.json；样例只写SAMPLE_COMPLETE.json。正式队列只认完整joint。
@@ -97,3 +97,20 @@ python data/robotwin50_pipeline.py build --manifest "$ROOT/source_manifest.json"
 新版两条样例实际生成于sample-joint-points-v1，state/action保持、状态对齐误差0；原OpenPI loader通过，三路224图、state32、H50×32，原mean/std。[数据回执](../../../exports/visual-steering-1202/public/joint-points-samples.json) · [loader](../../../exports/visual-steering-1202/public/joint-points-loader.json)
 
 恢复示例的1193帧另有同式纠正语言＋抓放点，已转换/加载，当前用于检查采集与标签。后续先重复真实推理，从实际失败采成功纠正段，再并入同一个joint；原请求、失败前缀与介入位置保留作来源记录。[恢复流水线](10_AGENT_TOOLS_AND_RECOVERY.md)
+
+
+## 6. 耗时工作怎样排队，成功轨迹怎样用
+
+CPU标注现在运行，GPU自然采集在新GRPO300后。首批50任务各2局（seed100000/100001），沿官方逐任务动作上限；不是正式成功率评测规模。原采集入口记录动作前RGB/state、实际QPOS14、相机标定、TCP/夹爪、agent细指令/点及工具结果。
+
+| 回合结果 | 后续用途 |
+|---|---|
+| 原专家成功 | 2500局主体，补语言和视觉后复用 |
+| 自然策略成功 | 保留整局；同一种标签；可给恢复agent作成功参照 |
+| 自然策略失败 | 看真实帧选介入点；重放记录动作；Codex写程序、执行、按真实反馈修改 |
+| 原生判定成功的恢复 | 介入前缀＋成功恢复段合成动作示教，再补同一种语言/视觉标签 |
+| 未恢复成功 | 留失败模式、程序及反馈，不生成成功动作标签 |
+
+每个入口最多3次恢复候选，是本次队列的起步预算。成功rollout、失败重放和修复数据合并来自[Agentic-Teacher §3与附录A–C](https://arxiv.org/html/2611.17394v1)；操作点的角色参考[MOKA](https://arxiv.org/abs/2403.03174)。
+
+入口：[robotwin50_annotate.py](../../../exports/visual-steering-1202/data/robotwin50_annotate.py)；[natural_failure_pipeline.py](../../../exports/visual-steering-1202/inference/natural_failure_pipeline.py)；[原队列中的数据阶段](../../../exports/visual-steering-1202/ops/before_sft_data.py)。最终`joint`将专家部分与实际新增成功部分汇合，保留原Sidney归一化。

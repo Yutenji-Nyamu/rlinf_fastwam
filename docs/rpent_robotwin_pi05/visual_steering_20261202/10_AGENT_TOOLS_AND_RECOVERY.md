@@ -110,9 +110,17 @@ run_monitored_policy(instruction=current_instruction, guidance=current_guidance)
 
 记录中的 `requested_policy_guidance` 保存先前 agent 的原图坐标来源；训练标记仍从此次实际 TCP/夹爪事件、当前相机 K/外参重新投影生成。记录采用原生图像尺寸，随后由现有数据转换器统一训练图像。
 
+### 全50任务的自然采集队列（12月3日夜）
+
+[natural_failure_pipeline.py](../../../exports/visual-steering-1202/inference/natural_failure_pipeline.py)已接原RPent agent loop及上面的恢复driver：每任务先跑2个固定seed；自然成功保存整局，失败由Codex读实际图选介入帧，重放原动作前缀后生成恢复程序。后一次候选读取前一次程序与真实错误/结果，最多3次。成功轨迹前缀与恢复段一同进入标签流水线；未成功的尝试保留日志。
+
+采集记录由[agent_collect.py](../../../exports/visual-steering-1202/inference/agent_collect.py)包裹原策略工具完成；按原任务动作上限执行，不注入扰动。数据转换复用原Arrow格式、TCP/相机投影和原OpenPI loader；[prepare_collected_successes.py](../../../exports/visual-steering-1202/data/prepare_collected_successes.py)保留实际执行动作，不用计划轨迹代替执行记录。
+
+第一轮在线短测选按铃和三层叠块，在新GRPO首次完整存盘后接卡；全量50任务采集排在GRPO300之后、一次SFT之前。CPU标注已先并行启动。队列保存每局结果，重启跳过已完成回合；API/服务失败与机器人任务失败分开记录。成功rollout同时作为训练候选和修复参考，依据[Agentic-Teacher §3.3、附录A–C](https://arxiv.org/html/2611.17394v1)。
+
 ## C2：路径与mask暂缓，当前只有同式点标记
 
-路径表达中间运动位置，mask表达目标区域；依据仍保存在[08](08_RECIPE_SOURCE_MATRIX.md)。按12月3日最新要求，当前推理、普通训练和恢复数据都使用GR00T2式抓取圆点/释放十字，不加路径、框或箭头。
+路径表达中间运动位置，mask表达目标区域；依据仍保存在[08](08_RECIPE_SOURCE_MATRIX.md)。当前推理、普通训练和恢复数据都使用GR00T2式圆点/释放十字；非抓放阶段用同样的圆点表示操作/接触目标。方向写语言，不加路径、框或箭头。
 
 [visual_guidance.py](../../../exports/visual-steering-1202/inference/visual_guidance.py)共用schema、样式与POINT_GUIDANCE_PROMPT。旧/新RPent直接策略调用和常驻monitor都取这段提示；数据和恢复输出同一event_points列表。旧flat双点记录保留兼容，path schema在当前入口停用。
 

@@ -1,6 +1,6 @@
 # 实际推理与训练样例
 
-2026-12-03。**当前统一：抓取圆点＋释放十字，左洋红、右青色，有黑边，不加线。** 数据、在线推理、恢复样本共用 `gr00t2-points-v1` 和同一绘图器。旧path版图只留历史记录，本页全部训练样例展示当前点式版本。
+2026-12-04。**当前统一：抓取／操作圆点＋释放十字，左洋红、右青色，有黑边，不加线。** 数据、在线推理、恢复样本共用 `gr00t2-points-v1` 和同一绘图器。可先看[新采的按铃成功样例](#7-新采的一条自然成功按蓝色铃顶)，再看抓放、训练分段和恢复样例。
 
 ## 1. 现在能不能跟标记走
 
@@ -88,6 +88,26 @@ Codex：register_monitor(code)
 
 这是agent写常驻函数后由函数召回的实际回合，执行区间52.814秒；max_chunks=8是本次显式预算，实际用了3块。[完整监视代码](../../../exports/visual-steering-1202/public/agent-written-monitor.py) · [真实工具输入输出](../../../exports/visual-steering-1202/public/agent-monitor-tools.json) · [Codex记录](../../../exports/visual-steering-1202/public/agent-monitor-transcript.json)
 
+## 6. 操作／接触点：按铃与开盖
+
+**仍是同一种圆点，不加线。** 下图左为原头图，右为训练头图；洋红表示左臂。按铃没有抓取/释放事件，圆点表示铃顶接触位置，具体运动由语言决定。
+
+| 按铃帧段 | 当前细指令（中文释义） | 图上目标 |
+|---|---|---|
+| 0–58 | 左夹爪朝下，对准铃顶并闭合，为按压做准备 | 铃顶圆点 |
+| 59–72 | 闭合左夹爪竖直下压铃顶 | 同一圆点 |
+| 73–79 | 左夹爪竖直抬离，铃留在桌上 | 同一圆点 |
+
+![按铃：对准、下压、撤离的实际训练输入](../../../exports/visual-steering-1202/public/click-bell-operation-example.png)
+
+开笔记本：0–55帧抓住盖子自由边；56–183帧用左臂抬起并绕铰链向上转动。后一阶段圆点表示施力位置，语言明确转动方向。
+
+![开盖：抓取与操作位置](../../../exports/visual-steering-1202/public/open-laptop-operation-example.png)
+
+标签由Codex查看固定专家源码和真实三视图生成；按铃还请求查看46–74附近的额外实际帧。圆点外观沿GR00T2，操作/接触角色参考[MOKA](https://arxiv.org/abs/2403.03174)，按本轮用户确认接入。按铃＋开盖＋右侧A2B共3局417帧已构建并通过原OpenPI loader；断点重跑没有重写已完成的parquet。
+
+[完整英文指令与坐标](../../../exports/visual-steering-1202/public/operation-point-examples.json) · [按铃原标签](../../../exports/visual-steering-1202/public/click-bell-operation-label.json) · [开盖原标签](../../../exports/visual-steering-1202/public/open-laptop-operation-label.json)
+
 **后续先重复推理、归纳常见失败，再写对应函数。** 上例只验证“函数常驻→触发召回”已通；下一步把同一推理链的成功和失败片段放在一起看，明确失败出现前能观测到什么，再让Codex生成监视条件，用这些片段检查触发时机。普通区间持续运行VLA，触发才重新看图、改指令/点或接管。
 
 目前已有的实际问题是上面“请求右侧十字、实际仍放左侧”。它提供一个视觉遵循失败候选；仅看夹爪开合无法判断放错位置，需要目标位置的观测/跟踪。抓空、掉落、停滞是否常见，要由后续多次实际执行确认。常驻代码机制参考[Code-as-Monitor](https://arxiv.org/html/2412.04455v2#S3.SS3)；按本项目实际失败选择函数，是本轮确定的实施顺序。
@@ -101,3 +121,18 @@ Codex：register_monitor(code)
 640×480：圆半径12、十字半长20、线宽7、黑边5；320×240：6/10/4/3。依据是[GR00T2 Figure8](https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=12)的disc/plus、臂颜色与可见比例；这些像素数是本项目取值。
 
 当前格式及训练/推理像素一致检查见[CPU回执](../../../exports/visual-steering-1202/public/points-style-tests-1203.json)。旧小点与path-v3样例保存在历史产物中，不作为当前训练输入说明。
+
+## 7. 新采的一条自然成功：按蓝色铃顶
+
+原模型执行，seed100000。Codex看图，选右臂操作点`[217,155]`并注册常驻monitor；VLA连续执行3个动作块，共120动作，原生返回`eval_success=true`。
+
+![左：实际初景；中：VLA实际收到的青色操作圆点；右：120动作后的成功状态](../../../exports/visual-steering-1202/public/natural-bell-example.png)
+
+这120帧已经转换、重新标注并通过原OpenPI训练loader，可直接按同一路线并入joint：
+
+| 帧 | 新增细语言的含义 | 视觉 |
+|---|---|---|
+| 0–42 | 右夹爪移到蓝色铃上方，对准金色按钮并合拢 | 铃顶青色操作圆点 |
+| 43–119 | 保持闭爪和对齐，垂直向下按铃顶 | 同一个操作圆点 |
+
+保留实际三相机、动作前state14和执行的action14；原任务文字与当前子指令一起输入。没有人为扰动或教师接管。完整英语标签、首个state/action数值、原RPC文字/点、原生成功回执与loader结果都在[这一条JSON](../../../exports/visual-steering-1202/public/natural-bell-example.json)。这条展示了**自然采集成功→联合标注→训练输入**的完整链。

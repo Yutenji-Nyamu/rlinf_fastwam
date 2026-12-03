@@ -77,7 +77,8 @@ def main():
     if args.config_name == "sidney_visual_acceptance":
         assert cfg.runner.max_steps == 2 and cfg.runner.save_interval == 2
     assert str(cfg.cluster.component_placement.actor.placement) == "5,6"
-    assert benchmark or cfg.actor.global_batch_size == 16
+    expected_batch = 16 if args.config_name == "sidney_visual_acceptance" else 32
+    assert benchmark or cfg.actor.global_batch_size == expected_batch
     checkpoint_root = Path(cfg.runner.logger.log_path) / cfg.runner.logger.experiment_name / "checkpoints"
     resume = None if benchmark else latest_complete(checkpoint_root)
     if resume is not None:

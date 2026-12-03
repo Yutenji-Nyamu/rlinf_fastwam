@@ -15,30 +15,32 @@
 | 联合训练数据小样例 | `sample-joint-points-v1` 已构建 **A2B 153 帧／3 段＋stack2 311 帧／2 段**，共464帧；新 `Current instruction` 与同式抓放点已进入训练输入，原 state/action 精确保留。[图与数值](public/joint-points-samples.json) |
 | 真实数据加载 | RLinf→已安装 OpenPI loader 读取 sample-joint-points-v1 通过：三相机各 `[1,3,224,224]`、state `[1,32]`、action `[1,50,32]`，原 mean/std，批次有限值。[loader回执](public/joint-points-loader.json) |
 | 恢复采集 | 重放100动作→提前开爪10动作→本窗口Codex程序重新抓放，最终原生成功；1193个teacher样本已含纠正文字与实际TCP抓放点，转LeRobot并通过原OpenPI loader。[真实图](public/recovery-example-1203.png) · [数据与程序来源](public/recovery-example-1203.json) |
-| 两卡 SFT 性能 | 12月3日晚同次B16/32/64短测为22.60/31.11/29.21窗口每秒；**B32/micro16最快**，每卡整卡峰值68.8GiB、GPU活跃率约91%。正式配置仍B16/50k，未启动。[完整实测](training/GLOBAL_BATCH_BENCHMARK.md) |
+| 两卡 SFT 性能 | 12月3日晚同次B16/32/64短测为22.60/31.11/29.21窗口每秒；**B32/micro16最快**，每卡整卡峰值68.8GiB、GPU活跃率约91%。用户已选B32/50k，未启动。[完整实测](training/GLOBAL_BATCH_BENCHMARK.md) |
+| 操作/接触点 | 与抓点使用相同圆点；按铃、开盖、抓放3局417帧通过原loader，5局881帧联合加载通过。[图文](../../docs/rpent_robotwin_pi05/visual_steering_20261202/11_INPUT_OUTPUT_EXAMPLES.md#6-操作接触点按铃与开盖) |
+| 自然成功采集 | click_bell/seed100000：Codex选操作点、注册monitor，VLA执行120动作后原生成功；实际120帧已留存并进入同一种标注转换 |
 
-**完整50任务2500局CPU prepare已结束，101局已标、2399局待真实语义标注；正式50任务joint与SFT尚未完成。** [源包完成回执](public/robotwin50-source-1203.json)。已有两条joint专家样例和一条成功恢复样例均通过原loader。
+**完整50任务2500局CPU prepare已结束，四路Codex正在实际读图补语义标签；正式50任务joint与SFT尚未完成。** [源包完成回执](public/robotwin50-source-1203.json)。五条joint专家样例和一条受控恢复样例均通过原loader。
 
 ## 下一步与执行顺序
 
-已完成全量原包与关键帧准备 → 结合专家源码、真实图像和事件补2399局子任务／边界 → 构建一份完整 `joint`。目标根为 `/data2/chenyiteng/visual-steering-20261203/robotwin50/joint`，完成记录为 `BUILD_COMPLETE.json`。
+已完成全量原包与关键帧准备 → 四路Codex结合专家源码、真实图像和事件补子任务／边界 → 构建专家joint并与实际新增成功数据合并。目标根为 `/data2/chenyiteng/visual-steering-20261203/robotwin50/joint`，完成记录为 `BUILD_COMPLETE.json`。
 
 推理支路先多次实际运行，观察常见失败，再写对应的常驻监视函数、从真实失败采成功恢复段。当前主动掉落样例用于检查采集/标注。
 
-正式顺序为 **当前 Dojo GRPO 到300轮 → 一次 joint 视觉＋语言 SFT → 原 FastWAM EXPO → RLT**；SFT 同时等待 GRPO 与完整 joint 数据。当前正式仍B16/50k；更大batch结果见上表。保留既有 waiter 和共享 Ray；自然失败恢复段沿同一数据／动作接口纳入。
+正式顺序为 **新FP32主参数 Dojo GRPO 到300轮 → 50任务各2局自然采集/恢复 → 完整joint → 一次视觉＋语言SFT → 原FastWAM EXPO/RLT**。当前正式B32/每卡16/累积1、50k更新；保留既有waiter和共享Ray。成功策略轨迹和成功恢复段都沿同一数据/动作接口纳入；在线短测优先。
 
 12月3日晚batch短测在CP146后接卡、20:09交还；GRPO于20:28:39完整保存新CP147并继续下一轮。[交还与新检查点](public/grpo-return-batch-1203.json) · [更新后的完整曲线](public/grpo-1203/curves.html)。原owner识别native退出后，沿既有清理、最新完整检查点重启，异常分片日志另存；[实现与现场](../../docs/rpent_robotwin_pi05/visual_steering_20261202/13_OPERATION_AND_RECOVERY.md)。
 
 ## 共享接口与代码
 
 ```text
-Codex 看原图，给当前指令＋原图像素中的抓取点／释放点
+Codex 看原图，给当前指令＋原图像素中的抓放点／操作点
   → RPent 运行 VLA；常驻 monitor 触发后才返回 agent 重规划
   → 共享 renderer 改头图；双腕图和 state 保留
   → π0.5 输出 H50 原关节动作 → 环境执行并返回新观测
 
-原专家示教＋真实子任务标注
-  → 同一 renderer 画 TCP 路径／适用事件点＋新训练文字
+原专家示教＋自然成功＋成功恢复
+  → 同一 renderer 画抓放／操作点＋新训练文字
   → 一份 joint → 一次 SFT
 ```
 
@@ -47,7 +49,7 @@ Codex 看原图，给当前指令＋原图像素中的抓取点／释放点
 - [数据流水线](data/robotwin50_pipeline.py)：恢复原记录、准备真实标注请求、接收逐局标注、合并 joint；[数据说明](data/README.md)保留原 A2B 入口。
 - [训练入口](training/README.md)和[正式配置](training/config/sidney_visual.yaml)：原 RLinf SFT／OpenPI loader／flow-matching loss；[队列挂钩](ops/formal_before_expo.py)衔接既有顺序。`private/` 为现场临时证据，不发布。
 
-模型合同继续是 Sidney revision `e49e2ab6c11f07511573b67261bd129e88d0a416`：**H50／M10、三相机、absolute QPOS14、原 mean/std、内部补到32维**。全参数 FP32 master／BF16 compute；两卡 global16，AdamW 和50k预算沿原配方。
+模型合同继续是 Sidney revision `e49e2ab6c11f07511573b67261bd129e88d0a416`：**H50／M10、三相机、absolute QPOS14、原 mean/std、内部补到32维**。全参数FP32 master／BF16 compute；两卡global32，AdamW和50k更新日程沿原配方。
 
 当前统一gr00t2-points-v1，不加线；点使用各自原头图像素坐标。新点标记在640×480上为圆半径12／十字半长20／线宽7／黑边5，320×240按比例取整为6／10／4／3；旧数据保留历史像素，新数据使用共享新绘图器。
 

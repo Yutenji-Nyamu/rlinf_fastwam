@@ -1,0 +1,60 @@
+"""One queued data job: natural trials -> successful segments -> joint labels/data."""
+import json,os,subprocess,sys,time
+from pathlib import Path
+
+BASE=Path('/data/chenyiteng/deployment-20261202/visual-steering56')
+DATA=Path('/data2/chenyiteng/visual-steering-20261203/robotwin50')
+PYTHON='/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/bin/python'
+AGENT_PYTHON='/data/chenyiteng/projects/rpent_robotwin_lingbotvla/.venv-robotwin/bin/python'
+
+def run_data_before_sft(status):
+    plan=json.loads((BASE/'collection-queue.json').read_text())
+    if not plan['enabled']:return
+    output=Path(plan['output']);completion=output/'COLLECTION_COMPLETE.json'
+    env={**os.environ,**json.loads((BASE/'inference-environment.json').read_text())}
+    env['RPENT_VISUAL_STAGE_TOOLS']='1'
+    while not completion.exists():
+        status('VISUAL_DATA_NATURAL_COLLECTION',plan=str(BASE/'collection-queue.json'))
+        sys.path.insert(0,str(Path.home()/'deployment-20261130/dojo-kit-reuse56'))
+        from reuse_job import run_bound
+        try:
+            run_bound([AGENT_PYTHON,'-uB',str(BASE/'inference/natural_failure_pipeline.py'),
+                       '--plan',str(BASE/'collection-queue.json')],env,str(BASE/'rpent'),
+                      BASE/f'natural-collection-{time.time_ns()}.log',54000)
+        except (RuntimeError,subprocess.TimeoutExpired) as error:
+            status('VISUAL_DATA_RETRY',stage='natural_collection',error=str(error)[-800:])
+            time.sleep(30)
+    assert completion.is_file()
+    cpu={**env,'CUDA_VISIBLE_DEVICES':'','JAX_PLATFORMS':'cpu','OMP_NUM_THREADS':'4'}
+    def call(command,name):
+        status('VISUAL_DATA_PREPARATION',stage=name)
+        with (BASE/(name+'.log')).open('a') as log:
+            subprocess.run(command,cwd=BASE/'rpent',env=cpu,stdout=log,stderr=subprocess.STDOUT,check=True)
+    def label(root,name):
+        # The annotator skips finished episodes; retry only unresolved/API failures.
+        while True:
+            try:
+                call([AGENT_PYTHON,'-uB',str(BASE/'data/robotwin50_annotate.py'),'--root',str(root),
+                      '--source-cache',plan['source_cache'],'--workers','4'],name)
+                return
+            except subprocess.CalledProcessError as error:
+                status('VISUAL_DATA_RETRY',stage=name,error=str(error));time.sleep(30)
+    expert=DATA/'expert-joint'
+    if not (expert/'BUILD_COMPLETE.json').exists():
+        label(DATA,'finish-expert-labels')
+        call([PYTHON,'-uB',str(BASE/'data/robotwin50_pipeline.py'),'build','--manifest',str(DATA/'source_manifest.json'),
+              '--annotations',str(DATA/'annotations'),'--output',str(expert),'--resume'],'build-expert-joint')
+    added=DATA/'collected'
+    if not (added/'source_manifest.json').exists():
+        call([PYTHON,'-uB',str(BASE/'data/prepare_collected_successes.py'),'--collection',str(completion),
+              '--expert-manifest',str(DATA/'source_manifest.json'),'--output',str(added)],'prepare-collected-successes')
+    manifest=json.loads((added/'source_manifest.json').read_text())
+    extra=added/'joint'
+    if manifest['sources'] and not (extra/'SAMPLE_COMPLETE.json').exists():
+        label(added,'label-collected-successes')
+        call([PYTHON,'-uB',str(BASE/'data/robotwin50_pipeline.py'),'build','--manifest',str(added/'source_manifest.json'),
+              '--annotations',str(added/'annotations'),'--output',str(extra),'--resume'],'build-collected-joint')
+    command=[PYTHON,'-uB',str(BASE/'data/merge_joint_roots.py'),'--expert',str(expert),
+             '--output',str(DATA/'joint'),'--collection',str(completion)]
+    if manifest['sources']:command+=['--extra',str(extra)]
+    call(command,'merge-one-joint')

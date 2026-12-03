@@ -8,11 +8,11 @@
 
 ```text
 global batch B = 数据并行份数 D × 每卡 microbatch m × 梯度累积次数 A
-当前：16 = 2 × 8 × 1
+当前：32 = 2 × 16 × 1
 旧验收：16 = 2 × 1 × 8
 ```
 
-m=8：每张卡一次前向/反向同时处理8个窗口；两卡读不同样本，总共16个，随后更新一次。m=1、A=8：两卡每次各处理1个，先后累积8次梯度再更新；中间不改模型参数。正确缩放 loss 后，两种设置的有效 batch 相同，随机数和浮点运算顺序可能不同。
+当前m=16：每卡一次处理16个窗口，两卡共32个，再更新一次。历史B16短测的m=1/A=8与m=8/A=1，有效batch相同；前者串行累积8次，后者一次完成。
 
 **batch 不是 GPU 数。** D 是数据并行份数；tensor/pipeline parallel 把同一个样本的模型计算分给多卡，不直接把样本数乘上总卡数。本项目两张 FSDP rank 各读不同样本，所以 D=2。[PyTorch FSDP](https://docs.pytorch.org/docs/stable/fsdp.html) · [Transformers 参数定义](https://huggingface.co/docs/transformers/main/en/main_classes/trainer)
 
@@ -43,7 +43,7 @@ m=8：每张卡一次前向/反向同时处理8个窗口；两卡读不同样本
 
 | 直接参考 | 50任务数据 | batch、更新与模型合同 | 对我们最有用的部分 |
 |---|---|---|---|
-| **Sidney π0.5，当前初始化** | `robotwin_unified`，27,500局/6,075,103帧 | 配置batch16、最终50k步；H50、absolute QPOS14、三图224、LR2.5e-5 | 继续沿用当前权重、动作合同和优化器；作者JSON没有卡数/累积信息，我们的global16是明确的部署选择。[模型卡](https://huggingface.co/SidneyXie/pi05_robotwin/blob/main/README.md) · [配置](https://huggingface.co/SidneyXie/pi05_robotwin/blob/main/train_config.json) |
+| **Sidney π0.5，当前初始化** | `robotwin_unified`，27,500局/6,075,103帧 | 配置batch16、最终50k步；H50、absolute QPOS14、三图224、LR2.5e-5 | 继续沿用当前权重、动作合同和优化器；作者JSON没有卡数/累积信息，原global16是部署起点，现按用户选择改为32。[模型卡](https://huggingface.co/SidneyXie/pi05_robotwin/blob/main/README.md) · [配置](https://huggingface.co/SidneyXie/pi05_robotwin/blob/main/train_config.json) |
 | **Motus发布的π0.5 RoboTwin2** | 明确50任务joint，每任务50 clean＋500 randomized＝27,500局 | 配置batch128、步数上限1,000,000；H32、delta joint；GPU数/累积和最终训练步数未在卡中给出 | 同一π0.5可用更大batch做全50联合；按任务汇合数据、每局随机选原指令变体可参考。动作表示和H不同，保留我们的已验收合同。[作者配方](https://huggingface.co/motus-robotics/pi0.5_robotwin2/blob/main/README.md) |
 | **StarVLA / Qwen3-VL-OFT** | 明确有50×50 clean的单模型版本；另有50×550 joint版本 | All版checkpoint配置：每卡4、累积1、150k、VLM LR1e-5/action1e-4、H50、abs14；该YAML未给设备数，因此不推算global | **2500局clean联合训练50任务有直接先例**；任务列表、逐任务同模型评估可直接参考。每卡4不是global4。[官方50任务说明](https://github.com/starVLA/starVLA/blob/starVLA_dev/examples/simBenchmarks/Robotwin/README.md) · [All版实际配置](https://huggingface.co/StarVLA/Qwen3-VL-OFT-RoboTwin2-All/blob/main/config.yaml) |
 | **TurboVLA RoboTwin all50** | 50任务等权；任务内clean:randomized＝1:10 | 8卡×每卡64×累积1＝global512，150k，LR5e-5；三图224、H50、abs14；冻结BERT、训练DINOv3/交互层/ACT | 提供明确的任务均衡采样实现与完整batch口径；模型结构不同，数值用于解释采样/规模，不替换π0.5优化器。[训练说明](https://github.com/H-EmbodVis/TurboVLA/blob/main/experiments/robotwin/README.md) · [all50配置](https://github.com/H-EmbodVis/TurboVLA/blob/main/experiments/robotwin/configs/taskbalanced_all50.yaml) |
@@ -56,7 +56,7 @@ m=8：每张卡一次前向/反向同时处理8个窗口；两卡读不同样本
 
 | 模型与具体配置 | batch及并行口径 | 原始依据 |
 |---|---|---|
-| 所用Sidney π0.5 RoboTwin | 配置batch_size=16、50k步；公开JSON未给启动卡数/累积方式。我们明确采用**global16** | [权重作者配置](https://huggingface.co/SidneyXie/pi05_robotwin/raw/main/train_config.json) |
+| 所用Sidney π0.5 RoboTwin | 配置batch_size=16、50k步；公开JSON未给启动卡数/累积方式。原部署global16；现正式配置32 | [权重作者配置](https://huggingface.co/SidneyXie/pi05_robotwin/raw/main/train_config.json) |
 | 官方OpenPI π0.5 | TrainConfig默认global32；pi05_droid_finetune 32、pi05_aloha_pen_uncap 64、pi05_libero 256、pi05_full_droid_finetune 256 | [官方训练配置](https://github.com/Physical-Intelligence/openpi/blob/main/src/openpi/training/config.py) |
 | HINT π0.5 | pi05_piper_sort_HINT global32、fsdp_devices=2、50k步；LR2e-5，warmup5k | [作者配置](https://github.com/robot-hint/HINT/blob/main/policy/pi/src/openpi/training/config.py) |
 | GR00T 2，G.2 agentic适配 | YAM global320/32张GB300；Dexter混合批448/64张GB300，平均YAM320＋Dexter128；20k步、AdamW5e-5 | [白皮书Table21，p104](https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=104) |
@@ -79,7 +79,7 @@ m=8：每张卡一次前向/反向同时处理8个窗口；两卡读不同样本
 | 4 | 2 | 16 | 1.130 |
 | **8** | **1** | **16** | **0.6403** |
 
-正式配置已选**每卡8、累积1**，约24.99窗口/秒。micro8时每rank峰值allocated约38.06GiB，reserved约66.62/65.85GiB，卡容量80GB。allocated是张量实际占用，reserved还包含PyTorch缓存池；nvidia-smi还会包含CUDA等开销，三者口径不同。
+这轮历史B16短测选**每卡8、累积1**，约24.99窗口/秒。micro8时每rank峰值allocated约38.06GiB，reserved约66.62/65.85GiB，卡容量80GB。allocated是张量实际占用，reserved还包含PyTorch缓存池；nvidia-smi还会包含CUDA等开销，三者口径不同。
 
 FULL_SHARD在两卡分摊参数、梯度、Adam状态；计算时仍要聚合部分参数，激活、临时缓冲和输入随m变化。**在B16、D2、整数A≥1这个条件下，m8已经是最大microbatch**；更大的m要配更大的global B。[原micro测量](../../../exports/visual-steering-1202/training/MICROBATCH_BENCHMARK.md)
 
@@ -91,7 +91,7 @@ FULL_SHARD在两卡分摊参数、梯度、Adam状态；计算时仍要聚合部
 | **32 / 16 / 1** | **1.029** | **31.11** | **46.35GiB** | **68.8GiB** | **90.6% / 91.2%** |
 | 64 / 32 / 1 | 2.191 | 29.21 | 62.98GiB | 78.2–79.0GiB | 85.4% / 80.2% |
 
-B32比同次B16快37.6%；B64占用更多显存，吞吐下降，按预设收益条件停止，没有继续B128。硬件执行候选为**global32＝每卡16×2×累积1**。正式仍保留B16/50k；若采用B32，25k步对应原80万窗口，50k步对应160万窗口，正式步数和LR日程需一起选。[完整实测、缓存口径及启动回执](../../../exports/visual-steering-1202/training/GLOBAL_BATCH_BENCHMARK.md)
+B32比同次B16快37.6%；B64占用更多显存，吞吐下降，按预设收益条件停止，没有继续B128。用户已确认**global32＝每卡16×2×累积1**，配置已应用；50k更新、原LR日程保持，即160万个窗口。batch增大后总供数随之增加，不把这次吞吐选择描述成已经验证训练效果。[完整实测、缓存口径及启动回执](../../../exports/visual-steering-1202/training/GLOBAL_BATCH_BENCHMARK.md)
 
 ## 5. 本次SFT究竟训练什么
 
@@ -100,7 +100,7 @@ B32比同次B16快37.6%；B64占用更多显存，吞吐下降，按预设收益
 | 参数 | 当前实际设置 | 依据 |
 |---|---|---|
 | 初始化/动作合同 | Sidney多任务π0.5；三相机224²、QPOS14、H50、内部padding32、原mean/std | 当前已跑通权重与原OpenPI数据入口 |
-| 预算/供数 | 50k更新、global16、micro8×2卡×累积1；seed1000、每rank workers4 | 数值沿Sidney；micro来自上表实测 |
+| 预算/供数 | 50k更新、global32、micro16×2卡×累积1；seed1000、每rank workers4 | 50k/seed/workers沿Sidney；B32由用户接受，micro来自本机实测 |
 | AdamW | 峰值LR2.5e-5，β(.9,.95)，eps1e-8，weight decay.01，clip1 | Sidney优化配置 |
 | LR日程 | warmup1000；cosine到30k时为2.5e-6，之后到50k保持最低值 | Sidney，按[LeRobot实际日程公式](https://github.com/huggingface/lerobot/blob/main/src/lerobot/optim/schedulers.py)接入 |
 | 分片/精度 | FULL_SHARD；FP32主参数和优化器、BF16计算、FP32梯度归约/FM MSE入口 | RLinf部署适配，已通过真实更新/存盘/重载 |
@@ -111,6 +111,6 @@ B32比同次B16快37.6%；B64占用更多显存，吞吐下降，按预设收益
 
 ## 6. 数据与执行顺序
 
-原成功动作复用，新增阶段语言和GR00T2式抓放点合在同一帧；不再建语言单独组。训练字符串统一 `Task goal: ...\nCurrent instruction: ...`。目前正式50任务所需2500局已完成原包/对齐/关键帧准备，101局有阶段标签、2399局待真实语义标注；两条点式联合样例及一条恢复样例通过原loader。[数据进度](12_ROBOTWIN50_DATA_AND_LABELS.md)
+原成功动作复用，新增阶段语言和GR00T2式抓放点合在同一帧；不再建语言单独组。训练字符串统一 `Task goal: ...\nCurrent instruction: ...`。正式50任务所需2500局已完成原包/对齐/关键帧准备；四路Codex标注已在CPU后台运行。按铃/开盖使用同式操作点；自然成功和成功恢复走同一标注入口。[数据进度](12_ROBOTWIN50_DATA_AND_LABELS.md)
 
-队列仍为：**在线短测优先 → GRPO300 → 完整joint的一次视觉＋语言SFT → 原EXPO → RLT**。正式SFT同时等待完整joint数据；随后沿同一agent、任务seed和动作预算评价训练前后，逐任务汇报50任务结果。
+队列仍为：**在线短测优先 → 新GRPO300 → 全50自然采集/恢复与数据合并 → 一次视觉＋语言SFT（B32） → 原EXPO → RLT**。正式SFT同时等待完整joint数据；随后沿同一agent、任务seed和动作预算评价训练前后，逐任务汇报50任务结果。

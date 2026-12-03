@@ -77,6 +77,9 @@ def run_before_expo(owner):
         save(owner / 'status.json', dict(phase=phase, time=time.time(),
                                         owner_pid=os.getpid(), **fields))
 
+    if plan.get('collect_before_sft'):
+        import runpy
+        runpy.run_path(str(BASE / 'ops/before_sft_data.py'))['run_data_before_sft'](status)
     while not ((BASE / 'training/ACCEPTED.json').is_file() and
                Path(plan['dataset_complete']).is_file()):
         status('VISUAL_SFT_WAIT_INPUTS')

@@ -12,6 +12,9 @@ import logging
 import os
 from pathlib import Path
 import runpy
+import signal
+import subprocess
+import sys
 import time
 
 import numpy as np
@@ -35,6 +38,7 @@ def save_policy_actions(records: Path, output: Path) -> list:
 
 
 def main() -> int:
+    signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     parser = argparse.ArgumentParser(description=__doc__)
     _add_cli_args(parser, use_dashboard=False)
     parser.set_defaults(vla_backend="pi05")
@@ -46,6 +50,8 @@ def main() -> int:
     parser.add_argument("--teacher-script", type=Path)
     parser.add_argument("--replay-prefix-steps", type=int)
     parser.add_argument("--teacher-wait-seconds", type=float, default=0)
+    parser.add_argument("--teacher-task-source", type=Path)
+    parser.add_argument("--teacher-feedback", type=Path)
     parser.add_argument("--monitor-code-file", type=Path)
     parser.add_argument("--perturbation-script", type=Path)
     args = parser.parse_args()
@@ -177,6 +183,14 @@ def main() -> int:
             if primitive.env.terminated or primitive.env.truncated:
                 raise RuntimeError("selected replay prefix is terminal; choose an earlier intervention frame")
             write_json(output / "ready-for-teacher.json", replay_status)
+            if args.teacher_task_source and not args.teacher_script.exists():
+                command=[sys.executable,'-uB',str(Path(__file__).with_name('generate_teacher_program.py')),
+                         '--snapshot-dir',str(output),'--task-source',str(args.teacher_task_source),
+                         '--output',str(args.teacher_script),'--timeout-s',str(int(args.teacher_wait_seconds))]
+                if args.teacher_feedback:command+=['--feedback',str(args.teacher_feedback)]
+                with (output/'teacher-generation.log').open('w') as log:
+                    subprocess.run(command,stdout=log,stderr=subprocess.STDOUT,check=True,
+                                   timeout=args.teacher_wait_seconds+30)
             deadline = time.monotonic() + args.teacher_wait_seconds
             teacher_metadata_path = args.teacher_script.with_suffix(".json")
             while not args.teacher_script.is_file() and time.monotonic() < deadline:

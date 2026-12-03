@@ -1,0 +1,78 @@
+{
+  "task": "open_laptop",
+  "episode_index": 0,
+  "segments": [
+    {
+      "start_frame": 0,
+      "end_frame": 55,
+      "subtask_id": "approach_and_grasp_lid",
+      "instruction": "Move the left gripper to the silver laptop lid's free edge and gently grasp it.",
+      "arms": [
+        "left"
+      ],
+      "semantic_phase": "approach_and_grasp",
+      "physical_phase": null,
+      "verified_events": [
+        {
+          "arm": "left",
+          "kind": "grasp",
+          "native_frame": 55
+        }
+      ],
+      "operation_points": []
+    },
+    {
+      "start_frame": 56,
+      "end_frame": 183,
+      "subtask_id": "raise_laptop_lid",
+      "instruction": "Use the left gripper at the silver laptop lid's free edge to gently lift and rotate the lid upward about its hinge, opening it away from the keyboard base.",
+      "arms": [
+        "left"
+      ],
+      "semantic_phase": "open_lid",
+      "physical_phase": null,
+      "verified_events": [],
+      "operation_points": [
+        {
+          "arm": "left",
+          "reference_frame": 0,
+          "uv_normalized": [
+            0.506,
+            0.508
+          ],
+          "description": "Exposed front edge of the silver laptop lid, opposite the hinge."
+        }
+      ]
+    }
+  ],
+  "visual_semantics_pending": [],
+  "observation_notes": "Original overall goal: Gently open the medium foldable silver laptop. The left arm raises the lid and remains engaged through frame 183; no release or separate completed-idle interval is established.",
+  "provenance": {
+    "method": "codex_actual_multiview_and_pinned_expert_source",
+    "annotator": "gpt-6.1-sol",
+    "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/open_laptop.py",
+    "source_sha256": "b826d4f36513dba6df3c17b65f1251bf3dbe2994857ba672f4d06c5900c0cac0",
+    "evidence_frames": [
+      0,
+      26,
+      52,
+      54,
+      55,
+      56,
+      78,
+      104,
+      130,
+      156,
+      183
+    ],
+    "request": "/data2/chenyiteng/visual-steering-20261203/robotwin50/requests/open_laptop/episode_000000.json",
+    "started": 1796309834.4807491,
+    "finished": 1796309890.3703256,
+    "method_sources": [
+      "https://arxiv.org/html/2603.22003v3#S3.SS3",
+      "https://arxiv.org/html/2609.02653v3",
+      "https://arxiv.org/html/2601.01618v1#A3.SS1",
+      "https://arxiv.org/abs/2403.03174"
+    ]
+  }
+}

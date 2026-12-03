@@ -1,5 +1,5 @@
 # Optimization values: SidneyXie/pi05_robotwin/train_config.json.
-# Verified two-card packing: micro 8 x 2 cards x accumulation 1 = global 16.
+# User accepted 2026-12-03: measured micro 16 x 2 cards x accumulation 1 = global 32.
 defaults:
   - override hydra/job_logging: stdout
   - _self_
@@ -47,8 +47,8 @@ data:
 actor:
   group_name: VisualSteeringSft
   training_backend: fsdp
-  micro_batch_size: 8
-  global_batch_size: 16
+  micro_batch_size: 16
+  global_batch_size: 32
   seed: 1000
   model:
     model_type: openpi

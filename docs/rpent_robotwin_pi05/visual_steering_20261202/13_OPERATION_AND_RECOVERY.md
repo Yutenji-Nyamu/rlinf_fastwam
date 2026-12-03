@@ -2,15 +2,19 @@
 
 本页记录 GRPO 原生仿真退出后的恢复路线，以及视觉＋完整文字 SFT 的短测计时口径。任务与数据主线见 [04](04_BASELINE_AND_ENGINEERING_TREE.md)，agent 监视和恢复示教接口见 [10](10_AGENT_TOOLS_AND_RECOVERY.md)。
 
-**最新现场：12月3日21:12。** GRPO完整保存CP149，合并权重与两份续训分片已确认，driver存活并继续第150轮。5/6卡72945/73267MiB、GPU活跃率均100%；Home余424GB、Data余282GB、Data2余8.0TB，可用内存1.7TiB。4/7现场已有另外的进程；本轮短测和训练均限定5/6。batch短测在CP146后接卡、20:09交还，新CP147已验证恢复。[交还回执](../../../exports/visual-steering-1202/public/grpo-return-batch-1203.json) · [21:12现场](../../../exports/visual-steering-1202/public/server-delivery-1203.json)
+**当前路线（12月3日夜）：** 用户已确认应用精度修复并从头重训。旧版停在完整CP154；新部署`bottle-time256-fp32-56`从原始Dojo权重起步，256局/G8/噪声0.5/LR5e-6/奖励/每轮两次更新/300轮均保持。FP32保存可训练参数及Adam状态，FSDP前向仍沿各模块原计算dtype。初始固定32局为18/32；首轮更新与存盘正在核实。[修复源码与回执](../../../exports/dojo-stage-grpo-1129/dec03/precision-launch/README.md)
+
+首次接入遇到`float != BFloat16`：Gemma原代码根据q_proj的存储dtype决定是否转换输入，新主参数为FP32使该判断跳过了原BF16转换。现已在相同前向入口按原计算dtype转换suffix activation，保留原norm/条件dtype。原owner归档失败日志并自动重启。23:54已完整保存新CP1，两次Adam更新；原BF16动作专家矩阵的FP32主参数99.9995%已变化，两份Adam状态均为FP32且有限，冻结VLM逐值相同。[真实检查点核验](../../../exports/dojo-stage-grpo-1129/dec03/precision-launch/first-update-verified.json)
+
+此前现场（21:12）：旧GRPO完整CP149；batch短测在CP146后接卡、20:09交还，新CP147已验证恢复。[交还回执](../../../exports/visual-steering-1202/public/grpo-return-batch-1203.json) · [当时现场](../../../exports/visual-steering-1202/public/server-delivery-1203.json)
 
 **曲线更新至149轮：** 最新固定32局独评CP140为17/32，最高仍CP70的24/32，起点17/32；最近5轮训练均值28.7%。训练256局、固定布局独评32局及同采样量历史版本沿原口径分开画。[完整曲线](../../../exports/visual-steering-1202/public/grpo-1203/curves.html) · [逐轮数据](../../../exports/visual-steering-1202/public/grpo-1203/curve-data.json)
 
-**更大batch实测：** B16/32/64分别22.60/31.11/29.21窗口每秒，B32最快，每卡整卡峰值68.8GiB、GPU活跃率约91%。三项各4次更新、全部清理完成，slot含启动/清理总计345.8秒；B64未带来吞吐增益，按预设条件停止，不继续B128。正式配置仍B16/50k，队列仅有sidney_visual，等GRPO300和完整joint。[实测明细](../../../exports/visual-steering-1202/training/GLOBAL_BATCH_BENCHMARK.md)
+**更大batch实测：** B16/32/64分别22.60/31.11/29.21窗口每秒，B32最快，每卡整卡峰值68.8GiB、GPU活跃率约91%。三项各4次更新、全部清理完成，slot含启动/清理总计345.8秒；B64吞吐没有继续提升。用户已选B32/每卡16/累积1，保留50k更新；队列仅有sidney_visual，等新GRPO300、采集与完整joint。[实测明细](../../../exports/visual-steering-1202/training/GLOBAL_BATCH_BENCHMARK.md)
 
-此前点式统一使用CPU：464帧新样例通过原loader；1193帧恢复sidecar统一，代表帧像素保持；renderer16项检查、旧/新RPent各2项策略适配＋10项监视检查通过。本晚重读服务器标注目录：2500局prepare、101局已标、2399局待语义标签，完整joint尚未生成。[点式检查](../../../exports/visual-steering-1202/public/points-style-tests-1203.json) · [两套适配器](../../../exports/visual-steering-1202/public/points-adapter-tests-1203.json)
+点式统一的原464帧样例、1193帧受控恢复sidecar已通过原loader。新增操作/接触点与抓点共用圆；按铃、开盖、抓放3局417帧通过同一loader及续建检查，5局881帧合并通过。旧/新RPent针对性检查15/13项通过。2500局语义标注已四路后台运行，23:50现场207局有标签，完整joint尚在准备。[操作样例检查](../../../exports/visual-steering-1202/public/operation-joint-check.json) · [适配器检查](../../../exports/visual-steering-1202/public/contact-adapters-check.json)
 
-**效果诊断新增：** CPU检查CP148发现动作专家BF16矩阵自起点仅4.57%元素改变，FP32动作专家参数99.10%；实际Adam状态也为BF16。已整理六版历史、末段失败与512候选，正式仍保持256。建议先隔离验证FP32主参数路径，再决定采样翻倍。[完整诊断与依据](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/4a1bf76afbed75ea2a0181ca6738e698b2df0e46/experiments/dojo-bottle-stage-grpo/process-scaling/dec03/README.md)。
+**效果诊断依据：** CPU检查旧CP148发现动作专家BF16矩阵自起点仅4.57%元素改变，FP32动作专家参数99.10%；实际Adam状态也为BF16。六版历史、末段失败与512候选保留于[诊断](../../../exports/dojo-stage-grpo-1129/dec03/README.md)。本次按用户决定先修精度，采样仍256。
 
 ## GRPO：让原生进程退出及时传回 owner
 
@@ -91,7 +95,7 @@ batch 配置从 `cfg.actor.micro_batch_size` 进入原官方 loader：RLinf 先�
 
 [汇总脚本](../../../exports/visual-steering-1202/training/summarize_benchmark.py) 检查两rank各有1–4步记录、相同 micro/global batch 和正确累积次数；计时取每一步较慢 rank，排除第1次更新后对2–4步求平均。表内是更新区间耗时，初始化、服务启动、检查点写盘和进程清理另由 slot 的整段耗时记录。
 
-micro1/2/4首步分别约32.64、33.41、30.63秒；表格只统计各组后续更新。micro8的第2–4步分别约0.663708、0.639329、0.617908秒，均值0.640314882秒，即24.9877样本/秒，在该区间约为micro1的7.30倍、micro4的1.76倍。正式base已采用micro8/global16/累积1；历史acceptance仍显式使用micro1，50k优化日程保持原配方。
+micro1/2/4首步分别约32.64、33.41、30.63秒；表格只统计各组后续更新。micro8的第2–4步分别约0.663708、0.639329、0.617908秒，均值0.640314882秒，即24.9877样本/秒，在该区间约为micro1的7.30倍、micro4的1.76倍。上述是global16阶段的历史对比；当前正式base为micro16/global32/累积1，历史acceptance保留显式micro1，50k优化日程保持原配方。
 
 ## 显存记录怎样读
 

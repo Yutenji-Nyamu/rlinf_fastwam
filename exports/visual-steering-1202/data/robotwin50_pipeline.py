@@ -75,11 +75,12 @@ def emit_request(root: Path, config: dict, episode: int, parquet: Path, table, n
             "additional frames in canonical_parquet. Gripper transitions are candidates, not contact ground truth. "
             "Keep task goal separate from current subtask. physical_phase is optional: assign HINT free_move/pre_contact/"
             "transport_contact/dexterous_contact only when visible evidence supports it; otherwise null. "
-            "Optional boxes/arrows must specify exact frame_index and image pixel coordinates; do not propagate a moving box "
-            "without tracking. Return an actual JSON annotation with task, episode_index, provenance(method,source_url,"
+            "Visual labels use the shared grasp/operation-contact-circle and release-cross schema; no lines, boxes or masks. "
+            "Return an actual JSON annotation with task, episode_index, provenance(method,source_url,"
             "source_sha256,annotator,evidence_frames), and segments(start_frame,end_frame,subtask_id,instruction,arms,"
             "semantic_phase,physical_phase,verified_events). verified_events are only semantically verified grasp/release "
-            "events using native_frame. No invented release at episode end. Add primitives_by_frame only if explicitly labeled."
+            "events using native_frame. No invented release at episode end. For non-grasp steps label operation_points "
+            "with actual target pixels and reference_frame; action and direction go in the fine-language instruction."
         ),
         "method_sources": ["https://arxiv.org/html/2603.22003v3#S3.SS3",
                            "https://arxiv.org/html/2609.02653v3",
@@ -147,6 +148,20 @@ def frame_geometry(native: dict, frame: int, segment: dict, rgb: np.ndarray, seg
         uv = project_path(native["arms"][arm]["tcp"][[at], :3], intr, extr, rgb.shape)[0]
         if uv is not None:
             points.append({"arm": arm, "kind": kind, "uv": uv, "native_frame": at})
+    for point in segment.get("operation_points", []):
+        reference = int(indices[point["reference_frame"]])
+        reference_intr = calibration_at(native["intrinsic"], reference, (3, 3))
+        reference_extr = calibration_at(native["extrinsic"], reference, (3, 4))
+        if not (np.allclose(intr,reference_intr) and np.allclose(extr,reference_extr)):
+            raise ValueError("Operation-point transfer requires this fixed head camera")
+        arm=point['arm']
+        if arm not in segment['arms']:
+            raise ValueError("Operation point must belong to an acting arm")
+        # The operation point replaces the grasp disc for that arm in this step.
+        points=[p for p in points if not (p['arm']==arm and p['kind']=='grasp')]
+        u,v=point['uv_normalized']
+        points.append(dict(arm=arm,kind='contact',uv=[u*(rgb.shape[1]-1),v*(rgb.shape[0]-1)],
+                           reference_frame=point['reference_frame'],description=point['description']))
     return {"schema": "gr00t2-points-v1", "event_points": points}
 
 
@@ -161,19 +176,26 @@ def build(args, manifest: dict):
                 missing.append({"task": config["name"], "episode_index": episode})
                 continue
             labels = json.loads(path.read_text(encoding="utf-8"))
+            if labels.get('visual_semantics_pending'):
+                missing.append({"task":config['name'],"episode_index":episode,
+                                "reason":labels['visual_semantics_pending']})
+                continue
             validate_labels(labels, config["name"], episode, int(meta["length"]))
             annotations[(config["name"], episode)] = labels
     if missing:
         write_json(args.annotations / "MISSING_LABELS.json", {"count": len(missing), "episodes": missing})
         raise ValueError(f"Need actual annotations for {len(missing)} episodes; see MISSING_LABELS.json")
     if args.output.exists():
-        raise FileExistsError(f"Choose a fresh build destination: {args.output}; annotation ingestion is incremental in --annotations")
+        if not getattr(args,'resume',False):
+            raise FileExistsError(f"Existing build: {args.output}; use --resume for this same queued build")
+        if json.loads((args.output/'source_manifest.json').read_text())!=manifest:
+            raise ValueError('Cannot resume a different source manifest')
     reference = sources[0][1]["info"]
     for _, source, _ in sources:
         for key in ("features", "fps", "robot_type"):
             if source["info"][key] != reference[key]:
                 raise ValueError(f"Canonical schema mismatch: {source['root']}: {key}")
-    args.output.mkdir(parents=True)
+    args.output.mkdir(parents=True,exist_ok=getattr(args,'resume',False))
     write_json(args.output / "source_manifest.json", manifest)
     point_renderer = load_renderer(args.point_renderer)
     tasks, episode_metas, stats_rows, receipts = {}, [], [], []
@@ -182,8 +204,19 @@ def build(args, manifest: dict):
         for meta in episodes:
             old_episode = int(meta["episode_index"])
             new_episode = len(episode_metas)
-            parquet, table, state, action, native, prompts = episode_data(config, source, old_episode)
             labels = annotations[(config["name"], old_episode)]
+            label_hash=hashlib.sha256(json.dumps(labels,sort_keys=True).encode()).hexdigest()
+            cache=args.output/'build-progress'/f'episode_{new_episode:06d}.json'
+            if getattr(args,'resume',False) and cache.is_file():
+                saved=json.loads(cache.read_text())
+                assert saved['label_sha256']==label_hash and saved['receipt']['source']==config['name']
+                assert saved['receipt']['source_episode_index']==old_episode
+                for text in saved['texts']:
+                    if text not in tasks:tasks[text]=len(tasks)
+                episode_metas.append(saved['episode']);stats_rows.append(saved['stats']);receipts.append(saved['receipt'])
+                global_frame+=saved['episode']['length']
+                continue
+            parquet, table, state, action, native, prompts = episode_data(config, source, old_episode)
             segments = validate_labels(labels, config["name"], old_episode, len(prompts))
             per_frame = [segment for segment in segments for _ in range(segment["start_frame"], segment["end_frame"] + 1)]
             texts = [training_text(original, segment["instruction"]) for original, segment in zip(prompts, per_frame)]
@@ -231,6 +264,9 @@ def build(args, manifest: dict):
                        "annotation_method": labels["provenance"]["method"]}
             receipts.append(receipt)
             global_frame += len(prompts)
+            if getattr(args,'resume',False):
+                write_json(cache,dict(label_sha256=label_hash,texts=list(dict.fromkeys(texts)),
+                                     episode=episode_metas[-1],stats=stats_rows[-1],receipt=receipt))
             print(json.dumps(receipt), flush=True)
     info = copy.deepcopy(reference)
     info.update(total_episodes=len(episode_metas), total_frames=global_frame, total_tasks=len(tasks), total_videos=0,
@@ -249,7 +285,7 @@ def build(args, manifest: dict):
                "tasks": counts, "episodes": len(receipts), "frames": global_frame,
                "output": str(args.output), "language_complete": True,
                "action_space": "unchanged_canonical_absolute_qpos14", "fps": info["fps"],
-               "guidance_schema": "gr00t2-points-v1", "visual_style": "grasp_disc_release_cross_no_lines",
+               "guidance_schema": "gr00t2-points-v1", "visual_style": "grasp_or_operation_disc_release_cross_no_lines",
                "renderer": str(Path(__file__).with_name("robotwin50_guidance.py")),
                "normalization": "reuse_Sidney_original_mean_std_no_reestimation"}
     write_json(args.output / ("BUILD_COMPLETE.json" if full else "SAMPLE_COMPLETE.json"), summary)
@@ -280,6 +316,7 @@ def main():
     parser.add_argument("--output", type=Path)
     parser.add_argument("--tasks", nargs="*")
     parser.add_argument("--limit-per-task", type=int)
+    parser.add_argument("--resume", action="store_true",help="Resume completed episodes of the same queued build")
     parser.add_argument("--point-renderer", type=Path, default=Path(__file__).resolve().parents[1] / "inference/visual_guidance.py")
     args = parser.parse_args()
     if args.limit_per_task is not None and args.limit_per_task < 1:
