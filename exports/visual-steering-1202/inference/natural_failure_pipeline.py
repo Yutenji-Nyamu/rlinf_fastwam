@@ -123,7 +123,8 @@ def main():
                         argv+=['--task-name',task,'--seed',str(seed),'--output-dir',str(dest),
                             '--request-json',str(trial/'request.json'),'--replay-source-run',str(trial),
                             '--replay-prefix-steps',str(entry['prefix_steps']),'--teacher-script',str(dest/'teacher.py'),
-                            '--teacher-task-source',str(source),'--teacher-wait-seconds','180',
+                            '--teacher-task-source',str(source),'--teacher-wait-seconds',
+                            str(plan.get('teacher_generation_timeout_seconds',600)),
                             '--max-episode-steps',str(plan['teacher_collection_step_limit'])]
                         if feedback:argv+=['--teacher-feedback',str(feedback)]
                         rc=execute(argv,run/f'recovery-{attempt+1:02d}.log',plan['recovery_timeout_seconds'])

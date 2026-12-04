@@ -65,8 +65,8 @@ def main() -> int:
         parser.error("--perturbation-script requires a teacher continuation")
     if args.teacher_script and (args.replay_prefix_steps is None or args.replay_prefix_steps < 0):
         parser.error("teacher continuation requires an explicit nonnegative --replay-prefix-steps")
-    if not 0 <= args.teacher_wait_seconds <= 180:
-        parser.error("--teacher-wait-seconds must be between 0 and 180")
+    if not np.isfinite(args.teacher_wait_seconds) or args.teacher_wait_seconds < 0:
+        parser.error("--teacher-wait-seconds must be finite and nonnegative")
     output = args.output_dir.resolve()
     output.mkdir(parents=True, exist_ok=False)
     records = output / "native_steps"
