@@ -1,6 +1,6 @@
 """Build a reviewed source-only payload; no private logs, caches or credentials."""
 from pathlib import Path
-import io,json,tarfile
+import io,json,os,tarfile
 root=Path(__file__).resolve().parents[3];base=root/'exports/visual-steering-1202';paths=[]
 for folder in ['inference','training']:
  for p in (base/folder).iterdir():
@@ -11,6 +11,7 @@ for n in ['build_visual_pair.py','inspect_schema.py','recover_sources.py','relab
  paths.append(base/'data'/n)
 paths+=list((base/'data').glob('robotwin50_*.py'))+[base/'data/export_joint_samples.py']
 paths += [base/'data'/n for n in ['annotation_frames.py','annotation_motion.py','annotation_review_frames.py','prepare_collected_successes.py','merge_joint_roots.py']]
+paths.append(base/'data/point_semantics.py')
 paths += [p for p in (base/'gallery').iterdir() if p.is_file() and p.suffix in ('.md','.html','.js','.css')]
 paths+=list((base/'data/annotations').rglob('*.json'))
 for n in ['build_public_payload.py','activate_formal_queue.py','formal_before_expo.py','prepare_formal_hook.py','verify_formal_hook.py','pose_job.py','prepare_slot.py','prepare_scope.py','configure_slot.py','prepare_retry_slot.py','prepare_sft_command.py','prepare_online_1203.py','add_behavior_1203.py','arm_online_1203.py','single_sft_queue_1203.py']:
@@ -41,6 +42,19 @@ paths += [base/'ops'/n for n in ['launch_quality_review_1204.py','finish_missing
  'export_review_changes_1204.py','unpack_review_gallery_1204.py']]
 paths.append(docs/'17_CURRENT_DELIVERY_20261204.md')
 paths += [docs/'18_ANNOTATION_METHOD_AND_TOOL_POINTS.md',docs/'19_GRPO_TERMINAL_REWARD_REVIEW.md']
+paths.append(docs/'20_LOCAL_GALLERY_AND_COLLECTION.md')
+paths.append(docs/'archive/HANDOFF_before_local_semantics_20261204.md')
+paths += [base/'ops'/n for n in [
+ 'migrate_two_point_semantics_1204.py','audit_point_roles_1204.py',
+ 'probe_render_cost_1204.py','launch_render_probe_1204.py',
+ 'prepare_capture_update_1204.py','deploy_capture_update_1204.py',
+ 'restart_collection_parallel_1204.py','build_semantics_payload_1204.py',
+ 'deploy_semantics_1204.py','launch_updated_gallery_1204.py','build_local_gallery_1204.py',
+ 'collection_parallel_v2_status_1204.py','pack_round_receipts_1204.py',
+ 'terminal_grpo_queue_1204.py','after_visual_sft_1204.py',
+ 'check_terminal_recipe_1204.py','check_evaluation_no_teacher_1204.py',
+ 'build_after_visual_payload_1204.py','deploy_after_visual_1204.py',
+ 'preselect_real_failure_1204.py','refresh_delivery_snapshot_1204.py']]
 paths += [base/'ops'/n for n in [
  'export_multi_episode_review_1204.py','publish_multi_review_assets_1204.py','build_multi_review_1204.py',
  'patch_collection_timing_1204.py','restart_collection_measured_1204.py','inspect_collection_cost_1204.py',
@@ -55,7 +69,9 @@ for n in ['02_EXISTING_STACK.md','03_LITERATURE_AND_CHOICES.md','04_BASELINE_AND
  paths.append(docs/n)
 paths+=list((docs/'evidence').glob('robotwin50_*.json'))
 paths += [p for p in (base/'public').rglob('*') if p.is_file()] if (base/'public').exists() else []
-out=base/'source-payload.tar.gz'
+out=Path(os.environ.get('VISUAL_SOURCE_PAYLOAD',str(base/'source-payload.tar.gz')))
+out.parent.mkdir(parents=True,exist_ok=True)
+paths=list(dict.fromkeys(paths))
 with tarfile.open(out,'w:gz') as t:
  for p in paths:
   data=p.read_bytes()

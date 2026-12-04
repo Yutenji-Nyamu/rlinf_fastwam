@@ -16,7 +16,7 @@
 
 ![FP32主参数新实验：训练与固定独评](../../../exports/visual-steering-1202/public/fp32-grpo-curves-1204.png)
 
-**更大batch实测：** B16/32/64分别22.60/31.11/29.21窗口每秒，B32最快，每卡整卡峰值68.8GiB、GPU活跃率约91%。三项各4次更新、全部清理完成，slot含启动/清理总计345.8秒；B64吞吐没有继续提升。用户已选B32/每卡16/累积1，保留50k更新；队列仅有sidney_visual，等新GRPO300、采集与完整joint。[实测明细](../../../exports/visual-steering-1202/training/GLOBAL_BATCH_BENCHMARK.md)
+**更大batch实测：** B16/32/64分别22.60/31.11/29.21窗口每秒，B32最快，每卡整卡峰值68.8GiB、GPU活跃率约91%。三项各4次更新、全部清理完成，slot含启动/清理总计345.8秒；B64吞吐没有继续提升。用户已选B32/每卡16/累积1，保留50k更新；队列仅有sidney_visual，等待采集与完整joint，在GRPO前。[实测明细](../../../exports/visual-steering-1202/training/GLOBAL_BATCH_BENCHMARK.md)
 
 点式统一的原464帧样例、1193帧受控恢复sidecar已通过原loader。新增操作/接触点与抓点共用圆；按铃、开盖、抓放3局417帧通过同一loader及续建检查，5局881帧合并通过。旧/新RPent针对性检查15/13项通过。2500局语义标注已四路后台运行，23:50现场207局有标签，完整joint尚在准备。[操作样例检查](../../../exports/visual-steering-1202/public/operation-joint-check.json) · [适配器检查](../../../exports/visual-steering-1202/public/contact-adapters-check.json)
 

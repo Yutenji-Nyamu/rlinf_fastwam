@@ -113,4 +113,7 @@ def run_before_expo(owner, status_callback=None):
                 break
             status('VISUAL_SFT_RETRY', config=config, rc=rc, receipt=str(receipt))
             # acceptance_driver resumes only its latest complete checkpoint.
+    if (BASE / 'terminal-grpo-queue.json').is_file() and not (BASE / 'visual-evaluation-complete.json').is_file():
+        import runpy
+        runpy.run_path(str(BASE / 'ops/after_visual_sft_1204.py'))['main']()
     save(BASE / 'formal-complete.json', dict(time=time.time(), configs=plan['configs']))

@@ -1,0 +1,29 @@
+{
+  "time": 1796387724.7269228,
+  "state": "queued_after_visual_sft_and_50_task_evaluation",
+  "original_model": "/data/chenyiteng/models/rlinf-native/dojo-pi05-arx-x5-seed1-59999-pytorch",
+  "resume": null,
+  "reward": "terminal_success_1_failure_0",
+  "advantage": "one trajectory-level GRPO advantage, masked after termination",
+  "source": "/home/chenyiteng/deployment-20261204/bottle-terminal-fp32-56/source",
+  "source_reuses": "/home/chenyiteng/deployment-20261203/bottle-time256-fp32-56/source",
+  "physical_gpus": [
+    5,
+    6
+  ],
+  "episodes_per_round": 256,
+  "group_size": 8,
+  "max_rounds": 300,
+  "changes": [
+    "training_reward: bottle_stages -> binary",
+    "advantage_mode: bottle_stage_time -> trajectory"
+  ],
+  "unchanged": [
+    "FP32 master and Adam",
+    "learning rate 5e-6",
+    "2 update epochs",
+    "H50/M10/noise0.5",
+    "fixed32 evaluation"
+  ],
+  "visual_completion": "/data/chenyiteng/deployment-20261202/visual-steering56/visual-evaluation-complete.json"
+}

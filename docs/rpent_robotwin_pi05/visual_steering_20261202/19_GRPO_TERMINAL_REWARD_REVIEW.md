@@ -1,6 +1,6 @@
 # GRPO：为什么下降，回到终点奖励是否合适
 
-**建议下一次先做“最终完整成功1／失败0”的简单GRPO。** 保持FP32修复和其余设置，从原始Sidney权重开始。当前只完成诊断和方案，未启动新GRPO；5/6卡继续视觉任务，CP47保留。
+**用户已授权并排队：最终完整成功1／失败0的简单GRPO。** 保持FP32修复和其余设置，从原始Dojo π0.5 ARX-X5权重开始。已准备配置、通过终点score/优势CPU检查并接入SFT后的队列；当前未启动新GRPO，5/6继续视觉主线，CP47保留。
 
 ## 1. 已证实的现象与当前判断
 
@@ -28,13 +28,13 @@
 
 | 固定项 | 候选值 |
 |---|---|
-| 初始化 | 原始Sidney权重；不从已退步CP47开始 |
+| 初始化 | 原始Dojo π0.5 ARX-X5权重；不从CP47开始 |
 | 更新精度 | FP32主参数和Adam，原混合精度计算 |
 | 采样 | 256条/轮，G8，32个布局组 |
 | 动作与探索 | H50，最多700动作，10次去噪，noise0.5 |
 | 优化 | LR5e-6，每轮2次更新；不同时改512或LR |
 | 评价 | 原固定32布局与相同评价入口，按相同采样量比较 |
-| 本轮状态 | 方案已明确；当前视觉采集优先，未占卡开新训练 |
+| 本轮状态 | 已排在视觉采集/恢复、一次SFT、50任务前后评价之后；尚未启动新GRPO |
 
 ## 3. 二值奖励会不会几乎没有信号
 
@@ -56,3 +56,11 @@
 - [Temporal GRPO](https://arxiv.org/html/2608.13026v1)与[StructRL](https://arxiv.org/html/2609.36352v1)：支持阶段信用与局部完成时间的思路；当前累计时间修正是项目选择，不应当作这些论文的原配方。
 
 另读了[RLinf #1905](https://github.com/RLinf/RLinf/issues/1905)：LIBERO的终止后负相对奖励可能在动作块内抵消成功分。它提供“成功标签与训练score要逐局一致”的检查方法；当前没有证据证明我们的Dojo走同一个bug，不把它写成本轮原因。
+
+## 6. 实际队列入口
+
+部署：`/home/chenyiteng/deployment-20261204/bottle-terminal-fp32-56`。复用12月3日FP32代码，仅改native `training_reward=binary`及算法`advantage_mode=trajectory`；正式从原始`dojo-pi05-arx-x5-seed1-59999-pytorch`开始，300轮/256/G8/LR5e-6等保持。旧CP47不动。
+
+`training/launch_sft.sh`成功后进入`ops/after_visual_sft_1204.py`：50任务、每任务64个独立seed，分别评价原权重和唯一SFT权重；评价不恢复、不回流训练。完成后沿原owner的重启机制读入新GRPO配置。训练前后seed池为200000起，与自然采集的100000起分开；原生重置换seed会记录并按实际seed配对。
+
+[排队回执](../../../exports/visual-steering-1202/public/terminal-grpo-queued-1204.json) · [实际配方](../../../exports/visual-steering-1202/public/terminal-grpo-prepared-1204.json) · [CPU检查](../../../exports/visual-steering-1202/public/terminal-grpo-cpu-check-1204.json)。完整SFT权重及后评结果尚未产生。

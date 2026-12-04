@@ -19,6 +19,7 @@ from urllib.request import urlopen
 from PIL import Image, ImageDraw
 from rpent.planner.codex import build_probe_config, run_probe_turn
 from robotwin50_language import validate_labels
+from point_semantics import apply_semantics
 
 EVENT = {"type":"object","properties":{
     "arm":{"type":"string","enum":["left","right"]},
@@ -33,10 +34,11 @@ SEGMENT = {"type":"object","properties":{
     "verified_events":{"type":"array","items":EVENT},
     "operation_points":{"type":"array","items":{"type":"object","properties":{
         "arm":{"type":"string","enum":["left","right"]},
+        "semantic_role":{"type":"string","enum":["source","target"]},
         "reference_frame":{"type":"integer"},
         "uv_normalized":{"type":"array","items":{"type":"number"},"minItems":2,"maxItems":2},
         "description":{"type":"string"}},
-        "required":["arm","reference_frame","uv_normalized","description"],"additionalProperties":False}}},
+        "required":["arm","semantic_role","reference_frame","uv_normalized","description"],"additionalProperties":False}}},
     "required":["start_frame","end_frame","subtask_id","instruction","arms",
                 "semantic_phase","physical_phase","verified_events","operation_points"],"additionalProperties":False}
 SCHEMA = {"type":"object","properties":{
@@ -109,7 +111,12 @@ Recorded gripper transitions are candidates: verify grasp/release semantics visu
 Every verified event must use exactly a recorded arm/native_frame, with close->grasp or open->release.
 A grasp can be repeated in a subsequent transport segment to retain that same pair. Do not invent release.
 Keep GR00T2-style discs/crosses, with the user's approved MOKA-inspired operation/contact-point extension.
-For a non-grasp operation, operation_points replaces the grasp disc for the same arm in this step.
+There are exactly two shapes: source disc identifies the object/part to manipulate;
+target cross identifies a destination or surface to press, strike, stamp or scan.
+Set each operation_points.semantic_role to source or target. A target cross never implies release:
+keep true gripper events separate, and describe hold/release/orientation in the language.
+Hammer handle=source, struck block=target; lid edge/door handle=source; button to press=target.
+For tasks ending held at a pose, the source-verified goal is added as a spatial target, not a release event. Original adjust_bottle expert demonstrations use the expert bottle functional-point target. Collected policy/recovery trajectories use their own demonstrated final TCP, never an unexecuted expert target.
 Select the actual object part/operation target visible in a supplied head image: give reference_frame,
 uv_normalized=[u/(width-1),v/(height-1)] WITHIN THAT HEAD TILE, and its description. (0,0)=head top-left;
 (1,1)=head bottom-right. Ignore the title strip and wrist tiles. Never use overall collage coordinates.
@@ -144,7 +151,7 @@ EPISODE:\n'''+json.dumps(compact,ensure_ascii=False)+'\nPINNED EXPERT SOURCE:\n'
             env={**os.environ,'CUDA_VISIBLE_DEVICES':''},text=True,capture_output=True,check=True,timeout=180)
         images += [Path(p).read_bytes() for p in json.loads(reviewed.stdout.strip().splitlines()[-1])]
         for s in previous_label['segments']:evidence += [s['start_frame'],(s['start_frame']+s['end_frame'])//2,s['end_frame']]
-        prompt += '\nREVIEW THE EXISTING LABEL, NOT A BLANK ANNOTATION. Additional raw/marked head-image pairs show exactly what the current training renderer produces. Check target, actual acting arm, duplicated or missing operations, grasp/release semantics, and stage boundaries. Check especially whether operation points from a later frame land off the moving object at the step start; choose the step-start observation instead. Preserve correct instructions and intervals; only change defects supported by the source and observed frames. An operation disc is on the contacted object or tool contact target; a release cross is a release location, not a motion direction. Describe the specific findings or why the existing label is supported in observation_notes. EXISTING LABEL:\n'+json.dumps(previous_label,ensure_ascii=False)
+        prompt += '\nREVIEW THE EXISTING LABEL, NOT A BLANK ANNOTATION. Additional raw/marked head-image pairs show exactly what the current training renderer produces. Check target, actual acting arm, duplicated or missing operations, grasp/release semantics, and stage boundaries. Check especially whether operation points from a later frame land off the moving object at the step start; choose the step-start observation instead. Preserve correct instructions and intervals; only change defects supported by the source and observed frames. The disc identifies the operated object or grasp part; the cross identifies the destination or action target. A struck block or pressed button is a target cross. A cross never implies opening the gripper; keep actual grasp/release events separate. Describe the specific findings or why the existing label is supported in observation_notes. EXISTING LABEL:\n'+json.dumps(previous_label,ensure_ascii=False)
         response_prefix=out.stem+f'.review-{stamp}'
     if args.resume_evidence:
         prior=[json.loads(p.read_text()) for p in sorted(out.parent.glob(out.stem+'.turn*.json'))]
@@ -202,6 +209,7 @@ EPISODE:\n'''+json.dumps(compact,ensure_ascii=False)+'\nPINNED EXPERT SOURCE:\n'
             source_url=request['expert_source_url'],source_sha256=request['expert_source_sha256'],
             evidence_frames=sorted(set(evidence)),request=str(path),started=started,finished=time.time(),
             method_sources=request['method_sources']+['https://arxiv.org/abs/2403.03174']))
+    apply_semantics(label,request['native_frame_indices'],expert_demo='execution_context' not in request)
     validate_labels(label,task,episode,request['frame_count'])
     if previous_label is not None:
         if label.get('visual_semantics_pending'):raise ValueError('Review still has unresolved visual semantics')

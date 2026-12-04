@@ -1,5 +1,7 @@
 # Agent＋VLA：当前实现树与下一步
 
+本轮更新：展示为[本地HTML](http://127.0.0.1:9045/?task=adjust_bottle)，50任务×3条、多帧并排；圆=操作对象/抓持部位，十字=到达/作用目标（不等于松手）。采集恢复每卡8环境，终点GRPO已排在视觉SFT和50任务评价之后。细节见[20](20_LOCAL_GALLERY_AND_COLLECTION.md)。
+
 更新：2026-12-04。**主线固定为：Codex＋RPent＋RoboTwin 2.0＋现有多任务π0.5；一份同时增加细语言和视觉提示的数据，一次SFT。视觉统一圆点／释放十字，不加线。非抓放任务用同样的圆点表示操作／接触位置，方向由细语言表达。**
 
 只需先看本页和[11图文样例](11_INPUT_OUTPUT_EXAMPLES.md)；batch及全部训练参数见[09](09_TRAINING_AND_MULTITASK.md)。[14逐项核对](14_REQUEST_AUDIT.md)区分已交付、待完成和本轮纠正。

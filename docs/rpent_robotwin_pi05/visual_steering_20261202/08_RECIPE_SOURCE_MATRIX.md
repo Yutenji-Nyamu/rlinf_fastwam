@@ -298,4 +298,4 @@ GR00T 2 / HINT 的语言与视觉对照保留为论文依据。本轮先完成 *
 
 补丁在 `training/apply_runtime_patches.py`；纯CPU复现入口为 `training/verify_mse_dtype.py`。两卡已完成两次真实更新、CP2 full与两rank分片保存及namespace清理；实际get_model的CPU重载通过813项dtype、shape和值精确相等检查：[最终回执](../../../exports/visual-steering-1202/public/checkpoint-reload.json)。原FM损失与训练循环保持。
 
-训练后推理复用本隔离RLinf的修复factory，分别恢复embedding/head保存值，再按既有推理dtype运行。正式视觉SFT尚未开始，当前顺序为GRPO至300 → visual＋完整文字50k → 原EXPO/RLT；正式输出在 `/data2/chenyiteng/visual-steering-20261202`，短测CP2留原 `/data`。
+训练后推理复用本隔离RLinf的修复factory，分别恢复embedding/head保存值，再按既有推理dtype运行。正式视觉SFT尚未开始，当前顺序为视觉采集/恢复 → 一份joint、一次50k SFT → 50任务前后评价 → FP32终点GRPO → 原EXPO/RLT；正式输出在 `/data2/chenyiteng/visual-steering-20261202`，短测CP2留原 `/data`。

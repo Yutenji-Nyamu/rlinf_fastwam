@@ -1,6 +1,6 @@
 {
-  "time": 1796383575.145642,
-  "local_time": "2026-12-04 19:26:15 CST",
+  "time": 1796388804.2848306,
+  "local_time": "2026-12-04 20:53:24 CST",
   "labels": {
     "complete": 2500,
     "expected": 2500,
@@ -58,84 +58,74 @@
     }
   },
   "reviews": {
-    "completed": 195,
-    "changed": 161,
+    "completed": 214,
+    "changed": 179,
     "initial_selected": 213,
-    "complete": false,
+    "complete": true,
     "recent": [
       {
-        "task": "scan_object",
-        "episode": 40,
+        "task": "hanging_mug",
+        "episode": 49,
         "changed": true,
-        "findings": "Original overall goal: Take the black scanner in one hand, the tea-box with bold white writing in the other, and perform the scan. Images confirm the left arm holds the red tea box and the right arm holds the black scanner; subsequent lifting verifies both recorded closes at native frame 55 as grasps. The presentation operation point taken from frame 104 lands off the moving box at frame 93; replace it with the retained left grasp because this step transports and orients the held box. Extend presentation through frame 127: the left arm continues moving after frame 115 and settles by frames 120–127 while the scanner remains stationary. Use the visible box target at frame 127 for the subsequent scanner alignment, replacing the earlier frame-115 target. Retained grasp discs remain at their original event locations intentionally. The episode ends with both objects held and the scanner facing the box; no release, retreat, or separate completed idle interval is established."
+        "findings": "Original overall goal: Grab the medium mug fits in hand, rotate it, place it in the middle, and hang it on the smooth rack. The images and pinned source support the existing instructions, acting arms, and five intervals. Mug lifting after each close and separation after each open support all four recorded events. Corrected the hanging segment by removing the frame-303 handle operation point: the moving handle is not at that location at frame 208. Retained the verified right grasp at native frame 207 during continuous orientation, transport, and placement, together with the release at 304. Fixed event markers denote grasp/release locations, not object tracking or motion directions. Frames 305–330 visibly support withdrawal."
       },
       {
         "task": "rotate_qrcode",
-        "episode": 41,
+        "episode": 49,
         "changed": true,
-        "findings": "Original overall goal: “Catch the paymentsign, lift it, and rotate it QR code facing.” Preserve the existing instructions and intervals: the images, recorded motion and expert sequence support left-arm grasp, lift, rotation, placement and release; the right arm remains idle. The close at native frame 47 secures the sign, and the open at 135 releases it upright. Remove the frame-105 operation point from the segment starting at 48: the sign subsequently moves and rotates, so that later face location is not a valid fixed step-start reference. This is manipulation of an already grasped object; retain the verified left grasp at frame 47 through transport and placement instead. The retained disc and release cross represent separate event locations, not motion direction. The evidence supports keeping lift, rotation and lowering together without inventing finer contact boundaries or a final retreat."
+        "findings": "Original overall goal: Lift the rectangular plastic paymentsign from the table and turn it to face you. The right arm performs the manipulation; the left arm stays idle. Preserved the instructions and inclusive intervals. Replaced the frame-106 operation point with a frame-52 point on the visible rear panel: the sign moves during lifting and rotation, so its later printed-face location is unsuitable at this step's start. The orientation operation point replaces the same-arm grasp disc during this step. Subsequent lifting supports grasp at recorded close 51; placement and gripper opening support release at recorded open 137. The final frames show the placed sign without a retreat. No finer motion boundary or physical-contact timestamp is asserted."
       },
       {
-        "task": "scan_object",
-        "episode": 41,
+        "task": "shake_bottle",
+        "episode": 10,
         "changed": true,
-        "findings": "Original overall goal: Using one hand for the black scanner with gray handle and the other for the tea box with beige edges, complete the scan. The images confirm the left arm holds the tea box and the right arm holds the scanner; subsequent lifting verifies both recorded closes at frame 57 as grasps. The existing instructions and intervals preserve the supported lift, presentation, and scanner-alignment sequence. Reanchored the alignment operation point from frame 166 to the supplied step-start image at frame 131, where it lies on the visible green tea-box panel. The right-arm operation disc replaces its grasp disc during alignment. Retained grasp discs at their original event locations are valid even after the objects move. Both objects remain held; no release or separate completed idle phase is established."
+        "findings": "Original overall goal: Pick the small bottle with bright yellow lid and shake it with the left arm. Preserve the existing instructions and intervals: the images, recorded pose changes, and expert sequence support the left grasp at native frame 62, lifting through frame 107, three shaking cycles through frame 232, and the final orientation return. Replace the later-frame operation references 115 and 244 with step-start observations 108 and 233, selecting the exposed bottle rather than projecting a later position backward. The retained grasp disc during lifting correctly remains at its original event location. The right arm stays inactive. No release, placement, retreat, or separate completed idle interval is supported."
       }
     ]
   },
   "collection": {
-    "completed": 66,
+    "completed": 130,
     "statuses": {
-      "natural_success": 66
+      "natural_success": 113,
+      "natural_failure": 17
     },
     "per_task": {
       "click_bell": 1,
       "handover_mic": 1,
+      "beat_block_hammer": 63,
       "stack_blocks_three": 1,
-      "adjust_bottle": 63
+      "adjust_bottle": 64
     },
     "latest": [
       {
-        "task": "adjust_bottle",
-        "seed": 100111,
-        "policy_run": "/data2/chenyiteng/visual-steering-20261203/robotwin50/natural-rollouts/adjust_bottle/seed-100111/policy",
-        "policy_actions": 106,
-        "status": "natural_success",
-        "training_segments": [
-          {
-            "run": "/data2/chenyiteng/visual-steering-20261203/robotwin50/natural-rollouts/adjust_bottle/seed-100111/policy",
-            "phase": "policy"
-          }
-        ],
-        "time": 1796383165.67829
+        "task": "beat_block_hammer",
+        "seed": 100050,
+        "policy_run": "/data2/chenyiteng/visual-steering-20261203/robotwin50/natural-rollouts/beat_block_hammer/seed-100050/policy",
+        "policy_actions": 400,
+        "status": "natural_failure",
+        "recovery_deferred": true,
+        "recovery_attempt_budget": 0,
+        "time": 1796388706.6730828
       },
       {
-        "task": "adjust_bottle",
-        "seed": 100123,
-        "policy_run": "/data2/chenyiteng/visual-steering-20261203/robotwin50/natural-rollouts/adjust_bottle/seed-100123/policy",
-        "policy_actions": 114,
-        "status": "natural_success",
-        "training_segments": [
-          {
-            "run": "/data2/chenyiteng/visual-steering-20261203/robotwin50/natural-rollouts/adjust_bottle/seed-100123/policy",
-            "phase": "policy"
-          }
-        ],
-        "time": 1796383297.6089458
+        "task": "beat_block_hammer",
+        "seed": 100062,
+        "policy_run": "/data2/chenyiteng/visual-steering-20261203/robotwin50/natural-rollouts/beat_block_hammer/seed-100062/policy",
+        "policy_actions": 400,
+        "status": "natural_failure",
+        "recovery_deferred": true,
+        "recovery_attempt_budget": 0,
+        "time": 1796388744.3515618
       },
       {
-        "task": "adjust_bottle",
-        "seed": 100063,
-        "policy_run": "/data2/chenyiteng/visual-steering-20261203/robotwin50/natural-rollouts/adjust_bottle/seed-100063/policy",
-        "policy_actions": 151,
-        "status": "natural_success",
-        "training_segments": [
-          {
-            "run": "/data2/chenyiteng/visual-steering-20261203/robotwin50/natural-rollouts/adjust_bottle/seed-100063/policy",
-            "phase": "policy"
-          }
-        ],
-        "time": 1796383473.7129006
+        "task": "beat_block_hammer",
+        "seed": 100058,
+        "policy_run": "/data2/chenyiteng/visual-steering-20261203/robotwin50/natural-rollouts/beat_block_hammer/seed-100058/policy",
+        "policy_actions": 400,
+        "status": "natural_failure",
+        "recovery_deferred": true,
+        "recovery_attempt_budget": 0,
+        "time": 1796388755.4900196
       }
     ]
   },
@@ -144,14 +134,14 @@
     "episodes": 3200,
     "tasks": 50,
     "episodes_per_task": 64,
-    "envs_per_gpu": 2,
+    "envs_per_gpu": 8,
     "physical_gpus": [
       5,
       6
     ]
   },
   "phase": {
-    "time": 1796380752.2232344,
+    "time": 1796387248.8948412,
     "phase": "VISUAL_DATA_NATURAL_COLLECTION",
     "plan": "/data/chenyiteng/deployment-20261202/visual-steering56/collection-queue.json"
   },
@@ -175,152 +165,114 @@
     ],
     "time": 1796372861.0611892
   },
-  "disk": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        19T   11T  7.8T  58% /data2\n",
+  "disk": "Filesystem      Size  Used Avail Use% Mounted on\n/dev/sda1        19T   11T  7.7T  58% /data2\n",
   "gpus": [
     {
       "index": 5,
-      "used_mib": 21780,
+      "used_mib": 15600,
       "total_mib": 81559,
       "utilization": 0
     },
     {
       "index": 6,
-      "used_mib": 21399,
+      "used_mib": 8562,
       "total_mib": 81559,
       "utilization": 0
     }
   ],
   "active_jobs": [
     {
-      "pid": 109167,
-      "command": "/usr/bin/python3 -uB /data/chenyiteng/deployment-20261202/visual-steering56/ops/finish_quality_review_1204.py "
-    },
-    {
-      "pid": 109171,
-      "command": "/data/chenyiteng/projects/rpent_robotwin_lingbotvla/.venv-robotwin/bin/python -uB /data/chenyiteng/deployment-20261202/visual-steering56/data/robotwin50_annotate.py --root /data2/chenyiteng/visual-steering-20261203/robotwin50 --source-cache /data/chenyiteng/deployment-20261202/visual-steering56/robotwin-source-cache --request-list /data2/chenyiteng/visual-steering-20261203/robotwin50/quality-review-retry-1204.json --review-existing --resume-evidence --workers 2 --timeout 600 "
-    },
-    {
-      "pid": 1346221,
+      "pid": 2827372,
       "command": "/data/chenyiteng/projects/rpent_robotwin_lingbotvla/.venv-robotwin/bin/python -uB /data/chenyiteng/deployment-20261202/visual-steering56/inference/parallel_natural_collection.py --plan /data/chenyiteng/deployment-20261202/visual-steering56/collection-queue.json "
     }
   ],
   "visual_gpu_contexts": [
     {
       "gpu": 5,
-      "pid": 1347680,
+      "pid": 1055071,
+      "type": "C+G",
+      "memory": "6562 MiB"
+    },
+    {
+      "gpu": 5,
+      "pid": 2827378,
+      "type": "C",
+      "memory": "8998 MiB"
+    },
+    {
+      "gpu": 6,
+      "pid": 3233570,
       "type": "C",
       "memory": "8548 MiB"
-    },
-    {
-      "gpu": 5,
-      "pid": 3680045,
-      "type": "C+G",
-      "memory": "6562 MiB"
-    },
-    {
-      "gpu": 5,
-      "pid": 3680048,
-      "type": "C+G",
-      "memory": "6562 MiB"
-    },
-    {
-      "gpu": 5,
-      "pid": 3680051,
-      "type": "G",
-      "memory": "7 MiB"
-    },
-    {
-      "gpu": 5,
-      "pid": 3691095,
-      "type": "G",
-      "memory": "7 MiB"
-    },
-    {
-      "gpu": 6,
-      "pid": 2077837,
-      "type": "C",
-      "memory": "8230 MiB"
-    },
-    {
-      "gpu": 6,
-      "pid": 3680051,
-      "type": "C+G",
-      "memory": "6556 MiB"
-    },
-    {
-      "gpu": 6,
-      "pid": 3691095,
-      "type": "C+G",
-      "memory": "6556 MiB"
     }
   ],
   "outside_assigned_cards": [],
   "batch_metrics": {
     "5": {
-      "records": 226,
+      "records": 387,
       "recent": [
         {
-          "time": 1796382909.0572188,
-          "batch_id": 31,
+          "time": 1796388730.4028304,
+          "batch_id": 84,
           "batch_size": 1,
-          "seconds": 0.14539194403914735,
-          "allocated_gib": 7.3200812339782715,
+          "seconds": 0.3476044370327145,
+          "allocated_gib": 7.462677955627441,
           "requests": [
             {
-              "task": "adjust_bottle",
+              "task": "beat_block_hammer",
               "seed": 100056,
-              "call": 2,
-              "noise_seed": 5719330954899354064
+              "call": 7,
+              "noise_seed": 7006922031873318842
             }
           ]
         },
         {
-          "time": 1796382965.2816343,
-          "batch_id": 32,
+          "time": 1796388742.3436203,
+          "batch_id": 85,
           "batch_size": 1,
-          "seconds": 0.15114029205869883,
-          "allocated_gib": 7.3200812339782715,
+          "seconds": 0.18597796803805977,
+          "allocated_gib": 7.462677955627441,
           "requests": [
             {
-              "task": "adjust_bottle",
+              "task": "beat_block_hammer",
               "seed": 100056,
-              "call": 3,
-              "noise_seed": 7275657990621787956
+              "call": 8,
+              "noise_seed": 1864581766978118432
             }
           ]
         }
       ]
     },
     "6": {
-      "records": 226,
+      "records": 373,
       "recent": [
         {
-          "time": 1796383419.4583182,
-          "batch_id": 42,
+          "time": 1796388531.1681814,
+          "batch_id": 62,
           "batch_size": 1,
-          "seconds": 0.1486308389576152,
-          "allocated_gib": 7.17787504196167,
+          "seconds": 0.3103007960598916,
+          "allocated_gib": 7.3200812339782715,
           "requests": [
             {
-              "task": "adjust_bottle",
-              "seed": 100063,
-              "call": 3,
-              "noise_seed": 2483508135512072511
+              "task": "beat_block_hammer",
+              "seed": 100061,
+              "call": 8,
+              "noise_seed": 4554454120694851733
             }
           ]
         },
         {
-          "time": 1796383454.1713476,
-          "batch_id": 43,
+          "time": 1796388533.2884479,
+          "batch_id": 63,
           "batch_size": 1,
-          "seconds": 0.1393772759474814,
-          "allocated_gib": 7.17787504196167,
+          "seconds": 0.26603291800711304,
+          "allocated_gib": 7.3200812339782715,
           "requests": [
             {
-              "task": "adjust_bottle",
+              "task": "beat_block_hammer",
               "seed": 100063,
-              "call": 4,
-              "noise_seed": 4688210186682326072
+              "call": 8,
+              "noise_seed": 7392383120921078198
             }
           ]
         }

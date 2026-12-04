@@ -4,7 +4,7 @@
 
 **先读当前交付：[17 样例、标注、采集、训练与GRPO](17_CURRENT_DELIVERY_20261204.md)。** 工程细项在[04实现树](04_BASELINE_AND_ENGINEERING_TREE.md)，训练完整参数在09。
 
-当前主干：RPent＋RoboTwin 2.0＋Sidney多任务π0.5，覆盖50任务；新细语言与视觉提示合成一份joint，做一次SFT，最新授权优先于GRPO。采集50×64已启动，当前每卡2环境；A2B100保留为历史短测数据。
+当前主干：RPent＋RoboTwin 2.0＋Sidney多任务π0.5，覆盖50任务；新细语言与视觉提示合成一份joint，做一次SFT，优先于GRPO。采集50×64运行，每卡8环境；A2B100保留为历史短测数据。本地HTML入口与最新队列见[20](20_LOCAL_GALLERY_AND_COLLECTION.md)。
 
 2500局标签已齐，首批候选质量复查继续，新增9个例外已处理；实时数以17为准。抓取/操作圆点＋释放十字，不加线。样例直接在对话中切50任务×3条轨迹，每条多帧并排；常驻monitor、左右十字诊断、B32实测和恢复流程记录均保留。
 
@@ -35,3 +35,5 @@
 原材料：[ICML 27.md](<E:/0school/研二上/icml 27/ICML 27.md>)、[11月29日ZIP](<E:/0school/研二上/icml 27/Learning to Follow Multimodal Instructions for Agentic Robot Manipulation (261129).zip>)。原稿中的TODO作为研究素材，执行范围以本轮聊天为准；历史交接见[原交接](../HANDOFF_VISUAL_STEERING_20261202.md)。
 
 > 接续先读17，现场用ops/final_status_1204.py刷新。当前顺序：视觉自然采集/恢复→全50joint→一次B32/50k SFT及逐任务评价→GRPO从CP47续训→EXPO/RLT。保持H50/M10、QPOS14和原统计。监视是agent编写的常驻函数；真实失败与受控扰动分开；新joint同时包含细语言和视觉增量。
+
+- [20 本地样例、两类点、采集与队列](20_LOCAL_GALLERY_AND_COLLECTION.md)

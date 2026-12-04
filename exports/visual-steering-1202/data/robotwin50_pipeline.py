@@ -75,12 +75,12 @@ def emit_request(root: Path, config: dict, episode: int, parquet: Path, table, n
             "additional frames in canonical_parquet. Gripper transitions are candidates, not contact ground truth. "
             "Keep task goal separate from current subtask. physical_phase is optional: assign HINT free_move/pre_contact/"
             "transport_contact/dexterous_contact only when visible evidence supports it; otherwise null. "
-            "Visual labels use the shared grasp/operation-contact-circle and release-cross schema; no lines, boxes or masks. "
+            "Visual labels use source discs for manipulated objects/grasp parts and target crosses for destinations/action targets; no lines, boxes or masks. A cross does not imply release. "
             "Return an actual JSON annotation with task, episode_index, provenance(method,source_url,"
             "source_sha256,annotator,evidence_frames), and segments(start_frame,end_frame,subtask_id,instruction,arms,"
             "semantic_phase,physical_phase,verified_events). verified_events are only semantically verified grasp/release "
             "events using native_frame. No invented release at episode end. For non-grasp steps label operation_points "
-            "with actual target pixels and reference_frame; action and direction go in the fine-language instruction."
+            "with semantic_role=source or target, actual pixels and reference_frame; action and direction go in the fine-language instruction."
         ),
         "method_sources": ["https://arxiv.org/html/2603.22003v3#S3.SS3",
                            "https://arxiv.org/html/2609.02653v3",
@@ -147,7 +147,8 @@ def frame_geometry(native: dict, frame: int, segment: dict, rgb: np.ndarray, seg
             raise ValueError(f"Invalid verified event: {event}")
         uv = project_path(native["arms"][arm]["tcp"][[at], :3], intr, extr, rgb.shape)[0]
         if uv is not None:
-            points.append({"arm": arm, "kind": kind, "uv": uv, "native_frame": at})
+            points.append({"arm": arm, "kind": 'source' if kind=='grasp' else 'target',
+                           "event_kind":kind, "uv": uv, "native_frame": at})
     for point in segment.get("operation_points", []):
         reference = int(indices[point["reference_frame"]])
         reference_intr = calibration_at(native["intrinsic"], reference, (3, 3))
@@ -157,11 +158,23 @@ def frame_geometry(native: dict, frame: int, segment: dict, rgb: np.ndarray, seg
         arm=point['arm']
         if arm not in segment['arms']:
             raise ValueError("Operation point must belong to an acting arm")
-        # The operation point replaces the grasp disc for that arm in this step.
-        points=[p for p in points if not (p['arm']==arm and p['kind']=='grasp')]
+        # Source and destination have distinct meanings, independent of gripper events.
+        role=point.get('semantic_role','source')
+        if role not in ('source','target'):raise ValueError('Unknown point semantic role')
+        points=[p for p in points if not (p['arm']==arm and p['kind']==role)]
         u,v=point['uv_normalized']
-        points.append(dict(arm=arm,kind='contact',uv=[u*(rgb.shape[1]-1),v*(rgb.shape[0]-1)],
+        points.append(dict(arm=arm,kind=role,uv=[u*(rgb.shape[1]-1),v*(rgb.shape[0]-1)],
                            reference_frame=point['reference_frame'],description=point['description']))
+    for point in segment.get('spatial_targets',[]):
+        arm,at=point['arm'],int(point['native_frame'])
+        if arm not in segment['arms'] or not 0<=at<len(native['arms'][arm]['tcp']):
+            raise ValueError('Invalid demonstrated holding goal')
+        xyz=np.asarray([point['world_xyz']],dtype=float) if 'world_xyz' in point else native['arms'][arm]['tcp'][[at],:3]
+        uv=project_path(xyz,intr,extr,rgb.shape)[0]
+        if uv is not None:
+            points=[p for p in points if not (p['arm']==arm and p['kind']=='target')]
+            points.append(dict(arm=arm,kind='target',uv=uv,native_frame=at,
+                coordinate_source=point.get('coordinate_source','demonstrated_hold_tcp_goal'),description=point['description']))
     return {"schema": "gr00t2-points-v1", "event_points": points}
 
 

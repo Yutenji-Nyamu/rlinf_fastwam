@@ -1,6 +1,8 @@
-# Agent visual steering · 当前入口（2026-12-03）
+# Agent visual steering · 当前入口（2026-12-04）
 
-目标是用 **Codex agent＋RPent＋RoboTwin＋Sidney π0.5**，让 VLA 接收当前子指令与视觉提示。正式数据计划覆盖 **50 任务×50 局**，合为一份含新子任务文字、新视觉标记的 `joint`，只做 **一次视觉＋语言 SFT**。
+目标是用 **Codex agent＋RPent＋RoboTwin＋Sidney π0.5**，让 VLA 接收当前子指令与视觉提示。50任务×50局专家标签已完成；新增50任务×64次自然推理与真实失败恢复正在采集，合为一份含细语言和视觉标记的 `joint`，只做 **一次视觉＋语言 SFT**。
+
+[打开本地样例网页](http://127.0.0.1:9045/?task=adjust_bottle)：50任务各3条、多帧并排、原图/标记图切换，全部图片在E盘。[本轮实现与取舍](../../docs/rpent_robotwin_pi05/visual_steering_20261202/20_LOCAL_GALLERY_AND_COLLECTION.md)。
 
 本轮漏项和已交付清单见[14](../../docs/rpent_robotwin_pi05/visual_steering_20261202/14_REQUEST_AUDIT.md)。先看[真实输入输出与联合训练样例](../../docs/rpent_robotwin_pi05/visual_steering_20261202/11_INPUT_OUTPUT_EXAMPLES.md)，再看[50任务数据与标注](../../docs/rpent_robotwin_pi05/visual_steering_20261202/12_ROBOTWIN50_DATA_AND_LABELS.md)。[实现总览](../../docs/rpent_robotwin_pi05/visual_steering_20261202/04_BASELINE_AND_ENGINEERING_TREE.md)说明工程树与取舍。
 
@@ -16,18 +18,18 @@
 | 真实数据加载 | RLinf→已安装 OpenPI loader 读取 sample-joint-points-v1 通过：三相机各 `[1,3,224,224]`、state `[1,32]`、action `[1,50,32]`，原 mean/std，批次有限值。[loader回执](public/joint-points-loader.json) |
 | 恢复采集 | 重放100动作→提前开爪10动作→本窗口Codex程序重新抓放，最终原生成功；1193个teacher样本已含纠正文字与实际TCP抓放点，转LeRobot并通过原OpenPI loader。[真实图](public/recovery-example-1203.png) · [数据与程序来源](public/recovery-example-1203.json) |
 | 两卡 SFT 性能 | 12月3日晚同次B16/32/64短测为22.60/31.11/29.21窗口每秒；**B32/micro16最快**，每卡整卡峰值68.8GiB、GPU活跃率约91%。用户已选B32/50k，未启动。[完整实测](training/GLOBAL_BATCH_BENCHMARK.md) |
-| 操作/接触点 | 与抓点使用相同圆点；按铃、开盖、抓放3局417帧通过原loader，5局881帧联合加载通过。[图文](../../docs/rpent_robotwin_pi05/visual_steering_20261202/11_INPUT_OUTPUT_EXAMPLES.md#6-操作接触点按铃与开盖) |
+| 操作/目标点 | 现已统一圆=操作对象/抓持部位，十字=到达/作用目标，不要求松手；2500份标签已迁移。早期按铃、开盖、抓放3局417帧及5局881帧联合加载通过，当前语义见[18](../../docs/rpent_robotwin_pi05/visual_steering_20261202/18_ANNOTATION_METHOD_AND_TOOL_POINTS.md) |
 | 自然成功采集 | click_bell/seed100000：Codex选操作点、注册monitor，VLA执行120动作后原生成功；实际120帧已留存并进入同一种标注转换 |
 
-**完整50任务2500局CPU prepare已结束，四路Codex正在实际读图补语义标签；正式50任务joint与SFT尚未完成。** [源包完成回执](public/robotwin50-source-1203.json)。五条joint专家样例和一条受控恢复样例均通过原loader。
+**完整50任务2500局prepare和语义标签已完成，首批213候选质量复查已结束；完整新增joint与正式SFT等待自然采集/恢复完成。** [最新回执](public/current-delivery-1204.json)。五条joint专家样例和一条受控恢复样例均通过原loader。
 
 ## 下一步与执行顺序
 
-已完成全量原包与关键帧准备 → 四路Codex结合专家源码、真实图像和事件补子任务／边界 → 构建专家joint并与实际新增成功数据合并。目标根为 `/data2/chenyiteng/visual-steering-20261203/robotwin50/joint`，完成记录为 `BUILD_COMPLETE.json`。
+已完成全量专家标签；继续标注自然成功和成功恢复，再构建完整joint。目标根为 `/data2/chenyiteng/visual-steering-20261203/robotwin50/joint`，完成记录为 `BUILD_COMPLETE.json`。
 
 推理支路先多次实际运行，观察常见失败，再写对应的常驻监视函数、从真实失败采成功恢复段。当前主动掉落样例用于检查采集/标注。
 
-12月4日最新顺序为 **50任务各64局自然采集/恢复 → 完整joint → 一次视觉＋语言SFT及逐任务评价 → GRPO从完整CP47续训 → 原FastWAM EXPO/RLT**。共享策略合批已通，当前每卡8环境；最新回执见[统一交付](../../docs/rpent_robotwin_pi05/visual_steering_20261202/17_CURRENT_DELIVERY_20261204.md)。当前正式B32/每卡16/累积1、50k更新；保留既有waiter和共享Ray。成功策略轨迹和成功恢复段都沿同一数据/动作接口纳入；在线短测优先。
+12月4日最新顺序为 **50任务各64局自然采集/恢复 → 完整joint → 一次视觉＋语言SFT → 原权重/SFT权重的50任务独立seed评价 → 从原始权重开始终点1/0的FP32 GRPO → 原FastWAM EXPO/RLT**。CP47保留。共享策略合批已通，当前每卡8环境；最新回执见[统一交付](../../docs/rpent_robotwin_pi05/visual_steering_20261202/17_CURRENT_DELIVERY_20261204.md)。正式B32/每卡16/累积1、50k更新；保留既有waiter和共享Ray。成功策略轨迹和成功恢复段都沿同一数据/动作接口纳入；在线短测优先。
 
 12月3日晚batch短测在CP146后接卡、20:09交还；GRPO于20:28:39完整保存新CP147并继续下一轮。[交还与新检查点](public/grpo-return-batch-1203.json) · [更新后的完整曲线](public/grpo-1203/curves.html)。原owner识别native退出后，沿既有清理、最新完整检查点重启，异常分片日志另存；[实现与现场](../../docs/rpent_robotwin_pi05/visual_steering_20261202/13_OPERATION_AND_RECOVERY.md)。
 

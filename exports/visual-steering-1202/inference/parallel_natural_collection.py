@@ -1,8 +1,8 @@
 """Collect one task's 64 trials at a time using two resident batched policies.
 
 The accepted one-episode collector, resident agent monitor, success check and
-recovery teacher are reused. Successes are retained; real failures are deferred
-until natural collection finishes, then replayed by the same recovery pipeline.
+recovery teacher are reused. Successes are retained; real failures can be
+recovered after each task, without waiting for all 50 tasks to finish.
 """
 from __future__ import annotations
 import argparse,csv,json,os,socket,subprocess,sys,threading,time
@@ -36,6 +36,8 @@ def main():
     arg=lambda key:template[template.index(key)+1]
     env={**os.environ,**read(BASE/'inference-environment.json'),'RPENT_VISUAL_STAGE_TOOLS':'1',
          'RPENT_SHARED_POLICY':'1','RPENT_CAPTURE_TIMING':'1','OMP_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1','PYTHONPATH':str(BASE/'rpent')}
+    env.update(RPENT_CAPTURE_CAMERAS=plan.get('capture_cameras','policy3'),
+               RPENT_RAY_SPP=str(plan.get('ray_spp',32)))
     benchmark=read(Path(plan['policy_benchmark']))
     batch=max(8,min(64,int(benchmark['selected_inference_batch'])))
     services={};streams=[];gpu_log=[];stop=threading.Event()
@@ -48,8 +50,9 @@ def main():
         run=root/item['task']/f"seed-{item['seed']}";run.mkdir(parents=True,exist_ok=True)
         if (run/'done.json').exists():
             prior=read(run/'done.json')
-            if prior['status'] in ('natural_success','recovered'):
+            if prior['status'] in ('natural_success','recovered','infrastructure_skipped'):
                 return prior
+            if prior['status']=='natural_failure' and not recover:return prior
             if (prior['status']=='natural_failure' and not prior.get('recovery_deferred') and
                 (not prior.get('failure',{}).get('recoverable') or
                  prior.get('recovery_attempt_budget',0)>=plan['recovery_attempts'])):
@@ -69,8 +72,15 @@ def main():
     def trial(item,gpu,recover=False):
         # Keep each trial in its own modulo-64 seed stream. This only handles
         # native reset rejection; never select seeds using policy/expert success.
+        infrastructure_retries=0
         for _ in range(32):
             row=trial_once(item,gpu,recover)
+            if row['status']=='collection_error':
+                if infrastructure_retries<1:
+                    infrastructure_retries+=1;continue
+                row.update(status='infrastructure_skipped',reason='episode-local collection error after one retry',time=time.time())
+                write(root/item['task']/f"seed-{item['seed']}"/'done.json',row)
+                return row
             if row['status']!='initialization_rejected':return row
             item.setdefault('initialization_rejections',[]).append(dict(seed=item['seed'],reason=row['reason']))
             item['seed']+=plan['episodes_per_task']
@@ -95,7 +105,8 @@ def main():
             port=free_port();endpoint=f'http://127.0.0.1:{port}'
             log=(runtime/f'policy-g{gpu}.log').open('a');streams.append(log)
             command=[arg('--pi05-python'),'-uB',str(BASE/'inference/batched_pi05.py'),
-                '--model-path',arg('--vla-model-path'),'--rlinf-repo',arg('--pi05-rlinf-repo'),
+                '--model-path',plan.get('model_path',arg('--vla-model-path')),
+                '--rlinf-repo',plan.get('policy_rlinf_repo',arg('--pi05-rlinf-repo')),
                 '--port',str(port),'--max-batch',str(batch),'--wait-ms','20',
                 '--metrics',str(runtime/f'policy-g{gpu}-batches.jsonl')]
             child=subprocess.Popen(command,cwd=BASE/'rpent',env={**env,'CUDA_VISIBLE_DEVICES':str(gpu)},
@@ -129,15 +140,23 @@ def main():
                     baseline=baseline,measured_peak=peak,per_env_estimate=per_env,capacity_estimate=capacities,
                     source='8 real retained trials; 10 percent memory margin; cap at 32 environments per GPU'))
                 items=items[8:]
-            if items:records+=wave(items,width)
+            if items:
+                task_records=wave(items,width)
+                if plan.get('recover_after_each_task',False):
+                    failed={(r['task'],r['seed']) for r in task_records if r['status']=='natural_failure' and r.get('recovery_deferred')}
+                    recovery_items=[i for i in items if (i['task'],i['seed']) in failed]
+                    if recovery_items:
+                        recovered={(r['task'],r['seed']):r for r in wave(recovery_items,min(width,2),recover=True)}
+                        task_records=[recovered.get((r['task'],r['seed']),r) for r in task_records]
+                records+=task_records
             write(root/'progress.json',dict(time=time.time(),complete=False,phase='natural',episodes=records))
         # Reuse already retained natural successes; only real failures enter this phase.
         lookup={(r['task'],r['seed']):r for r in records}
-        failures=[item for item in plan['episodes'] if lookup[(item['task'],item['seed'])].get('status')=='natural_failure']
+        failures=[item for item in plan['episodes'] if lookup[(item['task'],item['seed'])].get('status')=='natural_failure' and lookup[(item['task'],item['seed'])].get('recovery_deferred')]
         if failures:
             for row in wave(failures,min(width,4),recover=True):lookup[(row['task'],row['seed'])]=row
         records=[lookup[(item['task'],item['seed'])] for item in plan['episodes']]
-        complete=all(r['status'] in ('natural_success','natural_failure','recovered') and
+        complete=all(r['status'] in ('natural_success','natural_failure','recovered','infrastructure_skipped') and
                      not r.get('recovery_deferred') for r in records)
         write(root/('COLLECTION_COMPLETE.json' if complete else 'progress.json'),
               dict(time=time.time(),complete=complete,episodes=records))

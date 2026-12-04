@@ -66,11 +66,18 @@ def validate_labels(labels: dict, task: str, episode: int, frame_count: int) -> 
         if not segment['arms'] and (segment.get('verified_events') or segment.get('operation_points')):
             raise ValueError('Visual events require an actual acting arm; idle intervals have no points')
         for point in segment.get('operation_points',[]):
+            if point.get('semantic_role','source') not in ('source','target'):
+                raise ValueError('Operation-point semantic role must be source or target')
             if point['arm'] not in segment['arms'] or not 0<=point['reference_frame']<frame_count:
                 raise ValueError('Operation point requires an actual arm and reference frame')
             uv=point['uv_normalized']
             if len(uv)!=2 or not all(isinstance(v,(int,float)) and 0<=v<=1 for v in uv):
                 raise ValueError('Operation point must be normalized within the head image')
+        for point in segment.get('spatial_targets',[]):
+            if point['arm'] not in segment['arms'] or not isinstance(point['native_frame'],int):
+                raise ValueError('Spatial target requires acting arm and actual native frame')
+            if 'world_xyz' in point and (len(point['world_xyz'])!=3 or not np.isfinite(point['world_xyz']).all()):
+                raise ValueError('Expert spatial target must contain three finite world coordinates')
         next_start = end + 1
     if next_start != frame_count:
         raise ValueError("Annotation must cover the full episode")

@@ -44,4 +44,8 @@ printf '%s\n' "$run_dir"
 code=$?
 printf '%s\n' "$code" > "$run_dir/exit_code.txt"
 printf 'SFT exit=%s receipt=%s\n' "$code" "$run_dir"
+if [[ "$config_name" == sidney_visual ]] && ((code == 0)); then
+  SFT_RECEIPT_DIR="$run_dir" "$python" -uB "$training/../ops/after_visual_sft_1204.py"
+  code=$?
+fi
 exit "$code"

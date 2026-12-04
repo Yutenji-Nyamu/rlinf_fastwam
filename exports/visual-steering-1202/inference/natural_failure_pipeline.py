@@ -4,7 +4,7 @@ Reuses the accepted RPent loop and replay/teacher execution driver. GPU ownershi
 is provided by the existing 5/6 queue; this script never manages other GPU jobs.
 """
 from __future__ import annotations
-import argparse,json,os,re,subprocess,sys,time
+import argparse,json,os,re,signal,subprocess,sys,time
 from pathlib import Path
 
 BASE=Path(__file__).resolve().parents[1]
@@ -32,13 +32,17 @@ def rejected_initialization(summary,message,environment_log):
     return None
 def execute(argv,log,timeout):
     with log.open('w') as stream:
-        result=subprocess.Popen(argv,stdout=stream,stderr=subprocess.STDOUT)
+        result=subprocess.Popen(argv,stdout=stream,stderr=subprocess.STDOUT,start_new_session=True)
         try:return result.wait(timeout)
         except subprocess.TimeoutExpired:
-            result.terminate()
+            os.killpg(result.pid,signal.SIGTERM)
             try:result.wait(30)
-            except subprocess.TimeoutExpired:result.kill();result.wait()
+            except subprocess.TimeoutExpired:os.killpg(result.pid,signal.SIGKILL);result.wait()
             return 124
+        finally:
+            # Only this episode's new session: never leave a failed simulator behind.
+            try:os.killpg(result.pid,signal.SIGTERM)
+            except ProcessLookupError:pass
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--plan',type=Path,required=True);p.add_argument('--tasks',nargs='*')
@@ -71,6 +75,8 @@ def main():
                 ('--max-episode-steps',item['native_step_limit']),('--planner-timeout-s',plan['agent_timeout_seconds']),
                 ('--smoke-prompt-file',BASE/'inference/natural_collection_prompt.txt')]:replace_arg(argv,name,value)
             if 'execution_gpu' in plan:replace_arg(argv,'--cuda-device',plan['execution_gpu'])
+            if plan.get('model_path'):replace_arg(argv,'--vla-model-path',plan['model_path'])
+            if plan.get('policy_rlinf_repo'):replace_arg(argv,'--pi05-rlinf-repo',plan['policy_rlinf_repo'])
             if plan.get('policy_endpoint'):
                 argv+=['--vla-endpoint',plan['policy_endpoint']]
             rc=execute(argv,run/'policy.log',plan['agent_timeout_seconds']+180)
@@ -82,6 +88,11 @@ def main():
         if status.get('eval_success') is True:
             row.update(status='natural_success',training_segments=[dict(run=str(trial),phase='policy')])
         elif is_finished_failure(summary,rc):
+            if plan.get('evaluation_only'):
+                row.update(status='natural_failure',recovery_deferred=False,evaluation_only=True,time=time.time())
+                write(run/'done.json',row);records.append(row)
+                write(progress,dict(episodes=records,complete=False))
+                continue
             if plan.get('defer_recovery'):
                 row.update(status='natural_failure',recovery_deferred=True,recovery_attempt_budget=0,time=time.time())
                 write(run/'done.json',row);records.append(row)
