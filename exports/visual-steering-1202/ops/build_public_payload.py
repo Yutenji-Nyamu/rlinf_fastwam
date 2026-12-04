@@ -10,7 +10,8 @@ paths+=list((base/'training/config').glob('*.yaml'))
 for n in ['build_visual_pair.py','inspect_schema.py','recover_sources.py','relabel_g2.py','run_prepare.sh','export_recovery_example.py','recovery_to_lerobot.py','README.md']:
  paths.append(base/'data'/n)
 paths+=list((base/'data').glob('robotwin50_*.py'))+[base/'data/export_joint_samples.py']
-paths += [base/'data'/n for n in ['annotation_frames.py','prepare_collected_successes.py','merge_joint_roots.py']]
+paths += [base/'data'/n for n in ['annotation_frames.py','annotation_motion.py','prepare_collected_successes.py','merge_joint_roots.py']]
+paths += [p for p in (base/'gallery').iterdir() if p.is_file() and p.suffix in ('.md','.html','.js','.css')]
 paths+=list((base/'data/annotations').rglob('*.json'))
 for n in ['build_public_payload.py','activate_formal_queue.py','formal_before_expo.py','prepare_formal_hook.py','verify_formal_hook.py','pose_job.py','prepare_slot.py','prepare_scope.py','configure_slot.py','prepare_retry_slot.py','prepare_sft_command.py','prepare_online_1203.py','add_behavior_1203.py','arm_online_1203.py','single_sft_queue_1203.py']:
  paths.append(base/'ops'/n)
@@ -24,10 +25,13 @@ paths += [base/'ops'/n for n in ['before_sft_data.py','prepare_collection_queue_
  'render_operation_examples_1203.py','prepare_natural_pilot_1203.py','arm_natural_pilot_1203.py',
  'check_joint_merge.py','check_contact_adapters.py','label_natural_pilot.py','delivery_status_1204.py',
  'collect_precision_curves_1204.py']]
+paths += [base/'ops'/n for n in ['export_label_gallery_1204.py','package_gallery_assets_1204.py',
+ 'inspect_progress_1204.py','retry_annotation_transport_1204.py','retry_annotation_semantics_1204.py',
+ 'deploy_annotation_retry_1204.py','plot_precision_current_1204.py','prepare_collection50_candidate.py','review_status_1204.py']]
 for n in ['prepare_global_batch_slot_1203.py','arm_global_batch_slot_1203.py','batch_slot_status_1203.py','verify_batch_grpo_return_1203.py','collect_grpo_curves_1203.py','render_grpo_curves_1203.py','plot_grpo_1203.py','publish_grpo_curves_1203.py']:
  paths.append(base/'ops'/n)
 docs=root/'docs/rpent_robotwin_pi05/visual_steering_20261202'
-for n in ['02_EXISTING_STACK.md','03_LITERATURE_AND_CHOICES.md','04_BASELINE_AND_ENGINEERING_TREE.md','06_RECOVERY_SOURCES.md','07_RECOVERY_SANDBOX_PLAN.md','08_RECIPE_SOURCE_MATRIX.md','09_TRAINING_AND_MULTITASK.md','10_AGENT_TOOLS_AND_RECOVERY.md','11_INPUT_OUTPUT_EXAMPLES.md','12_ROBOTWIN50_DATA_AND_LABELS.md','13_OPERATION_AND_RECOVERY.md','14_REQUEST_AUDIT.md','ROBOTWIN50_COVERAGE.json','RESEARCH_CAVEATS.md']:
+for n in ['02_EXISTING_STACK.md','03_LITERATURE_AND_CHOICES.md','04_BASELINE_AND_ENGINEERING_TREE.md','06_RECOVERY_SOURCES.md','07_RECOVERY_SANDBOX_PLAN.md','08_RECIPE_SOURCE_MATRIX.md','09_TRAINING_AND_MULTITASK.md','10_AGENT_TOOLS_AND_RECOVERY.md','11_INPUT_OUTPUT_EXAMPLES.md','12_ROBOTWIN50_DATA_AND_LABELS.md','13_OPERATION_AND_RECOVERY.md','14_REQUEST_AUDIT.md','15_REVIEW_DELIVERY_20261204.md','ROBOTWIN50_COVERAGE.json','RESEARCH_CAVEATS.md']:
  paths.append(docs/n)
 paths+=list((docs/'evidence').glob('robotwin50_*.json'))
 paths += [p for p in (base/'public').rglob('*') if p.is_file()] if (base/'public').exists() else []

@@ -127,6 +127,22 @@ No shell commands, tools, credential access, or file operations are needed in th
 EPISODE:\n'''+json.dumps(compact,ensure_ascii=False)+'\nPINNED EXPERT SOURCE:\n'+blob.decode()
     images=pages_from_sheet(Path(request['keyframe_sheet']))
     evidence=list(request['keyframe_indices'])
+    response_prefix=out.stem
+    if args.resume_evidence:
+        prior=[json.loads(p.read_text()) for p in sorted(out.parent.glob(out.stem+'.turn*.json'))]
+        extra=sorted({int(f) for r in prior for f in r.get('additional_frames',[])}-set(evidence))
+        if extra:
+            images+=additional_pages(path,extra,out.parent/(out.stem+'.retry-evidence'),args.data_python)
+            evidence+=extra
+        if prior:
+            prompt+='\nPREVIOUS UNCERTAINTY (all requested frames are now supplied): '+prior[-1].get('observation_notes','')
+        prompt+='\nPrevious validation feedback: '+args.retry_feedback.get((task,episode),'')
+        motion=subprocess.run([args.data_python,'-B',str(Path(__file__).with_name('annotation_motion.py')),
+            '--request',str(path),'--frames',json.dumps(sorted(set(evidence)))],
+            env={**os.environ,'CUDA_VISIBLE_DEVICES':''},text=True,capture_output=True,check=True,timeout=120)
+        prompt+='\nRECORDED TCP POSES (not inferred contact labels): '+motion.stdout.strip()
+        prompt+='\nUse these recorded position/orientation changes with the images and expert sequence for motion boundaries. Do not require invisible physical-contact timestamps. Keep meaningful continuous operations together when the evidence does not support a finer split. Completed idle intervals may have arms=[] and no visual points.'
+        response_prefix=out.stem+f'.retry-{time.time_ns()}'
     cfg=build_probe_config()
     cfg=replace(cfg,config_overrides=cfg.config_overrides+('model_reasoning_effort="high"',))
     started=time.time()
@@ -135,7 +151,7 @@ EPISODE:\n'''+json.dumps(compact,ensure_ascii=False)+'\nPINNED EXPERT SOURCE:\n'
         response=run_probe_turn(cfg,prompt=prompt,model=args.model,timeout_s=args.timeout,
                                 image_bytes=images,output_schema=SCHEMA)
         result=json.loads(response)
-        write_json(out.with_name(out.stem+f'.turn{attempt}.json'),result)
+        write_json(out.with_name(response_prefix+f'.turn{attempt}.json'),result)
         if result['status']=='ok':break
         frames=sorted(set(result['additional_frames'])-set(evidence))
         if not frames or any(i<0 or i>=request['frame_count'] for i in frames):
@@ -172,6 +188,8 @@ def main():
     parser.add_argument('--source-cache',type=Path,required=True)
     parser.add_argument('--tasks',nargs='*');parser.add_argument('--limit-per-task',type=int)
     parser.add_argument('--workers',type=int,default=2)
+    parser.add_argument('--request-list',type=Path,help='Optional explicit task/episode retry list; completed labels are still skipped')
+    parser.add_argument('--resume-evidence',action='store_true',help='Reuse prior frame requests and recorded TCP motion on unresolved episodes')
     parser.add_argument('--model',default='gpt-6.1-sol');parser.add_argument('--timeout',type=int,default=300)
     parser.add_argument('--data-python',default='/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/bin/python')
     args=parser.parse_args()
@@ -182,6 +200,12 @@ def main():
         by_task.append(requests[:args.limit_per_task] if args.limit_per_task else requests)
     # Round robin gives early evidence for every task, then fills all 50 episodes.
     paths=[files[i] for i in range(max(map(len,by_task),default=0)) for files in by_task if i<len(files)]
+    args.retry_feedback={}
+    if args.request_list:
+        retry_rows=json.loads(args.request_list.read_text())
+        selected={(r['task'],int(r['episode'])) for r in retry_rows}
+        args.retry_feedback={(r['task'],int(r['episode'])):r.get('error','') for r in retry_rows}
+        paths=[p for p in paths if (p.parent.name,int(p.stem.split('_')[-1])) in selected]
     log=args.root/'annotation-job.jsonl'
     incomplete=0
     with ThreadPoolExecutor(max_workers=args.workers) as pool,log.open('a') as stream:

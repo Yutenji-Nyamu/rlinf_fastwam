@@ -61,8 +61,10 @@ def validate_labels(labels: dict, task: str, episode: int, frame_count: int) -> 
         text = segment.get("instruction", "").strip()
         if not text or text.lower() in {"todo", "pending", "unknown"} or "<" in text or "{" in text or "task-specified" in text:
             raise ValueError("Annotation instruction must be actual text, not a placeholder")
-        if not segment.get("arms") or set(segment["arms"]) - {"left", "right"}:
+        if 'arms' not in segment or set(segment['arms']) - {'left','right'}:
             raise ValueError("Annotation must name the actual active arm(s)")
+        if not segment['arms'] and (segment.get('verified_events') or segment.get('operation_points')):
+            raise ValueError('Visual events require an actual acting arm; idle intervals have no points')
         for point in segment.get('operation_points',[]):
             if point['arm'] not in segment['arms'] or not 0<=point['reference_frame']<frame_count:
                 raise ValueError('Operation point requires an actual arm and reference frame')

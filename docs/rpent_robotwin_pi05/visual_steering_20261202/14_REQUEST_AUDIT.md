@@ -1,5 +1,7 @@
 # 从最初请求到本轮：逐项交付核对
 
+12月4日的新批注逐项交付见[15：网页样例、标注流程/重处理、50局方案、FP32依据、GRPO曲线与云端交付](15_REVIEW_DELIVERY_20261204.md)。完整数据集Release等待用户确认处理完成；轻量源码/样例的云端同步已获明确授权。
+
 更新至2026-12-04。阅读入口只保留三处：[04总览](04_BASELINE_AND_ENGINEERING_TREE.md)、[11实际图与样本](11_INPUT_OUTPUT_EXAMPLES.md)、[09训练与batch](09_TRAINING_AND_MULTITASK.md)。本页用于核对有没有漏项，不替代总览。
 
 ## 上轮具体漏了什么，这轮怎样改

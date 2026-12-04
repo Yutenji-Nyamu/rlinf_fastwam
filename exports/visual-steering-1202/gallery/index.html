@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>RoboTwin 50 · 标注样例</title><link rel="stylesheet" href="style.css"></head>
+<body>
+<header><div><span class="eyebrow">VISUAL + LANGUAGE</span><h1>RoboTwin 50 · 标注样例</h1><p>每任务一条真实轨迹。先选任务，再看各阶段的图与指令。</p></div><div id="summary" aria-live="polite">正在读取样例…</div></header>
+<div class="layout">
+<aside><label for="search">查找任务</label><input id="search" type="search" placeholder="中文 / 英文任务名" autocomplete="off"><p id="count" class="muted"></p><nav id="tasks" aria-label="50个任务"></nav></aside>
+<main id="main" hidden>
+<div class="title-row"><div><h2 id="title"></h2><p id="identity" class="muted"></p></div><div class="nav"><button id="previous">上一任务</button><button id="next">下一任务</button></div></div>
+<div class="goal"><span>整任务指令</span><p id="goal"></p></div>
+<div class="section-head"><h3>阶段</h3><span id="stageCount" class="muted"></span></div><div id="stages" role="tablist" aria-label="轨迹阶段"></div>
+<section class="step"><div class="step-header"><strong id="stageLabel"></strong><span id="arms"></span></div><p id="instruction"></p><div class="frame-row"><div id="frames" aria-label="本阶段关键帧"></div><span id="frameLabel" class="muted"></span></div>
+<div class="images"><figure><figcaption>原始头图</figcaption><img id="raw" alt="当前关键帧的原始头部相机图像"></figure><figure><figcaption>训练头图 · 视觉标记</figcaption><img id="marked" alt="使用训练绘图器添加视觉标记的同一帧"></figure></div>
+<div class="legend"><span><i class="dot left"></i>左臂</span><span><i class="dot right"></i>右臂</span><span>● 抓取 / 操作点</span><span>＋ 释放点</span><span id="pointCount"></span></div>
+<details><summary>展开这一帧的完整训练输入</summary><p class="muted">文字＋标记头图＋原双腕图＋14维状态。动作监督保留原轨迹。</p><pre id="modelText"></pre><div class="details-grid"><div><h4>视觉点</h4><pre id="points"></pre></div><div><h4>状态 / 动作</h4><pre id="state"></pre></div></div></details></section>
+<div class="footer"><p id="provenance"></p><button id="download">下载这一条标签 JSON</button></div>
+<p class="note">抽样规则：每个任务按编号取第一条完整标签，保留全部阶段；每阶段显示起始、中间、结束帧。中文标题仅用于导航，英文为实际训练指令。当前页为数据快照。</p>
+</main><div id="error" role="alert" hidden></div></div><script src="gallery.js"></script><script src="app.js"></script></body></html>
