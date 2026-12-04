@@ -15,15 +15,19 @@ env={**os.environ,**json.loads((b/'inference-environment.json').read_text()),
 python='/data/chenyiteng/projects/rpent_robotwin_lingbotvla/.venv-robotwin/bin/python'
 while True:
  selected=[]
+ extra_path=d/'quality-review-extra-1204.json'
+ extra={(x['task'],x['episode']):x.get('recheck_after',0) for x in json.loads(extra_path.read_text())} if extra_path.exists() else {}
  for task in sorted((d/'annotations').iterdir()):
   if not task.is_dir():continue
   for i,p in enumerate(sorted(task.glob('episode_*.json'))):
    label=json.loads(p.read_text())
    future=any(v['reference_frame']>s['start_frame'] for s in label['segments'] for v in s.get('operation_points',[]))
-   if (i==0 or future) and (d/'requests'/task.name/p.name).is_file():
-    if not (d/'annotation-review-1204'/task.name/(p.stem+'.review.json')).is_file():
+   if (i==0 or future or (task.name,label['episode_index']) in extra) and (d/'requests'/task.name/p.name).is_file():
+    review=d/'annotation-review-1204'/task.name/(p.stem+'.review.json')
+    if not review.is_file() or json.loads(review.read_text()).get('time',0)<extra.get((task.name,label['episode_index']),0):
      selected.append(dict(task=task.name,episode=label['episode_index']))
  count=len(list((d/'annotations').glob('*/episode_*.json')))
+ selected.sort(key=lambda x:(0 if (x['task'],x['episode']) in extra else 1,x['task'],x['episode']))
  record=dict(time=time.time(),expert_labels=count,pending_reviews=selected)
  (d/'quality-review-pending-1204.json').write_text(json.dumps(record,indent=2))
  if not selected:

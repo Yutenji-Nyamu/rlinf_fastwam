@@ -1,0 +1,2541 @@
+{
+  "time": 1796383602.3461602,
+  "extra_requests": [
+    {
+      "task": "lift_pot",
+      "episode": 1,
+      "recheck_after": 1796381606.6762867
+    },
+    {
+      "task": "lift_pot",
+      "episode": 20,
+      "recheck_after": 1796381606.6762872
+    },
+    {
+      "task": "lift_pot",
+      "episode": 22,
+      "recheck_after": 1796381606.6762872
+    },
+    {
+      "task": "lift_pot",
+      "episode": 31,
+      "recheck_after": 1796381606.6762874
+    },
+    {
+      "task": "dump_bin_bigbin",
+      "episode": 10,
+      "recheck_after": 1796381606.6762874
+    },
+    {
+      "task": "dump_bin_bigbin",
+      "episode": 18,
+      "recheck_after": 1796381606.6762877
+    },
+    {
+      "task": "dump_bin_bigbin",
+      "episode": 44,
+      "recheck_after": 1796381606.6762877
+    },
+    {
+      "task": "put_bottles_dustbin",
+      "episode": 30,
+      "recheck_after": 1796381606.676288
+    },
+    {
+      "task": "place_empty_cup",
+      "episode": 4,
+      "recheck_after": 1796381606.676288
+    }
+  ],
+  "reviews": [
+    {
+      "task": "lift_pot",
+      "episode": 1,
+      "review_paths": [
+        "/data2/chenyiteng/visual-steering-20261203/robotwin50/annotation-review-1204/lift_pot/episode_000001.review.json"
+      ],
+      "reviews": [
+        {
+          "task": "lift_pot",
+          "episode": 1,
+          "time": 1796381890.801059,
+          "changed": true,
+          "before": "/data2/chenyiteng/visual-steering-20261203/robotwin50/annotation-review-1204/lift_pot/episode_000001.before-1796381826709480847.json",
+          "after": {
+            "task": "lift_pot",
+            "episode_index": 1,
+            "segments": [
+              {
+                "start_frame": 0,
+                "end_frame": 99,
+                "subtask_id": "engage_pot_handles",
+                "instruction": "Bring the left gripper onto the cooking pot's left side handle and the right gripper onto its right side handle, securing both handles for lifting.",
+                "arms": [
+                  "left",
+                  "right"
+                ],
+                "semantic_phase": "approach_and_grasp",
+                "physical_phase": null,
+                "verified_events": [],
+                "operation_points": [
+                  {
+                    "arm": "left",
+                    "reference_frame": 0,
+                    "uv_normalized": [
+                      0.368,
+                      0.48
+                    ],
+                    "description": "The cooking pot's left side handle, where the left gripper engages it."
+                  },
+                  {
+                    "arm": "right",
+                    "reference_frame": 0,
+                    "uv_normalized": [
+                      0.649,
+                      0.369
+                    ],
+                    "description": "The cooking pot's right side handle, where the right gripper engages it."
+                  }
+                ]
+              },
+              {
+                "start_frame": 100,
+                "end_frame": 112,
+                "subtask_id": "lift_pot",
+                "instruction": "Lift the cooking pot above the tabletop with the left arm supporting its left handle and the right arm supporting its right handle, moving upward together to keep the pot upright.",
+                "arms": [
+                  "left",
+                  "right"
+                ],
+                "semantic_phase": "upward_transport",
+                "physical_phase": null,
+                "verified_events": [],
+                "operation_points": [
+                  {
+                    "arm": "left",
+                    "reference_frame": 100,
+                    "uv_normalized": [
+                      0.365,
+                      0.49
+                    ],
+                    "description": "The left side handle at the left gripper's supporting contact, observed at the start of lifting."
+                  },
+                  {
+                    "arm": "right",
+                    "reference_frame": 100,
+                    "uv_normalized": [
+                      0.655,
+                      0.385
+                    ],
+                    "description": "The right side handle at the right gripper's supporting contact, observed at the start of lifting."
+                  }
+                ]
+              }
+            ],
+            "visual_semantics_pending": [],
+            "observation_notes": "Original overall goal: grasp both side handles of the cooking pot and elevate it with both arms. The existing instructions and 0–99/100–112 boundary are supported by the images, recorded upward motion, and expert sequence. Both native-frame-15 closes occur in free space as preparatory half-closes, so neither is a verified grasp. The existing renderer omits both handle contact targets; operation discs are added for each acting arm using its segment-start head image. Lift targets reference frame 100 rather than a later position of the moving pot. The demonstration ends during supported elevation, with no release or established completed idle interval.",
+            "provenance": {
+              "method": "codex_actual_multiview_and_pinned_expert_source",
+              "annotator": "gpt-6.1-sol",
+              "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/lift_pot.py",
+              "source_sha256": "347e06f3f9f82b1bc35882671bbbdea50b6e3c77fff0f7fb4449b024875402eb",
+              "evidence_frames": [
+                0,
+                14,
+                15,
+                16,
+                32,
+                48,
+                49,
+                64,
+                68,
+                72,
+                76,
+                79,
+                80,
+                81,
+                84,
+                88,
+                89,
+                90,
+                91,
+                92,
+                93,
+                94,
+                95,
+                96,
+                97,
+                98,
+                99,
+                100,
+                101,
+                102,
+                103,
+                104,
+                106,
+                112
+              ],
+              "request": "/data2/chenyiteng/visual-steering-20261203/robotwin50/requests/lift_pot/episode_000001.json",
+              "started": 1796381829.2630796,
+              "finished": 1796381890.801018,
+              "method_sources": [
+                "https://arxiv.org/html/2603.22003v3#S3.SS3",
+                "https://arxiv.org/html/2609.02653v3",
+                "https://arxiv.org/html/2601.01618v1#A3.SS1",
+                "https://arxiv.org/abs/2403.03174"
+              ]
+            }
+          },
+          "findings": "Original overall goal: grasp both side handles of the cooking pot and elevate it with both arms. The existing instructions and 0–99/100–112 boundary are supported by the images, recorded upward motion, and expert sequence. Both native-frame-15 closes occur in free space as preparatory half-closes, so neither is a verified grasp. The existing renderer omits both handle contact targets; operation discs are added for each acting arm using its segment-start head image. Lift targets reference frame 100 rather than a later position of the moving pot. The demonstration ends during supported elevation, with no release or established completed idle interval."
+        }
+      ],
+      "segments": [
+        {
+          "start_frame": 0,
+          "end_frame": 99,
+          "subtask_id": "engage_pot_handles",
+          "instruction": "Bring the left gripper onto the cooking pot's left side handle and the right gripper onto its right side handle, securing both handles for lifting.",
+          "arms": [
+            "left",
+            "right"
+          ],
+          "semantic_phase": "approach_and_grasp",
+          "physical_phase": null,
+          "verified_events": [],
+          "operation_points": [
+            {
+              "arm": "left",
+              "reference_frame": 0,
+              "uv_normalized": [
+                0.368,
+                0.48
+              ],
+              "description": "The cooking pot's left side handle, where the left gripper engages it."
+            },
+            {
+              "arm": "right",
+              "reference_frame": 0,
+              "uv_normalized": [
+                0.649,
+                0.369
+              ],
+              "description": "The cooking pot's right side handle, where the right gripper engages it."
+            }
+          ]
+        },
+        {
+          "start_frame": 100,
+          "end_frame": 112,
+          "subtask_id": "lift_pot",
+          "instruction": "Lift the cooking pot above the tabletop with the left arm supporting its left handle and the right arm supporting its right handle, moving upward together to keep the pot upright.",
+          "arms": [
+            "left",
+            "right"
+          ],
+          "semantic_phase": "upward_transport",
+          "physical_phase": null,
+          "verified_events": [],
+          "operation_points": [
+            {
+              "arm": "left",
+              "reference_frame": 100,
+              "uv_normalized": [
+                0.365,
+                0.49
+              ],
+              "description": "The left side handle at the left gripper's supporting contact, observed at the start of lifting."
+            },
+            {
+              "arm": "right",
+              "reference_frame": 100,
+              "uv_normalized": [
+                0.655,
+                0.385
+              ],
+              "description": "The right side handle at the right gripper's supporting contact, observed at the start of lifting."
+            }
+          ]
+        }
+      ],
+      "label_mtime": 1796381890.7956905
+    },
+    {
+      "task": "lift_pot",
+      "episode": 20,
+      "review_paths": [
+        "/data2/chenyiteng/visual-steering-20261203/robotwin50/annotation-review-1204/lift_pot/episode_000020.review.json"
+      ],
+      "reviews": [
+        {
+          "task": "lift_pot",
+          "episode": 20,
+          "time": 1796382261.1863759,
+          "changed": true,
+          "before": "/data2/chenyiteng/visual-steering-20261203/robotwin50/annotation-review-1204/lift_pot/episode_000020.before-1796382175515343189.json",
+          "after": {
+            "task": "lift_pot",
+            "episode_index": 20,
+            "segments": [
+              {
+                "start_frame": 0,
+                "end_frame": 15,
+                "subtask_id": "prepare_grippers",
+                "instruction": "Partially close the left and right grippers in preparation for grasping the metal pot’s opposite side handles.",
+                "arms": [
+                  "left",
+                  "right"
+                ],
+                "semantic_phase": "preparation",
+                "physical_phase": null,
+                "verified_events": [],
+                "operation_points": []
+              },
+              {
+                "start_frame": 16,
+                "end_frame": 100,
+                "subtask_id": "engage_pot_handles",
+                "instruction": "Bring the left gripper onto the pot’s left handle and the right gripper onto its right handle, securing both handles while keeping the pot upright.",
+                "arms": [
+                  "left",
+                  "right"
+                ],
+                "semantic_phase": "approach_grasp",
+                "physical_phase": null,
+                "verified_events": [],
+                "operation_points": [
+                  {
+                    "arm": "left",
+                    "reference_frame": 16,
+                    "uv_normalized": [
+                      0.4,
+                      0.4
+                    ],
+                    "description": "Outer bar of the pot’s left side handle, targeted by the left gripper."
+                  },
+                  {
+                    "arm": "right",
+                    "reference_frame": 16,
+                    "uv_normalized": [
+                      0.737,
+                      0.418
+                    ],
+                    "description": "Outer bar of the pot’s right side handle, targeted by the right gripper."
+                  }
+                ]
+              },
+              {
+                "start_frame": 101,
+                "end_frame": 110,
+                "subtask_id": "lift_pot",
+                "instruction": "Raise the left and right arms together while maintaining engagement with their respective pot handles, lifting the metal pot above the tabletop with its lid facing upward.",
+                "arms": [
+                  "left",
+                  "right"
+                ],
+                "semantic_phase": "transport",
+                "physical_phase": null,
+                "verified_events": [],
+                "operation_points": [
+                  {
+                    "arm": "left",
+                    "reference_frame": 101,
+                    "uv_normalized": [
+                      0.4,
+                      0.405
+                    ],
+                    "description": "Left side handle at the left gripper’s engagement location at the start of lifting."
+                  },
+                  {
+                    "arm": "right",
+                    "reference_frame": 101,
+                    "uv_normalized": [
+                      0.737,
+                      0.423
+                    ],
+                    "description": "Right side handle at the right gripper’s engagement location at the start of lifting."
+                  }
+                ]
+              }
+            ],
+            "visual_semantics_pending": [],
+            "observation_notes": "Original overall goal: Raise the medium kitchenpot made of metal together using arms. The existing instructions and intervals are supported. Both recorded closes at native frame 15 are preparatory half-closes in free space, so neither is a verified grasp. The missing bilateral handle contact discs are added for engagement and lifting, using each step’s starting head image. Lift points are fixed contact references, not trackers or later positions projected backward. The images and TCP changes support coordinated upward transport in the final interval. No recorded event timestamps the later handle engagement; no release, completed idle interval, or retreat is established.",
+            "provenance": {
+              "method": "codex_actual_multiview_and_pinned_expert_source",
+              "annotator": "gpt-6.1-sol",
+              "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/lift_pot.py",
+              "source_sha256": "347e06f3f9f82b1bc35882671bbbdea50b6e3c77fff0f7fb4449b024875402eb",
+              "evidence_frames": [
+                0,
+                7,
+                14,
+                15,
+                16,
+                31,
+                47,
+                58,
+                62,
+                63,
+                68,
+                73,
+                77,
+                78,
+                79,
+                84,
+                89,
+                93,
+                94,
+                95,
+                96,
+                97,
+                98,
+                99,
+                100,
+                101,
+                102,
+                105,
+                106,
+                110
+              ],
+              "request": "/data2/chenyiteng/visual-steering-20261203/robotwin50/requests/lift_pot/episode_000020.json",
+              "started": 1796382177.6845667,
+              "finished": 1796382261.1862779,
+              "method_sources": [
+                "https://arxiv.org/html/2603.22003v3#S3.SS3",
+                "https://arxiv.org/html/2609.02653v3",
+                "https://arxiv.org/html/2601.01618v1#A3.SS1",
+                "https://arxiv.org/abs/2403.03174"
+              ]
+            }
+          },
+          "findings": "Original overall goal: Raise the medium kitchenpot made of metal together using arms. The existing instructions and intervals are supported. Both recorded closes at native frame 15 are preparatory half-closes in free space, so neither is a verified grasp. The missing bilateral handle contact discs are added for engagement and lifting, using each step’s starting head image. Lift points are fixed contact references, not trackers or later positions projected backward. The images and TCP changes support coordinated upward transport in the final interval. No recorded event timestamps the later handle engagement; no release, completed idle interval, or retreat is established."
+        }
+      ],
+      "segments": [
+        {
+          "start_frame": 0,
+          "end_frame": 15,
+          "subtask_id": "prepare_grippers",
+          "instruction": "Partially close the left and right grippers in preparation for grasping the metal pot’s opposite side handles.",
+          "arms": [
+            "left",
+            "right"
+          ],
+          "semantic_phase": "preparation",
+          "physical_phase": null,
+          "verified_events": [],
+          "operation_points": []
+        },
+        {
+          "start_frame": 16,
+          "end_frame": 100,
+          "subtask_id": "engage_pot_handles",
+          "instruction": "Bring the left gripper onto the pot’s left handle and the right gripper onto its right handle, securing both handles while keeping the pot upright.",
+          "arms": [
+            "left",
+            "right"
+          ],
+          "semantic_phase": "approach_grasp",
+          "physical_phase": null,
+          "verified_events": [],
+          "operation_points": [
+            {
+              "arm": "left",
+              "reference_frame": 16,
+              "uv_normalized": [
+                0.4,
+                0.4
+              ],
+              "description": "Outer bar of the pot’s left side handle, targeted by the left gripper."
+            },
+            {
+              "arm": "right",
+              "reference_frame": 16,
+              "uv_normalized": [
+                0.737,
+                0.418
+              ],
+              "description": "Outer bar of the pot’s right side handle, targeted by the right gripper."
+            }
+          ]
+        },
+        {
+          "start_frame": 101,
+          "end_frame": 110,
+          "subtask_id": "lift_pot",
+          "instruction": "Raise the left and right arms together while maintaining engagement with their respective pot handles, lifting the metal pot above the tabletop with its lid facing upward.",
+          "arms": [
+            "left",
+            "right"
+          ],
+          "semantic_phase": "transport",
+          "physical_phase": null,
+          "verified_events": [],
+          "operation_points": [
+            {
+              "arm": "left",
+              "reference_frame": 101,
+              "uv_normalized": [
+                0.4,
+                0.405
+              ],
+              "description": "Left side handle at the left gripper’s engagement location at the start of lifting."
+            },
+            {
+              "arm": "right",
+              "reference_frame": 101,
+              "uv_normalized": [
+                0.737,
+                0.423
+              ],
+              "description": "Right side handle at the right gripper’s engagement location at the start of lifting."
+            }
+          ]
+        }
+      ],
+      "label_mtime": 1796382261.1870828
+    },
+    {
+      "task": "lift_pot",
+      "episode": 22,
+      "review_paths": [
+        "/data2/chenyiteng/visual-steering-20261203/robotwin50/annotation-review-1204/lift_pot/episode_000022.review.json"
+      ],
+      "reviews": [
+        {
+          "task": "lift_pot",
+          "episode": 22,
+          "time": 1796382308.505283,
+          "changed": true,
+          "before": "/data2/chenyiteng/visual-steering-20261203/robotwin50/annotation-review-1204/lift_pot/episode_000022.before-1796382207294485614.json",
+          "after": {
+            "task": "lift_pot",
+            "episode_index": 22,
+            "segments": [
+              {
+                "start_frame": 0,
+                "end_frame": 97,
+                "subtask_id": "grasp_pot_handles",
+                "instruction": "Bring the left arm to the pot's left side handle and the right arm to its right side handle, and secure both handles for lifting.",
+                "arms": [
+                  "left",
+                  "right"
+                ],
+                "semantic_phase": "approach_grasp",
+                "physical_phase": null,
+                "verified_events": [],
+                "operation_points": [
+                  {
+                    "arm": "left",
+                    "reference_frame": 0,
+                    "uv_normalized": [
+                      0.369,
+                      0.486
+                    ],
+                    "description": "Contact target on the pot's left side handle for the left gripper."
+                  },
+                  {
+                    "arm": "right",
+                    "reference_frame": 0,
+                    "uv_normalized": [
+                      0.695,
+                      0.414
+                    ],
+                    "description": "Contact target on the pot's right side handle for the right gripper."
+                  }
+                ]
+              },
+              {
+                "start_frame": 98,
+                "end_frame": 108,
+                "subtask_id": "lift_pot",
+                "instruction": "Raise both arms together while holding their respective side handles, lifting the pot above the table and keeping it upright.",
+                "arms": [
+                  "left",
+                  "right"
+                ],
+                "semantic_phase": "transport",
+                "physical_phase": null,
+                "verified_events": [],
+                "operation_points": [
+                  {
+                    "arm": "left",
+                    "reference_frame": 98,
+                    "uv_normalized": [
+                      0.395,
+                      0.52
+                    ],
+                    "description": "Visible left pot handle beside the left gripper; maintain this handle engagement while lifting."
+                  },
+                  {
+                    "arm": "right",
+                    "reference_frame": 98,
+                    "uv_normalized": [
+                      0.68,
+                      0.443
+                    ],
+                    "description": "Visible right pot handle beside the right gripper; maintain this handle engagement while lifting."
+                  }
+                ]
+              }
+            ],
+            "visual_semantics_pending": [],
+            "observation_notes": "Original overall goal: Hold the cooking kitchenpot with side grips firmly and move upward. The existing instructions, acting arms, and intervals are supported. Both recorded closes at native frame 15 occur in free space and match the source's preparatory half-closure, so neither is a verified grasp. The renderer's missing handle contact discs are corrected for both arms in both steps. Approach targets use frame 0; lifting targets use the step-start head image at frame 98. The fixed points represent handle contact targets, not object trackers. Coordinated upward transport is visible from frame 98 through 108. No release, retreat, or separate completed idle interval is supported.",
+            "provenance": {
+              "method": "codex_actual_multiview_and_pinned_expert_source",
+              "annotator": "gpt-6.1-sol",
+              "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/lift_pot.py",
+              "source_sha256": "347e06f3f9f82b1bc35882671bbbdea50b6e3c77fff0f7fb4449b024875402eb",
+              "evidence_frames": [
+                0,
+                14,
+                15,
+                16,
+                30,
+                46,
+                48,
+                61,
+                62,
+                63,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                77,
+                78,
+                79,
+                80,
+                81,
+                82,
+                83,
+                84,
+                85,
+                86,
+                87,
+                88,
+                89,
+                90,
+                91,
+                92,
+                93,
+                94,
+                95,
+                96,
+                97,
+                98,
+                99,
+                100,
+                101,
+                102,
+                103,
+                104,
+                105,
+                106,
+                107,
+                108
+              ],
+              "request": "/data2/chenyiteng/visual-steering-20261203/robotwin50/requests/lift_pot/episode_000022.json",
+              "started": 1796382210.6303751,
+              "finished": 1796382308.50524,
+              "method_sources": [
+                "https://arxiv.org/html/2603.22003v3#S3.SS3",
+                "https://arxiv.org/html/2609.02653v3",
+                "https://arxiv.org/html/2601.01618v1#A3.SS1",
+                "https://arxiv.org/abs/2403.03174"
+              ]
+            }
+          },
+          "findings": "Original overall goal: Hold the cooking kitchenpot with side grips firmly and move upward. The existing instructions, acting arms, and intervals are supported. Both recorded closes at native frame 15 occur in free space and match the source's preparatory half-closure, so neither is a verified grasp. The renderer's missing handle contact discs are corrected for both arms in both steps. Approach targets use frame 0; lifting targets use the step-start head image at frame 98. The fixed points represent handle contact targets, not object trackers. Coordinated upward transport is visible from frame 98 through 108. No release, retreat, or separate completed idle interval is supported."
+        }
+      ],
+      "segments": [
+        {
+          "start_frame": 0,
+          "end_frame": 97,
+          "subtask_id": "grasp_pot_handles",
+          "instruction": "Bring the left arm to the pot's left side handle and the right arm to its right side handle, and secure both handles for lifting.",
+          "arms": [
+            "left",
+            "right"
+          ],
+          "semantic_phase": "approach_grasp",
+          "physical_phase": null,
+          "verified_events": [],
+          "operation_points": [
+            {
+              "arm": "left",
+              "reference_frame": 0,
+              "uv_normalized": [
+                0.369,
+                0.486
+              ],
+              "description": "Contact target on the pot's left side handle for the left gripper."
+            },
+            {
+              "arm": "right",
+              "reference_frame": 0,
+              "uv_normalized": [
+                0.695,
+                0.414
+              ],
+              "description": "Contact target on the pot's right side handle for the right gripper."
+            }
+          ]
+        },
+        {
+          "start_frame": 98,
+          "end_frame": 108,
+          "subtask_id": "lift_pot",
+          "instruction": "Raise both arms together while holding their respective side handles, lifting the pot above the table and keeping it upright.",
+          "arms": [
+            "left",
+            "right"
+          ],
+          "semantic_phase": "transport",
+          "physical_phase": null,
+          "verified_events": [],
+          "operation_points": [
+            {
+              "arm": "left",
+              "reference_frame": 98,
+              "uv_normalized": [
+                0.395,
+                0.52
+              ],
+              "description": "Visible left pot handle beside the left gripper; maintain this handle engagement while lifting."
+            },
+            {
+              "arm": "right",
+              "reference_frame": 98,
+              "uv_normalized": [
+                0.68,
+                0.443
+              ],
+              "description": "Visible right pot handle beside the right gripper; maintain this handle engagement while lifting."
+            }
+          ]
+        }
+      ],
+      "label_mtime": 1796382308.5030303
+    },
+    {
+      "task": "lift_pot",
+      "episode": 31,
+      "review_paths": [
+        "/data2/chenyiteng/visual-steering-20261203/robotwin50/annotation-review-1204/lift_pot/episode_000031.review.json"
+      ],
+      "reviews": [
+        {
+          "task": "lift_pot",
+          "episode": 31,
+          "time": 1796382585.6938052,
+          "changed": true,
+          "before": "/data2/chenyiteng/visual-steering-20261203/robotwin50/annotation-review-1204/lift_pot/episode_000031.before-1796382517445969765.json",
+          "after": {
+            "task": "lift_pot",
+            "episode_index": 31,
+            "segments": [
+              {
+                "start_frame": 0,
+                "end_frame": 95,
+                "subtask_id": "acquire_pot_handles",
+                "instruction": "Bring the left gripper to the pot's left handle and the right gripper to its right handle, then secure both handles for lifting.",
+                "arms": [
+                  "left",
+                  "right"
+                ],
+                "semantic_phase": "approach_and_grasp",
+                "physical_phase": null,
+                "verified_events": [],
+                "operation_points": [
+                  {
+                    "arm": "left",
+                    "reference_frame": 0,
+                    "uv_normalized": [
+                      0.423,
+                      0.363
+                    ],
+                    "description": "Pot's left metal side handle, where the left gripper engages it."
+                  },
+                  {
+                    "arm": "right",
+                    "reference_frame": 0,
+                    "uv_normalized": [
+                      0.724,
+                      0.38
+                    ],
+                    "description": "Pot's right metal side handle, where the right gripper engages it."
+                  }
+                ]
+              },
+              {
+                "start_frame": 96,
+                "end_frame": 113,
+                "subtask_id": "lift_pot_together",
+                "instruction": "Lift the pot above the tabletop with both arms together, maintaining the left and right handle holds and keeping the pot upright.",
+                "arms": [
+                  "left",
+                  "right"
+                ],
+                "semantic_phase": "upward_transport",
+                "physical_phase": null,
+                "verified_events": [],
+                "operation_points": [
+                  {
+                    "arm": "left",
+                    "reference_frame": 96,
+                    "uv_normalized": [
+                      0.436,
+                      0.377
+                    ],
+                    "description": "Visible left metal handle between the pot body and left gripper; maintain this engagement while lifting."
+                  },
+                  {
+                    "arm": "right",
+                    "reference_frame": 96,
+                    "uv_normalized": [
+                      0.69,
+                      0.402
+                    ],
+                    "description": "Visible right metal handle between the pot body and right gripper; maintain this engagement while lifting."
+                  }
+                ]
+              }
+            ],
+            "visual_semantics_pending": [],
+            "observation_notes": "Original overall goal: \"Bring the cylindrical kitchenpot up together\". Preserve the existing instructions and 0–95/96–113 boundary: the images and recorded poses support bilateral handle acquisition followed by coordinated upward motion. Correct the missing contact discs by marking both handles using each step's starting head image. Both recorded closes at native frame 15 occur away from the pot and match the source's preparatory half-close, so neither verifies a grasp. No release, exact physical-contact timestamp, completed idle interval, or retreat is asserted.",
+            "provenance": {
+              "method": "codex_actual_multiview_and_pinned_expert_source",
+              "annotator": "gpt-6.1-sol",
+              "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/lift_pot.py",
+              "source_sha256": "347e06f3f9f82b1bc35882671bbbdea50b6e3c77fff0f7fb4449b024875402eb",
+              "evidence_frames": [
+                0,
+                14,
+                15,
+                16,
+                32,
+                47,
+                48,
+                64,
+                65,
+                66,
+                67,
+                68,
+                69,
+                70,
+                71,
+                72,
+                73,
+                74,
+                75,
+                76,
+                77,
+                78,
+                79,
+                80,
+                81,
+                82,
+                83,
+                84,
+                85,
+                86,
+                87,
+                88,
+                89,
+                90,
+                91,
+                92,
+                93,
+                94,
+                95,
+                96,
+                104,
+                113
+              ],
+              "request": "/data2/chenyiteng/visual-steering-20261203/robotwin50/requests/lift_pot/episode_000031.json",
+              "started": 1796382520.1690514,
+              "finished": 1796382585.6937618,
+              "method_sources": [
+                "https://arxiv.org/html/2603.22003v3#S3.SS3",
+                "https://arxiv.org/html/2609.02653v3",
+                "https://arxiv.org/html/2601.01618v1#A3.SS1",
+                "https://arxiv.org/abs/2403.03174"
+              ]
+            }
+          },
+          "findings": "Original overall goal: \"Bring the cylindrical kitchenpot up together\". Preserve the existing instructions and 0–95/96–113 boundary: the images and recorded poses support bilateral handle acquisition followed by coordinated upward motion. Correct the missing contact discs by marking both handles using each step's starting head image. Both recorded closes at native frame 15 occur away from the pot and match the source's preparatory half-close, so neither verifies a grasp. No release, exact physical-contact timestamp, completed idle interval, or retreat is asserted."
+        }
+      ],
+      "segments": [
+        {
+          "start_frame": 0,
+          "end_frame": 95,
+          "subtask_id": "acquire_pot_handles",
+          "instruction": "Bring the left gripper to the pot's left handle and the right gripper to its right handle, then secure both handles for lifting.",
+          "arms": [
+            "left",
+            "right"
+          ],
+          "semantic_phase": "approach_and_grasp",
+          "physical_phase": null,
+          "verified_events": [],
+          "operation_points": [
+            {
+              "arm": "left",
+              "reference_frame": 0,
+              "uv_normalized": [
+                0.423,
+                0.363
+              ],
+              "description": "Pot's left metal side handle, where the left gripper engages it."
+            },
+            {
+              "arm": "right",
+              "reference_frame": 0,
+              "uv_normalized": [
+                0.724,
+                0.38
+              ],
+              "description": "Pot's right metal side handle, where the right gripper engages it."
+            }
+          ]
+        },
+        {
+          "start_frame": 96,
+          "end_frame": 113,
+          "subtask_id": "lift_pot_together",
+          "instruction": "Lift the pot above the tabletop with both arms together, maintaining the left and right handle holds and keeping the pot upright.",
+          "arms": [
+            "left",
+            "right"
+          ],
+          "semantic_phase": "upward_transport",
+          "physical_phase": null,
+          "verified_events": [],
+          "operation_points": [
+            {
+              "arm": "left",
+              "reference_frame": 96,
+              "uv_normalized": [
+                0.436,
+                0.377
+              ],
+              "description": "Visible left metal handle between the pot body and left gripper; maintain this engagement while lifting."
+            },
+            {
+              "arm": "right",
+              "reference_frame": 96,
+              "uv_normalized": [
+                0.69,
+                0.402
+              ],
+              "description": "Visible right metal handle between the pot body and right gripper; maintain this engagement while lifting."
+            }
+          ]
+        }
+      ],
+      "label_mtime": 1796382585.6905859
+    },
+    {
+      "task": "dump_bin_bigbin",
+      "episode": 10,
+      "review_paths": [
+        "/data2/chenyiteng/visual-steering-20261203/robotwin50/annotation-review-1204/dump_bin_bigbin/episode_000010.review.json"
+      ],
+      "reviews": [
+        {
+          "task": "dump_bin_bigbin",
+          "episode": 10,
+          "time": 1796381944.9522867,
+          "changed": true,
+          "before": "/data2/chenyiteng/visual-steering-20261203/robotwin50/annotation-review-1204/dump_bin_bigbin/episode_000010.before-1796381891104767060.json",
+          "after": {
+            "task": "dump_bin_bigbin",
+            "episode_index": 10,
+            "segments": [
+              {
+                "start_frame": 0,
+                "end_frame": 61,
+                "subtask_id": "right_grasp",
+                "instruction": "Approach the small white cylindrical tabletop trash bin with the right arm and grasp its flared rim.",
+                "arms": [
+                  "right"
+                ],
+                "semantic_phase": "approach_grasp",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "right",
+                    "kind": "grasp",
+                    "native_frame": 61
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 62,
+                "end_frame": 139,
+                "subtask_id": "right_stage",
+                "instruction": "Lift the small bin with the right arm, move it to the middle of the table, and set it upright for the left arm to grasp. Release it there.",
+                "arms": [
+                  "right"
+                ],
+                "semantic_phase": "transport_place",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "right",
+                    "kind": "grasp",
+                    "native_frame": 61
+                  },
+                  {
+                    "arm": "right",
+                    "kind": "release",
+                    "native_frame": 139
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 140,
+                "end_frame": 227,
+                "subtask_id": "left_regrasp",
+                "instruction": "Withdraw the right arm while bringing the left gripper to the staged bin's flared rim, then grasp the bin with the left arm.",
+                "arms": [
+                  "left",
+                  "right"
+                ],
+                "semantic_phase": "approach_regrasp",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "left",
+                    "kind": "grasp",
+                    "native_frame": 227
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 228,
+                "end_frame": 254,
+                "subtask_id": "left_lift",
+                "instruction": "Lift the small bin clear of the tabletop with the left arm while keeping its mouth upright.",
+                "arms": [
+                  "left"
+                ],
+                "semantic_phase": "lift",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "left",
+                    "kind": "grasp",
+                    "native_frame": 227
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 255,
+                "end_frame": 338,
+                "subtask_id": "left_pour",
+                "instruction": "Carry the small bin left toward the large dustbin, rotate its mouth downward over that target, and make repeated small shaking motions to discharge the red contents. Keep holding the tilted bin with the left arm.",
+                "arms": [
+                  "left"
+                ],
+                "semantic_phase": "transport_tilt_shake",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "left",
+                    "kind": "grasp",
+                    "native_frame": 227
+                  }
+                ],
+                "operation_points": []
+              }
+            ],
+            "visual_semantics_pending": [],
+            "observation_notes": "Original overall goal: Grab the cylindrical tabletrashbin with flared rim and pour it out. The images and pinned source support the existing instructions and intervals: right grasp at 61, central staging and right release at 139, left regrasp at 227, and upright lift through 254. Event frames remain prior-phase endpoints. Corrected the pouring annotation by removing the rim operation point and retaining the verified left grasp at 227 as the held-object reference. Although the former operation point lies on the rim at frame 255, it becomes an unrelated tabletop pixel as the bin moves out of view; pouring requires no separate rim contact. The receiving dustbin is outside the head view, so no receiver point is invented. The retained grasp disc intentionally stays at its original event location. Translation and rotation followed by repeated small movements support keeping 255–338 continuous; late TCP changes do not support a completed-idle split. The release cross represents the central staging release location. Successful emptying is not visually established, and no left release or retreat is inferred.",
+            "provenance": {
+              "method": "codex_actual_multiview_and_pinned_expert_source",
+              "annotator": "gpt-6.1-sol",
+              "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/dump_bin_bigbin.py",
+              "source_sha256": "3bd57fe9172d59731db1ccf1bc9605dfe3ef08a0f7224edc720ea4812c214611",
+              "evidence_frames": [
+                0,
+                30,
+                48,
+                60,
+                61,
+                62,
+                96,
+                100,
+                138,
+                139,
+                140,
+                144,
+                183,
+                193,
+                226,
+                227,
+                228,
+                241,
+                254,
+                255,
+                267,
+                268,
+                269,
+                270,
+                274,
+                277,
+                280,
+                283,
+                286,
+                289,
+                295,
+                296,
+                300,
+                301,
+                302,
+                303,
+                304,
+                305,
+                306,
+                307,
+                308,
+                309,
+                310,
+                311,
+                312,
+                326,
+                338
+              ],
+              "request": "/data2/chenyiteng/visual-steering-20261203/robotwin50/requests/dump_bin_bigbin/episode_000010.json",
+              "started": 1796381893.8138664,
+              "finished": 1796381944.95226,
+              "method_sources": [
+                "https://arxiv.org/html/2603.22003v3#S3.SS3",
+                "https://arxiv.org/html/2609.02653v3",
+                "https://arxiv.org/html/2601.01618v1#A3.SS1",
+                "https://arxiv.org/abs/2403.03174"
+              ]
+            }
+          },
+          "findings": "Original overall goal: Grab the cylindrical tabletrashbin with flared rim and pour it out. The images and pinned source support the existing instructions and intervals: right grasp at 61, central staging and right release at 139, left regrasp at 227, and upright lift through 254. Event frames remain prior-phase endpoints. Corrected the pouring annotation by removing the rim operation point and retaining the verified left grasp at 227 as the held-object reference. Although the former operation point lies on the rim at frame 255, it becomes an unrelated tabletop pixel as the bin moves out of view; pouring requires no separate rim contact. The receiving dustbin is outside the head view, so no receiver point is invented. The retained grasp disc intentionally stays at its original event location. Translation and rotation followed by repeated small movements support keeping 255–338 continuous; late TCP changes do not support a completed-idle split. The release cross represents the central staging release location. Successful emptying is not visually established, and no left release or retreat is inferred."
+        }
+      ],
+      "segments": [
+        {
+          "start_frame": 0,
+          "end_frame": 61,
+          "subtask_id": "right_grasp",
+          "instruction": "Approach the small white cylindrical tabletop trash bin with the right arm and grasp its flared rim.",
+          "arms": [
+            "right"
+          ],
+          "semantic_phase": "approach_grasp",
+          "physical_phase": null,
+          "verified_events": [
+            {
+              "arm": "right",
+              "kind": "grasp",
+              "native_frame": 61
+            }
+          ],
+          "operation_points": []
+        },
+        {
+          "start_frame": 62,
+          "end_frame": 139,
+          "subtask_id": "right_stage",
+          "instruction": "Lift the small bin with the right arm, move it to the middle of the table, and set it upright for the left arm to grasp. Release it there.",
+          "arms": [
+            "right"
+          ],
+          "semantic_phase": "transport_place",
+          "physical_phase": null,
+          "verified_events": [
+            {
+              "arm": "right",
+              "kind": "grasp",
+              "native_frame": 61
+            },
+            {
+              "arm": "right",
+              "kind": "release",
+              "native_frame": 139
+            }
+          ],
+          "operation_points": []
+        },
+        {
+          "start_frame": 140,
+          "end_frame": 227,
+          "subtask_id": "left_regrasp",
+          "instruction": "Withdraw the right arm while bringing the left gripper to the staged bin's flared rim, then grasp the bin with the left arm.",
+          "arms": [
+            "left",
+            "right"
+          ],
+          "semantic_phase": "approach_regrasp",
+          "physical_phase": null,
+          "verified_events": [
+            {
+              "arm": "left",
+              "kind": "grasp",
+              "native_frame": 227
+            }
+          ],
+          "operation_points": []
+        },
+        {
+          "start_frame": 228,
+          "end_frame": 254,
+          "subtask_id": "left_lift",
+          "instruction": "Lift the small bin clear of the tabletop with the left arm while keeping its mouth upright.",
+          "arms": [
+            "left"
+          ],
+          "semantic_phase": "lift",
+          "physical_phase": null,
+          "verified_events": [
+            {
+              "arm": "left",
+              "kind": "grasp",
+              "native_frame": 227
+            }
+          ],
+          "operation_points": []
+        },
+        {
+          "start_frame": 255,
+          "end_frame": 338,
+          "subtask_id": "left_pour",
+          "instruction": "Carry the small bin left toward the large dustbin, rotate its mouth downward over that target, and make repeated small shaking motions to discharge the red contents. Keep holding the tilted bin with the left arm.",
+          "arms": [
+            "left"
+          ],
+          "semantic_phase": "transport_tilt_shake",
+          "physical_phase": null,
+          "verified_events": [
+            {
+              "arm": "left",
+              "kind": "grasp",
+              "native_frame": 227
+            }
+          ],
+          "operation_points": []
+        }
+      ],
+      "label_mtime": 1796381944.9475083
+    },
+    {
+      "task": "dump_bin_bigbin",
+      "episode": 18,
+      "review_paths": [
+        "/data2/chenyiteng/visual-steering-20261203/robotwin50/annotation-review-1204/dump_bin_bigbin/episode_000018.review.json"
+      ],
+      "reviews": [
+        {
+          "task": "dump_bin_bigbin",
+          "episode": 18,
+          "time": 1796382207.0883367,
+          "changed": true,
+          "before": "/data2/chenyiteng/visual-steering-20261203/robotwin50/annotation-review-1204/dump_bin_bigbin/episode_000018.before-1796382148617955331.json",
+          "after": {
+            "task": "dump_bin_bigbin",
+            "episode_index": 18,
+            "segments": [
+              {
+                "start_frame": 0,
+                "end_frame": 60,
+                "subtask_id": "right_grasp",
+                "instruction": "Approach the small white tabletop trash bin with the right arm and grasp its rim.",
+                "arms": [
+                  "right"
+                ],
+                "semantic_phase": "approach_grasp",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "right",
+                    "kind": "grasp",
+                    "native_frame": 60
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 61,
+                "end_frame": 130,
+                "subtask_id": "stage_bin",
+                "instruction": "Lift the small bin with the right arm, move it upright to the middle of the table, and release it for the left arm.",
+                "arms": [
+                  "right"
+                ],
+                "semantic_phase": "transport_place",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "right",
+                    "kind": "grasp",
+                    "native_frame": 60
+                  },
+                  {
+                    "arm": "right",
+                    "kind": "release",
+                    "native_frame": 130
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 131,
+                "end_frame": 219,
+                "subtask_id": "left_regrasp",
+                "instruction": "Withdraw the right arm from the staged bin and approach its rim with the left arm, then grasp it with the left gripper.",
+                "arms": [
+                  "left",
+                  "right"
+                ],
+                "semantic_phase": "withdraw_approach_grasp",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "left",
+                    "kind": "grasp",
+                    "native_frame": 219
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 220,
+                "end_frame": 252,
+                "subtask_id": "left_lift",
+                "instruction": "Lift the small white bin upright off the table with the left arm while retaining the rim grasp.",
+                "arms": [
+                  "left"
+                ],
+                "semantic_phase": "lift",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "left",
+                    "kind": "grasp",
+                    "native_frame": 219
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 253,
+                "end_frame": 300,
+                "subtask_id": "left_tip_pour",
+                "instruction": "Carry the small white bin toward the large bin with the left arm, rotate its opening downward over the large bin, and shake it to pour the red balls inside.",
+                "arms": [
+                  "left"
+                ],
+                "semantic_phase": "transport_tip_shake",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "left",
+                    "kind": "grasp",
+                    "native_frame": 219
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 301,
+                "end_frame": 338,
+                "subtask_id": "completed_hold",
+                "instruction": "Keep the small bin held tilted over the large bin with the left arm.",
+                "arms": [],
+                "semantic_phase": "completed_idle",
+                "physical_phase": null,
+                "verified_events": [],
+                "operation_points": []
+              }
+            ],
+            "visual_semantics_pending": [],
+            "observation_notes": "Original overall goal: \"Pick up the tabletrashbin and pour into bin.\" The supplied images, recorded motion and pinned source support the existing instructions and intervals, including right grasp at 60, right release at 130 and left grasp at 219. The upright lift ends at 252; translation and rotation begin at 253. Transfer, tipping and shaking remain one continuous operation, followed by the stable hold from 301. Corrected the pouring segment by replacing its small-bin rim operation point with the retained left grasp at 219. This is an in-hand pouring action, and the receiving large bin is outside the head view; no new contact target is warranted. Retained event markers remain fixed at their event locations and do not track the lifted bin. Completed idle frames correctly have no markers. No left release, retreat, exact contact timestamp or visually confirmed emptying is inferred.",
+            "provenance": {
+              "method": "codex_actual_multiview_and_pinned_expert_source",
+              "annotator": "gpt-6.1-sol",
+              "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/dump_bin_bigbin.py",
+              "source_sha256": "3bd57fe9172d59731db1ccf1bc9605dfe3ef08a0f7224edc720ea4812c214611",
+              "evidence_frames": [
+                0,
+                30,
+                48,
+                59,
+                60,
+                61,
+                95,
+                96,
+                129,
+                130,
+                131,
+                144,
+                175,
+                193,
+                218,
+                219,
+                220,
+                236,
+                241,
+                252,
+                253,
+                258,
+                263,
+                264,
+                268,
+                272,
+                275,
+                276,
+                289,
+                300,
+                301,
+                319,
+                320,
+                338
+              ],
+              "request": "/data2/chenyiteng/visual-steering-20261203/robotwin50/requests/dump_bin_bigbin/episode_000018.json",
+              "started": 1796382150.7393112,
+              "finished": 1796382207.0882983,
+              "method_sources": [
+                "https://arxiv.org/html/2603.22003v3#S3.SS3",
+                "https://arxiv.org/html/2609.02653v3",
+                "https://arxiv.org/html/2601.01618v1#A3.SS1",
+                "https://arxiv.org/abs/2403.03174"
+              ]
+            }
+          },
+          "findings": "Original overall goal: \"Pick up the tabletrashbin and pour into bin.\" The supplied images, recorded motion and pinned source support the existing instructions and intervals, including right grasp at 60, right release at 130 and left grasp at 219. The upright lift ends at 252; translation and rotation begin at 253. Transfer, tipping and shaking remain one continuous operation, followed by the stable hold from 301. Corrected the pouring segment by replacing its small-bin rim operation point with the retained left grasp at 219. This is an in-hand pouring action, and the receiving large bin is outside the head view; no new contact target is warranted. Retained event markers remain fixed at their event locations and do not track the lifted bin. Completed idle frames correctly have no markers. No left release, retreat, exact contact timestamp or visually confirmed emptying is inferred."
+        }
+      ],
+      "segments": [
+        {
+          "start_frame": 0,
+          "end_frame": 60,
+          "subtask_id": "right_grasp",
+          "instruction": "Approach the small white tabletop trash bin with the right arm and grasp its rim.",
+          "arms": [
+            "right"
+          ],
+          "semantic_phase": "approach_grasp",
+          "physical_phase": null,
+          "verified_events": [
+            {
+              "arm": "right",
+              "kind": "grasp",
+              "native_frame": 60
+            }
+          ],
+          "operation_points": []
+        },
+        {
+          "start_frame": 61,
+          "end_frame": 130,
+          "subtask_id": "stage_bin",
+          "instruction": "Lift the small bin with the right arm, move it upright to the middle of the table, and release it for the left arm.",
+          "arms": [
+            "right"
+          ],
+          "semantic_phase": "transport_place",
+          "physical_phase": null,
+          "verified_events": [
+            {
+              "arm": "right",
+              "kind": "grasp",
+              "native_frame": 60
+            },
+            {
+              "arm": "right",
+              "kind": "release",
+              "native_frame": 130
+            }
+          ],
+          "operation_points": []
+        },
+        {
+          "start_frame": 131,
+          "end_frame": 219,
+          "subtask_id": "left_regrasp",
+          "instruction": "Withdraw the right arm from the staged bin and approach its rim with the left arm, then grasp it with the left gripper.",
+          "arms": [
+            "left",
+            "right"
+          ],
+          "semantic_phase": "withdraw_approach_grasp",
+          "physical_phase": null,
+          "verified_events": [
+            {
+              "arm": "left",
+              "kind": "grasp",
+              "native_frame": 219
+            }
+          ],
+          "operation_points": []
+        },
+        {
+          "start_frame": 220,
+          "end_frame": 252,
+          "subtask_id": "left_lift",
+          "instruction": "Lift the small white bin upright off the table with the left arm while retaining the rim grasp.",
+          "arms": [
+            "left"
+          ],
+          "semantic_phase": "lift",
+          "physical_phase": null,
+          "verified_events": [
+            {
+              "arm": "left",
+              "kind": "grasp",
+              "native_frame": 219
+            }
+          ],
+          "operation_points": []
+        },
+        {
+          "start_frame": 253,
+          "end_frame": 300,
+          "subtask_id": "left_tip_pour",
+          "instruction": "Carry the small white bin toward the large bin with the left arm, rotate its opening downward over the large bin, and shake it to pour the red balls inside.",
+          "arms": [
+            "left"
+          ],
+          "semantic_phase": "transport_tip_shake",
+          "physical_phase": null,
+          "verified_events": [
+            {
+              "arm": "left",
+              "kind": "grasp",
+              "native_frame": 219
+            }
+          ],
+          "operation_points": []
+        },
+        {
+          "start_frame": 301,
+          "end_frame": 338,
+          "subtask_id": "completed_hold",
+          "instruction": "Keep the small bin held tilted over the large bin with the left arm.",
+          "arms": [],
+          "semantic_phase": "completed_idle",
+          "physical_phase": null,
+          "verified_events": [],
+          "operation_points": []
+        }
+      ],
+      "label_mtime": 1796382207.087132
+    },
+    {
+      "task": "dump_bin_bigbin",
+      "episode": 44,
+      "review_paths": [
+        "/data2/chenyiteng/visual-steering-20261203/robotwin50/annotation-review-1204/dump_bin_bigbin/episode_000044.review.json"
+      ],
+      "reviews": [
+        {
+          "time": 1796383410.3084452,
+          "task": "dump_bin_bigbin",
+          "episode": 44,
+          "changed": true,
+          "findings": "Main-session inspection of original/marked frames 0,29,59,96,135,178,223,241,260,282,306,325,344 and source: right grasp/stage, left regrasp and continuous tipping. Replace the untracked rim contact target in frames260-305 with the verified held-object grasp222; no receiving-bin point or release is invented. Preserve intervals and language.",
+          "reviewer": "controlling Codex session; not an automated SDK response",
+          "backup": "/data2/chenyiteng/visual-steering-20261203/robotwin50/contact-adjudication-dump44-1796383410308460179.json",
+          "before": {
+            "task": "dump_bin_bigbin",
+            "episode_index": 44,
+            "segments": [
+              {
+                "start_frame": 0,
+                "end_frame": 58,
+                "subtask_id": "right_grasp",
+                "instruction": "Approach the small white cylindrical bin with the right arm and grasp its rim.",
+                "arms": [
+                  "right"
+                ],
+                "semantic_phase": "approach_and_grasp",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "right",
+                    "kind": "grasp",
+                    "native_frame": 58
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 59,
+                "end_frame": 134,
+                "subtask_id": "stage_bin",
+                "instruction": "Lift the white bin with the right arm, move it to the middle of the tabletop, and set it down upright for the left arm to regrasp.",
+                "arms": [
+                  "right"
+                ],
+                "semantic_phase": "transport_and_place",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "right",
+                    "kind": "grasp",
+                    "native_frame": 58
+                  },
+                  {
+                    "arm": "right",
+                    "kind": "release",
+                    "native_frame": 134
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 135,
+                "end_frame": 222,
+                "subtask_id": "left_regrasp",
+                "instruction": "Withdraw the right arm and bring the left arm to the staged white bin, grasping its opposite rim.",
+                "arms": [
+                  "left",
+                  "right"
+                ],
+                "semantic_phase": "withdraw_and_regrasp",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "left",
+                    "kind": "grasp",
+                    "native_frame": 222
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 223,
+                "end_frame": 259,
+                "subtask_id": "left_lift_and_transfer",
+                "instruction": "Lift the white bin clear of the tabletop with the left arm and begin carrying it toward the large waste bin on the left.",
+                "arms": [
+                  "left"
+                ],
+                "semantic_phase": "lift_and_transport",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "left",
+                    "kind": "grasp",
+                    "native_frame": 222
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 260,
+                "end_frame": 305,
+                "subtask_id": "tip_and_pour",
+                "instruction": "Continue carrying the white bin leftward with the left arm while rotating its opening downward over the large waste bin; shake the tilted bin to empty the red balls into it.",
+                "arms": [
+                  "left"
+                ],
+                "semantic_phase": "transfer_tip_and_shake",
+                "physical_phase": null,
+                "verified_events": [],
+                "operation_points": [
+                  {
+                    "arm": "left",
+                    "reference_frame": 260,
+                    "uv_normalized": [
+                      0.577,
+                      0.419
+                    ],
+                    "description": "Visible right edge of the small white bin's open rim, identifying the opening to rotate downward during pouring."
+                  }
+                ]
+              },
+              {
+                "start_frame": 306,
+                "end_frame": 344,
+                "subtask_id": "final_hold",
+                "instruction": "Remain still with the left arm retaining the white bin in its final tilted position above the large waste bin.",
+                "arms": [],
+                "semantic_phase": "completion_hold",
+                "physical_phase": null,
+                "verified_events": [],
+                "operation_points": []
+              }
+            ],
+            "visual_semantics_pending": [],
+            "observation_notes": "Original overall goal: Pour balls from the white cylindrical waste bin into the bin. The source identifies the destination as the large waste bin. Transfer and progressive tipping remain one continuous operation. Final images and recorded poses support a stationary hold; no left-arm release or retreat is inferred, and complete ball transfer is not directly visible.",
+            "provenance": {
+              "method": "codex_actual_multiview_and_pinned_expert_source",
+              "annotator": "gpt-6.1-sol",
+              "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/dump_bin_bigbin.py",
+              "source_sha256": "3bd57fe9172d59731db1ccf1bc9605dfe3ef08a0f7224edc720ea4812c214611",
+              "evidence_frames": [
+                0,
+                49,
+                57,
+                58,
+                59,
+                98,
+                133,
+                134,
+                135,
+                147,
+                196,
+                221,
+                222,
+                223,
+                245,
+                260,
+                264,
+                265,
+                266,
+                267,
+                268,
+                272,
+                275,
+                276,
+                277,
+                278,
+                279,
+                280,
+                281,
+                282,
+                283,
+                284,
+                285,
+                294,
+                305,
+                325,
+                344
+              ],
+              "request": "/data2/chenyiteng/visual-steering-20261203/robotwin50/requests/dump_bin_bigbin/episode_000044.json",
+              "started": 1796375290.5312076,
+              "finished": 1796375523.4358153,
+              "method_sources": [
+                "https://arxiv.org/html/2603.22003v3#S3.SS3",
+                "https://arxiv.org/html/2609.02653v3",
+                "https://arxiv.org/html/2601.01618v1#A3.SS1",
+                "https://arxiv.org/abs/2403.03174"
+              ]
+            }
+          },
+          "after": {
+            "task": "dump_bin_bigbin",
+            "episode_index": 44,
+            "segments": [
+              {
+                "start_frame": 0,
+                "end_frame": 58,
+                "subtask_id": "right_grasp",
+                "instruction": "Approach the small white cylindrical bin with the right arm and grasp its rim.",
+                "arms": [
+                  "right"
+                ],
+                "semantic_phase": "approach_and_grasp",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "right",
+                    "kind": "grasp",
+                    "native_frame": 58
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 59,
+                "end_frame": 134,
+                "subtask_id": "stage_bin",
+                "instruction": "Lift the white bin with the right arm, move it to the middle of the tabletop, and set it down upright for the left arm to regrasp.",
+                "arms": [
+                  "right"
+                ],
+                "semantic_phase": "transport_and_place",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "right",
+                    "kind": "grasp",
+                    "native_frame": 58
+                  },
+                  {
+                    "arm": "right",
+                    "kind": "release",
+                    "native_frame": 134
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 135,
+                "end_frame": 222,
+                "subtask_id": "left_regrasp",
+                "instruction": "Withdraw the right arm and bring the left arm to the staged white bin, grasping its opposite rim.",
+                "arms": [
+                  "left",
+                  "right"
+                ],
+                "semantic_phase": "withdraw_and_regrasp",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "left",
+                    "kind": "grasp",
+                    "native_frame": 222
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 223,
+                "end_frame": 259,
+                "subtask_id": "left_lift_and_transfer",
+                "instruction": "Lift the white bin clear of the tabletop with the left arm and begin carrying it toward the large waste bin on the left.",
+                "arms": [
+                  "left"
+                ],
+                "semantic_phase": "lift_and_transport",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "left",
+                    "kind": "grasp",
+                    "native_frame": 222
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 260,
+                "end_frame": 305,
+                "subtask_id": "tip_and_pour",
+                "instruction": "Continue carrying the white bin leftward with the left arm while rotating its opening downward over the large waste bin; shake the tilted bin to empty the red balls into it.",
+                "arms": [
+                  "left"
+                ],
+                "semantic_phase": "transfer_tip_and_shake",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "left",
+                    "kind": "grasp",
+                    "native_frame": 222
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 306,
+                "end_frame": 344,
+                "subtask_id": "final_hold",
+                "instruction": "Remain still with the left arm retaining the white bin in its final tilted position above the large waste bin.",
+                "arms": [],
+                "semantic_phase": "completion_hold",
+                "physical_phase": null,
+                "verified_events": [],
+                "operation_points": []
+              }
+            ],
+            "visual_semantics_pending": [],
+            "observation_notes": "Original overall goal: Pour balls from the white cylindrical waste bin into the bin. The source identifies the destination as the large waste bin. Transfer and progressive tipping remain one continuous operation. Final images and recorded poses support a stationary hold; no left-arm release or retreat is inferred, and complete ball transfer is not directly visible.",
+            "provenance": {
+              "method": "codex_actual_multiview_and_pinned_expert_source",
+              "annotator": "gpt-6.1-sol",
+              "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/dump_bin_bigbin.py",
+              "source_sha256": "3bd57fe9172d59731db1ccf1bc9605dfe3ef08a0f7224edc720ea4812c214611",
+              "evidence_frames": [
+                0,
+                49,
+                57,
+                58,
+                59,
+                98,
+                133,
+                134,
+                135,
+                147,
+                196,
+                221,
+                222,
+                223,
+                245,
+                260,
+                264,
+                265,
+                266,
+                267,
+                268,
+                272,
+                275,
+                276,
+                277,
+                278,
+                279,
+                280,
+                281,
+                282,
+                283,
+                284,
+                285,
+                294,
+                305,
+                325,
+                344
+              ],
+              "request": "/data2/chenyiteng/visual-steering-20261203/robotwin50/requests/dump_bin_bigbin/episode_000044.json",
+              "started": 1796375290.5312076,
+              "finished": 1796375523.4358153,
+              "method_sources": [
+                "https://arxiv.org/html/2603.22003v3#S3.SS3",
+                "https://arxiv.org/html/2609.02653v3",
+                "https://arxiv.org/html/2601.01618v1#A3.SS1",
+                "https://arxiv.org/abs/2403.03174"
+              ],
+              "contact_semantics_adjudication": {
+                "time": 1796383410.3084452,
+                "adjudicator": "controlling Codex session",
+                "reason": "Main-session inspection of original/marked frames 0,29,59,96,135,178,223,241,260,282,306,325,344 and source: right grasp/stage, left regrasp and continuous tipping. Replace the untracked rim contact target in frames260-305 with the verified held-object grasp222; no receiving-bin point or release is invented. Preserve intervals and language."
+              }
+            }
+          }
+        }
+      ],
+      "segments": [
+        {
+          "start_frame": 0,
+          "end_frame": 58,
+          "subtask_id": "right_grasp",
+          "instruction": "Approach the small white cylindrical bin with the right arm and grasp its rim.",
+          "arms": [
+            "right"
+          ],
+          "semantic_phase": "approach_and_grasp",
+          "physical_phase": null,
+          "verified_events": [
+            {
+              "arm": "right",
+              "kind": "grasp",
+              "native_frame": 58
+            }
+          ],
+          "operation_points": []
+        },
+        {
+          "start_frame": 59,
+          "end_frame": 134,
+          "subtask_id": "stage_bin",
+          "instruction": "Lift the white bin with the right arm, move it to the middle of the tabletop, and set it down upright for the left arm to regrasp.",
+          "arms": [
+            "right"
+          ],
+          "semantic_phase": "transport_and_place",
+          "physical_phase": null,
+          "verified_events": [
+            {
+              "arm": "right",
+              "kind": "grasp",
+              "native_frame": 58
+            },
+            {
+              "arm": "right",
+              "kind": "release",
+              "native_frame": 134
+            }
+          ],
+          "operation_points": []
+        },
+        {
+          "start_frame": 135,
+          "end_frame": 222,
+          "subtask_id": "left_regrasp",
+          "instruction": "Withdraw the right arm and bring the left arm to the staged white bin, grasping its opposite rim.",
+          "arms": [
+            "left",
+            "right"
+          ],
+          "semantic_phase": "withdraw_and_regrasp",
+          "physical_phase": null,
+          "verified_events": [
+            {
+              "arm": "left",
+              "kind": "grasp",
+              "native_frame": 222
+            }
+          ],
+          "operation_points": []
+        },
+        {
+          "start_frame": 223,
+          "end_frame": 259,
+          "subtask_id": "left_lift_and_transfer",
+          "instruction": "Lift the white bin clear of the tabletop with the left arm and begin carrying it toward the large waste bin on the left.",
+          "arms": [
+            "left"
+          ],
+          "semantic_phase": "lift_and_transport",
+          "physical_phase": null,
+          "verified_events": [
+            {
+              "arm": "left",
+              "kind": "grasp",
+              "native_frame": 222
+            }
+          ],
+          "operation_points": []
+        },
+        {
+          "start_frame": 260,
+          "end_frame": 305,
+          "subtask_id": "tip_and_pour",
+          "instruction": "Continue carrying the white bin leftward with the left arm while rotating its opening downward over the large waste bin; shake the tilted bin to empty the red balls into it.",
+          "arms": [
+            "left"
+          ],
+          "semantic_phase": "transfer_tip_and_shake",
+          "physical_phase": null,
+          "verified_events": [
+            {
+              "arm": "left",
+              "kind": "grasp",
+              "native_frame": 222
+            }
+          ],
+          "operation_points": []
+        },
+        {
+          "start_frame": 306,
+          "end_frame": 344,
+          "subtask_id": "final_hold",
+          "instruction": "Remain still with the left arm retaining the white bin in its final tilted position above the large waste bin.",
+          "arms": [],
+          "semantic_phase": "completion_hold",
+          "physical_phase": null,
+          "verified_events": [],
+          "operation_points": []
+        }
+      ],
+      "label_mtime": 1796383410.3045464
+    },
+    {
+      "task": "place_empty_cup",
+      "episode": 4,
+      "review_paths": [
+        "/data2/chenyiteng/visual-steering-20261203/robotwin50/annotation-review-1204/place_empty_cup/episode_000004.review.json"
+      ],
+      "reviews": [
+        {
+          "task": "place_empty_cup",
+          "episode": 4,
+          "time": 1796381912.7127125,
+          "changed": false,
+          "before": "/data2/chenyiteng/visual-steering-20261203/robotwin50/annotation-review-1204/place_empty_cup/episode_000004.before-1796381854243396352.json",
+          "after": {
+            "task": "place_empty_cup",
+            "episode_index": 4,
+            "segments": [
+              {
+                "start_frame": 0,
+                "end_frame": 74,
+                "subtask_id": "grasp_cup",
+                "instruction": "Move the right gripper to the light-blue cup and grasp its side while keeping the cup upright.",
+                "arms": [
+                  "right"
+                ],
+                "semantic_phase": "approach_and_grasp",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "right",
+                    "kind": "grasp",
+                    "native_frame": 74
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 75,
+                "end_frame": 150,
+                "subtask_id": "place_cup_on_coaster",
+                "instruction": "Lift the light-blue cup with the right gripper, carry it over the gray wooden coaster, and lower it upright onto the coaster before releasing it.",
+                "arms": [
+                  "right"
+                ],
+                "semantic_phase": "lift_transport_and_place",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "right",
+                    "kind": "grasp",
+                    "native_frame": 74
+                  },
+                  {
+                    "arm": "right",
+                    "kind": "release",
+                    "native_frame": 150
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 151,
+                "end_frame": 178,
+                "subtask_id": "withdraw_right_gripper",
+                "instruction": "Raise the open right gripper away from the light-blue cup, leaving the cup upright on the gray wooden coaster.",
+                "arms": [
+                  "right"
+                ],
+                "semantic_phase": "withdraw_after_placement",
+                "physical_phase": null,
+                "verified_events": [],
+                "operation_points": []
+              }
+            ],
+            "visual_semantics_pending": [],
+            "observation_notes": "Original overall goal: Make sure the light-blue cup ends up on the flat surface of the gray wooden coaster. Preserve the existing instructions and intervals: the images, recorded motion, and pinned source support right-arm grasp at 74, lift and upright placement with release at 150, then opening and upward withdrawal through 178. The left arm remains inactive. Repeating grasp 74 during transport retains the same grasp rather than adding an operation. The marked previews omit the expected cup grasp disc and show a release cross during segment 0, which contains no release event; these are rendering inconsistencies, not grounds to change the verified events or add operation points. The release cross represents the fixed event-150 release location, not a coaster-contact instruction or motion direction.",
+            "provenance": {
+              "method": "codex_actual_multiview_and_pinned_expert_source",
+              "annotator": "gpt-6.1-sol",
+              "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/place_empty_cup.py",
+              "source_sha256": "424bbd61f990ebfffb283eb152d17103c2a990edd20f68229203a96a2fd4d581",
+              "evidence_frames": [
+                0,
+                25,
+                37,
+                50,
+                73,
+                74,
+                75,
+                76,
+                101,
+                112,
+                127,
+                149,
+                150,
+                151,
+                152,
+                164,
+                178
+              ],
+              "request": "/data2/chenyiteng/visual-steering-20261203/robotwin50/requests/place_empty_cup/episode_000004.json",
+              "started": 1796381855.3989801,
+              "finished": 1796381912.7126622,
+              "method_sources": [
+                "https://arxiv.org/html/2603.22003v3#S3.SS3",
+                "https://arxiv.org/html/2609.02653v3",
+                "https://arxiv.org/html/2601.01618v1#A3.SS1",
+                "https://arxiv.org/abs/2403.03174"
+              ]
+            }
+          },
+          "findings": "Original overall goal: Make sure the light-blue cup ends up on the flat surface of the gray wooden coaster. Preserve the existing instructions and intervals: the images, recorded motion, and pinned source support right-arm grasp at 74, lift and upright placement with release at 150, then opening and upward withdrawal through 178. The left arm remains inactive. Repeating grasp 74 during transport retains the same grasp rather than adding an operation. The marked previews omit the expected cup grasp disc and show a release cross during segment 0, which contains no release event; these are rendering inconsistencies, not grounds to change the verified events or add operation points. The release cross represents the fixed event-150 release location, not a coaster-contact instruction or motion direction."
+        }
+      ],
+      "segments": [
+        {
+          "start_frame": 0,
+          "end_frame": 74,
+          "subtask_id": "grasp_cup",
+          "instruction": "Move the right gripper to the light-blue cup and grasp its side while keeping the cup upright.",
+          "arms": [
+            "right"
+          ],
+          "semantic_phase": "approach_and_grasp",
+          "physical_phase": null,
+          "verified_events": [
+            {
+              "arm": "right",
+              "kind": "grasp",
+              "native_frame": 74
+            }
+          ],
+          "operation_points": []
+        },
+        {
+          "start_frame": 75,
+          "end_frame": 150,
+          "subtask_id": "place_cup_on_coaster",
+          "instruction": "Lift the light-blue cup with the right gripper, carry it over the gray wooden coaster, and lower it upright onto the coaster before releasing it.",
+          "arms": [
+            "right"
+          ],
+          "semantic_phase": "lift_transport_and_place",
+          "physical_phase": null,
+          "verified_events": [
+            {
+              "arm": "right",
+              "kind": "grasp",
+              "native_frame": 74
+            },
+            {
+              "arm": "right",
+              "kind": "release",
+              "native_frame": 150
+            }
+          ],
+          "operation_points": []
+        },
+        {
+          "start_frame": 151,
+          "end_frame": 178,
+          "subtask_id": "withdraw_right_gripper",
+          "instruction": "Raise the open right gripper away from the light-blue cup, leaving the cup upright on the gray wooden coaster.",
+          "arms": [
+            "right"
+          ],
+          "semantic_phase": "withdraw_after_placement",
+          "physical_phase": null,
+          "verified_events": [],
+          "operation_points": []
+        }
+      ],
+      "label_mtime": 1796381912.7076168
+    },
+    {
+      "task": "put_bottles_dustbin",
+      "episode": 30,
+      "review_paths": [
+        "/data2/chenyiteng/visual-steering-20261203/robotwin50/annotation-review-1204/put_bottles_dustbin/episode_000030.review.json"
+      ],
+      "reviews": [
+        {
+          "task": "put_bottles_dustbin",
+          "episode": 30,
+          "time": 1796382517.282933,
+          "changed": false,
+          "before": "/data2/chenyiteng/visual-steering-20261203/robotwin50/annotation-review-1204/put_bottles_dustbin/episode_000030.before-1796382460661112006.json",
+          "after": {
+            "task": "put_bottles_dustbin",
+            "episode_index": 30,
+            "segments": [
+              {
+                "start_frame": 0,
+                "end_frame": 64,
+                "subtask_id": "yellow_bottle",
+                "instruction": "Move the left arm to the smooth yellow bottle with the ridged cap and grasp its body.",
+                "arms": [
+                  "left"
+                ],
+                "semantic_phase": "approach_and_grasp",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "left",
+                    "kind": "grasp",
+                    "native_frame": 64
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 65,
+                "end_frame": 126,
+                "subtask_id": "yellow_bottle",
+                "instruction": "Lift the yellow bottle with the left arm, carry it over the black garbage bin, and open the gripper to drop it inside.",
+                "arms": [
+                  "left"
+                ],
+                "semantic_phase": "transport_and_release",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "left",
+                    "kind": "grasp",
+                    "native_frame": 64
+                  },
+                  {
+                    "arm": "left",
+                    "kind": "release",
+                    "native_frame": 126
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 127,
+                "end_frame": 196,
+                "subtask_id": "red_capped_bottle_attempt",
+                "instruction": "Lower the left gripper toward the red-capped plastic bottle already inside the black garbage bin and attempt to grasp it.",
+                "arms": [
+                  "left"
+                ],
+                "semantic_phase": "approach_and_attempted_grasp",
+                "physical_phase": null,
+                "verified_events": [],
+                "operation_points": []
+              },
+              {
+                "start_frame": 197,
+                "end_frame": 264,
+                "subtask_id": "red_capped_bottle_attempt",
+                "instruction": "Raise the left gripper out of the black garbage bin and open it above the opening; the red-capped bottle remains inside the bin.",
+                "arms": [
+                  "left"
+                ],
+                "semantic_phase": "withdraw_and_open",
+                "physical_phase": null,
+                "verified_events": [],
+                "operation_points": []
+              },
+              {
+                "start_frame": 265,
+                "end_frame": 331,
+                "subtask_id": "narrow_neck_bottle",
+                "instruction": "Move the left arm from the bin to the remaining narrow-neck bottle on the table and grasp its body.",
+                "arms": [
+                  "left"
+                ],
+                "semantic_phase": "approach_and_grasp",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "left",
+                    "kind": "grasp",
+                    "native_frame": 331
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 332,
+                "end_frame": 391,
+                "subtask_id": "narrow_neck_bottle",
+                "instruction": "Lift the narrow-neck bottle with the left arm, carry it over the black garbage bin, and release it into the bin.",
+                "arms": [
+                  "left"
+                ],
+                "semantic_phase": "transport_and_release",
+                "physical_phase": null,
+                "verified_events": [
+                  {
+                    "arm": "left",
+                    "kind": "grasp",
+                    "native_frame": 331
+                  },
+                  {
+                    "arm": "left",
+                    "kind": "release",
+                    "native_frame": 391
+                  }
+                ],
+                "operation_points": []
+              },
+              {
+                "start_frame": 392,
+                "end_frame": 403,
+                "subtask_id": "completion",
+                "instruction": "Keep the left gripper open above the black garbage bin as the narrow-neck bottle settles inside with the yellow and red-capped bottles.",
+                "arms": [
+                  "left"
+                ],
+                "semantic_phase": "completion",
+                "physical_phase": null,
+                "verified_events": [],
+                "operation_points": []
+              }
+            ],
+            "visual_semantics_pending": [],
+            "observation_notes": "Original overall goal: Grab the smooth yellow bottle with ridged cap, the bottle with narrow neck, and the plastic bottle with red cap and put them sequentially into the black garbage bin. The existing instructions and intervals are supported and retained. Only the left arm acts; the right arm remains stationary, so no handoff is warranted. The red-capped bottle enters the bin during the first transfer. Wrist views at 185, 200, 210, 230 and 245 show no secure pickup during the second attempt; the bottle remains inside as the gripper rises. Consequently, close 196 and open 264 are not verified grasp/release events. Yellow-bottle events 64/126 and narrow-neck-bottle events 331/391 are supported. The marked grasp discs correctly retain their original event locations after the bottles move; their later appearance over background is expected. No separate non-grasp operation or operation point is supported. Event frames remain prior-phase endpoints, and all three bottles are visible inside the bin at completion.",
+            "provenance": {
+              "method": "codex_actual_multiview_and_pinned_expert_source",
+              "annotator": "gpt-6.1-sol",
+              "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/put_bottles_dustbin.py",
+              "source_sha256": "1c03a4b227daa7d285fa366944f1f75773e32dc6a7b73ab693217a13fcd42795",
+              "evidence_frames": [
+                0,
+                32,
+                57,
+                63,
+                64,
+                65,
+                95,
+                115,
+                125,
+                126,
+                127,
+                161,
+                172,
+                185,
+                195,
+                196,
+                197,
+                200,
+                210,
+                230,
+                245,
+                263,
+                264,
+                265,
+                287,
+                298,
+                330,
+                331,
+                332,
+                345,
+                361,
+                390,
+                391,
+                392,
+                397,
+                403
+              ],
+              "request": "/data2/chenyiteng/visual-steering-20261203/robotwin50/requests/put_bottles_dustbin/episode_000030.json",
+              "started": 1796382462.8142178,
+              "finished": 1796382517.2829013,
+              "method_sources": [
+                "https://arxiv.org/html/2603.22003v3#S3.SS3",
+                "https://arxiv.org/html/2609.02653v3",
+                "https://arxiv.org/html/2601.01618v1#A3.SS1",
+                "https://arxiv.org/abs/2403.03174"
+              ]
+            }
+          },
+          "findings": "Original overall goal: Grab the smooth yellow bottle with ridged cap, the bottle with narrow neck, and the plastic bottle with red cap and put them sequentially into the black garbage bin. The existing instructions and intervals are supported and retained. Only the left arm acts; the right arm remains stationary, so no handoff is warranted. The red-capped bottle enters the bin during the first transfer. Wrist views at 185, 200, 210, 230 and 245 show no secure pickup during the second attempt; the bottle remains inside as the gripper rises. Consequently, close 196 and open 264 are not verified grasp/release events. Yellow-bottle events 64/126 and narrow-neck-bottle events 331/391 are supported. The marked grasp discs correctly retain their original event locations after the bottles move; their later appearance over background is expected. No separate non-grasp operation or operation point is supported. Event frames remain prior-phase endpoints, and all three bottles are visible inside the bin at completion."
+        }
+      ],
+      "segments": [
+        {
+          "start_frame": 0,
+          "end_frame": 64,
+          "subtask_id": "yellow_bottle",
+          "instruction": "Move the left arm to the smooth yellow bottle with the ridged cap and grasp its body.",
+          "arms": [
+            "left"
+          ],
+          "semantic_phase": "approach_and_grasp",
+          "physical_phase": null,
+          "verified_events": [
+            {
+              "arm": "left",
+              "kind": "grasp",
+              "native_frame": 64
+            }
+          ],
+          "operation_points": []
+        },
+        {
+          "start_frame": 65,
+          "end_frame": 126,
+          "subtask_id": "yellow_bottle",
+          "instruction": "Lift the yellow bottle with the left arm, carry it over the black garbage bin, and open the gripper to drop it inside.",
+          "arms": [
+            "left"
+          ],
+          "semantic_phase": "transport_and_release",
+          "physical_phase": null,
+          "verified_events": [
+            {
+              "arm": "left",
+              "kind": "grasp",
+              "native_frame": 64
+            },
+            {
+              "arm": "left",
+              "kind": "release",
+              "native_frame": 126
+            }
+          ],
+          "operation_points": []
+        },
+        {
+          "start_frame": 127,
+          "end_frame": 196,
+          "subtask_id": "red_capped_bottle_attempt",
+          "instruction": "Lower the left gripper toward the red-capped plastic bottle already inside the black garbage bin and attempt to grasp it.",
+          "arms": [
+            "left"
+          ],
+          "semantic_phase": "approach_and_attempted_grasp",
+          "physical_phase": null,
+          "verified_events": [],
+          "operation_points": []
+        },
+        {
+          "start_frame": 197,
+          "end_frame": 264,
+          "subtask_id": "red_capped_bottle_attempt",
+          "instruction": "Raise the left gripper out of the black garbage bin and open it above the opening; the red-capped bottle remains inside the bin.",
+          "arms": [
+            "left"
+          ],
+          "semantic_phase": "withdraw_and_open",
+          "physical_phase": null,
+          "verified_events": [],
+          "operation_points": []
+        },
+        {
+          "start_frame": 265,
+          "end_frame": 331,
+          "subtask_id": "narrow_neck_bottle",
+          "instruction": "Move the left arm from the bin to the remaining narrow-neck bottle on the table and grasp its body.",
+          "arms": [
+            "left"
+          ],
+          "semantic_phase": "approach_and_grasp",
+          "physical_phase": null,
+          "verified_events": [
+            {
+              "arm": "left",
+              "kind": "grasp",
+              "native_frame": 331
+            }
+          ],
+          "operation_points": []
+        },
+        {
+          "start_frame": 332,
+          "end_frame": 391,
+          "subtask_id": "narrow_neck_bottle",
+          "instruction": "Lift the narrow-neck bottle with the left arm, carry it over the black garbage bin, and release it into the bin.",
+          "arms": [
+            "left"
+          ],
+          "semantic_phase": "transport_and_release",
+          "physical_phase": null,
+          "verified_events": [
+            {
+              "arm": "left",
+              "kind": "grasp",
+              "native_frame": 331
+            },
+            {
+              "arm": "left",
+              "kind": "release",
+              "native_frame": 391
+            }
+          ],
+          "operation_points": []
+        },
+        {
+          "start_frame": 392,
+          "end_frame": 403,
+          "subtask_id": "completion",
+          "instruction": "Keep the left gripper open above the black garbage bin as the narrow-neck bottle settles inside with the yellow and red-capped bottles.",
+          "arms": [
+            "left"
+          ],
+          "semantic_phase": "completion",
+          "physical_phase": null,
+          "verified_events": [],
+          "operation_points": []
+        }
+      ],
+      "label_mtime": 1796382517.282714
+    }
+  ]
+}

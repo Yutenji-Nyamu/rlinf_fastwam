@@ -35,7 +35,7 @@ def main():
     template=read(BASE/'inference/agent_monitor_smoke_argv.json')
     arg=lambda key:template[template.index(key)+1]
     env={**os.environ,**read(BASE/'inference-environment.json'),'RPENT_VISUAL_STAGE_TOOLS':'1',
-         'RPENT_SHARED_POLICY':'1','OMP_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1','PYTHONPATH':str(BASE/'rpent')}
+         'RPENT_SHARED_POLICY':'1','RPENT_CAPTURE_TIMING':'1','OMP_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1','PYTHONPATH':str(BASE/'rpent')}
     benchmark=read(Path(plan['policy_benchmark']))
     batch=max(8,min(64,int(benchmark['selected_inference_batch'])))
     services={};streams=[];gpu_log=[];stop=threading.Event()

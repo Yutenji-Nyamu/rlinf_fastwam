@@ -40,6 +40,15 @@ paths += [base/'ops'/n for n in ['launch_quality_review_1204.py','finish_missing
  'check_tool_budget_1204.py','adjudicate_dump_point_1204.py','finalize_delivery_doc_1204.py',
  'export_review_changes_1204.py','unpack_review_gallery_1204.py']]
 paths.append(docs/'17_CURRENT_DELIVERY_20261204.md')
+paths += [docs/'18_ANNOTATION_METHOD_AND_TOOL_POINTS.md',docs/'19_GRPO_TERMINAL_REWARD_REVIEW.md']
+paths += [base/'ops'/n for n in [
+ 'export_multi_episode_review_1204.py','publish_multi_review_assets_1204.py','build_multi_review_1204.py',
+ 'patch_collection_timing_1204.py','restart_collection_measured_1204.py','inspect_collection_cost_1204.py',
+ 'inspect_corner_cases_1204.py','collection_throughput_receipt_1204.py','analyze_terminal_groups_1204.py',
+ 'correct_contact_semantics_1204.py','pause_quality_for_adjudication_1204.py','resume_contact_review_1204.py',
+ 'review_collection_progress_1204.py','inspect_review_sources_1204.py','contact_review_status_1204.py',
+ 'inspect_last_contact_examples_1204.py','inspect_cup_projection_1204.py','adjudicate_cup_projection_1204.py',
+ 'adjudicate_dump44_1204.py','review_native_diff_1204.py']]
 paths += [docs/'00_INDEX.md',docs/'01_USER_IDEAS.md']
 paths += list((docs/'archive').glob('*before_visual_priority_20261204.md'))
 for n in ['02_EXISTING_STACK.md','03_LITERATURE_AND_CHOICES.md','04_BASELINE_AND_ENGINEERING_TREE.md','06_RECOVERY_SOURCES.md','07_RECOVERY_SANDBOX_PLAN.md','08_RECIPE_SOURCE_MATRIX.md','09_TRAINING_AND_MULTITASK.md','10_AGENT_TOOLS_AND_RECOVERY.md','11_INPUT_OUTPUT_EXAMPLES.md','12_ROBOTWIN50_DATA_AND_LABELS.md','13_OPERATION_AND_RECOVERY.md','14_REQUEST_AUDIT.md','15_REVIEW_DELIVERY_20261204.md','16_PARALLEL_COLLECTION.md','ROBOTWIN50_COVERAGE.json','RESEARCH_CAVEATS.md']:

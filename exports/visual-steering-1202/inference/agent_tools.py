@@ -49,7 +49,9 @@ class GuidedStageTools:
         The function returns False to keep the VLA running, or
         {"trigger": True, "reason": "..."} to recall the agent. ctx contains
         robot_state, before_robot_state, per_step, episode_status, elapsed_s,
-        executed_steps, chunk_index and persistent memory. np is available.
+        executed_steps, chunk_index and persistent memory. ctx is a dict:
+        use ctx["robot_state"]["left_gripper"], not ctx.robot_state.
+        np is available.
         Opt into head_rgb only when the function needs current image pixels.
         The function must only inspect observations and update its memory.
         """
@@ -324,6 +326,7 @@ def monitor_prompt(prompt: dict[str, Any]) -> dict[str, Any]:
         "returning False while execution should continue, or {trigger: True, reason: ...} "
         "when new agent reasoning is needed. ctx supplies before_robot_state, robot_state, "
         "per_step, episode_status, elapsed_s, executed_steps, chunk_index and persistent memory; "
+        "ctx is a dict: use ctx['robot_state']['left_gripper'], not attribute access. "
         "np is available. Enable head_rgb only if your function uses image pixels. "
         "Keep the function short and observation-only; do not call any language model or robot "
         "control from it. Gripper qpos_target14 positions are left=6 and right=13. "

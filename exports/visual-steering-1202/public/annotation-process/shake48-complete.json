@@ -1,0 +1,170 @@
+{
+  "task": "shake_bottle_horizontally",
+  "episode_index": 48,
+  "segments": [
+    {
+      "start_frame": 0,
+      "end_frame": 68,
+      "subtask_id": "grasp_bottle",
+      "instruction": "Move the left gripper toward the orange, white-capped bottle lying on the table and grasp its body around the label.",
+      "arms": [
+        "left"
+      ],
+      "semantic_phase": "approach_and_grasp",
+      "physical_phase": null,
+      "verified_events": [
+        {
+          "arm": "left",
+          "kind": "grasp",
+          "native_frame": 68
+        }
+      ],
+      "operation_points": []
+    },
+    {
+      "start_frame": 69,
+      "end_frame": 115,
+      "subtask_id": "lift_bottle",
+      "instruction": "With the left arm, lift the grasped orange bottle clear of the table and establish the raised starting pose.",
+      "arms": [
+        "left"
+      ],
+      "semantic_phase": "lift",
+      "physical_phase": null,
+      "verified_events": [
+        {
+          "arm": "left",
+          "kind": "grasp",
+          "native_frame": 68
+        }
+      ],
+      "operation_points": []
+    },
+    {
+      "start_frame": 116,
+      "end_frame": 140,
+      "subtask_id": "orient_bottle",
+      "instruction": "Rotate the bottle held by the left gripper into the horizontal shaking orientation while keeping it elevated above the table.",
+      "arms": [
+        "left"
+      ],
+      "semantic_phase": "orient_held_object",
+      "physical_phase": null,
+      "verified_events": [
+        {
+          "arm": "left",
+          "kind": "grasp",
+          "native_frame": 68
+        }
+      ],
+      "operation_points": []
+    },
+    {
+      "start_frame": 141,
+      "end_frame": 268,
+      "subtask_id": "shake_bottle",
+      "instruction": "Use the left arm to shake the held orange bottle repeatedly by alternating its tilt in opposite directions with small upward and downward movements, keeping it above the table.",
+      "arms": [
+        "left"
+      ],
+      "semantic_phase": "shake_held_object",
+      "physical_phase": null,
+      "verified_events": [
+        {
+          "arm": "left",
+          "kind": "grasp",
+          "native_frame": 68
+        }
+      ],
+      "operation_points": []
+    },
+    {
+      "start_frame": 269,
+      "end_frame": 280,
+      "subtask_id": "restore_bottle_orientation",
+      "instruction": "Stop shaking and rotate the bottle in the left gripper back to its horizontal orientation from before the shaking, finishing with the bottle still held above the table.",
+      "arms": [
+        "left"
+      ],
+      "semantic_phase": "return_to_target_orientation",
+      "physical_phase": null,
+      "verified_events": [
+        {
+          "arm": "left",
+          "kind": "grasp",
+          "native_frame": 68
+        }
+      ],
+      "operation_points": []
+    }
+  ],
+  "visual_semantics_pending": [],
+  "observation_notes": "Original overall goal: Pick up the round-bottom bottle with white cap and shake it from side to side. Images verify the left-arm grasp at native frame 68. Subsequent in-hand motions retain that fixed grasp location. Images, recorded TCP changes and the pinned source establish lifting, initial orientation, repeated shaking and final orientation restoration. No release or separate completed idle interval is established; the right arm remains inactive.",
+  "provenance": {
+    "method": "codex_actual_multiview_and_pinned_expert_source",
+    "annotator": "gpt-6.1-sol",
+    "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/shake_bottle_horizontally.py",
+    "source_sha256": "def5f373a3a289c946bb32c6d01145672432dbe1d2b71a10992e5280d5f8dead",
+    "evidence_frames": [
+      0,
+      40,
+      67,
+      68,
+      69,
+      80,
+      90,
+      95,
+      100,
+      105,
+      106,
+      108,
+      110,
+      112,
+      115,
+      118,
+      120,
+      122,
+      125,
+      128,
+      130,
+      132,
+      135,
+      140,
+      150,
+      160,
+      170,
+      180,
+      190,
+      200,
+      210,
+      220,
+      230,
+      240,
+      250,
+      255,
+      258,
+      260,
+      262,
+      265,
+      268,
+      270,
+      272,
+      274,
+      275,
+      276,
+      277,
+      278,
+      279,
+      280
+    ],
+    "request": "/data2/chenyiteng/visual-steering-20261203/robotwin50/requests/shake_bottle_horizontally/episode_000048.json",
+    "started": 1796379966.9272983,
+    "finished": 1796380088.9137459,
+    "method_sources": [
+      "https://arxiv.org/html/2603.22003v3#S3.SS3",
+      "https://arxiv.org/html/2609.02653v3",
+      "https://arxiv.org/html/2601.01618v1#A3.SS1",
+      "https://arxiv.org/abs/2403.03174"
+    ]
+  }
+}

@@ -161,6 +161,14 @@ EPISODE:\n'''+json.dumps(compact,ensure_ascii=False)+'\nPINNED EXPERT SOURCE:\n'
         prompt+='\nRECORDED TCP POSES (not inferred contact labels): '+motion.stdout.strip()
         prompt+='\nUse these recorded position/orientation changes with the images and expert sequence for motion boundaries. Do not require invisible physical-contact timestamps. Keep meaningful continuous operations together when the evidence does not support a finer split. Completed idle intervals may have arms=[] and no visual points.'
         if not args.review_existing:response_prefix=out.stem+f'.retry-{time.time_ns()}'
+    prompt += ('\nCONTACT SEMANTICS: A useful contact target does not require a gripper-threshold crossing. '
+        'For example, lift_pot pre-closes its grippers in free space and then engages both handles: '
+        'the two visible handles still need operation/contact discs; do not invent grasp events at the preparatory close. '
+        'For in-hand pouring, distinguish the held object from the receiving target. In dump_bin_bigbin the receiving '
+        'bin is outside the head view in the reviewed scenes. Retain the verified left grasp as the held-object reference '
+        'during pouring; describe the opening orientation and receiving bin in language. Do not replace that grasp '
+        'with an untracked old pixel on the moving small-bin rim, or invent an in-frame point for an invisible receiver. '
+        'Preserve source-and-geometry adjudications already attached to labels unless actual images disprove them.')
     cfg=build_probe_config()
     cfg=replace(cfg,config_overrides=cfg.config_overrides+('model_reasoning_effort="high"',))
     started=time.time()

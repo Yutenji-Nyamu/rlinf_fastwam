@@ -1,0 +1,71 @@
+<style>
+#rw50-multi{display:grid;gap:calc(var(--font-size-base)*.7)}
+#rw50-multi .frames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(var(--font-size-base)*.5)}
+#rw50-multi figure{margin:0;min-width:0;display:grid;gap:calc(var(--font-size-base)*.25)}
+#rw50-multi img{display:block;width:100%;height:auto}
+#rw50-multi .words{overflow-wrap:anywhere}
+#rw50-multi pre{white-space:pre-wrap;overflow-wrap:anywhere}
+@media(max-width:500px){#rw50-multi .frames{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<div id="rw50-multi">
+  <div class="viz-controls">
+    <label class="form-label">任务<select class="form-select" data-task aria-label="选择任务"></select></label>
+    <label class="form-label">轨迹<select class="form-select" data-episode aria-label="选择不同执行样例"></select></label>
+  </div>
+  <div class="viz-row">
+    <button class="btn" type="button" data-view="marked">标记图</button>
+    <button class="btn" type="button" data-view="raw">原图</button>
+    <span class="text-small tabular-nums" data-position aria-live="polite"></span>
+  </div>
+  <div class="frames" data-frames></div>
+  <div class="text-small">● 抓取／操作点　× 释放点　洋红：左臂　青色：右臂</div>
+  <div class="words" data-instruction aria-live="polite"></div>
+  <details><summary>当前帧：点的来源、原任务、模型输入与动作</summary><pre><code data-detail></code></pre></details>
+  <div class="text-small text-muted" data-snapshot></div>
+</div>
+<script type="application/json" id="rw50-multi-data">__GALLERY_DATA__</script>
+<script>
+(() => {
+ const root=document.getElementById('rw50-multi');
+ const data=JSON.parse(document.getElementById('rw50-multi-data').textContent);
+ const cdn='https://cdn.jsdelivr.net/gh/Yutenji-Nyamu/rlinf_fastwam@__IMAGE_COMMIT__/exports/visual-steering-1202/public/gallery-multi-images/';
+ const task=root.querySelector('[data-task]'),episode=root.querySelector('[data-episode]'),frames=root.querySelector('[data-frames]');
+ let selected={task:Math.max(0,data.tasks.findIndex(t=>t.task==='dump_bin_bigbin')),episode:0,frame:0,view:'marked'};
+ const phase=s=>{let p=s.semantic_phase||'';for(const [re,name] of [[/pour|tilt_and_shake/,'移到大桶并倾倒'],[/strike/,'对准目标敲击'],[/scan|present/,'呈送／扫描'],[/open_door/,'开门'],[/open_lid/,'开盖'],[/open_drawer/,'拉开抽屉'],[/switch/,'操作开关'],[/press/,'按压'],[/shake|shaking/,'摇动'],[/restore|return.*orientation/,'恢复姿态'],[/hang/,'对齐并挂上'],[/stamp/,'盖章'],[/stack/,'堆叠'],[/place|release/,'放置／释放'],[/grasp|receive/,'接近／抓取'],[/handover/,'双手交接'],[/lift/,'抬起'],[/withdraw|retreat|clearance/,'撤回'],[/complet/,'完成'],[/orient/,'调整朝向'],[/transport/,'搬运']])if(re.test(p))return name;return '准备／操作';};
+ function option(value,text){const o=document.createElement('option');o.value=value;o.textContent=text;return o;}
+ data.tasks.forEach((t,i)=>task.append(option(i,`${t.title} · ${t.task}`)));
+ function restore(state){const s=state&&state.privateContent;if(!s||s.version!==2)return;selected={...selected,...s};}
+ function detail(){const t=data.tasks[selected.task],e=t.episodes[selected.episode],f=e.samples[selected.frame],s=e.segments[f.segment];
+  root.querySelector('[data-instruction]').textContent=`帧 ${f.frame} · ${phase(s)}：${s.instruction}`;
+  root.querySelector('[data-detail]').textContent=JSON.stringify({task_goal:e.original_instruction,current_instruction:s.instruction,phase_frames:[s.start_frame,s.end_frame],point_definition:s.operation_points.length?s.operation_points:s.verified_events,actual_guidance:f.guidance,state14:f.state14,expert_action14:f.action14},null,2);
+  frames.querySelectorAll('button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected.frame)));
+ }
+ function render(){
+  selected.task=Math.max(0,Math.min(data.tasks.length-1,Number(selected.task)||0));
+  const t=data.tasks[selected.task];selected.episode=Math.max(0,Math.min(t.episodes.length-1,Number(selected.episode)||0));
+  const e=t.episodes[selected.episode];selected.frame=Math.max(0,Math.min(e.samples.length-1,Number(selected.frame)||0));
+  if(!['raw','marked'].includes(selected.view))selected.view='marked';
+  task.value=String(selected.task);episode.replaceChildren();
+  t.episodes.forEach((x,i)=>episode.append(option(i,`轨迹 ${x.episode} · ${x.arms.map(a=>a==='left'?'左臂':'右臂').join('＋')} · ${x.reason}`)));
+  episode.value=String(selected.episode);frames.replaceChildren();
+  e.samples.forEach((f,i)=>{const fig=document.createElement('figure'),img=document.createElement('img'),cap=document.createElement('figcaption'),b=document.createElement('button');
+   img.width=640;img.height=480;img.alt=`${t.title}轨迹${e.episode}帧${f.frame}，${phase(e.segments[f.segment])}`;img.loading='eager';
+   const imageUrl=cdn+f.images[selected.view];let retried=false;
+   img.onerror=()=>{if(!retried){retried=true;img.src=imageUrl+'?retry=1';}else{img.alt='图片暂未载入：'+img.alt;}};
+   img.src=imageUrl;
+   b.className='btn btn-ghost';b.type='button';b.textContent=`${phase(e.segments[f.segment])} · ${f.frame}`;
+   b.addEventListener('click',()=>{selected.frame=i;detail();save();});cap.append(b);fig.append(img,cap);frames.append(fig);
+  });
+  root.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.view===selected.view)));
+  root.querySelector('[data-position]').textContent=`${e.frames} 帧 · 展开 ${e.samples.length} 帧`;
+  root.querySelector('[data-snapshot]').textContent=`50任务 × 3条真实轨迹 · 首条／执行差异／固定随机 · ${data.snapshot_label}`;
+  detail();
+ }
+ function save(){const t=data.tasks[selected.task],e=t.episodes[selected.episode],f=e.samples[selected.frame];if(window.openai&&window.openai.setWidgetState)window.openai.setWidgetState({modelContent:{task:t.task,episode:e.episode,frame:f.frame,view:selected.view},privateContent:{...selected,version:2}}).catch(()=>{});}
+ task.addEventListener('change',()=>{selected.task=Number(task.value);selected.episode=0;selected.frame=0;render();save();});
+ episode.addEventListener('change',()=>{selected.episode=Number(episode.value);selected.frame=0;render();save();});
+ root.querySelectorAll('[data-view]').forEach(b=>b.addEventListener('click',()=>{selected.view=b.dataset.view;render();save();}));
+ window.addEventListener('openai:set_globals',e=>{if(e.detail&&e.detail.globals&&e.detail.globals.widgetState){restore(e.detail.globals.widgetState);render();}});
+ restore(window.openai&&window.openai.widgetState);render();
+})();
+</script>

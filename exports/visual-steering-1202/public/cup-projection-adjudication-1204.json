@@ -1,0 +1,26 @@
+{
+  "time": 1796383157.9205265,
+  "task": "place_empty_cup",
+  "episode": 4,
+  "decision": "retain verified events, pair look-ahead release, and out-of-view projection omission",
+  "reason": "The actual grasp TCP projects to x=671.93 in a 640-wide head image. The original frame shows the cup at the right edge. Native and canonical images match after the original BGR conversion and resize (mean pixel error 0.207/255); frame indices and state/action match. The renderer correctly omits the off-image TCP instead of clipping it onto the border. The future release cross during grasp approach follows the existing paired grasp/release contract; it is not a fabricated release event in that stage.",
+  "source": "RoboTwin c3ddfa8 robot._trans_endpose and camera.get_config; project robotwin50_guidance.select_point_events and project_path",
+  "adjudicator": "controlling Codex session; original image, recorded geometry and source inspected",
+  "grasp_projection": {
+    "arm": "right",
+    "kind": "grasp",
+    "frame": 74,
+    "tcp": [
+      0.27438299517412446,
+      -0.10952289312477635,
+      0.8247912314221801
+    ],
+    "uv": [
+      671.9298218296287,
+      289.0977902973112
+    ],
+    "depth": 0.624453290385741
+  },
+  "review_path": "/data2/chenyiteng/visual-steering-20261203/robotwin50/annotation-review-1204/place_empty_cup/episode_000004.review.json",
+  "label_changed": false
+}
