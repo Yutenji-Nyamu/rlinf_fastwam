@@ -172,6 +172,8 @@ class RoboTwinAgentEnv(RoboTwinEnv):
             if action_type != "qpos":
                 raise ValueError("recovery capture requires native QPOS14 actions")
             labels = json.loads((Path(capture_dir) / "phase.json").read_text())
+        from time import perf_counter
+        timings = [] if capture_dir and environ.get("RPENT_CAPTURE_TIMING") == "1" else None
         executed = 0
         with sub_env.lock:
             for action in array:
@@ -179,11 +181,14 @@ class RoboTwinAgentEnv(RoboTwinEnv):
                 if _execution_should_stop(status):
                     break
                 before = status["take_action_cnt"]
+                t0 = perf_counter() if timings is not None else 0
                 if capture_dir:
                     before_sample = capture_before(
                         self, sub_env, _camera_meta(self._get_camera(sub_env, "head"))
                     )
+                t1 = perf_counter() if timings is not None else 0
                 sub_env.task.take_action(action, action_type=action_type)
+                t2 = perf_counter() if timings is not None else 0
                 after = int(getattr(sub_env.task, "take_action_cnt", 0))
                 if after <= before:
                     break
@@ -205,6 +210,8 @@ class RoboTwinAgentEnv(RoboTwinEnv):
                             capture_dir, labels, before, before_sample,
                             action, step_state, step_status,
                         )
+                if timings is not None:
+                    timings.append([t1-t0, t2-t1, perf_counter()-t2])
                 per_step.append(step_info)
                 if return_all_frames:
                     head_rgb = sub_env.task.get_obs()["observation"]["head_camera"][
@@ -219,6 +226,9 @@ class RoboTwinAgentEnv(RoboTwinEnv):
             robot_state = self._robot_state(sub_env)
             if self.record_metrics:
                 self._elapsed_steps[env_id] = int(episode_status["take_action_cnt"])
+        if timings:
+            with (Path(capture_dir) / "capture-timing.jsonl").open("a") as log:
+                log.write(json.dumps({"action_start": int(labels.get("action_start", before-executed+1)), "steps": executed, "capture_action_write_seconds": timings}) + "\n")
         # venv.get_obs() re-acquires sub_env.lock; read it outside the lock.
         observation = self._extract_obs_image(self.venv.get_obs())
         if return_all_frames:
