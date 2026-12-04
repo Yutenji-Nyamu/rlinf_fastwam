@@ -279,6 +279,10 @@ class RoboTwinAgentEnv(RoboTwinEnv):
         observation, info = super().reset(env_idx=env_idx, env_seeds=env_seeds)
         sub_env = self._sub_env(0)
         with sub_env.lock:
+            from robots.robotwin.collection_rendering import configure_collection_cameras
+            profile = configure_collection_cameras(sub_env.task.cameras)
+            if profile is not None:
+                info["collection_render_profile"] = profile
             self._initialize_native_evaluator_state(sub_env.task)
             info["robot_state"] = self._robot_state(sub_env)
             info["episode_status"] = self._episode_status(sub_env)
