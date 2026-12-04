@@ -1,0 +1,349 @@
+{
+  "time": 1796373985.2807848,
+  "examples": [
+    {
+      "task": "open_laptop",
+      "review": {
+        "task": "open_laptop",
+        "episode": 0,
+        "time": 1796373561.1836421,
+        "changed": true,
+        "before": "/data2/chenyiteng/visual-steering-20261203/robotwin50/annotation-review-1204/open_laptop/episode_000000.before-1796373395407900283.json",
+        "after": {
+          "task": "open_laptop",
+          "episode_index": 0,
+          "segments": [
+            {
+              "start_frame": 0,
+              "end_frame": 55,
+              "subtask_id": "approach_and_grasp_lid",
+              "instruction": "Move the left gripper to the silver laptop lid's free edge and gently grasp it.",
+              "arms": [
+                "left"
+              ],
+              "semantic_phase": "approach_and_grasp",
+              "physical_phase": null,
+              "verified_events": [
+                {
+                  "arm": "left",
+                  "kind": "grasp",
+                  "native_frame": 55
+                }
+              ],
+              "operation_points": []
+            },
+            {
+              "start_frame": 56,
+              "end_frame": 183,
+              "subtask_id": "raise_laptop_lid",
+              "instruction": "Use the left gripper at the silver laptop lid's free edge to gently lift and rotate the lid upward about its hinge, opening it away from the keyboard base.",
+              "arms": [
+                "left"
+              ],
+              "semantic_phase": "open_lid",
+              "physical_phase": null,
+              "verified_events": [],
+              "operation_points": [
+                {
+                  "arm": "left",
+                  "reference_frame": 56,
+                  "uv_normalized": [
+                    0.619,
+                    0.542
+                  ],
+                  "description": "Exposed silver lid lip immediately beside the image-right finger of the left gripper, opposite the hinge."
+                }
+              ]
+            }
+          ],
+          "visual_semantics_pending": [],
+          "observation_notes": "Original overall goal: Gently open the medium foldable silver laptop. The source, left-finger closure at frame 55, and subsequent lid motion support the existing grasp and intervals. Re-anchored the opening operation point to the visible lid lip at step-start frame 56 instead of assuming its frame-0 position remained unchanged during approach. The right arm stays inactive. Opening continues through frame 183; no release, retreat, or separate completed-idle interval is supported.",
+          "provenance": {
+            "method": "codex_actual_multiview_and_pinned_expert_source",
+            "annotator": "gpt-6.1-sol",
+            "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/open_laptop.py",
+            "source_sha256": "b826d4f36513dba6df3c17b65f1251bf3dbe2994857ba672f4d06c5900c0cac0",
+            "evidence_frames": [
+              0,
+              26,
+              27,
+              52,
+              54,
+              55,
+              56,
+              78,
+              104,
+              119,
+              130,
+              156,
+              183
+            ],
+            "request": "/data2/chenyiteng/visual-steering-20261203/robotwin50/requests/open_laptop/episode_000000.json",
+            "started": 1796373396.5242293,
+            "finished": 1796373561.1835952,
+            "method_sources": [
+              "https://arxiv.org/html/2603.22003v3#S3.SS3",
+              "https://arxiv.org/html/2609.02653v3",
+              "https://arxiv.org/html/2601.01618v1#A3.SS1",
+              "https://arxiv.org/abs/2403.03174"
+            ]
+          }
+        },
+        "findings": "Original overall goal: Gently open the medium foldable silver laptop. The source, left-finger closure at frame 55, and subsequent lid motion support the existing grasp and intervals. Re-anchored the opening operation point to the visible lid lip at step-start frame 56 instead of assuming its frame-0 position remained unchanged during approach. The right arm stays inactive. Opening continues through frame 183; no release, retreat, or separate completed-idle interval is supported."
+      },
+      "label": {
+        "task": "open_laptop",
+        "episode_index": 0,
+        "segments": [
+          {
+            "start_frame": 0,
+            "end_frame": 55,
+            "subtask_id": "approach_and_grasp_lid",
+            "instruction": "Move the left gripper to the silver laptop lid's free edge and gently grasp it.",
+            "arms": [
+              "left"
+            ],
+            "semantic_phase": "approach_and_grasp",
+            "physical_phase": null,
+            "verified_events": [
+              {
+                "arm": "left",
+                "kind": "grasp",
+                "native_frame": 55
+              }
+            ],
+            "operation_points": []
+          },
+          {
+            "start_frame": 56,
+            "end_frame": 183,
+            "subtask_id": "raise_laptop_lid",
+            "instruction": "Use the left gripper at the silver laptop lid's free edge to gently lift and rotate the lid upward about its hinge, opening it away from the keyboard base.",
+            "arms": [
+              "left"
+            ],
+            "semantic_phase": "open_lid",
+            "physical_phase": null,
+            "verified_events": [],
+            "operation_points": [
+              {
+                "arm": "left",
+                "reference_frame": 56,
+                "uv_normalized": [
+                  0.619,
+                  0.542
+                ],
+                "description": "Exposed silver lid lip immediately beside the image-right finger of the left gripper, opposite the hinge."
+              }
+            ]
+          }
+        ],
+        "visual_semantics_pending": [],
+        "observation_notes": "Original overall goal: Gently open the medium foldable silver laptop. The source, left-finger closure at frame 55, and subsequent lid motion support the existing grasp and intervals. Re-anchored the opening operation point to the visible lid lip at step-start frame 56 instead of assuming its frame-0 position remained unchanged during approach. The right arm stays inactive. Opening continues through frame 183; no release, retreat, or separate completed-idle interval is supported.",
+        "provenance": {
+          "method": "codex_actual_multiview_and_pinned_expert_source",
+          "annotator": "gpt-6.1-sol",
+          "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/open_laptop.py",
+          "source_sha256": "b826d4f36513dba6df3c17b65f1251bf3dbe2994857ba672f4d06c5900c0cac0",
+          "evidence_frames": [
+            0,
+            26,
+            27,
+            52,
+            54,
+            55,
+            56,
+            78,
+            104,
+            119,
+            130,
+            156,
+            183
+          ],
+          "request": "/data2/chenyiteng/visual-steering-20261203/robotwin50/requests/open_laptop/episode_000000.json",
+          "started": 1796373396.5242293,
+          "finished": 1796373561.1835952,
+          "method_sources": [
+            "https://arxiv.org/html/2603.22003v3#S3.SS3",
+            "https://arxiv.org/html/2609.02653v3",
+            "https://arxiv.org/html/2601.01618v1#A3.SS1",
+            "https://arxiv.org/abs/2403.03174"
+          ],
+          "reviewed_existing_label": true
+        }
+      }
+    },
+    {
+      "task": "open_microwave",
+      "review": {
+        "task": "open_microwave",
+        "episode": 0,
+        "time": 1796373566.625412,
+        "changed": true,
+        "before": "/data2/chenyiteng/visual-steering-20261203/robotwin50/annotation-review-1204/open_microwave/episode_000000.before-1796373407751617350.json",
+        "after": {
+          "task": "open_microwave",
+          "episode_index": 0,
+          "segments": [
+            {
+              "start_frame": 0,
+              "end_frame": 55,
+              "subtask_id": "engage_door",
+              "instruction": "Move the left arm to the microwave door's free right edge and grasp it.",
+              "arms": [
+                "left"
+              ],
+              "semantic_phase": "approach_and_grasp",
+              "physical_phase": null,
+              "verified_events": [
+                {
+                  "arm": "left",
+                  "kind": "grasp",
+                  "native_frame": 55
+                }
+              ],
+              "operation_points": []
+            },
+            {
+              "start_frame": 56,
+              "end_frame": 425,
+              "subtask_id": "swing_door_open",
+              "instruction": "Keep the left gripper engaged with the microwave door's free edge and pull outward, following the door's rotation about its left hinge to open it.",
+              "arms": [
+                "left"
+              ],
+              "semantic_phase": "open_door",
+              "physical_phase": null,
+              "verified_events": [],
+              "operation_points": [
+                {
+                  "arm": "left",
+                  "reference_frame": 0,
+                  "uv_normalized": [
+                    0.54,
+                    0.14
+                  ],
+                  "description": "Free right edge of the closed microwave door, immediately left of the control panel. This edge is visible before the approach and remains in its closed position at frame 56."
+                }
+              ]
+            }
+          ],
+          "visual_semantics_pending": [],
+          "observation_notes": "Original overall goal: Pull and open the microwave with textured top panel. Preserve both instructions and intervals: the left gripper closes on the door at native frame 55, followed by continuous opening with changing wrist orientation through frame 425. The existing frame-425 operation point projects off the door at the opening step's start; replace it with the initially visible, still-unmoved door edge from frame 0. The opening operation uses this point without duplicating the grasp disc. No release, fallback regrasp, or completed idle boundary is supported.",
+          "provenance": {
+            "method": "codex_actual_multiview_and_pinned_expert_source",
+            "annotator": "gpt-6.1-sol",
+            "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/open_microwave.py",
+            "source_sha256": "ad679b7753fc50487ba8034570e3b94aa7bfc84756048b94580fa3d2516a1bd0",
+            "evidence_frames": [
+              0,
+              27,
+              54,
+              55,
+              56,
+              60,
+              121,
+              182,
+              240,
+              242,
+              303,
+              364,
+              425
+            ],
+            "request": "/data2/chenyiteng/visual-steering-20261203/robotwin50/requests/open_microwave/episode_000000.json",
+            "started": 1796373409.162018,
+            "finished": 1796373566.6253233,
+            "method_sources": [
+              "https://arxiv.org/html/2603.22003v3#S3.SS3",
+              "https://arxiv.org/html/2609.02653v3",
+              "https://arxiv.org/html/2601.01618v1#A3.SS1",
+              "https://arxiv.org/abs/2403.03174"
+            ]
+          }
+        },
+        "findings": "Original overall goal: Pull and open the microwave with textured top panel. Preserve both instructions and intervals: the left gripper closes on the door at native frame 55, followed by continuous opening with changing wrist orientation through frame 425. The existing frame-425 operation point projects off the door at the opening step's start; replace it with the initially visible, still-unmoved door edge from frame 0. The opening operation uses this point without duplicating the grasp disc. No release, fallback regrasp, or completed idle boundary is supported."
+      },
+      "label": {
+        "task": "open_microwave",
+        "episode_index": 0,
+        "segments": [
+          {
+            "start_frame": 0,
+            "end_frame": 55,
+            "subtask_id": "engage_door",
+            "instruction": "Move the left arm to the microwave door's free right edge and grasp it.",
+            "arms": [
+              "left"
+            ],
+            "semantic_phase": "approach_and_grasp",
+            "physical_phase": null,
+            "verified_events": [
+              {
+                "arm": "left",
+                "kind": "grasp",
+                "native_frame": 55
+              }
+            ],
+            "operation_points": []
+          },
+          {
+            "start_frame": 56,
+            "end_frame": 425,
+            "subtask_id": "swing_door_open",
+            "instruction": "Keep the left gripper engaged with the microwave door's free edge and pull outward, following the door's rotation about its left hinge to open it.",
+            "arms": [
+              "left"
+            ],
+            "semantic_phase": "open_door",
+            "physical_phase": null,
+            "verified_events": [],
+            "operation_points": [
+              {
+                "arm": "left",
+                "reference_frame": 0,
+                "uv_normalized": [
+                  0.54,
+                  0.14
+                ],
+                "description": "Free right edge of the closed microwave door, immediately left of the control panel. This edge is visible before the approach and remains in its closed position at frame 56."
+              }
+            ]
+          }
+        ],
+        "visual_semantics_pending": [],
+        "observation_notes": "Original overall goal: Pull and open the microwave with textured top panel. Preserve both instructions and intervals: the left gripper closes on the door at native frame 55, followed by continuous opening with changing wrist orientation through frame 425. The existing frame-425 operation point projects off the door at the opening step's start; replace it with the initially visible, still-unmoved door edge from frame 0. The opening operation uses this point without duplicating the grasp disc. No release, fallback regrasp, or completed idle boundary is supported.",
+        "provenance": {
+          "method": "codex_actual_multiview_and_pinned_expert_source",
+          "annotator": "gpt-6.1-sol",
+          "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/open_microwave.py",
+          "source_sha256": "ad679b7753fc50487ba8034570e3b94aa7bfc84756048b94580fa3d2516a1bd0",
+          "evidence_frames": [
+            0,
+            27,
+            54,
+            55,
+            56,
+            60,
+            121,
+            182,
+            240,
+            242,
+            303,
+            364,
+            425
+          ],
+          "request": "/data2/chenyiteng/visual-steering-20261203/robotwin50/requests/open_microwave/episode_000000.json",
+          "started": 1796373409.162018,
+          "finished": 1796373566.6253233,
+          "method_sources": [
+            "https://arxiv.org/html/2603.22003v3#S3.SS3",
+            "https://arxiv.org/html/2609.02653v3",
+            "https://arxiv.org/html/2601.01618v1#A3.SS1",
+            "https://arxiv.org/abs/2403.03174"
+          ],
+          "reviewed_existing_label": true
+        }
+      }
+    }
+  ]
+}

@@ -64,7 +64,7 @@ def launch(config, env, receipt, log_path):
                         signal.signal(sig, handler)
 
 
-def run_before_expo(owner):
+def run_before_expo(owner, status_callback=None):
     owner = Path(owner)
     plan = json.loads((BASE / 'formal-queue.json').read_text())
     if not plan['enabled'] or (BASE / 'formal-complete.json').is_file():
@@ -74,6 +74,8 @@ def run_before_expo(owner):
     assert owner.name == 'fastwam-expo56'
 
     def status(phase, **fields):
+        if status_callback is not None:
+            return status_callback(phase, **fields)
         save(owner / 'status.json', dict(phase=phase, time=time.time(),
                                         owner_pid=os.getpid(), **fields))
 

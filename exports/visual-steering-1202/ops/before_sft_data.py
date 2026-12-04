@@ -18,7 +18,8 @@ def run_data_before_sft(status):
         sys.path.insert(0,str(Path.home()/'deployment-20261130/dojo-kit-reuse56'))
         from reuse_job import run_bound
         try:
-            run_bound([AGENT_PYTHON,'-uB',str(BASE/'inference/natural_failure_pipeline.py'),
+            entry='parallel_natural_collection.py' if plan.get('shared_policy') else 'natural_failure_pipeline.py'
+            run_bound([AGENT_PYTHON,'-uB',str(BASE/'inference'/entry),
                        '--plan',str(BASE/'collection-queue.json')],env,str(BASE/'rpent'),
                       BASE/f'natural-collection-{time.time_ns()}.log',54000)
         except (RuntimeError,subprocess.TimeoutExpired) as error:
@@ -42,6 +43,8 @@ def run_data_before_sft(status):
     expert=DATA/'expert-joint'
     if not (expert/'BUILD_COMPLETE.json').exists():
         label(DATA,'finish-expert-labels')
+        while not (DATA/'QUALITY_REVIEW_COMPLETE.json').exists():
+            status('VISUAL_DATA_QUALITY_REVIEW',root=str(DATA));time.sleep(30)
         call([PYTHON,'-uB',str(BASE/'data/robotwin50_pipeline.py'),'build','--manifest',str(DATA/'source_manifest.json'),
               '--annotations',str(DATA/'annotations'),'--output',str(expert),'--resume'],'build-expert-joint')
     added=DATA/'collected'

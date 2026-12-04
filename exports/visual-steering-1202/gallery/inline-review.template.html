@@ -1,0 +1,69 @@
+<style>
+#rw50-review {display:grid;gap:calc(var(--font-size-base)*.8)}
+#rw50-review .rw-pair {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(var(--font-size-base)*.7)}
+#rw50-review figure {margin:0;min-width:0;display:grid;gap:calc(var(--font-size-base)*.3)}
+#rw50-review img {width:100%;height:auto;display:block}
+#rw50-review .rw-text {overflow-wrap:anywhere}
+#rw50-review pre {white-space:pre-wrap;overflow-wrap:anywhere}
+#rw50-review details {display:grid;gap:calc(var(--font-size-base)*.4)}
+@media(max-width:500px){#rw50-review .rw-pair{grid-template-columns:1fr}}
+</style>
+<div id="rw50-review">
+  <div class="viz-controls">
+    <label class="form-label">任务<select class="form-select" data-task aria-label="选择RoboTwin任务"></select></label>
+    <label class="form-label">阶段<select class="form-select" data-stage aria-label="选择动作阶段"></select></label>
+  </div>
+  <div class="viz-row">
+    <button type="button" class="btn" data-frame="0">起始帧</button>
+    <button type="button" class="btn" data-frame="1">中间帧</button>
+    <button type="button" class="btn" data-frame="2">结束帧</button>
+    <span class="text-small tabular-nums" data-position aria-live="polite"></span>
+  </div>
+  <div class="rw-pair">
+    <figure><figcaption>原始头图</figcaption><img data-raw alt="当前阶段的原始头部相机图"></figure>
+    <figure><figcaption>实际训练标记图</figcaption><img data-marked alt="同一帧叠加抓取或操作圆点、释放十字"></figure>
+  </div>
+  <div class="text-small">圆点＝抓取／操作目标　十字＝释放目标　洋红＝左臂　青色＝右臂</div>
+  <div class="rw-text" data-instruction aria-live="polite"></div>
+  <details><summary>展开模型输入、动作与标注依据</summary>
+    <div class="rw-text" data-original></div>
+    <pre><code data-values></code></pre>
+    <div class="text-small rw-text" data-source></div>
+  </details>
+  <div class="text-small text-muted" data-snapshot></div>
+</div>
+<script type="application/json" id="rw50-data">__GALLERY_DATA__</script>
+<script>
+(() => {
+ const root=document.getElementById('rw50-review');
+ const data=JSON.parse(document.getElementById('rw50-data').textContent);
+ const task=root.querySelector('[data-task]'),stage=root.querySelector('[data-stage]');
+ const controls=Array.from(root.querySelectorAll('[data-frame]'));
+ const cdn='https://cdn.jsdelivr.net/gh/Yutenji-Nyamu/rlinf_fastwam@4a8f28d211141ba2a145da6bca1a5e322ccb59f4/exports/visual-steering-1202/public/gallery-images/';
+ let selected={task:0,stage:0,frame:0};
+ function option(value,label){const o=document.createElement('option');o.value=value;o.textContent=label;return o;}
+ data.tasks.forEach((t,i)=>task.append(option(i,`${t.title} · ${t.task}`)));
+ function restore(state){const s=state&&state.privateContent; if(!s)return;selected={task:Math.max(0,Math.min(data.tasks.length-1,Number(s.task)||0)),stage:Number(s.stage)||0,frame:Number(s.frame)||0};}
+ function render(){
+  const t=data.tasks[selected.task];selected.stage=Math.max(0,Math.min(t.segments.length-1,selected.stage));
+  task.value=String(selected.task);stage.replaceChildren();
+  t.segments.forEach((s,i)=>stage.append(option(i,`${i+1}/${t.segments.length} · 帧 ${s.start_frame}–${s.end_frame}`)));
+  stage.value=String(selected.stage);const s=t.segments[selected.stage];
+  selected.frame=Math.max(0,Math.min(s.samples.length-1,selected.frame));const f=s.samples[selected.frame];
+  for(const kind of ['raw','marked'])root.querySelector(`[data-${kind}]`).src=cdn+f.images[kind].split('/').pop();
+  controls.forEach((b,i)=>{b.disabled=i>=s.samples.length;b.setAttribute('aria-pressed',String(i===selected.frame));});
+  root.querySelector('[data-position]').textContent=`轨迹 ${t.episode} · 帧 ${f.frame}/${t.frames-1}`;
+  root.querySelector('[data-instruction]').textContent='当前细指令：'+s.instruction;
+  root.querySelector('[data-original]').textContent='整任务：'+t.original_instruction;
+  root.querySelector('[data-values]').textContent=JSON.stringify({model_text:f.model_text,guidance:f.guidance,state14:f.state14,expert_action14:f.action14},null,2);
+  root.querySelector('[data-source]').textContent=`${t.provenance.method==='reviewed_expert_order_plus_recorded_gripper_events'?'已核对专家顺序＋真实夹爪事件':'Codex读多视角图＋专家源码'} · 证据帧：${(t.provenance.evidence_frames||[]).join(', ')} · 源码 ${t.provenance.source_sha256.slice(0,12)}`;
+  root.querySelector('[data-snapshot]').textContent=`50任务各一条 · ${data.tasks.reduce((n,t)=>n+t.segments.length,0)}阶段 · 12月4日样例快照，正在复查个别目标点与阶段边界`;
+ }
+ function save(){if(window.openai&&window.openai.setWidgetState)window.openai.setWidgetState({modelContent:{task:data.tasks[selected.task].task,episode:data.tasks[selected.task].episode,stage:selected.stage,frame:data.tasks[selected.task].segments[selected.stage].samples[selected.frame].frame},privateContent:selected}).catch(()=>{});}
+ task.addEventListener('change',()=>{selected={task:Number(task.value),stage:0,frame:0};render();save();});
+ stage.addEventListener('change',()=>{selected.stage=Number(stage.value);selected.frame=0;render();save();});
+ controls.forEach((b,i)=>b.addEventListener('click',()=>{selected.frame=i;render();save();}));
+ window.addEventListener('openai:set_globals',e=>{if(e.detail&&e.detail.globals&&e.detail.globals.widgetState){restore(e.detail.globals.widgetState);render();}});
+ restore(window.openai&&window.openai.widgetState);render();
+})();
+</script>

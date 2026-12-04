@@ -83,7 +83,7 @@ def annotate(path,args):
     request=json.loads(path.read_text())
     task=request['task'];episode=request['episode_index']
     dest=args.root/'annotations'/task/path.name
-    if complete_label(dest):return dict(task=task,episode=episode,status='existing')
+    if complete_label(dest) and not args.review_existing:return dict(task=task,episode=episode,status='existing')
     out=args.root/'annotation-responses'/task/path.name
     source=args.source_cache/'envs'/f'{task}.py'
     if not source.exists():
@@ -115,6 +115,11 @@ uv_normalized=[u/(width-1),v/(height-1)] WITHIN THAT HEAD TILE, and its descript
 (1,1)=head bottom-right. Ignore the title strip and wrist tiles. Never use overall collage coordinates.
 The same point stays fixed during this semantic step, like a retained grasp location; specify motion,
 orientation and intended result in language. For open/press/rotate/tool-use, identify the operation point.
+Retained grasp/release points deliberately refer to their fixed event locations; they are not object
+trackers. A grasp circle remaining at the original grasp location after lifting is expected, not a defect.
+Choose an operation point from the image at this step's start, or an earlier visible frame only if that
+object part has not moved by the step start. Do not mark a moving object's later position onto earlier
+frames. This matches inference, where the agent sees the current image before issuing the operation.
 For pure grasp/transport/release use verified_events, with operation_points=[]. For completed idle frames,
 use neither; no false target. No lines, paths, boxes or masks. Do not call closing during pressing a grasp.
 Only use visual_semantics_pending when the actual point/object or its semantics remain unresolved.
@@ -128,6 +133,19 @@ EPISODE:\n'''+json.dumps(compact,ensure_ascii=False)+'\nPINNED EXPERT SOURCE:\n'
     images=pages_from_sheet(Path(request['keyframe_sheet']))
     evidence=list(request['keyframe_indices'])
     response_prefix=out.stem
+    previous_label=None
+    if args.review_existing:
+        previous_label=json.loads(dest.read_text())
+        stamp=time.time_ns()
+        backup=args.root/'annotation-review-1204'/task/f'{out.stem}.before-{stamp}.json'
+        write_json(backup,previous_label)
+        reviewed=subprocess.run([args.data_python,'-B',str(Path(__file__).with_name('annotation_review_frames.py')),
+            '--root',str(args.root),'--label',str(dest),'--output',str(backup.with_suffix(''))],
+            env={**os.environ,'CUDA_VISIBLE_DEVICES':''},text=True,capture_output=True,check=True,timeout=180)
+        images += [Path(p).read_bytes() for p in json.loads(reviewed.stdout.strip().splitlines()[-1])]
+        for s in previous_label['segments']:evidence += [s['start_frame'],(s['start_frame']+s['end_frame'])//2,s['end_frame']]
+        prompt += '\nREVIEW THE EXISTING LABEL, NOT A BLANK ANNOTATION. Additional raw/marked head-image pairs show exactly what the current training renderer produces. Check target, actual acting arm, duplicated or missing operations, grasp/release semantics, and stage boundaries. Check especially whether operation points from a later frame land off the moving object at the step start; choose the step-start observation instead. Preserve correct instructions and intervals; only change defects supported by the source and observed frames. An operation disc is on the contacted object or tool contact target; a release cross is a release location, not a motion direction. Describe the specific findings or why the existing label is supported in observation_notes. EXISTING LABEL:\n'+json.dumps(previous_label,ensure_ascii=False)
+        response_prefix=out.stem+f'.review-{stamp}'
     if args.resume_evidence:
         prior=[json.loads(p.read_text()) for p in sorted(out.parent.glob(out.stem+'.turn*.json'))]
         extra=sorted({int(f) for r in prior for f in r.get('additional_frames',[])}-set(evidence))
@@ -142,7 +160,7 @@ EPISODE:\n'''+json.dumps(compact,ensure_ascii=False)+'\nPINNED EXPERT SOURCE:\n'
             env={**os.environ,'CUDA_VISIBLE_DEVICES':''},text=True,capture_output=True,check=True,timeout=120)
         prompt+='\nRECORDED TCP POSES (not inferred contact labels): '+motion.stdout.strip()
         prompt+='\nUse these recorded position/orientation changes with the images and expert sequence for motion boundaries. Do not require invisible physical-contact timestamps. Keep meaningful continuous operations together when the evidence does not support a finer split. Completed idle intervals may have arms=[] and no visual points.'
-        response_prefix=out.stem+f'.retry-{time.time_ns()}'
+        if not args.review_existing:response_prefix=out.stem+f'.retry-{time.time_ns()}'
     cfg=build_probe_config()
     cfg=replace(cfg,config_overrides=cfg.config_overrides+('model_reasoning_effort="high"',))
     started=time.time()
@@ -177,6 +195,12 @@ EPISODE:\n'''+json.dumps(compact,ensure_ascii=False)+'\nPINNED EXPERT SOURCE:\n'
             evidence_frames=sorted(set(evidence)),request=str(path),started=started,finished=time.time(),
             method_sources=request['method_sources']+['https://arxiv.org/abs/2403.03174']))
     validate_labels(label,task,episode,request['frame_count'])
+    if previous_label is not None:
+        if label.get('visual_semantics_pending'):raise ValueError('Review still has unresolved visual semantics')
+        write_json(args.root/'annotation-review-1204'/task/(out.stem+'.review.json'),
+            dict(task=task,episode=episode,time=time.time(),changed=previous_label['segments']!=label['segments'],
+                 before=str(backup),after=label,findings=result['observation_notes']))
+        label['provenance']['reviewed_existing_label']=True
     write_json(out,label);write_json(dest,label)
     return dict(task=task,episode=episode,status='labeled',segments=len(label['segments']),
                 visual_pending=result['visual_semantics_pending'],seconds=time.time()-started)
@@ -190,13 +214,14 @@ def main():
     parser.add_argument('--workers',type=int,default=2)
     parser.add_argument('--request-list',type=Path,help='Optional explicit task/episode retry list; completed labels are still skipped')
     parser.add_argument('--resume-evidence',action='store_true',help='Reuse prior frame requests and recorded TCP motion on unresolved episodes')
+    parser.add_argument('--review-existing',action='store_true',help='Recheck explicit existing labels against raw and marked frames; preserve the old label')
     parser.add_argument('--model',default='gpt-6.1-sol');parser.add_argument('--timeout',type=int,default=300)
     parser.add_argument('--data-python',default='/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/bin/python')
     args=parser.parse_args()
     tasks=sorted(p for p in (args.root/'requests').iterdir() if p.is_dir() and (not args.tasks or p.name in args.tasks))
     by_task=[]
     for task in tasks:
-        requests=[p for p in sorted(task.glob('episode_*.json')) if not complete_label(args.root/'annotations'/task.name/p.name)]
+        requests=[p for p in sorted(task.glob('episode_*.json')) if complete_label(args.root/'annotations'/task.name/p.name)==args.review_existing]
         by_task.append(requests[:args.limit_per_task] if args.limit_per_task else requests)
     # Round robin gives early evidence for every task, then fills all 50 episodes.
     paths=[files[i] for i in range(max(map(len,by_task),default=0)) for files in by_task if i<len(files)]

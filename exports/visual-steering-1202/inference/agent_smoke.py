@@ -17,6 +17,11 @@ def main():
         default=Path(__file__).with_name("agent_smoke_prompt.txt"),
     )
     args, remaining = parser.parse_known_args()
+    # A monitor call may contain many H50 blocks. Use the already configured
+    # episode budget instead of timing out while that robot tool is still active.
+    from codex_runtime_budget import align_tool_timeout
+    tool_budget=align_tool_timeout(remaining)
+    print(f'RPent tool timeout aligned to planner budget: {tool_budget}s',flush=True)
     prompt = args.smoke_prompt_file.read_text(encoding="utf-8")
     original_system_prompt = robot_spec.system_prompt
 

@@ -27,7 +27,7 @@
 
 推理支路先多次实际运行，观察常见失败，再写对应的常驻监视函数、从真实失败采成功恢复段。当前主动掉落样例用于检查采集/标注。
 
-正式顺序为 **新FP32主参数 Dojo GRPO 到300轮 → 50任务各2局自然采集/恢复 → 完整joint → 一次视觉＋语言SFT → 原FastWAM EXPO/RLT**。当前正式B32/每卡16/累积1、50k更新；保留既有waiter和共享Ray。成功策略轨迹和成功恢复段都沿同一数据/动作接口纳入；在线短测优先。
+12月4日最新顺序为 **50任务各64局自然采集/恢复 → 完整joint → 一次视觉＋语言SFT及逐任务评价 → GRPO从完整CP47续训 → 原FastWAM EXPO/RLT**。共享策略合批已通，当前每卡8环境；最新回执见[统一交付](../../docs/rpent_robotwin_pi05/visual_steering_20261202/17_CURRENT_DELIVERY_20261204.md)。当前正式B32/每卡16/累积1、50k更新；保留既有waiter和共享Ray。成功策略轨迹和成功恢复段都沿同一数据/动作接口纳入；在线短测优先。
 
 12月3日晚batch短测在CP146后接卡、20:09交还；GRPO于20:28:39完整保存新CP147并继续下一轮。[交还与新检查点](public/grpo-return-batch-1203.json) · [更新后的完整曲线](public/grpo-1203/curves.html)。原owner识别native退出后，沿既有清理、最新完整检查点重启，异常分片日志另存；[实现与现场](../../docs/rpent_robotwin_pi05/visual_steering_20261202/13_OPERATION_AND_RECOVERY.md)。
 

@@ -4,7 +4,7 @@ Reuses the accepted RPent loop and replay/teacher execution driver. GPU ownershi
 is provided by the existing 5/6 queue; this script never manages other GPU jobs.
 """
 from __future__ import annotations
-import argparse,json,os,subprocess,sys,time
+import argparse,json,os,re,subprocess,sys,time
 from pathlib import Path
 
 BASE=Path(__file__).resolve().parents[1]
@@ -15,6 +15,21 @@ def write(path,value):
     pending.write_text(json.dumps(value,ensure_ascii=False,indent=2));pending.replace(path)
 def replace_arg(argv,name,value):
     argv[argv.index(name)+1]=str(value)
+def is_finished_failure(summary,returncode):
+    status=summary['policy_status']
+    return (status.get('eval_success') is False and summary['policy_actions']>0 and
+            (returncode==0 or summary.get('run_finished_normally') is True) and
+            status.get('policy_actions')==summary['policy_actions'])
+
+def rejected_initialization(summary,message,environment_log):
+    if summary['policy_actions']:return None
+    mismatch=re.search(r'RoboTwin exact seed mismatch: requested (\d+), initialized (\d+)',message)
+    if mismatch:
+        return dict(requested_seed=int(mismatch[1]),suggested_seed=int(mismatch[2]),
+                    reason='native reset advanced the seed before any policy action')
+    if 'SubEnv 0 reset error' in message and 'Objects is unstable in seed(' in environment_log:
+        return dict(reason='native object-stability reset failed before any policy action')
+    return None
 def execute(argv,log,timeout):
     with log.open('w') as stream:
         result=subprocess.Popen(argv,stdout=stream,stderr=subprocess.STDOUT)
@@ -28,6 +43,7 @@ def execute(argv,log,timeout):
 def main():
     p=argparse.ArgumentParser();p.add_argument('--plan',type=Path,required=True);p.add_argument('--tasks',nargs='*')
     a=p.parse_args();plan=read(a.plan);root=Path(plan['output']);root.mkdir(parents=True,exist_ok=True)
+    progress=Path(plan.get('progress_path',root/'progress.json'))
     assert plan['physical_gpus']==[5,6]
     template=read(BASE/'inference/agent_monitor_smoke_argv.json')
     source_cache=Path(plan['source_cache']);records=[]
@@ -37,29 +53,41 @@ def main():
         run=root/task/f'seed-{seed}';trial=run/'policy'
         if (run/'done.json').exists():
             previous=read(run/'done.json')
-            finished_failure=(previous['status']=='natural_failure' and
+            finished_failure=(previous['status']=='natural_failure' and not previous.get('recovery_deferred') and
                 (not previous.get('failure',{}).get('recoverable') or
                  previous.get('recovery_attempt_budget',0)>=plan['recovery_attempts']))
             if previous['status'] in ('natural_success','recovered') or finished_failure:
                 records.append(previous);continue
         run.mkdir(parents=True,exist_ok=True)
+        rc=read(trial/'process-exit.json')['returncode'] if (trial/'process-exit.json').exists() else None
         if (trial/'collection.json').exists():
             previous=read(trial/'collection.json')
-            if not previous['policy_actions'] or previous['policy_status'].get('eval_success') not in (True,False):
+            if (not previous['policy_actions'] or previous['policy_status'].get('eval_success') not in (True,False) or
+                (previous['policy_status'].get('eval_success') is False and not is_finished_failure(previous,rc))):
                 trial.rename(run/f'policy-infrastructure-{time.time_ns()}')
         if not (trial/'collection.json').exists():
             argv=list(template);argv[1]=str(BASE/'inference/agent_collect.py')
             for name,value in [('--task-name',task),('--seed',seed),('--output-dir',trial),
                 ('--max-episode-steps',item['native_step_limit']),('--planner-timeout-s',plan['agent_timeout_seconds']),
                 ('--smoke-prompt-file',BASE/'inference/natural_collection_prompt.txt')]:replace_arg(argv,name,value)
+            if 'execution_gpu' in plan:replace_arg(argv,'--cuda-device',plan['execution_gpu'])
+            if plan.get('policy_endpoint'):
+                argv+=['--vla-endpoint',plan['policy_endpoint']]
             rc=execute(argv,run/'policy.log',plan['agent_timeout_seconds']+180)
+            write(trial/'process-exit.json',dict(returncode=rc,time=time.time()))
             if not (trial/'collection.json').exists():
                 records.append(dict(task=task,seed=seed,status='collection_error',returncode=rc));continue
         summary=read(trial/'collection.json');status=summary['policy_status'];source=source_cache/'envs'/f'{task}.py'
         row=dict(task=task,seed=seed,policy_run=str(trial),policy_actions=summary['policy_actions'])
         if status.get('eval_success') is True:
             row.update(status='natural_success',training_segments=[dict(run=str(trial),phase='policy')])
-        elif status.get('eval_success') is False and summary['policy_actions']>0:
+        elif is_finished_failure(summary,rc):
+            if plan.get('defer_recovery'):
+                row.update(status='natural_failure',recovery_deferred=True,recovery_attempt_budget=0,time=time.time())
+                write(run/'done.json',row);records.append(row)
+                write(progress,dict(episodes=records,complete=False))
+                print(json.dumps(row,ensure_ascii=False),flush=True)
+                continue
             selection=run/'failure-entry.json'
             if not selection.exists():
                 rc=execute([sys.executable,'-uB',str(BASE/'inference/select_failure_entry.py'),
@@ -79,6 +107,8 @@ def main():
                         argv=[sys.executable,'-uB',str(BASE/'inference/behavior_recovery_smoke.py')]
                         for key in ['--vla-backend','--pi05-python','--pi05-rlinf-repo','--vla-model-path','--task-config','--cuda-device']:
                             argv += [key,template[template.index(key)+1]]
+                        if 'execution_gpu' in plan:replace_arg(argv,'--cuda-device',plan['execution_gpu'])
+                        if plan.get('policy_endpoint'):argv+=['--vla-endpoint',plan['policy_endpoint']]
                         argv+=['--task-name',task,'--seed',str(seed),'--output-dir',str(dest),
                             '--request-json',str(trial/'request.json'),'--replay-source-run',str(trial),
                             '--replay-prefix-steps',str(entry['prefix_steps']),'--teacher-script',str(dest/'teacher.py'),
@@ -95,17 +125,24 @@ def main():
                     write(feedback,dict(prior_program=(dest/'teacher.py').read_text() if (dest/'teacher.py').exists() else '',
                         receipt=receipt,error=read(dest/'error.json') if (dest/'error.json').exists() else None))
                 if not executed_candidate:row['status']='recovery_error'
-        else:row['status']='collection_error'
+        else:
+            row['status']='collection_error'
+            message=(run/'policy.log').read_text(errors='replace') if (run/'policy.log').exists() else ''
+            env_log=trial/'robotwin_env_server.log'
+            rejected=rejected_initialization(summary,message,env_log.read_text(errors='replace') if env_log.exists() else '')
+            if rejected:
+                row.update(status='initialization_rejected',**rejected)
+                write(run/'initialization_rejected.json',row)
         row['time']=time.time()
         if row['status'] in ('natural_success','natural_failure','recovered'):write(run/'done.json',row)
         records.append(row)
-        write(root/'progress.json',dict(episodes=records,complete=False))
+        write(progress,dict(episodes=records,complete=False))
         print(json.dumps(row,ensure_ascii=False),flush=True)
     # This certifies collection completion, never training-data completeness.
     complete=not plan.get('partial',False) and len(records)==len(plan['episodes']) and all(r['status'] not in
-        ('collection_error','failure_selection_error','recovery_error') for r in records)
+        ('collection_error','failure_selection_error','recovery_error') and not r.get('recovery_deferred') for r in records)
     result=dict(complete=complete,episodes=records,time=time.time())
-    write(root/('COLLECTION_COMPLETE.json' if complete else 'progress.json'),result)
+    write(root/'COLLECTION_COMPLETE.json' if complete else progress,result)
     return 0 if complete or a.tasks or plan.get('partial',False) else 1
 
 if __name__=='__main__':raise SystemExit(main())
