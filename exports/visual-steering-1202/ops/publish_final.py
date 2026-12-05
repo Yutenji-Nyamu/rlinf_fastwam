@@ -1,12 +1,14 @@
 """Publish the reviewed native SFT changes, project sources and light evidence."""
-import json,subprocess,tarfile
+import json,subprocess,tarfile,sys
 from pathlib import Path
 b=Path('/data/chenyiteng/deployment-20261202/visual-steering56');r=b/'rlinf'
 branch='codex/visual-steering-sft-20261202'
 url='git@github.com:Yutenji-Nyamu/rlinf_fastwam.git'
 native=['rlinf/data/datasets/openpi_rlinf/official_sft_data_loader.py','rlinf/hybrid_engines/fsdp/strategy/fsdp.py','rlinf/hybrid_engines/fsdp/utils.py','rlinf/models/embodiment/openpi/__init__.py','rlinf/models/embodiment/openpi/openpi_action_model.py','rlinf/workers/sft/fsdp_vla_sft_worker.py','rlinf/workers/sft/visual_sft_benchmark_worker.py']
 files=[]
-with tarfile.open(b/'source-payload.tar.gz') as tf:
+payload=Path(sys.argv[1]) if len(sys.argv)>1 else b/'source-payload.tar.gz'
+assert payload.resolve().parent==b.resolve()
+with tarfile.open(payload) as tf:
  for item in tf:
   assert item.isfile() and item.name.startswith(('exports/visual-steering-1202/','docs/rpent_robotwin_pi05/visual_steering_20261202/'))
   path=r/item.name;assert path.resolve().is_relative_to(r.resolve())

@@ -6,7 +6,7 @@
 
 2026-12-05 16:34:09：自然成功400条，真实失败后恢复成功33条；未恢复自然失败103条，基础设施跳过74条。 v4=319/2500。新协调器PID3019573已记录global_natural_then_recovery模式，跨任务逐例补位。
 
-用户已撤回额外quota；所有子智能体已结束，Luna/Terra medium为常规档，Sol high只在第三次真实恢复。当前review pass8路，后续cap4；不重做已完成标签。新的reviewer同时看原图和实际overlay；已修pan三条、clock16、stapler23、cabinet32、switch24；150展示本次模型回执齐，全部2500仍须完成。最终网页/代码回执按21和public读取。
+用户已撤回额外quota；所有子智能体已结束，Luna/Terra medium为常规档，Sol high只在第三次真实恢复。当前review pass8路，后续cap4；不重做已完成标签。新的reviewer同时看原图和实际overlay；已修pan三条、clock16、stapler23、cabinet32、switch24；150展示本次模型回执齐，全部2500仍须完成。最终网页/代码回执按21和public读取。全局队列切换后已新增真实成功：handover_mic seed100033，204动作，done时间1796459994；回执private/new-trial-result.out。
 
 ## 最新纠正优先读：目标语义 v4 正在修订
 
