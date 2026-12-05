@@ -7,11 +7,13 @@ import json
 from pathlib import Path
 
 import numpy as np
+from .scene_points import capture_scene_points
 
 
-def capture_before(env, sub_env, camera_meta) -> dict:
+def capture_before(env, sub_env, camera_meta, *, observation=None) -> dict:
     """Copy the three current RGB views, robot state and head calibration."""
-    observation = sub_env.task.get_obs()["observation"]
+    if observation is None:
+        observation = sub_env.task.get_obs()["observation"]
     state = env._robot_state(sub_env)
     arrays = {
         name: np.asarray(observation[camera]["rgb"]).copy()
@@ -23,6 +25,7 @@ def capture_before(env, sub_env, camera_meta) -> dict:
     arrays.update({name: np.asarray(value).copy() for name, value in state.items()})
     arrays["head_intrinsic_cv"] = np.asarray(camera_meta["intrinsic_K"]).copy()
     arrays["head_extrinsic_cv"] = np.asarray(camera_meta["extrinsic_cv"]).copy()
+    arrays["scene_points_json"] = capture_scene_points(sub_env.task)
     return arrays
 
 

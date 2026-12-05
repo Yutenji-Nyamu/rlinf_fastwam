@@ -174,6 +174,8 @@ class RoboTwinAgentEnv(RoboTwinEnv):
             labels = json.loads((Path(capture_dir) / "phase.json").read_text())
         from time import perf_counter
         timings = [] if capture_dir and environ.get("RPENT_CAPTURE_TIMING") == "1" else None
+        reuse_capture_rgb = capture_dir and environ.get("RPENT_REUSE_CAPTURE_RGB", "1") == "1"
+        next_capture_observation = None
         executed = 0
         with sub_env.lock:
             for action in array:
@@ -184,7 +186,8 @@ class RoboTwinAgentEnv(RoboTwinEnv):
                 t0 = perf_counter() if timings is not None else 0
                 if capture_dir:
                     before_sample = capture_before(
-                        self, sub_env, _camera_meta(self._get_camera(sub_env, "head"))
+                        self, sub_env, _camera_meta(self._get_camera(sub_env, "head")),
+                        observation=next_capture_observation if reuse_capture_rgb else None,
                     )
                 t1 = perf_counter() if timings is not None else 0
                 sub_env.task.take_action(action, action_type=action_type)
@@ -214,9 +217,10 @@ class RoboTwinAgentEnv(RoboTwinEnv):
                     timings.append([t1-t0, t2-t1, perf_counter()-t2])
                 per_step.append(step_info)
                 if return_all_frames:
-                    head_rgb = sub_env.task.get_obs()["observation"]["head_camera"][
-                        "rgb"
-                    ]
+                    post_observation = sub_env.task.get_obs()["observation"]
+                    if reuse_capture_rgb:
+                        next_capture_observation = post_observation
+                    head_rgb = post_observation["head_camera"]["rgb"]
                     frames.append(
                         np.asarray(
                             self.center_and_crop(head_rgb, center_crop=self.center_crop)

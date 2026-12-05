@@ -31,6 +31,7 @@ OUTLINE_RGB = (0, 0, 0)
 RECEIPT_KEY = "_visual_guidance_receipt"
 PATH_GUIDANCE_SCHEMA = "robotwin50-guidance-v1"
 POINT_GUIDANCE_SCHEMA = "gr00t2-points-v1"
+OFFSCREEN_POLICY = "edge_cross_with_direction_language_v1"
 POINT_GUIDANCE_PROMPT = (
     'Pass instruction as Task goal: <original goal>\nCurrent instruction: <specific current subtask>. '
     'Use one format: guidance={schema:"gr00t2-points-v1",event_points:['
@@ -40,10 +41,12 @@ POINT_GUIDANCE_PROMPT = (
     'A target does NOT imply opening the gripper. State hold/release/orientation in the instruction. '
     'For a hammer, mark its handle as source and the block strike surface as target. '
     'For adjust_bottle, mark the bottle as source and the desired raised holding location as target. '
-    'Draw points in original head-image pixels; '
+    'Draw points in original head-image pixels. A target may be outside the head image: '
+    'retain its estimated original uv; the renderer shows an edge cross and adds an off-screen direction hint. '
+    'Never treat that edge as the true destination; specify height, orientation and stopping condition in language. '
     'left is magenta, right is cyan. Do not supply paths, lines, masks, boxes or arrows. '
-    'Before a grasp mark that grasp and its following release; while holding retain '
-    'the original grasp and next release. Mark the arm(s) acting in the current subtask. '
+    'Before a grasp mark its source and the current subtask destination when already known; '
+    'while holding retain that source and current destination. Mark each acting or supporting arm. '
     'Use source for a handle to pull or lid edge to lift, target for a button to press. '
     'An arm may have no release. Do not invent a grasp or release event. '
     'Keep the chosen points until this subtask completes or you revise it after a trigger.'
@@ -63,7 +66,7 @@ def normalize_guidance(guidance: dict[str, Any], image_shape) -> dict[str, Any]:
         raise ValueError("Path guidance is archived; current baseline uses gr00t2-points-v1")
     if isinstance(guidance, dict) and guidance.get("schema") == POINT_GUIDANCE_SCHEMA:
         if guidance.get("paths") or guidance.get("primitives"):
-            raise ValueError("Current baseline uses grasp/release points only")
+            raise ValueError("Current baseline uses source/target points only")
         events = guidance.get("event_points")
         if not isinstance(events, list):
             raise ValueError("guidance.event_points must be a list, possibly empty")
@@ -73,8 +76,26 @@ def normalize_guidance(guidance: dict[str, Any], image_shape) -> dict[str, Any]:
             if kind not in ("source", "target", "grasp", "contact", "release"):
                 raise ValueError("Point kind must be source or target (legacy grasp/contact/release accepted)")
             shape_kind = "grasp" if kind in ("source", "contact", "grasp") else "release"
-            point = normalize_guidance({"arm": event.get("arm"), shape_kind: event.get("uv")}, image_shape)
-            result["event_points"].append({**event, "arm": point["arm"], "kind": kind, "uv": point[shape_kind]})
+            raw=event.get('uv');arm=event.get('arm')
+            if arm not in ARM_RGB or not isinstance(raw,(list,tuple)) or len(raw)!=2 or any(isinstance(x,bool) for x in raw):
+                raise ValueError('Each point needs an acting arm and two finite pixel coordinates')
+            uv=np.asarray(raw,dtype=float)
+            if not np.isfinite(uv).all():raise ValueError('Point must be finite')
+            height,width=image_shape[:2]
+            outside=not (0<=uv[0]<width and 0<=uv[1]<height)
+            if outside and shape_kind!='release':raise ValueError('Source point must be visible in its reference image')
+            canonical={**event,'arm':arm,'kind':kind,'uv':uv.tolist(),'outside_image':outside}
+            if outside:
+                dim=_marker_dimensions(image_shape)
+                margin=dim['cross_half_length_px']+dim['outline_px']+1
+                mx=min(margin,(width-1)/2);my=min(margin,(height-1)/2)
+                canonical['render_uv']=[float(np.clip(uv[0],mx,width-1-mx)),float(np.clip(uv[1],my,height-1-my))]
+                canonical['edge_direction']='-'.join(x for x in (
+                    'top' if uv[1]<0 else 'bottom' if uv[1]>=height else '',
+                    'left' if uv[0]<0 else 'right' if uv[0]>=width else '') if x)
+            else:
+                canonical.pop('render_uv',None);canonical.pop('edge_direction',None)
+            result['event_points'].append(canonical)
         if "frame_id" in guidance:
             result["frame_id"] = guidance["frame_id"]
         return result
@@ -105,6 +126,16 @@ def normalize_guidance(guidance: dict[str, Any], image_shape) -> dict[str, Any]:
             raise ValueError("guidance.frame_id must be a string, integer or null")
         result["frame_id"] = frame_id
     return result
+
+
+def guidance_language_hint(guidance):
+    """Identical frame-specific wording for policy inference and SFT labels."""
+    hints=[]
+    for point in (guidance or {}).get('event_points',[]):
+        if point.get('outside_image'):
+            phrase=f"The {point['arm']}-arm target is beyond the {point['edge_direction']} image edge; the edge cross indicates direction, not the final stopping position."
+            if phrase not in hints:hints.append(phrase)
+    return ' '.join(hints)
 
 
 def _marker_dimensions(
@@ -163,7 +194,7 @@ def render_guidance(
     if guidance.get("schema") == POINT_GUIDANCE_SCHEMA:
         for event in guidance["event_points"]:
             shape_kind = "grasp" if event["kind"] in ("source", "contact", "grasp") else "release"
-            output = render_guidance(output, {"arm": event["arm"], shape_kind: event["uv"]},
+            output = render_guidance(output, {"arm": event["arm"], shape_kind: event.get('render_uv',event['uv'])},
                 radius_px=radius_px, cross_half_length_px=cross_half_length_px,
                 cross_width_px=cross_width_px, outline_px=outline_px)
         return output
@@ -220,6 +251,8 @@ def attach_guidance(
     canonical = None if guidance is None else normalize_guidance(guidance, head.shape)
     result = dict(observation)
     result["task_language"] = observation["task_language"] if instruction is None else instruction
+    hint=guidance_language_hint(canonical)
+    if hint and hint not in result['task_language']:result['task_language']+=' '+hint
     result["_policy_guidance"] = canonical
     result["_policy_request"] = {
         "original_instruction": observation["task_language"],
@@ -242,6 +275,7 @@ def mark_head_and_receipt(observation: dict[str, Any], head: np.ndarray):
         head_shape=list(head.shape),
         original_head_sha256=hashlib.sha256(np.ascontiguousarray(head).tobytes()).hexdigest(),
         marker_style={
+            "offscreen_policy": OFFSCREEN_POLICY,
             "source": "filled_disc",
             "target": "plus",
             "grasp": "filled_disc",
