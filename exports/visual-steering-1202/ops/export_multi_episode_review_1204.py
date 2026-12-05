@@ -11,6 +11,7 @@ from robotwin50_pipeline import episode_data,frame_geometry
 from robotwin50_language import validate_labels,training_text
 from build_visual_pair import prepare_source,decode_image,HEAD
 from visual_guidance import render_guidance,guidance_language_hint
+from review_frames import semantic_review_frames
 
 def signature(a):
     # Arm/event order reflects execution variants; semantic phase names alone
@@ -63,7 +64,7 @@ def main():
         for a,reason in selected_labels:
             ep=a['episode_index'];_,table,state,action,native,prompts=episode_data(config,source,ep)
             segments=validate_labels(a,task,ep,len(prompts))
-            selected=sorted({0,len(prompts)-1,*[(s['start_frame']+s['end_frame'])//2 for s in segments]})
+            selected=semantic_review_frames(segments,len(prompts),native['indices'])
             # Every semantic stage stays visible. Sequential shake targets
             # each get one representative frame, rather than a frame selector.
             selected=sorted(set(selected)|{(p['start_frame']+p['end_frame'])//2

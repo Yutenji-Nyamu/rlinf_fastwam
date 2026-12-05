@@ -66,10 +66,14 @@ paths += [base/'ops'/n for n in [
  'inspect_last_contact_examples_1204.py','inspect_cup_projection_1204.py','adjudicate_cup_projection_1204.py',
  'adjudicate_dump44_1204.py','review_native_diff_1204.py']]
 paths += [docs/'00_INDEX.md',docs/'01_USER_IDEAS.md']
-paths += [p for p in docs.glob('*.md') if p.name[:2] in [str(n) for n in range(21,32)]]
+paths += [p for p in docs.glob('*.md') if p.name[:2] in [str(n) for n in range(21,33)]]
 paths += list((docs/'audit_1205').glob('*.md'))
 paths += [base/'data'/n for n in ['task_goal_geometry.py','test_task_goal_geometry.py','test_stage_point_lifetime.py','test_shake_targets.py']]
 paths += [base/'data'/n for n in ['refine_receiver_stage.py','test_refine_receiver_stage.py']]
+paths += [base/'data'/n for n in ['review_versions.py','review_frames.py','test_handover_refinement.py']]
+paths += [base/'ops'/n for n in ['progress_generalization_1205.py','export_generalization_audit_1205.py','check_generalization_1205.py','start_contact_generalization_1205.py','deploy_contact_review_1205.py','prepare_success_examples_1205.py']]
+paths += [base/'ops'/n for n in ['start_evening_gallery_1205.py','evening_work_status_1205.py','export_success_examples_1205.py','inspect_success_labels_1205.py','review_success_boundary_1205.py']]
+paths += [base/'ops/update_evening_docs_1205.py',base/'ops/review_success_handover_1205.py',docs/'archive/21_before_evening_1205.md']
 paths += [base/'ops'/n for n in ['add_observed_frame_feedback_1205.py','inspect_receiver_stage_1205.py','check_receiver_refinement_1205.py']]
 paths.append(base/'ops/switch_global_collection_1205.py')
 paths += [base/'ops'/n for n in ['collection_drain_status_1205.py','export_bin30_contact_1205.py','retry_offscreen_roller_1205.py']]

@@ -9,6 +9,56 @@ from copy import deepcopy
 import numpy as np
 
 
+def refine_handover_stage(labels, action, native_indices, *, joint_epsilon=1e-6):
+    """Separate donor-only presentation from receiver approach in serial experts.
+
+    The archived handover experts move the donor, then grasp with the receiver.
+    Split only when actual QPOS commands prove that order, not from phase names.
+    This helper creates no coordinates and never changes recorded state/actions.
+    """
+    result=deepcopy(labels);report=[]
+    if labels.get('task') not in ('handover_mic','handover_block','put_bottles_dustbin'):
+        return result,dict(status='not_applicable',splits=[])
+    commands=np.asarray(action);indices=np.asarray(native_indices)
+    if commands.shape!=(len(indices),14):raise ValueError('Aligned QPOS14 required')
+    moves={a:np.r_[0,np.max(np.abs(np.diff(commands[:,o:o+6],axis=0)),axis=1)]
+           for a,o in [('left',0),('right',7)]}
+    events=sorted({(int(e['native_frame']),e['arm'],e['kind']) for s in labels['segments'] for e in s.get('verified_events',[])})
+    updated=[]
+    for s in result['segments']:
+        lo,hi=s['start_frame'],s['end_frame']
+        pending=[e for e in events if e[2]=='grasp' and indices[lo]<=e[0]<=indices[hi]]
+        if len(pending)!=1 or len(s['arms'])!=2:updated.append(s);continue
+        at,receiver,_=pending[0];donor='right' if receiver=='left' else 'left'
+        history=[kind for t,a,kind in events if a==donor and t<indices[lo]]
+        if not history or history[-1]!='grasp':updated.append(s);continue
+        grasp=int(np.searchsorted(indices,at,side='left'))
+        moving=np.flatnonzero(moves[receiver][lo:grasp+1]>joint_epsilon)+lo
+        if not len(moving):updated.append(s);continue
+        boundary=int(moving[0])
+        if boundary<=lo+1 or not np.any(moves[donor][lo:boundary]>joint_epsilon) or np.any(moves[donor][boundary:grasp+1]>joint_epsilon):
+            updated.append(s);continue
+        present=deepcopy(s);receive=deepcopy(s)
+        present.update(end_frame=boundary-1,subtask_id=s['subtask_id']+'_present',arms=[donor],
+            semantic_phase='present_for_handover',instruction=f'Use the {donor} arm to present the held object at the aerial handover position before the {receiver} arm approaches.')
+        receive.update(start_frame=boundary,subtask_id=s['subtask_id']+'_receive',
+            semantic_phase='receive_at_handover',instruction=f'Hold the presented object steady with the {donor} arm while the {receiver} arm approaches and grasps its exposed receiving part.')
+        for part in (present,receive):
+            part['operation_points']=[];part['spatial_targets']=[]
+            part['point_visibility']={a:dict(source=False,target=False) for a in part['arms']}
+            part['verified_events']=[deepcopy(e) for e in s.get('verified_events',[]) if int(e['native_frame'])<=int(indices[part['end_frame']])]
+        report.append(dict(original=[lo,hi],split=boundary,receiver=receiver,donor=donor,
+            receiver_grasp_native=at,first_receiver_joint_step=float(moves[receiver][boundary]),
+            donor_max_step_while_receiving=float(moves[donor][boundary:grasp+1].max())))
+        updated.extend([present,receive])
+    result['segments']=updated
+    if report:result.pop('visual_review_version',None);result['target_review_pending']=True
+    evidence=dict(status='split' if report else 'already_separated_or_no_serial_overlap',splits=report,
+        basis='Pinned serial expert donor placement then receiver grasp; actual QPOS14 changes, excluding gripper.',joint_epsilon=joint_epsilon)
+    if report:result['handover_stage_refinement']=evidence
+    return result,evidence
+
+
 def refine_skillet_receiver_stage(labels, action, native_indices, scene_info, *, joint_epsilon=1e-6):
     """Return copied labels and motion evidence; leave already-separated stages intact.
 

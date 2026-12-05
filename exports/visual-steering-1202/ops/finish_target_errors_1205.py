@@ -1,7 +1,9 @@
 """After the existing full review, retry transport errors and escalate unresolved semantics once."""
-import json,os,subprocess,time
+import json,os,subprocess,sys,time
 from pathlib import Path
 B=Path('/data/chenyiteng/deployment-20261202/visual-steering56');D=Path('/data2/chenyiteng/visual-steering-20261203/robotwin50')
+sys.path.insert(0,str(B/'data'))
+from review_versions import review_is_current
 receipt=B/'results/target-error-finisher-1205.json'
 env={**os.environ,**json.loads((B/'inference-environment.json').read_text()),'CUDA_VISIBLE_DEVICES':'','PYTHONPATH':str(B/'rpent'),'OMP_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1'}
 if os.environ.get('RPENT_FINISH_TARGET_ERRORS')!='1':
@@ -17,6 +19,14 @@ else:
    if b'start_target_queue_1205.py' not in (parent/'cmdline').read_bytes():break
   except FileNotFoundError:break
   time.sleep(30)
+ contact=B/'results/contact-generalization-1205.json'
+ if contact.exists():
+  contact_pid=json.loads(contact.read_text()).get('pid')
+  while contact_pid and (Path('/proc')/str(contact_pid)).exists():
+   try:
+    if b'start_contact_generalization_1205.py' not in (Path('/proc')/str(contact_pid)/'cmdline').read_bytes():break
+   except FileNotFoundError:break
+   time.sleep(30)
  configs={c['name']:c for c in json.loads((D/'source_manifest.json').read_text())['sources']}
  entry="import sys,runpy;sys.path.append('/data/chenyiteng/projects/rpent_robotwin_lingbotvla/.venv-robotwin/lib/python3.11/site-packages');runpy.run_path("+repr(str(B/'data/review_destination_points.py'))+",run_name='__main__')"
  attempts=[]
@@ -25,7 +35,7 @@ else:
   for label in (D/'annotations').glob('*/episode_*.json'):
    p=D/'target-review-1205'/label.parent.name/label.name
    r=json.loads(p.read_text()) if p.exists() else dict(task=label.parent.name,episode=int(label.stem.split('_')[-1]),status='missing')
-   if r.get('status')=='reviewed' and r.get('version')=='task_goal_v4':continue
+   if review_is_current(r,json.loads(label.read_text()),configs[label.parent.name]):continue
    is_semantic=r.get('status')=='needs_frames'
    if not semantic and is_semantic:continue
    backup=p.with_suffix(f'.before-finisher-{model}.json');backup.parent.mkdir(exist_ok=True)
@@ -39,7 +49,7 @@ else:
  labels=list((D/'annotations').glob('*/episode_*.json'));pending=[]
  for label in labels:
   p=D/'target-review-1205'/label.parent.name/label.name;r=json.loads(p.read_text()) if p.exists() else {}
-  if r.get('status')!='reviewed' or r.get('version')!='task_goal_v4':pending.append(dict(task=label.parent.name,episode=label.name,status=r.get('status','missing'),error=r.get('error')))
+  if not review_is_current(r,json.loads(label.read_text()),configs[label.parent.name]):pending.append(dict(task=label.parent.name,episode=label.name,status=r.get('status','missing'),error=r.get('error')))
  done=dict(time=time.time(),state='complete' if len(labels)==2500 and not pending else 'needs_specific_review',episodes=len(labels),reviewed=len(labels)-len(pending),pending=pending,attempts=attempts)
  if done['state']=='complete':
   done['version']='task_goal_v4'

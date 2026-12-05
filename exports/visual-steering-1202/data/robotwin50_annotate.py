@@ -111,11 +111,17 @@ those planned operations as observed motion. A supporting arm can stay still whi
 Preserve the original overall goal separately; do not repeat it unchanged for every stage.
 Use contiguous inclusive canonical-frame intervals covering frame 0 through frame_count-1.
 Split approach/grasp, transport/place, and completion only where the observed motion supports it.
+For handovers, separate moving the held object INTO the presentation pose from acquiring it there.
+A receiver source selected after presentation must not be projected onto earlier frames while the
+donor is still carrying the object elsewhere. This applies to actual policy rollouts as well as experts;
+use observed motion to select the phase boundary, not an assumed expert schedule.
 For contact and orientation tasks give meaningful current instructions from their source and images.
 The keyframes are synchronized head / left wrist / right wrist, with canonical frame labels.
 Recorded gripper transitions are candidates: verify grasp/release semantics visually and from source.
 Every verified event must use exactly a recorded arm/native_frame, with close->grasp or open->release.
-A grasp can be repeated in a subsequent transport segment to retain that same pair. Do not invent release.
+A verified grasp may remain as event history in later segments, but it is no longer a pending source.
+Do not invent release. A phase that says grasping is complete must not start BEFORE its verified grasp
+event: map the native event to the supplied canonical indices and inspect the transition frames.
 Keep GR00T2-style discs/crosses, with the user's approved MOKA-inspired operation/contact-point extension.
 There are exactly two shapes: source disc identifies the object/part to manipulate;
 target cross identifies a destination or surface to press, strike, stamp or scan.
@@ -126,10 +132,11 @@ For tasks ending held at a pose, the source-verified goal is added as a spatial 
 Select the actual object part/operation target visible in a supplied head image: give reference_frame,
 uv_normalized=[u/(width-1),v/(height-1)] WITHIN THAT HEAD TILE, and its description. (0,0)=head top-left;
 (1,1)=head bottom-right. Ignore the title strip and wrist tiles. Never use overall collage coordinates.
-The same point stays fixed during this semantic step, like a retained grasp location; specify motion,
+The same intended target stays fixed during this semantic step; specify motion,
 orientation and intended result in language. For open/press/rotate/tool-use, identify the operation point.
-Retained grasp/release points deliberately refer to their fixed event locations; they are not object
-trackers. A grasp circle remaining at the original grasp location after lifting is expected, not a defect.
+These are instructions to the policy, not object or TCP trackers. The source disc is consumed after
+grasp/contact acquisition. Do not draw the old grasp location during subsequent holding or transport.
+Clear completed targets at phase boundaries; only a new acquisition creates a new source disc.
 Choose an operation point from the image at this step's start, or an earlier visible frame only if that
 object part has not moved by the step start. Do not mark a moving object's later position onto earlier
 frames. This matches inference, where the agent sees the current image before issuing the operation.
@@ -178,9 +185,10 @@ EPISODE:\n'''+json.dumps(compact,ensure_ascii=False)+'\nPINNED EXPERT SOURCE:\n'
         'For example, lift_pot pre-closes its grippers in free space and then engages both handles: '
         'the two visible handles still need operation/contact discs; do not invent grasp events at the preparatory close. '
         'For in-hand pouring, distinguish the held object from the receiving target. In dump_bin_bigbin the receiving '
-        'bin is outside the head view in the reviewed scenes. Retain the verified left grasp as the held-object reference '
-        'during pouring; describe the opening orientation and receiving bin in language. Do not replace that grasp '
-        'with an untracked old pixel on the moving small-bin rim, or invent an in-frame point for an invisible receiver. '
+        'bin can be outside the head view. After acquisition, omit the old source disc and use the actual receiving '
+        'opening as the destination, with an honest offscreen bearing when required. Describe the opening '
+        'orientation and receiving bin in language. Do not mark the moving small-bin rim as the destination, '
+        'or invent an in-frame object point for an invisible receiver. '
         'Preserve source-and-geometry adjudications already attached to labels unless actual images disprove them.')
     sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'inference'))
     from model_budget import probe_config

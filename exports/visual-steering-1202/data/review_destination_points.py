@@ -15,8 +15,7 @@ from robotwin50_language import validate_labels
 from task_goal_geometry import fixed_task_goal_candidates,fixed_task_goal_provenance
 from robotwin50_guidance import stage_grasp_frames
 
-VERSION='task_goal_v4'
-RENDER_REVIEW='raw_and_stage_start_overlays_v1'
+from review_versions import VERSION,RENDER_REVIEW,expected_render_review,review_is_current
 @lru_cache(maxsize=8)
 def archived_scenes(archive_path,prefix):
  with zipfile.ZipFile(archive_path) as archive:return json.loads(archive.read(prefix+'/scene_info.json'))
@@ -52,6 +51,10 @@ SOURCE: recorded_grasp is ONLY a grasp still to be performed in this phase. Once
 never retain the old tabletop grasp point as a tracking dot. Already-held supporting arms need no source.
 During handover mark the receiving hand's CURRENT grasp part, not the donor's old source. image uses a visible operated
 part if no grasp event represents it; source_frame must be supplied; source_uv normalized within that raw image.
+For receiver grasps near the head-image border, check the supplied wrist views to distinguish the held object's
+exposed receiving part from the donor fingers. A visible lower handle is NOT evidence that the intended upper
+receiving contact is in view. If that intended contact is beyond the head image, use its verified future grasp
+as a direction-only edge source, rather than shifting it onto a nearby finger or arbitrarily onto the visible stem.
 For lift_pot the expert pre-closes both grippers in the air before handle contact: no new grasp
 transition represents that contact. Use image/sim_point at each handle during approach, none during lift.
 Projected grasp candidates are supplied below when available. For a visible part, use recorded_grasp ONLY
@@ -134,16 +137,18 @@ Observed canonical frames: {frames}
 '''
 
 def review(config,ep,root,model=None):
- render_review=RENDER_REVIEW+('_receiver_v2' if config['name']=='place_bread_skillet' and config.get('native_format')!='recorded_npz' else '')
+ render_review=expected_render_review(config)
  out=root/'target-review-1205'/config['name']/f'episode_{ep:06d}.json'
  labelpath=root/'annotations'/config['name']/f'episode_{ep:06d}.json'
  label=json.loads(labelpath.read_text());old=copy.deepcopy(label)
  history=root/'revision-history/task-goal-v4'/config['name']/f'episode_{ep:06d}.before.json'
  if not history.exists():history.parent.mkdir(parents=True,exist_ok=True);history.write_text(json.dumps(old,ensure_ascii=False,indent=2))
  previous=json.loads(out.read_text()) if out.exists() else None
+ if previous and previous.get('response',{}).get('segments') and len(previous['response']['segments'])!=len(label['segments']):
+  previous=None  # An upstream phase repair invalidates old per-segment frame requests.
  if previous and previous.get('status')=='reviewed' and label.get('visual_review_version')!=VERSION:previous=None
  if previous and previous.get('version')==VERSION:
-  if previous['status']=='reviewed' and previous.get('render_review')==render_review:return previous
+  if review_is_current(previous,label,config):return previous
   if previous['status']!='reviewed' and previous.get('attempt',1)>=2 and previous.get('render_review')==render_review:return previous
  if previous and previous.get('version')!=VERSION:previous=None
  source=prepare_source(config);_,table,_,action,native,prompts=episode_data(config,source,ep)
@@ -155,6 +160,12 @@ def review(config,ep,root,model=None):
   if receiver_refinement['status']=='needs_review':raise ValueError('Receiver stage: '+receiver_refinement['reason'])
   if previous and receiver_refinement['status']=='split' and len(previous.get('response',{}).get('segments',[]))!=len(label['segments']):
    previous=copy.deepcopy(previous);previous['response']={'notes':'The mixed receiver-position/place stage has now been split from recorded commands.'}
+ handover_refinement={}
+ if config.get('native_format')!='recorded_npz':
+  from refine_receiver_stage import refine_handover_stage
+  label,handover_refinement=refine_handover_stage(label,action,native['indices'])
+  if previous and handover_refinement['status']=='split':
+   previous=copy.deepcopy(previous);previous['response']={'notes':'Mixed donor-presentation/receiver-acquisition stages were split using actual serial joint commands.'}
  segments=label['segments'];frames=sorted({0,len(prompts)-1,*[f for s in segments for f in
   (s['start_frame'],(s['start_frame']+s['end_frame'])//2,s['end_frame'])]})
  if config['name'] in ('shake_bottle','shake_bottle_horizontally'):
@@ -173,6 +184,7 @@ def review(config,ep,root,model=None):
  codepath=Path(config['source_code']) if config.get('source_code') else BASE/'robotwin-source-cache/envs'/f"{config['name']}.py"
  prompt=prompt_for(config,prompts,segments,frames,codepath.read_text())
  if receiver_refinement:prompt+='\nReceiver-stage command evidence (boundaries already applied): '+json.dumps(receiver_refinement)
+ if handover_refinement.get('splits'):prompt+='\nHandover serial command evidence (boundaries already applied): '+json.dumps(handover_refinement)
  if label.get('shake_endpoint_review'):prompt+='\nActual shake endpoint frames: '+json.dumps(label['shake_endpoint_review'])
  candidates={f:dict(fixed_task_goal_candidates(config['name'])) for f in frames}
  for f in frames:
@@ -204,10 +216,16 @@ def review(config,ep,root,model=None):
   marked=render_guidance(raw,frame_geometry(native,f,s,raw,segments))
   buf=io.BytesIO();Image.fromarray(marked).save(buf,format='PNG');images.append(buf.getvalue());marked_frames.append(f)
  prompt+='\nAfter the raw head images come the CURRENT GENERATED OVERLAYS for stage-start frames '+json.dumps(marked_frames)+'. They are previous predictions, not truth. Check missing points, points floating off the visible object, stale sources and wrong receiver goals; correct them using the raw images and code. All uv still refer to the full raw head image.'
- if previous:
+ critical_frames=set();views=[]
+ for g in grasp_candidates:
+  s=segments[g['segment']]
+  receiving=len(s['arms'])>1 and any(w in (s['semantic_phase']+' '+s['instruction']).lower() for w in ('receiv','handover','transfer'))
+  if g['outside'] or any(v<.08 or v>.92 for v in g['uv_normalized']) or receiving:
+   critical_frames.update((s['start_frame'],(s['start_frame']+s['end_frame'])//2))
+ if previous or critical_frames:
   # Wrist views help identify occluded objects and contacts, while all image
   # coordinates remain in the head camera. Only uncertain stages need extras.
-  wrist_frames=sorted({f for d in previous.get('response',{}).get('segments',[]) if d['unresolved']
+  wrist_frames=sorted(critical_frames|{f for d in (previous or {}).get('response',{}).get('segments',[]) if d['unresolved']
    for s in [segments[d['segment']]] for f in (s['start_frame'],(s['start_frame']+s['end_frame'])//2,s['end_frame'])})
   views=[]
   for f in wrist_frames:
@@ -299,9 +317,9 @@ def review(config,ep,root,model=None):
  out.parent.mkdir(parents=True,exist_ok=True)
  backup=out.with_suffix('.before.json')
  if not backup.exists():backup.write_text(json.dumps(old,ensure_ascii=False,indent=2))
- record=dict(task=config['name'],episode=ep,version=VERSION,render_review=render_review,receiver_refinement=receiver_refinement,model=selected,seconds=time.time()-start,attempt=2 if previous else 1,
+ record=dict(task=config['name'],episode=ep,version=VERSION,render_review=render_review,receiver_refinement=receiver_refinement,handover_refinement=handover_refinement,model=selected,seconds=time.time()-start,attempt=2 if previous else 1,
   status='needs_frames' if any(d['unresolved'] for d in response['segments']) else 'reviewed',response=response,
-  evidence_frames=frames,source_sha256=hashlib.sha256(codepath.read_bytes()).hexdigest(),
+  evidence_frames=frames,wrist_evidence=views,grasp_candidates=grasp_candidates,source_sha256=hashlib.sha256(codepath.read_bytes()).hexdigest(),
   fixed_geometry=fixed_task_goal_provenance(config['name']),changed=label!=old)
  if record['status']=='reviewed':
   tmp=labelpath.with_suffix('.next');tmp.write_text(json.dumps(label,ensure_ascii=False,indent=2));tmp.replace(labelpath)
@@ -324,6 +342,14 @@ def main():
   visible={(t['task'],e['episode']) for t in gallery['tasks'] for e in t['episodes']}
   if a.gallery_only:jobs=[pair for pair in jobs if (pair[0]['name'],pair[1]) in visible]
   jobs.sort(key=lambda pair:((pair[0]['name'],pair[1]) not in visible,pair[1],pair[0]['name']))
+ deferred=[]
+ owner=BASE/'results/contact-generalization-1205.json'
+ if a.root.name=='robotwin50' and owner.exists() and os.environ.get('CONTACT_GENERALIZATION_CHILD')!='1':
+  proc=Path('/proc')/str(json.loads(owner.read_text()).get('pid',0))/'cmdline'
+  if proc.exists() and b'start_contact_generalization_1205.py' in proc.read_bytes():
+   deferred=[j for j in jobs if j[0]['name'] in ('handover_mic','handover_block')]
+   jobs=[j for j in jobs if j not in deferred]
+   print(json.dumps(dict(deferred_to_existing_contact_worker=len(deferred))),flush=True)
  rows=[];dest=a.root/'target-review-1205';dest.mkdir(exist_ok=True)
  def one(job):
   try:return review(*job,a.root,a.model)
@@ -339,7 +365,7 @@ def main():
    (dest/'progress.json').write_text(json.dumps(dict(time=time.time(),total=len(jobs),finished=len(rows),reviewed=sum(r['status']=='reviewed' for r in rows))))
  result=dict(time=time.time(),episodes=len(rows),reviewed=sum(r['status']=='reviewed' for r in rows),rows=rows)
  (dest/f'report-{time.time_ns()}.json').write_text(json.dumps(result,ensure_ascii=False,indent=2))
- if rows and result['reviewed']==len(rows) and not a.tasks and not a.limit and not a.gallery_only:
+ if rows and result['reviewed']==len(rows) and not deferred and not a.tasks and not a.limit and not a.gallery_only:
   complete={k:v for k,v in result.items() if k!='rows'};complete['version']=VERSION
   (a.root/'TARGET_REVIEW_COMPLETE.json').write_text(json.dumps(complete))
   (a.root/'TASK_GOAL_V4_COMPLETE.json').write_text(json.dumps(complete))

@@ -1,10 +1,14 @@
 """Small live evidence: own collection outcomes, GPU usage and filesystem capacity."""
-import collections,json,os,shutil,subprocess,time
+import collections,json,os,shutil,subprocess,sys,time
 from pathlib import Path
 B=Path('/data/chenyiteng/deployment-20261202/visual-steering56');D=Path('/data2/chenyiteng/visual-steering-20261203/robotwin50')
+sys.path.insert(0,str(B/'data'))
+from review_versions import review_is_current
+configs={c['name']:c for c in json.loads((D/'source_manifest.json').read_text())['sources']}
 plan=json.loads((B/'collection-queue.json').read_text());transition=json.loads((B/'results/lazy-concurrency-transition-1205.json').read_text())
 done=[json.loads(p.read_text()) for p in (D/'natural-rollouts').glob('*/seed-*/done.json')]
 review=[json.loads(p.read_text()) for p in (D/'target-review-1205').glob('*/episode_*.json') if p.name.count('.')==1]
+current_review=sum(review_is_current(r,json.loads((D/'annotations'/r['task']/f"episode_{r['episode']:06d}.json").read_text()),configs[r['task']]) for r in review)
 processes=[]
 for p in Path('/proc').glob('[0-9]*'):
  try:
@@ -22,11 +26,11 @@ out=dict(time=time.time(),local_time=time.strftime('%Y-%m-%d %H:%M:%S'),
  collection=dict(total=len(done),statuses=dict(collections.Counter(r['status'] for r in done)),
   tasks=len({r['task'] for r in done}),after_transition=len(new),new_statuses=dict(collections.Counter(r['status'] for r in new)),
   elapsed_since_transition_seconds=time.time()-transition['time']),
- review=dict(total=len(review),statuses=dict(collections.Counter(r['status'] for r in review if r.get('version')=='task_goal_v4')),versions=dict(collections.Counter(r.get('version','legacy') for r in review)),current_contract='task_goal_v4'),
+ review=dict(total=len(review),statuses=dict(collections.Counter(r['status'] for r in review if r.get('version')=='task_goal_v4')),versions=dict(collections.Counter(r.get('version','legacy') for r in review)),current_contract='task_goal_v4',current_render_reviewed=current_review),
  gpus=[dict(zip(['index','used_mib','total_mib','utilization'],map(int,line.split(',')))) for line in gpu.splitlines()],
  env_processes=dict(collections.Counter(p['gpu'] for p in processes if p['kind']=='env_server.py')),
  server=dict(logical_cpus=os.cpu_count(),load_1_5_15=os.getloadavg(),ram_available_gib=round(meminfo['MemAvailable']/2**20,1),ram_total_gib=round(meminfo['MemTotal']/2**20,1)),
- disks={name:dict(free_gib=round(shutil.disk_usage(name).free/2**30,1),total_gib=round(shutil.disk_usage(name).total/2**30,1)) for name in ['/','/data','/data2','/dev/shm']},
+ disks={name:dict(free_gib=round(shutil.disk_usage(name).free/2**30,1),total_gib=round(shutil.disk_usage(name).total/2**30,1)) for name in ['/','/home','/data','/data2','/dev/shm']},
  transition=transition['state'],grpo='paused at complete CP47; terminal reward restart queued after visual SFT and evaluation',sft='not started')
 maintenance=B/'results/capture-type-requeue-1205.json'
 if maintenance.exists():

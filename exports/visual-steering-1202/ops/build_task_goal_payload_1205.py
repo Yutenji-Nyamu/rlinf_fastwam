@@ -2,7 +2,7 @@
 import io,json,tarfile
 from pathlib import Path
 B=Path(__file__).resolve().parents[1]
-paths=['data/robotwin50_guidance.py','data/robotwin50_pipeline.py','data/point_semantics.py','data/robotwin50_language.py',
+paths=['data/robotwin50_guidance.py','data/robotwin50_pipeline.py','data/point_semantics.py','data/robotwin50_language.py','data/review_versions.py','data/review_frames.py',
  'data/review_destination_points.py','data/test_stage_point_lifetime.py','data/test_stage_point_geometry.py','data/task_goal_geometry.py','data/test_task_goal_geometry.py','data/shake_targets.py','data/test_shake_targets.py','data/refine_receiver_stage.py','data/test_refine_receiver_stage.py',
  'inference/visual_guidance.py','inference/agent_tools.py','inference/test_agent_tools.py','inference/natural_collection_prompt.txt',
  'ops/deploy_task_goal_1205.py','ops/start_target_review_1205.py','ops/start_target_queue_1205.py',
