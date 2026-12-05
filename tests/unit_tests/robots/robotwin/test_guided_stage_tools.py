@@ -15,6 +15,15 @@ from robots.robotwin.primitives import RoboTwinPrimitives
 
 
 GUIDANCE = {"arm": "left", "grasp": [100, 80], "release": [180, 120], "frame_id": "0"}
+EVENT_GUIDANCE = {
+    "schema": "gr00t2-points-v1",
+    "event_points": [
+        {"arm": "left", "kind": "source", "uv": [100, 80]},
+        {"arm": "left", "kind": "target", "uv": [180, 120]},
+        {"arm": "right", "kind": "source", "uv": [210, 80]},
+        {"arm": "right", "kind": "target", "uv": [240, 120]},
+    ],
+}
 INSTRUCTION = "Use the left arm to place A to the left of B."
 
 
@@ -189,3 +198,59 @@ def test_g2_example_monitor_detects_executed_release_inside_chunk():
     }
     assert result["executed_steps"] == 100 and len(observations) == 2
     assert result["task_success"] is False
+
+
+def point_roles(observation):
+    return [(point["arm"], point["kind"]) for point in observation["_policy_guidance"]["event_points"]]
+
+
+def test_resident_policy_consumes_source_then_retires_released_arm_only():
+    tools, observations = fixture([np.zeros(50), np.ones(50), np.ones(50)])
+    tools.register_monitor(code='''def monitor(ctx):
+    ctx["memory"]["active"] = ctx["active_guidance"]
+    return False
+''')
+    result = tools.run_monitored_policy(
+        instruction=INSTRUCTION, guidance=EVENT_GUIDANCE, max_chunks=3
+    ).data
+    assert point_roles(observations[0]) == [
+        ("left", "source"), ("left", "target"), ("right", "source"), ("right", "target")
+    ]
+    assert point_roles(observations[1]) == [("left", "target"), ("right", "source"), ("right", "target")]
+    assert point_roles(observations[2]) == [("right", "source"), ("right", "target")]
+    assert result["guidance_updates"] == [
+        {"arm": "left", "event": "source_consumed_on_close", "executed_offset": 1},
+        {"arm": "left", "event": "arm_guidance_retired_on_open", "executed_offset": 51},
+    ]
+    assert tools._monitor_memory["active"] == result["active_guidance"]
+    assert len(EVENT_GUIDANCE["event_points"]) == 4  # Caller input was not mutated.
+    assert result["monitor_checks"] == 3 and not result["monitor_triggered"]
+    assert all(obs["task_language"] == INSTRUCTION for obs in observations)
+
+
+def test_source_lifetime_uses_mid_chunk_transitions_not_only_final_gripper_state():
+    first = np.zeros(50)
+    first[9:15] = 1.0  # Close, release, then close again in one H50.
+    tools, observations = fixture([first, np.zeros(50)])
+    tools.register_monitor(code="def monitor(ctx):\n    return False\n")
+    result = tools.run_monitored_policy(
+        instruction=INSTRUCTION, guidance=EVENT_GUIDANCE, max_chunks=2
+    ).data
+    assert point_roles(observations[1]) == [("right", "source"), ("right", "target")]
+    assert [change["executed_offset"] for change in result["guidance_updates"]] == [1, 10]
+
+
+def test_initial_closed_gripper_and_pregrasp_opening_keep_new_source_until_closure():
+    tools, observations = fixture([np.zeros(50), np.ones(50), np.zeros(50), np.zeros(50)])
+    state = tools.primitives.env.last_info["robot_state"]
+    state["qpos_target14"][6] = 0.0
+    state["left_gripper"] = 0.0
+    tools.register_monitor(code="def monitor(ctx):\n    return False\n")
+    result = tools.run_monitored_policy(
+        instruction=INSTRUCTION, guidance=EVENT_GUIDANCE, max_chunks=4
+    ).data
+    assert all(("left", "source") in point_roles(obs) for obs in observations[:3])
+    assert point_roles(observations[3]) == [("left", "target"), ("right", "source"), ("right", "target")]
+    assert result["guidance_updates"] == [
+        {"arm": "left", "event": "source_consumed_on_close", "executed_offset": 101}
+    ]
