@@ -1,0 +1,651 @@
+{
+  "task": "grab_roller",
+  "seed": 100047,
+  "failure": {
+    "recoverable": true,
+    "prefix_steps": 399,
+    "failure_mode": "The roller was not lifted: it remains near tabletop height while the visible gripper holds or presses near one end. The required bilateral grasp and lift did not occur before the action limit.",
+    "evidence": "At 26 actions the roller is still on the table as the gripper approaches. From 79 through 399 actions, the roller remains roughly horizontal near the tabletop with a gripper at one end; the displayed views show no sustained lift. At 399 it is still beside the robot and appears within reach.",
+    "model_configuration": {
+      "model": "gpt-6-luna",
+      "effort": "medium"
+    },
+    "source_run": "/data2/chenyiteng/visual-steering-20261203/robotwin50/natural-rollouts/grab_roller/seed-100047/policy",
+    "observed_frames": [
+      0,
+      26,
+      53,
+      79,
+      106,
+      133,
+      159,
+      186,
+      212,
+      239,
+      266,
+      292,
+      319,
+      345,
+      372,
+      399
+    ],
+    "source": "actual_policy_failure"
+  },
+  "policy_actions": 400,
+  "prefix_actions": 399,
+  "teacher_actions": 673,
+  "successful": true,
+  "executed_tool_spans": [
+    {
+      "action": "open left",
+      "start_frame": 399,
+      "end_frame": 408,
+      "executed_actions": 10,
+      "stop_reason": "completed"
+    },
+    {
+      "action": "approach left end",
+      "start_frame": 409,
+      "end_frame": 892,
+      "executed_actions": 484,
+      "stop_reason": "completed"
+    },
+    {
+      "action": "contact left end",
+      "start_frame": 893,
+      "end_frame": 1061,
+      "executed_actions": 169,
+      "stop_reason": "completed"
+    },
+    {
+      "action": "close left",
+      "start_frame": 1062,
+      "end_frame": 1071,
+      "executed_actions": 10,
+      "stop_reason": "native_success"
+    }
+  ],
+  "annotation": {
+    "task": "grab_roller",
+    "episode_index": 0,
+    "segments": [
+      {
+        "start_frame": 0,
+        "end_frame": 64,
+        "subtask_id": "right_handle_grasp",
+        "instruction": "Bring the right hand to the right section of the wooden roller and grasp it, preparing to lift it.",
+        "arms": [
+          "right"
+        ],
+        "semantic_phase": "Approach and grasp the roller’s right section",
+        "physical_phase": "approach/grasp",
+        "verified_events": [
+          {
+            "arm": "right",
+            "kind": "grasp",
+            "native_frame": 64
+          }
+        ],
+        "operation_points": [],
+        "spatial_targets": [
+          {
+            "arm": "right",
+            "native_frame": 398,
+            "coordinate_source": "reviewed_demonstrated_stage_goal",
+            "description": "Right-hand lift endpoint above the table."
+          }
+        ],
+        "point_visibility": {
+          "right": {
+            "source": true,
+            "target": true
+          }
+        }
+      },
+      {
+        "start_frame": 65,
+        "end_frame": 398,
+        "subtask_id": "right_hand_lift",
+        "instruction": "Keep the right hand closed on the roller and lift it clear of the table.",
+        "arms": [
+          "right"
+        ],
+        "semantic_phase": "Lift the roller with the right hand",
+        "physical_phase": "transport",
+        "verified_events": [
+          {
+            "arm": "right",
+            "kind": "grasp",
+            "native_frame": 64
+          }
+        ],
+        "operation_points": [],
+        "spatial_targets": [
+          {
+            "arm": "right",
+            "native_frame": 398,
+            "coordinate_source": "reviewed_demonstrated_stage_goal",
+            "description": "Right-hand lift endpoint above the table."
+          }
+        ],
+        "point_visibility": {
+          "right": {
+            "source": true,
+            "target": true
+          }
+        }
+      },
+      {
+        "start_frame": 399,
+        "end_frame": 1067,
+        "subtask_id": "left_handle_grasp",
+        "instruction": "Keep the roller supported with the right hand while opening the left hand, bringing it to the exposed left section, and closing around it.",
+        "arms": [
+          "left",
+          "right"
+        ],
+        "semantic_phase": "Approach and grasp the roller’s left section",
+        "physical_phase": "approach/grasp",
+        "verified_events": [
+          {
+            "arm": "right",
+            "kind": "grasp",
+            "native_frame": 64
+          },
+          {
+            "arm": "left",
+            "kind": "grasp",
+            "native_frame": 1067
+          }
+        ],
+        "operation_points": [],
+        "spatial_targets": [],
+        "point_visibility": {
+          "left": {
+            "source": true,
+            "target": false
+          },
+          "right": {
+            "source": true,
+            "target": false
+          }
+        }
+      },
+      {
+        "start_frame": 1068,
+        "end_frame": 1071,
+        "subtask_id": "two_hand_hold_complete",
+        "instruction": "Finish closing the left hand around the roller while the right hand continues to support it.",
+        "arms": [
+          "left",
+          "right"
+        ],
+        "semantic_phase": "Complete the two-handed hold",
+        "physical_phase": "completion",
+        "verified_events": [
+          {
+            "arm": "left",
+            "kind": "grasp",
+            "native_frame": 1067
+          },
+          {
+            "arm": "right",
+            "kind": "grasp",
+            "native_frame": 64
+          }
+        ],
+        "operation_points": [],
+        "spatial_targets": [],
+        "point_visibility": {
+          "left": {
+            "source": true,
+            "target": false
+          },
+          "right": {
+            "source": true,
+            "target": false
+          }
+        }
+      }
+    ],
+    "observation_notes": "Original overall goal: secure the wooden rolling tool from the table using the arms. The images support the right grasp and initial lift, followed by the left hand approaching the opposite section while the right hand supports the roller. The recorded teacher spans show that the left-hand approach begins at frame 409 after opening at frames 399–408, earlier than the existing label’s frame 765 boundary. The left close continues through frame 1071 and ends in native success. The planned alternating lifts were not executed, so the completion instruction and unverified raised-hand targets have been removed. No release is shown.",
+    "provenance": {
+      "method": "codex_actual_multiview_and_pinned_expert_source",
+      "annotator": "gpt-6.1-terra",
+      "model_configuration": {
+        "model": "gpt-6.1-terra",
+        "effort": "high"
+      },
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/grab_roller.py",
+      "source_sha256": "f0e1864199605acf59cf8982dded05129d873bb3934f200e47abafd918d41c89",
+      "evidence_frames": [
+        0,
+        32,
+        63,
+        64,
+        65,
+        153,
+        306,
+        414,
+        459,
+        612,
+        764,
+        765,
+        916,
+        918,
+        1066,
+        1067,
+        1068,
+        1069,
+        1071
+      ],
+      "request": "/data2/chenyiteng/visual-steering-20261203/robotwin50/natural-recovery-examples-1205/requests/grab_roller/episode_000000.json",
+      "started": 1796450982.1422527,
+      "finished": 1796451018.1395333,
+      "method_sources": [
+        "https://arxiv.org/html/2603.22003v3#S3.SS3",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2601.01618v1#A3.SS1",
+        "https://arxiv.org/abs/2403.03174"
+      ],
+      "reviewed_existing_label": true
+    },
+    "point_semantics": "source-disc_target-cross-v3",
+    "visual_review_version": "stage_source_target_v3"
+  },
+  "samples": [
+    {
+      "frame": 0,
+      "instruction": "Bring the right hand to the right section of the wooden roller and grasp it, preparing to lift it.",
+      "guidance": {
+        "schema": "gr00t2-points-v1",
+        "event_points": [
+          {
+            "arm": "right",
+            "kind": "source",
+            "event_kind": "grasp",
+            "uv": [
+              465.3554268148764,
+              277.3946460463118
+            ],
+            "native_frame": 64,
+            "coordinate_source": "recorded_grasp_tcp",
+            "outside_image": false
+          },
+          {
+            "arm": "right",
+            "kind": "target",
+            "uv": [
+              442.81366428157673,
+              197.15770757654366
+            ],
+            "native_frame": 398,
+            "coordinate_source": "reviewed_demonstrated_stage_goal",
+            "point_id": null,
+            "description": "Right-hand lift endpoint above the table.",
+            "outside_image": false
+          }
+        ]
+      },
+      "state14": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "action14": [
+        -0.0029925000853836536,
+        -0.005034152884036303,
+        -0.0036822212859988213,
+        0.001363201648928225,
+        0.003262791084125638,
+        -0.0072966222651302814,
+        1.004683017730713,
+        -0.007607882842421532,
+        -0.01915081776678562,
+        -0.025629092007875443,
+        0.0059240469709038734,
+        -0.002379373414441943,
+        0.0008745089871808887,
+        0.9991666674613953
+      ]
+    },
+    {
+      "frame": 32,
+      "instruction": "Bring the right hand to the right section of the wooden roller and grasp it, preparing to lift it.",
+      "guidance": {
+        "schema": "gr00t2-points-v1",
+        "event_points": [
+          {
+            "arm": "right",
+            "kind": "source",
+            "event_kind": "grasp",
+            "uv": [
+              465.3554268148764,
+              277.3946460463118
+            ],
+            "native_frame": 64,
+            "coordinate_source": "recorded_grasp_tcp",
+            "outside_image": false
+          },
+          {
+            "arm": "right",
+            "kind": "target",
+            "uv": [
+              442.81366428157673,
+              197.15770757654366
+            ],
+            "native_frame": 398,
+            "coordinate_source": "reviewed_demonstrated_stage_goal",
+            "point_id": null,
+            "description": "Right-hand lift endpoint above the table.",
+            "outside_image": false
+          }
+        ]
+      },
+      "state14": [
+        -0.0021276678889989853,
+        -1.0761194971564692e-05,
+        0.0024999603629112244,
+        0.0026193037629127502,
+        0.00102336669806391,
+        -0.010494396090507507,
+        1.0,
+        0.48435670137405396,
+        2.030059337615967,
+        1.6473281383514404,
+        -1.210378885269165,
+        -0.016127701848745346,
+        1.740316390991211,
+        1.0
+      ],
+      "action14": [
+        -0.0010286503238603473,
+        -0.0019047210225835443,
+        -0.0020870615262538195,
+        0.004787254612892866,
+        0.002710101194679737,
+        -0.014122039079666138,
+        1.0033761262893677,
+        0.48525112867355347,
+        2.0244088172912598,
+        1.6553008556365967,
+        -1.2165751457214355,
+        -0.015448346734046936,
+        1.7405953407287598,
+        1.0026423931121826
+      ]
+    },
+    {
+      "frame": 231,
+      "instruction": "Keep the right hand closed on the roller and lift it clear of the table.",
+      "guidance": {
+        "schema": "gr00t2-points-v1",
+        "event_points": [
+          {
+            "arm": "right",
+            "kind": "source",
+            "event_kind": "grasp",
+            "uv": [
+              465.3554268148764,
+              277.3946460463118
+            ],
+            "native_frame": 64,
+            "coordinate_source": "recorded_grasp_tcp",
+            "outside_image": false
+          },
+          {
+            "arm": "right",
+            "kind": "target",
+            "uv": [
+              442.81366428157673,
+              197.15770757654366
+            ],
+            "native_frame": 398,
+            "coordinate_source": "reviewed_demonstrated_stage_goal",
+            "point_id": null,
+            "description": "Right-hand lift endpoint above the table.",
+            "outside_image": false
+          }
+        ]
+      },
+      "state14": [
+        0.014844648540019989,
+        -0.0014960087137296796,
+        -0.005854416638612747,
+        0.023637032136321068,
+        0.0017826174153015018,
+        0.0027454353403300047,
+        1.0,
+        0.4946509301662445,
+        2.2332303524017334,
+        1.8917078971862793,
+        -1.2004600763320923,
+        -0.002512941835448146,
+        2.0940611362457275,
+        0.0
+      ],
+      "action14": [
+        0.014642056077718735,
+        -0.003508453257381916,
+        -0.005077164154499769,
+        0.02279219590127468,
+        0.000918382836971432,
+        0.0059225535951554775,
+        1.0061419010162354,
+        0.49420177936553955,
+        2.220262289047241,
+        1.89226496219635,
+        -1.2046034336090088,
+        -0.0009758236701600254,
+        2.0864806175231934,
+        -0.005978192202746868
+      ]
+    },
+    {
+      "frame": 733,
+      "instruction": "Keep the roller supported with the right hand while opening the left hand, bringing it to the exposed left section, and closing around it.",
+      "guidance": {
+        "schema": "gr00t2-points-v1",
+        "event_points": [
+          {
+            "arm": "left",
+            "kind": "source",
+            "event_kind": "grasp",
+            "uv": [
+              317.7012786229069,
+              168.22559513062112
+            ],
+            "native_frame": 1067,
+            "coordinate_source": "recorded_grasp_tcp",
+            "outside_image": false
+          },
+          {
+            "arm": "right",
+            "kind": "source",
+            "event_kind": "grasp",
+            "uv": [
+              465.3554268148764,
+              277.3946460463118
+            ],
+            "native_frame": 64,
+            "coordinate_source": "recorded_grasp_tcp",
+            "outside_image": false
+          }
+        ]
+      },
+      "state14": [
+        -0.6668917536735535,
+        1.6581288576126099,
+        0.7445382475852966,
+        0.9654732942581177,
+        -0.6707502007484436,
+        0.03789379447698593,
+        1.0,
+        0.4833519160747528,
+        2.298555374145508,
+        2.002723455429077,
+        -1.2665956020355225,
+        -0.025584084913134575,
+        2.23958420753479,
+        0.0
+      ],
+      "action14": [
+        -0.6692113876342773,
+        1.6642682552337646,
+        0.7470836639404297,
+        0.9687305688858032,
+        -0.6730578541755676,
+        0.038004353642463684,
+        1.0,
+        0.4833519160747528,
+        2.298555374145508,
+        2.002723455429077,
+        -1.2665956020355225,
+        -0.025584084913134575,
+        2.23958420753479,
+        0.0
+      ]
+    },
+    {
+      "frame": 1069,
+      "instruction": "Finish closing the left hand around the roller while the right hand continues to support it.",
+      "guidance": {
+        "schema": "gr00t2-points-v1",
+        "event_points": [
+          {
+            "arm": "left",
+            "kind": "source",
+            "event_kind": "grasp",
+            "uv": [
+              317.7012786229069,
+              168.22559513062112
+            ],
+            "native_frame": 1067,
+            "coordinate_source": "recorded_grasp_tcp",
+            "outside_image": false
+          },
+          {
+            "arm": "right",
+            "kind": "source",
+            "event_kind": "grasp",
+            "uv": [
+              465.3554268148764,
+              277.3946460463118
+            ],
+            "native_frame": 64,
+            "coordinate_source": "recorded_grasp_tcp",
+            "outside_image": false
+          }
+        ]
+      },
+      "state14": [
+        -0.8383783102035522,
+        2.3791580200195312,
+        0.9484454989433289,
+        1.4700592756271362,
+        -0.8377030491828918,
+        0.041462816298007965,
+        0.30000001192092896,
+        0.4833519160747528,
+        2.298555374145508,
+        2.002723455429077,
+        -1.2665956020355225,
+        -0.025584084913134575,
+        2.23958420753479,
+        0.0
+      ],
+      "action14": [
+        -0.8383783102035522,
+        2.3791580200195312,
+        0.9484454989433289,
+        1.4700592756271362,
+        -0.8377030491828918,
+        0.041462816298007965,
+        0.20000000298023224,
+        0.4833519160747528,
+        2.298555374145508,
+        2.002723455429077,
+        -1.2665956020355225,
+        -0.025584084913134575,
+        2.23958420753479,
+        0.0
+      ]
+    },
+    {
+      "frame": 1071,
+      "instruction": "Finish closing the left hand around the roller while the right hand continues to support it.",
+      "guidance": {
+        "schema": "gr00t2-points-v1",
+        "event_points": [
+          {
+            "arm": "left",
+            "kind": "source",
+            "event_kind": "grasp",
+            "uv": [
+              317.7012786229069,
+              168.22559513062112
+            ],
+            "native_frame": 1067,
+            "coordinate_source": "recorded_grasp_tcp",
+            "outside_image": false
+          },
+          {
+            "arm": "right",
+            "kind": "source",
+            "event_kind": "grasp",
+            "uv": [
+              465.3554268148764,
+              277.3946460463118
+            ],
+            "native_frame": 64,
+            "coordinate_source": "recorded_grasp_tcp",
+            "outside_image": false
+          }
+        ]
+      },
+      "state14": [
+        -0.8383783102035522,
+        2.3791580200195312,
+        0.9484454989433289,
+        1.4700592756271362,
+        -0.8377030491828918,
+        0.041462816298007965,
+        0.10000000149011612,
+        0.4833519160747528,
+        2.298555374145508,
+        2.002723455429077,
+        -1.2665956020355225,
+        -0.025584084913134575,
+        2.23958420753479,
+        0.0
+      ],
+      "action14": [
+        -0.8383783102035522,
+        2.3791580200195312,
+        0.9484454989433289,
+        1.4700592756271362,
+        -0.8377030491828918,
+        0.041462816298007965,
+        0.0,
+        0.4833519160747528,
+        2.298555374145508,
+        2.002723455429077,
+        -1.2665956020355225,
+        -0.025584084913134575,
+        2.23958420753479,
+        0.0
+      ]
+    }
+  ]
+}

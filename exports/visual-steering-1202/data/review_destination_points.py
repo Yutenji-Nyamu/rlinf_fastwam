@@ -85,11 +85,12 @@ Observed canonical frames: {frames}
 
 def review(config,ep,root,model=None):
  out=root/'target-review-1205'/config['name']/f'episode_{ep:06d}.json'
- previous=json.loads(out.read_text()) if out.exists() else None
- if previous and previous.get('version')==VERSION and (previous['status']=='reviewed' or previous.get('attempt',1)>=2):return previous
- if previous and previous.get('version')!=VERSION:previous=None
  labelpath=root/'annotations'/config['name']/f'episode_{ep:06d}.json'
  label=json.loads(labelpath.read_text());old=copy.deepcopy(label)
+ previous=json.loads(out.read_text()) if out.exists() else None
+ if previous and previous.get('status')=='reviewed' and label.get('visual_review_version')!=VERSION:previous=None
+ if previous and previous.get('version')==VERSION and (previous['status']=='reviewed' or previous.get('attempt',1)>=2):return previous
+ if previous and previous.get('version')!=VERSION:previous=None
  source=prepare_source(config);_,table,_,_,native,prompts=episode_data(config,source,ep)
  segments=label['segments'];frames=sorted({0,len(prompts)-1,*[f for s in segments for f in
   (s['start_frame'],(s['start_frame']+s['end_frame'])//2,s['end_frame'])]})
@@ -125,7 +126,7 @@ def review(config,ep,root,model=None):
  request=root/'requests'/config['name']/f'episode_{ep:06d}.json'
  if request.exists():
   execution=json.loads(request.read_text()).get('execution_context')
-  if execution:prompt+='\nACTUAL COLLECTED EXECUTION (may differ from the expert; follow this program and observed frames): '+json.dumps(execution)
+  if execution:prompt+='\nACTUAL COLLECTED EXECUTION: follow recorded tool spans and observed frames. Program source can contain later planned calls that never ran after native success; never describe them as executed motion. '+json.dumps(execution)
  if previous:prompt+='\nPrior unresolved observations: '+previous.get('response',{}).get('notes',previous.get('error',''))
  cfg,selected=probe_config('review' if previous else 'point_review',model=model);start=time.time()
  response=json.loads(run_probe_turn(cfg,prompt=prompt,model=selected['model'],timeout_s=300,image_bytes=images,output_schema=SCHEMA))

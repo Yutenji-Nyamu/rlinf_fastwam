@@ -9,6 +9,7 @@ from PIL import Image
 from build_visual_pair import prepare_source,ImageStats,encoded_png,numeric_stats,write_json,write_jsonl
 from robotwin50_pipeline import emit_request
 from robotwin50_native import load_native
+from recovery_execution import recorded_execution_evidence
 
 def prepare(collection,expert_manifest,output):
     gathered=json.loads(collection.read_text());assert gathered['complete']
@@ -78,7 +79,8 @@ def prepare(collection,expert_manifest,output):
             request_path=output/'requests'/task/f'episode_{number:06d}.json';request=json.loads(request_path.read_text())
             request['execution_context']=dict(source_run=str(run),phase=phase,successful=True,
                 instructions=list(dict.fromkeys(r['instruction'] for r in records)),
-                executed_program=(run/'teacher_program.executed.py').read_text() if 'teacher' in phases else None)
+                executed_program=(run/'teacher_program.executed.py').read_text() if 'teacher' in phases else None,
+                **recorded_execution_evidence(run,records))
             write_json(request_path,request);lineage.append(dict(task=task,episode_index=number,**request['execution_context']))
         info.update(total_episodes=len(episode_meta),total_frames=global_index,total_tasks=len(tasks),total_videos=0,
                     total_chunks=1,chunks_size=1000,splits={'train':f'0:{len(episode_meta)}'},

@@ -13,6 +13,7 @@ paths+=list((base/'data').glob('robotwin50_*.py'))+[base/'data/export_joint_samp
 paths += [base/'data'/n for n in ['annotation_frames.py','annotation_motion.py','annotation_review_frames.py','prepare_collected_successes.py','merge_joint_roots.py']]
 paths.append(base/'data/point_semantics.py')
 paths += [base/'data'/n for n in ['review_destination_points.py','shake_targets.py','test_stage_point_geometry.py']]
+paths += [base/'data'/n for n in ['recovery_execution.py','test_recovery_execution.py']]
 paths += [p for p in (base/'gallery').iterdir() if p.is_file() and p.suffix in ('.md','.html','.js','.css')]
 paths+=list((base/'data/annotations').rglob('*.json'))
 for n in ['build_public_payload.py','activate_formal_queue.py','formal_before_expo.py','prepare_formal_hook.py','verify_formal_hook.py','pose_job.py','prepare_slot.py','prepare_scope.py','configure_slot.py','prepare_retry_slot.py','prepare_sft_command.py','prepare_online_1203.py','add_behavior_1203.py','arm_online_1203.py','single_sft_queue_1203.py']:
@@ -75,7 +76,8 @@ paths += [base/'ops'/n for n in [
  'deploy_scene_points_1205.py','deploy_geometry_data_1205.py','start_target_queue_1205.py',
  'start_target_review_1205.py','retry_five_targets_1205.py','resume_target_full_1205.py',
  'patch_capture_rgb_reuse_1205.py','probe_capture_rgb_reuse_1205.py','start_capture_reuse_probe_1205.py','enable_capture_rgb_reuse_1205.py',
- 'requeue_scene_capture_failures_1205.py','package_local_review_1205.py','prepare_natural_examples_1205.py']]
+ 'requeue_scene_capture_failures_1205.py','package_local_review_1205.py','prepare_natural_examples_1205.py',
+ 'export_natural_examples_1205.py','install_natural_examples_local_1205.py','refine_natural_execution_1205.py','finish_target_errors_1205.py','collect_delivery_receipts_1205.py','publish_final.py','publish_rpent.py']]
 paths += list((docs/'archive').glob('*before_visual_priority_20261204.md'))
 for n in ['02_EXISTING_STACK.md','03_LITERATURE_AND_CHOICES.md','04_BASELINE_AND_ENGINEERING_TREE.md','06_RECOVERY_SOURCES.md','07_RECOVERY_SANDBOX_PLAN.md','08_RECIPE_SOURCE_MATRIX.md','09_TRAINING_AND_MULTITASK.md','10_AGENT_TOOLS_AND_RECOVERY.md','11_INPUT_OUTPUT_EXAMPLES.md','12_ROBOTWIN50_DATA_AND_LABELS.md','13_OPERATION_AND_RECOVERY.md','14_REQUEST_AUDIT.md','15_REVIEW_DELIVERY_20261204.md','16_PARALLEL_COLLECTION.md','ROBOTWIN50_COVERAGE.json','RESEARCH_CAVEATS.md']:
  paths.append(docs/n)
@@ -89,7 +91,7 @@ with tarfile.open(out,'w:gz') as t:
   data=p.read_bytes()
   if p.suffix in ['.py','.sh','.md','.txt','.json','.yaml','.svg','.html']:
    data=data.decode('utf-8-sig').replace('\r\n','\n').encode('utf-8')
-  if p.suffix=='.md':data=data.rstrip()+b'\n'
+  if p.suffix in ['.py','.sh','.md','.txt','.json','.yaml']:data=data.rstrip()+b'\n'
   if p.suffix in ['.svg','.html']:
    data=('\n'.join(line.rstrip() for line in data.decode('utf-8').splitlines())+'\n').encode('utf-8')
   name=p.relative_to(root).as_posix();assert 'private' not in name and 'upstream' not in name

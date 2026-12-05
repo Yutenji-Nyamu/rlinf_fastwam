@@ -1,0 +1,780 @@
+{
+  "task": "beat_block_hammer",
+  "seed": 100024,
+  "failure": {
+    "recoverable": true,
+    "prefix_steps": 186,
+    "failure_mode": "Hammer placement remains misaligned with the block; repeated nearby motions fail to establish the required hammer-head contact.",
+    "evidence": "At 186 actions, the hammer remains held near the red block, with its yellow handle end visibly offset to the block’s left. Frames 212–345 show repeated positioning around the same reachable block without completing the task. Both objects remain in the workspace, supporting a recovery attempt to adjust hammer alignment.",
+    "source_run": "/data2/chenyiteng/visual-steering-20261203/robotwin50/natural-rollouts/beat_block_hammer/seed-100024/policy",
+    "observed_frames": [
+      0,
+      26,
+      53,
+      79,
+      106,
+      133,
+      159,
+      186,
+      212,
+      239,
+      266,
+      292,
+      319,
+      345,
+      372,
+      399
+    ],
+    "source": "actual_policy_failure"
+  },
+  "policy_actions": 400,
+  "prefix_actions": 186,
+  "teacher_actions": 925,
+  "successful": true,
+  "executed_tool_spans": [
+    {
+      "action": "tighten_left_handle_grasp",
+      "start_frame": 186,
+      "end_frame": 195,
+      "executed_actions": 10,
+      "stop_reason": "completed"
+    },
+    {
+      "action": "tilt_retained_hammer_12",
+      "start_frame": 196,
+      "end_frame": 423,
+      "executed_actions": 228,
+      "stop_reason": "completed"
+    },
+    {
+      "action": "tilt_retained_hammer_30",
+      "start_frame": 424,
+      "end_frame": 670,
+      "executed_actions": 247,
+      "stop_reason": "completed"
+    },
+    {
+      "action": "lift_retained_hammer",
+      "start_frame": 671,
+      "end_frame": 753,
+      "executed_actions": 83,
+      "stop_reason": "completed"
+    },
+    {
+      "action": "align_head_over_block_1",
+      "start_frame": 754,
+      "end_frame": 895,
+      "executed_actions": 142,
+      "stop_reason": "completed"
+    },
+    {
+      "action": "align_head_over_block_2",
+      "start_frame": 896,
+      "end_frame": 1053,
+      "executed_actions": 158,
+      "stop_reason": "completed"
+    },
+    {
+      "action": "lower_head_to_block_1",
+      "start_frame": 1054,
+      "end_frame": 1110,
+      "executed_actions": 57,
+      "stop_reason": "native_success"
+    }
+  ],
+  "annotation": {
+    "task": "beat_block_hammer",
+    "episode_index": 0,
+    "segments": [
+      {
+        "start_frame": 0,
+        "end_frame": 58,
+        "subtask_id": "grasp_hammer",
+        "instruction": "Use the left arm to approach and grasp the black grip of the yellow and black hammer.",
+        "arms": [
+          "left"
+        ],
+        "semantic_phase": "approach_and_grasp",
+        "physical_phase": null,
+        "verified_events": [
+          {
+            "arm": "left",
+            "kind": "grasp",
+            "native_frame": 58
+          }
+        ],
+        "operation_points": [
+          {
+            "arm": "left",
+            "semantic_role": "target",
+            "reference_frame": 0,
+            "uv_normalized": [
+              0.336,
+              0.266
+            ],
+            "description": "Top of the red block",
+            "coordinate_source": "reviewed_destination_surface"
+          }
+        ],
+        "spatial_targets": [],
+        "point_visibility": {
+          "left": {
+            "source": true,
+            "target": true
+          }
+        }
+      },
+      {
+        "start_frame": 59,
+        "end_frame": 195,
+        "subtask_id": "move_hammer",
+        "instruction": "Keep the left gripper closed around the hammer’s black grip, lift and move the hammer toward the red block, then tighten the grip.",
+        "arms": [
+          "left"
+        ],
+        "semantic_phase": "transport",
+        "physical_phase": null,
+        "verified_events": [
+          {
+            "arm": "left",
+            "kind": "grasp",
+            "native_frame": 58
+          }
+        ],
+        "operation_points": [
+          {
+            "arm": "left",
+            "semantic_role": "target",
+            "reference_frame": 0,
+            "uv_normalized": [
+              0.336,
+              0.266
+            ],
+            "description": "Top of the red block",
+            "coordinate_source": "reviewed_destination_surface"
+          }
+        ],
+        "spatial_targets": [],
+        "point_visibility": {
+          "left": {
+            "source": true,
+            "target": true
+          }
+        }
+      },
+      {
+        "start_frame": 196,
+        "end_frame": 753,
+        "subtask_id": "orient_hammer",
+        "instruction": "With the left arm, retain the hammer by its black grip, tilt it while drawing the wrist toward the foreground, and lift the head slightly in preparation for the red block.",
+        "arms": [
+          "left"
+        ],
+        "semantic_phase": "orientation_and_lift",
+        "physical_phase": null,
+        "verified_events": [
+          {
+            "arm": "left",
+            "kind": "grasp",
+            "native_frame": 58
+          }
+        ],
+        "operation_points": [],
+        "spatial_targets": [
+          {
+            "arm": "left",
+            "native_frame": 753,
+            "coordinate_source": "reviewed_demonstrated_stage_goal",
+            "description": "Endpoint of the retained hammer tilt and slight lift"
+          }
+        ],
+        "point_visibility": {
+          "left": {
+            "source": true,
+            "target": true
+          }
+        }
+      },
+      {
+        "start_frame": 754,
+        "end_frame": 1053,
+        "subtask_id": "align_hammer",
+        "instruction": "Keep the hammer gripped in the left hand and align its striking head over the red block.",
+        "arms": [
+          "left"
+        ],
+        "semantic_phase": "alignment",
+        "physical_phase": null,
+        "verified_events": [
+          {
+            "arm": "left",
+            "kind": "grasp",
+            "native_frame": 58
+          }
+        ],
+        "operation_points": [
+          {
+            "arm": "left",
+            "semantic_role": "target",
+            "reference_frame": 0,
+            "uv_normalized": [
+              0.336,
+              0.266
+            ],
+            "description": "Top of the red block",
+            "coordinate_source": "reviewed_destination_surface"
+          }
+        ],
+        "spatial_targets": [],
+        "point_visibility": {
+          "left": {
+            "source": true,
+            "target": true
+          }
+        }
+      },
+      {
+        "start_frame": 1054,
+        "end_frame": 1110,
+        "subtask_id": "strike_block",
+        "instruction": "Keep the left gripper closed around the hammer and lower its striking head onto the top of the red block.",
+        "arms": [
+          "left"
+        ],
+        "semantic_phase": "strike",
+        "physical_phase": null,
+        "verified_events": [
+          {
+            "arm": "left",
+            "kind": "grasp",
+            "native_frame": 58
+          }
+        ],
+        "operation_points": [
+          {
+            "arm": "left",
+            "semantic_role": "target",
+            "reference_frame": 0,
+            "uv_normalized": [
+              0.336,
+              0.266
+            ],
+            "description": "Top of the red block",
+            "coordinate_source": "reviewed_destination_surface"
+          }
+        ],
+        "spatial_targets": [],
+        "point_visibility": {
+          "left": {
+            "source": true,
+            "target": true
+          }
+        }
+      }
+    ],
+    "observation_notes": "Overall goal: Take the yellow and black hammer grip using the left arm and hit the block. The frame-58 close is consistent with the left fingers grasping the grip; no release is recorded. The original label starts the strike at frame 317, but the executed spans show tilting through frame 670, lifting through frame 753, alignment through frame 1053, and lowering beginning at frame 1054. The target cross remains on the stationary block; the retained grasp event supplies the fixed handle reference. Native success stopped the first lowering call, so later planned lowering calls are not labeled as executed. The exact contact frame is not established.",
+    "provenance": {
+      "method": "codex_actual_multiview_and_pinned_expert_source",
+      "annotator": "gpt-6.1-terra",
+      "model_configuration": {
+        "model": "gpt-6.1-terra",
+        "effort": "high"
+      },
+      "source_url": "https://raw.githubusercontent.com/RoboTwin-Platform/RoboTwin/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/beat_block_hammer.py",
+      "source_sha256": "90269f15f9ce274fb5bcad703c47b0b552ff5a2f0a3ff62d12dbe9a553018014",
+      "evidence_frames": [
+        0,
+        29,
+        57,
+        58,
+        59,
+        158,
+        187,
+        316,
+        317,
+        475,
+        634,
+        713,
+        792,
+        951,
+        1110
+      ],
+      "request": "/data2/chenyiteng/visual-steering-20261203/robotwin50/natural-recovery-examples-1205/requests/beat_block_hammer/episode_000000.json",
+      "started": 1796450981.2759063,
+      "finished": 1796451017.3724709,
+      "method_sources": [
+        "https://arxiv.org/html/2603.22003v3#S3.SS3",
+        "https://arxiv.org/html/2609.02653v3",
+        "https://arxiv.org/html/2601.01618v1#A3.SS1",
+        "https://arxiv.org/abs/2403.03174"
+      ],
+      "reviewed_existing_label": true
+    },
+    "point_semantics": "source-disc_target-cross-v3",
+    "visual_review_version": "stage_source_target_v3"
+  },
+  "samples": [
+    {
+      "frame": 0,
+      "instruction": "Use the left arm to approach and grasp the black grip of the yellow and black hammer.",
+      "guidance": {
+        "schema": "gr00t2-points-v1",
+        "event_points": [
+          {
+            "arm": "left",
+            "kind": "source",
+            "event_kind": "grasp",
+            "uv": [
+              367.3018267993201,
+              278.782144760545
+            ],
+            "native_frame": 58,
+            "coordinate_source": "recorded_grasp_tcp",
+            "outside_image": false
+          },
+          {
+            "arm": "left",
+            "kind": "target",
+            "uv": [
+              214.704,
+              127.414
+            ],
+            "reference_frame": 0,
+            "description": "Top of the red block",
+            "coordinate_source": "reviewed_destination_surface",
+            "point_id": null,
+            "outside_image": false
+          }
+        ]
+      },
+      "state14": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "action14": [
+        0.0023850612342357635,
+        -0.016377685591578484,
+        -0.00913326907902956,
+        -0.007249271497130394,
+        -0.0004081490042153746,
+        -0.0030911113135516644,
+        1.0022603273391724,
+        -0.008601399138569832,
+        -0.0036722852382808924,
+        0.0006968638626858592,
+        -0.0064373924396932125,
+        0.0003696392523124814,
+        0.002023921813815832,
+        1.00295889377594
+      ]
+    },
+    {
+      "frame": 29,
+      "instruction": "Use the left arm to approach and grasp the black grip of the yellow and black hammer.",
+      "guidance": {
+        "schema": "gr00t2-points-v1",
+        "event_points": [
+          {
+            "arm": "left",
+            "kind": "source",
+            "event_kind": "grasp",
+            "uv": [
+              367.3018267993201,
+              278.782144760545
+            ],
+            "native_frame": 58,
+            "coordinate_source": "recorded_grasp_tcp",
+            "outside_image": false
+          },
+          {
+            "arm": "left",
+            "kind": "target",
+            "uv": [
+              214.704,
+              127.414
+            ],
+            "reference_frame": 0,
+            "description": "Top of the red block",
+            "coordinate_source": "reviewed_destination_surface",
+            "point_id": null,
+            "outside_image": false
+          }
+        ]
+      },
+      "state14": [
+        -0.7793610095977783,
+        2.1643364429473877,
+        1.9601653814315796,
+        -1.2608482837677002,
+        -0.13024026155471802,
+        -0.803970992565155,
+        1.0,
+        -0.0024167909286916256,
+        -0.003945336677134037,
+        -0.0022949567064642906,
+        0.001486432389356196,
+        -0.002118067117407918,
+        -0.0030474106315523386,
+        0.9963118433952332
+      ],
+      "action14": [
+        -0.789178729057312,
+        2.179334878921509,
+        1.9910426139831543,
+        -1.2727293968200684,
+        -0.13211213052272797,
+        -0.816241979598999,
+        1.0000485181808472,
+        -0.005589799024164677,
+        -0.007878621108829975,
+        -0.005601486656814814,
+        0.003713722573593259,
+        -0.0014049508608877659,
+        -0.0026235035620629787,
+        0.9993917346000671
+      ]
+    },
+    {
+      "frame": 127,
+      "instruction": "Keep the left gripper closed around the hammer’s black grip, lift and move the hammer toward the red block, then tighten the grip.",
+      "guidance": {
+        "schema": "gr00t2-points-v1",
+        "event_points": [
+          {
+            "arm": "left",
+            "kind": "source",
+            "event_kind": "grasp",
+            "uv": [
+              367.3018267993201,
+              278.782144760545
+            ],
+            "native_frame": 58,
+            "coordinate_source": "recorded_grasp_tcp",
+            "outside_image": false
+          },
+          {
+            "arm": "left",
+            "kind": "target",
+            "uv": [
+              214.704,
+              127.414
+            ],
+            "reference_frame": 0,
+            "description": "Top of the red block",
+            "coordinate_source": "reviewed_destination_surface",
+            "point_id": null,
+            "outside_image": false
+          }
+        ]
+      },
+      "state14": [
+        -0.39768916368484497,
+        2.8590149879455566,
+        2.9950764179229736,
+        -1.613409399986267,
+        -0.06450866162776947,
+        -0.2651869058609009,
+        0.0007551853777840734,
+        0.002880113199353218,
+        0.0007482155342586339,
+        0.001004609977826476,
+        -0.011654376983642578,
+        -3.747606388060376e-05,
+        -0.003920444753021002,
+        1.0
+      ],
+      "action14": [
+        -0.3976995646953583,
+        2.8486239910125732,
+        2.9805028438568115,
+        -1.598591685295105,
+        -0.06465131789445877,
+        -0.26161739230155945,
+        0.0023785713128745556,
+        0.003986782394349575,
+        0.008104355074465275,
+        0.004100638907402754,
+        -0.011091000400483608,
+        0.00237311446107924,
+        -0.00559418136253953,
+        1.0046498775482178
+      ]
+    },
+    {
+      "frame": 474,
+      "instruction": "With the left arm, retain the hammer by its black grip, tilt it while drawing the wrist toward the foreground, and lift the head slightly in preparation for the red block.",
+      "guidance": {
+        "schema": "gr00t2-points-v1",
+        "event_points": [
+          {
+            "arm": "left",
+            "kind": "source",
+            "event_kind": "grasp",
+            "uv": [
+              367.3018267993201,
+              278.782144760545
+            ],
+            "native_frame": 58,
+            "coordinate_source": "recorded_grasp_tcp",
+            "outside_image": false
+          },
+          {
+            "arm": "left",
+            "kind": "target",
+            "uv": [
+              153.19427456046904,
+              147.04787063323403
+            ],
+            "native_frame": 753,
+            "coordinate_source": "reviewed_demonstrated_stage_goal",
+            "point_id": null,
+            "description": "Endpoint of the retained hammer tilt and slight lift",
+            "outside_image": false
+          }
+        ]
+      },
+      "state14": [
+        -0.3116608262062073,
+        2.2141714096069336,
+        1.8163979053497314,
+        -0.9743759632110596,
+        -0.11945450305938721,
+        -0.20654384791851044,
+        0.0,
+        0.004360961727797985,
+        0.009462892077863216,
+        0.004551813472062349,
+        -0.01033563632518053,
+        -0.0006893818499520421,
+        0.0008437376818619668,
+        1.0
+      ],
+      "action14": [
+        -0.3118026852607727,
+        2.213146924972534,
+        1.8143489360809326,
+        -0.9721460938453674,
+        -0.11987841874361038,
+        -0.20655305683612823,
+        0.0,
+        0.004360961727797985,
+        0.009462892077863216,
+        0.004551813472062349,
+        -0.01033563632518053,
+        -0.0006893818499520421,
+        0.0008437376818619668,
+        1.0
+      ]
+    },
+    {
+      "frame": 903,
+      "instruction": "Keep the hammer gripped in the left hand and align its striking head over the red block.",
+      "guidance": {
+        "schema": "gr00t2-points-v1",
+        "event_points": [
+          {
+            "arm": "left",
+            "kind": "source",
+            "event_kind": "grasp",
+            "uv": [
+              367.3018267993201,
+              278.782144760545
+            ],
+            "native_frame": 58,
+            "coordinate_source": "recorded_grasp_tcp",
+            "outside_image": false
+          },
+          {
+            "arm": "left",
+            "kind": "target",
+            "uv": [
+              214.704,
+              127.414
+            ],
+            "reference_frame": 0,
+            "description": "Top of the red block",
+            "coordinate_source": "reviewed_destination_surface",
+            "point_id": null,
+            "outside_image": false
+          }
+        ]
+      },
+      "state14": [
+        -0.33495596051216125,
+        2.105030059814453,
+        1.6038804054260254,
+        -0.5957753658294678,
+        -0.20996399223804474,
+        -0.1980409473180771,
+        0.0,
+        0.004360961727797985,
+        0.009462892077863216,
+        0.004551813472062349,
+        -0.01033563632518053,
+        -0.0006893818499520421,
+        0.0008437376818619668,
+        1.0
+      ],
+      "action14": [
+        -0.3349957764148712,
+        2.1052186489105225,
+        1.6041022539138794,
+        -0.5958920121192932,
+        -0.20997950434684753,
+        -0.19807521998882294,
+        0.0,
+        0.004360961727797985,
+        0.009462892077863216,
+        0.004551813472062349,
+        -0.01033563632518053,
+        -0.0006893818499520421,
+        0.0008437376818619668,
+        1.0
+      ]
+    },
+    {
+      "frame": 1082,
+      "instruction": "Keep the left gripper closed around the hammer and lower its striking head onto the top of the red block.",
+      "guidance": {
+        "schema": "gr00t2-points-v1",
+        "event_points": [
+          {
+            "arm": "left",
+            "kind": "source",
+            "event_kind": "grasp",
+            "uv": [
+              367.3018267993201,
+              278.782144760545
+            ],
+            "native_frame": 58,
+            "coordinate_source": "recorded_grasp_tcp",
+            "outside_image": false
+          },
+          {
+            "arm": "left",
+            "kind": "target",
+            "uv": [
+              214.704,
+              127.414
+            ],
+            "reference_frame": 0,
+            "description": "Top of the red block",
+            "coordinate_source": "reviewed_destination_surface",
+            "point_id": null,
+            "outside_image": false
+          }
+        ]
+      },
+      "state14": [
+        -0.3670596480369568,
+        2.262974977493286,
+        1.8452304601669312,
+        -0.6856672167778015,
+        -0.22227522730827332,
+        -0.22658084332942963,
+        0.0,
+        0.004360961727797985,
+        0.009462892077863216,
+        0.004551813472062349,
+        -0.01033563632518053,
+        -0.0006893818499520421,
+        0.0008437376818619668,
+        1.0
+      ],
+      "action14": [
+        -0.3670601546764374,
+        2.2633957862854004,
+        1.8437612056732178,
+        -0.6835209131240845,
+        -0.22224578261375427,
+        -0.22658893465995789,
+        0.0,
+        0.004360961727797985,
+        0.009462892077863216,
+        0.004551813472062349,
+        -0.01033563632518053,
+        -0.0006893818499520421,
+        0.0008437376818619668,
+        1.0
+      ]
+    },
+    {
+      "frame": 1110,
+      "instruction": "Keep the left gripper closed around the hammer and lower its striking head onto the top of the red block.",
+      "guidance": {
+        "schema": "gr00t2-points-v1",
+        "event_points": [
+          {
+            "arm": "left",
+            "kind": "source",
+            "event_kind": "grasp",
+            "uv": [
+              367.3018267993201,
+              278.782144760545
+            ],
+            "native_frame": 58,
+            "coordinate_source": "recorded_grasp_tcp",
+            "outside_image": false
+          },
+          {
+            "arm": "left",
+            "kind": "target",
+            "uv": [
+              214.704,
+              127.414
+            ],
+            "reference_frame": 0,
+            "description": "Top of the red block",
+            "coordinate_source": "reviewed_destination_surface",
+            "point_id": null,
+            "outside_image": false
+          }
+        ]
+      },
+      "state14": [
+        -0.3670411705970764,
+        2.270526885986328,
+        1.8218435049057007,
+        -0.652470588684082,
+        -0.22189487516880035,
+        -0.2269469052553177,
+        0.0,
+        0.004360961727797985,
+        0.009462892077863216,
+        0.004551813472062349,
+        -0.01033563632518053,
+        -0.0006893818499520421,
+        0.0008437376818619668,
+        1.0
+      ],
+      "action14": [
+        -0.36704257130622864,
+        2.270805597305298,
+        1.8210783004760742,
+        -0.6512314081192017,
+        -0.22188498079776764,
+        -0.22696106135845184,
+        0.0,
+        0.004360961727797985,
+        0.009462892077863216,
+        0.004551813472062349,
+        -0.01033563632518053,
+        -0.0006893818499520421,
+        0.0008437376818619668,
+        1.0
+      ]
+    }
+  ]
+}

@@ -15,6 +15,7 @@ for p in Path('/proc').glob('[0-9]*'):
    processes.append(dict(kind=next(x for x in ['env_server.py','parallel_natural_collection.py','review_destination_points.py','agent_smoke.py','generate_teacher_program.py'] if x in cmd),gpu=env.get('CUDA_VISIBLE_DEVICES'),pid=int(p.name)))
  except (OSError,ProcessLookupError):pass
 gpu=subprocess.check_output(['nvidia-smi','-i','5,6','--query-gpu=index,memory.used,memory.total,utilization.gpu','--format=csv,noheader,nounits'],text=True)
+meminfo={line.split(':')[0]:int(line.split()[1]) for line in Path('/proc/meminfo').read_text().splitlines() if len(line.split())>=2 and line.split()[1].isdigit()}
 new=[r for r in done if r.get('time',0)>transition['time']]
 out=dict(time=time.time(),local_time=time.strftime('%Y-%m-%d %H:%M:%S'),
  plan={k:plan.get(k) for k in ['physical_gpus','envs_per_gpu','recovery_envs_per_gpu','episodes_per_task','lazy_curobo']},
@@ -24,6 +25,7 @@ out=dict(time=time.time(),local_time=time.strftime('%Y-%m-%d %H:%M:%S'),
  review=dict(total=len(review),statuses=dict(collections.Counter(r['status'] for r in review))),
  gpus=[dict(zip(['index','used_mib','total_mib','utilization'],map(int,line.split(',')))) for line in gpu.splitlines()],
  env_processes=dict(collections.Counter(p['gpu'] for p in processes if p['kind']=='env_server.py')),
+ server=dict(logical_cpus=os.cpu_count(),load_1_5_15=os.getloadavg(),ram_available_gib=round(meminfo['MemAvailable']/2**20,1),ram_total_gib=round(meminfo['MemTotal']/2**20,1)),
  disks={name:dict(free_gib=round(shutil.disk_usage(name).free/2**30,1),total_gib=round(shutil.disk_usage(name).total/2**30,1)) for name in ['/','/data','/data2','/dev/shm']},
  transition=transition['state'],grpo='paused at complete CP47; terminal reward restart queued after visual SFT and evaluation',sft='not started')
 maintenance=B/'results/capture-type-requeue-1205.json'

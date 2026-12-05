@@ -1,0 +1,843 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>真实失败恢复样例</title><style>body{font:16px/1.6 system-ui;background:#f4f6f8;color:#17232f;margin:0}main{max-width:1400px;margin:auto;padding:24px}section{background:white;padding:20px;margin:20px 0}h1{font-size:26px}h2{font-size:21px}.frames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}figure{margin:0}img{width:100%;height:auto}.failure{max-width:480px}pre{white-space:pre-wrap;font-size:12px}a,summary{color:#185fa5}@media(max-width:1000px){.frames{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.frames{grid-template-columns:1fr}}</style><main><a href="../">← 50任务专家标注</a><h1>真实推理失败 → 程序恢复 → 同一种视觉语言标签</h1><p>这两条来自已采集的自然失败。原失败只用于定位与恢复；成功前缀和实际恢复动作进入训练。圆点为操作对象，十字为当前到达或作用目标。</p><section><h2>锤头未对准方块 → 调整工具接触后成功</h2><p>seed 100024；原策略执行400动作未完成。重放前缀186动作，实际恢复925动作，原生成功。训练保留该前缀＋成功恢复段。</p><details><summary>原失败终态与判定</summary><img class="failure" src="beat_block_hammer-failure.webp"><p>Hammer placement remains misaligned with the block; repeated nearby motions fail to establish the required hammer-head contact.</p></details><p><a href="beat_block_hammer-teacher.py">实际执行的恢复程序</a> · <a href="beat_block_hammer-data.json">完整标签与数值</a></p><div class="frames"><figure><img loading="lazy" src="beat_block_hammer-00000.webp"><figcaption>第0帧 · approach_and_grasp</figcaption><p>Use the left arm to approach and grasp the black grip of the yellow and black hammer.</p><details><summary>点来源与状态/动作</summary><pre>{
+  &quot;frame&quot;: 0,
+  &quot;instruction&quot;: &quot;Use the left arm to approach and grasp the black grip of the yellow and black hammer.&quot;,
+  &quot;guidance&quot;: {
+    &quot;schema&quot;: &quot;gr00t2-points-v1&quot;,
+    &quot;event_points&quot;: [
+      {
+        &quot;arm&quot;: &quot;left&quot;,
+        &quot;kind&quot;: &quot;source&quot;,
+        &quot;event_kind&quot;: &quot;grasp&quot;,
+        &quot;uv&quot;: [
+          367.3018267993201,
+          278.782144760545
+        ],
+        &quot;native_frame&quot;: 58,
+        &quot;coordinate_source&quot;: &quot;recorded_grasp_tcp&quot;,
+        &quot;outside_image&quot;: false
+      },
+      {
+        &quot;arm&quot;: &quot;left&quot;,
+        &quot;kind&quot;: &quot;target&quot;,
+        &quot;uv&quot;: [
+          214.704,
+          127.414
+        ],
+        &quot;reference_frame&quot;: 0,
+        &quot;description&quot;: &quot;Top of the red block&quot;,
+        &quot;coordinate_source&quot;: &quot;reviewed_destination_surface&quot;,
+        &quot;point_id&quot;: null,
+        &quot;outside_image&quot;: false
+      }
+    ]
+  },
+  &quot;state14&quot;: [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+  ],
+  &quot;action14&quot;: [
+    0.0023850612342357635,
+    -0.016377685591578484,
+    -0.00913326907902956,
+    -0.007249271497130394,
+    -0.0004081490042153746,
+    -0.0030911113135516644,
+    1.0022603273391724,
+    -0.008601399138569832,
+    -0.0036722852382808924,
+    0.0006968638626858592,
+    -0.0064373924396932125,
+    0.0003696392523124814,
+    0.002023921813815832,
+    1.00295889377594
+  ]
+}</pre></details></figure><figure><img loading="lazy" src="beat_block_hammer-00029.webp"><figcaption>第29帧 · approach_and_grasp</figcaption><p>Use the left arm to approach and grasp the black grip of the yellow and black hammer.</p><details><summary>点来源与状态/动作</summary><pre>{
+  &quot;frame&quot;: 29,
+  &quot;instruction&quot;: &quot;Use the left arm to approach and grasp the black grip of the yellow and black hammer.&quot;,
+  &quot;guidance&quot;: {
+    &quot;schema&quot;: &quot;gr00t2-points-v1&quot;,
+    &quot;event_points&quot;: [
+      {
+        &quot;arm&quot;: &quot;left&quot;,
+        &quot;kind&quot;: &quot;source&quot;,
+        &quot;event_kind&quot;: &quot;grasp&quot;,
+        &quot;uv&quot;: [
+          367.3018267993201,
+          278.782144760545
+        ],
+        &quot;native_frame&quot;: 58,
+        &quot;coordinate_source&quot;: &quot;recorded_grasp_tcp&quot;,
+        &quot;outside_image&quot;: false
+      },
+      {
+        &quot;arm&quot;: &quot;left&quot;,
+        &quot;kind&quot;: &quot;target&quot;,
+        &quot;uv&quot;: [
+          214.704,
+          127.414
+        ],
+        &quot;reference_frame&quot;: 0,
+        &quot;description&quot;: &quot;Top of the red block&quot;,
+        &quot;coordinate_source&quot;: &quot;reviewed_destination_surface&quot;,
+        &quot;point_id&quot;: null,
+        &quot;outside_image&quot;: false
+      }
+    ]
+  },
+  &quot;state14&quot;: [
+    -0.7793610095977783,
+    2.1643364429473877,
+    1.9601653814315796,
+    -1.2608482837677002,
+    -0.13024026155471802,
+    -0.803970992565155,
+    1.0,
+    -0.0024167909286916256,
+    -0.003945336677134037,
+    -0.0022949567064642906,
+    0.001486432389356196,
+    -0.002118067117407918,
+    -0.0030474106315523386,
+    0.9963118433952332
+  ],
+  &quot;action14&quot;: [
+    -0.789178729057312,
+    2.179334878921509,
+    1.9910426139831543,
+    -1.2727293968200684,
+    -0.13211213052272797,
+    -0.816241979598999,
+    1.0000485181808472,
+    -0.005589799024164677,
+    -0.007878621108829975,
+    -0.005601486656814814,
+    0.003713722573593259,
+    -0.0014049508608877659,
+    -0.0026235035620629787,
+    0.9993917346000671
+  ]
+}</pre></details></figure><figure><img loading="lazy" src="beat_block_hammer-00127.webp"><figcaption>第127帧 · transport</figcaption><p>Keep the left gripper closed around the hammer’s black grip, lift and move the hammer toward the red block, then tighten the grip.</p><details><summary>点来源与状态/动作</summary><pre>{
+  &quot;frame&quot;: 127,
+  &quot;instruction&quot;: &quot;Keep the left gripper closed around the hammer’s black grip, lift and move the hammer toward the red block, then tighten the grip.&quot;,
+  &quot;guidance&quot;: {
+    &quot;schema&quot;: &quot;gr00t2-points-v1&quot;,
+    &quot;event_points&quot;: [
+      {
+        &quot;arm&quot;: &quot;left&quot;,
+        &quot;kind&quot;: &quot;source&quot;,
+        &quot;event_kind&quot;: &quot;grasp&quot;,
+        &quot;uv&quot;: [
+          367.3018267993201,
+          278.782144760545
+        ],
+        &quot;native_frame&quot;: 58,
+        &quot;coordinate_source&quot;: &quot;recorded_grasp_tcp&quot;,
+        &quot;outside_image&quot;: false
+      },
+      {
+        &quot;arm&quot;: &quot;left&quot;,
+        &quot;kind&quot;: &quot;target&quot;,
+        &quot;uv&quot;: [
+          214.704,
+          127.414
+        ],
+        &quot;reference_frame&quot;: 0,
+        &quot;description&quot;: &quot;Top of the red block&quot;,
+        &quot;coordinate_source&quot;: &quot;reviewed_destination_surface&quot;,
+        &quot;point_id&quot;: null,
+        &quot;outside_image&quot;: false
+      }
+    ]
+  },
+  &quot;state14&quot;: [
+    -0.39768916368484497,
+    2.8590149879455566,
+    2.9950764179229736,
+    -1.613409399986267,
+    -0.06450866162776947,
+    -0.2651869058609009,
+    0.0007551853777840734,
+    0.002880113199353218,
+    0.0007482155342586339,
+    0.001004609977826476,
+    -0.011654376983642578,
+    -3.747606388060376e-05,
+    -0.003920444753021002,
+    1.0
+  ],
+  &quot;action14&quot;: [
+    -0.3976995646953583,
+    2.8486239910125732,
+    2.9805028438568115,
+    -1.598591685295105,
+    -0.06465131789445877,
+    -0.26161739230155945,
+    0.0023785713128745556,
+    0.003986782394349575,
+    0.008104355074465275,
+    0.004100638907402754,
+    -0.011091000400483608,
+    0.00237311446107924,
+    -0.00559418136253953,
+    1.0046498775482178
+  ]
+}</pre></details></figure><figure><img loading="lazy" src="beat_block_hammer-00474.webp"><figcaption>第474帧 · orientation_and_lift</figcaption><p>With the left arm, retain the hammer by its black grip, tilt it while drawing the wrist toward the foreground, and lift the head slightly in preparation for the red block.</p><details><summary>点来源与状态/动作</summary><pre>{
+  &quot;frame&quot;: 474,
+  &quot;instruction&quot;: &quot;With the left arm, retain the hammer by its black grip, tilt it while drawing the wrist toward the foreground, and lift the head slightly in preparation for the red block.&quot;,
+  &quot;guidance&quot;: {
+    &quot;schema&quot;: &quot;gr00t2-points-v1&quot;,
+    &quot;event_points&quot;: [
+      {
+        &quot;arm&quot;: &quot;left&quot;,
+        &quot;kind&quot;: &quot;source&quot;,
+        &quot;event_kind&quot;: &quot;grasp&quot;,
+        &quot;uv&quot;: [
+          367.3018267993201,
+          278.782144760545
+        ],
+        &quot;native_frame&quot;: 58,
+        &quot;coordinate_source&quot;: &quot;recorded_grasp_tcp&quot;,
+        &quot;outside_image&quot;: false
+      },
+      {
+        &quot;arm&quot;: &quot;left&quot;,
+        &quot;kind&quot;: &quot;target&quot;,
+        &quot;uv&quot;: [
+          153.19427456046904,
+          147.04787063323403
+        ],
+        &quot;native_frame&quot;: 753,
+        &quot;coordinate_source&quot;: &quot;reviewed_demonstrated_stage_goal&quot;,
+        &quot;point_id&quot;: null,
+        &quot;description&quot;: &quot;Endpoint of the retained hammer tilt and slight lift&quot;,
+        &quot;outside_image&quot;: false
+      }
+    ]
+  },
+  &quot;state14&quot;: [
+    -0.3116608262062073,
+    2.2141714096069336,
+    1.8163979053497314,
+    -0.9743759632110596,
+    -0.11945450305938721,
+    -0.20654384791851044,
+    0.0,
+    0.004360961727797985,
+    0.009462892077863216,
+    0.004551813472062349,
+    -0.01033563632518053,
+    -0.0006893818499520421,
+    0.0008437376818619668,
+    1.0
+  ],
+  &quot;action14&quot;: [
+    -0.3118026852607727,
+    2.213146924972534,
+    1.8143489360809326,
+    -0.9721460938453674,
+    -0.11987841874361038,
+    -0.20655305683612823,
+    0.0,
+    0.004360961727797985,
+    0.009462892077863216,
+    0.004551813472062349,
+    -0.01033563632518053,
+    -0.0006893818499520421,
+    0.0008437376818619668,
+    1.0
+  ]
+}</pre></details></figure><figure><img loading="lazy" src="beat_block_hammer-00903.webp"><figcaption>第903帧 · alignment</figcaption><p>Keep the hammer gripped in the left hand and align its striking head over the red block.</p><details><summary>点来源与状态/动作</summary><pre>{
+  &quot;frame&quot;: 903,
+  &quot;instruction&quot;: &quot;Keep the hammer gripped in the left hand and align its striking head over the red block.&quot;,
+  &quot;guidance&quot;: {
+    &quot;schema&quot;: &quot;gr00t2-points-v1&quot;,
+    &quot;event_points&quot;: [
+      {
+        &quot;arm&quot;: &quot;left&quot;,
+        &quot;kind&quot;: &quot;source&quot;,
+        &quot;event_kind&quot;: &quot;grasp&quot;,
+        &quot;uv&quot;: [
+          367.3018267993201,
+          278.782144760545
+        ],
+        &quot;native_frame&quot;: 58,
+        &quot;coordinate_source&quot;: &quot;recorded_grasp_tcp&quot;,
+        &quot;outside_image&quot;: false
+      },
+      {
+        &quot;arm&quot;: &quot;left&quot;,
+        &quot;kind&quot;: &quot;target&quot;,
+        &quot;uv&quot;: [
+          214.704,
+          127.414
+        ],
+        &quot;reference_frame&quot;: 0,
+        &quot;description&quot;: &quot;Top of the red block&quot;,
+        &quot;coordinate_source&quot;: &quot;reviewed_destination_surface&quot;,
+        &quot;point_id&quot;: null,
+        &quot;outside_image&quot;: false
+      }
+    ]
+  },
+  &quot;state14&quot;: [
+    -0.33495596051216125,
+    2.105030059814453,
+    1.6038804054260254,
+    -0.5957753658294678,
+    -0.20996399223804474,
+    -0.1980409473180771,
+    0.0,
+    0.004360961727797985,
+    0.009462892077863216,
+    0.004551813472062349,
+    -0.01033563632518053,
+    -0.0006893818499520421,
+    0.0008437376818619668,
+    1.0
+  ],
+  &quot;action14&quot;: [
+    -0.3349957764148712,
+    2.1052186489105225,
+    1.6041022539138794,
+    -0.5958920121192932,
+    -0.20997950434684753,
+    -0.19807521998882294,
+    0.0,
+    0.004360961727797985,
+    0.009462892077863216,
+    0.004551813472062349,
+    -0.01033563632518053,
+    -0.0006893818499520421,
+    0.0008437376818619668,
+    1.0
+  ]
+}</pre></details></figure><figure><img loading="lazy" src="beat_block_hammer-01082.webp"><figcaption>第1082帧 · strike</figcaption><p>Keep the left gripper closed around the hammer and lower its striking head onto the top of the red block.</p><details><summary>点来源与状态/动作</summary><pre>{
+  &quot;frame&quot;: 1082,
+  &quot;instruction&quot;: &quot;Keep the left gripper closed around the hammer and lower its striking head onto the top of the red block.&quot;,
+  &quot;guidance&quot;: {
+    &quot;schema&quot;: &quot;gr00t2-points-v1&quot;,
+    &quot;event_points&quot;: [
+      {
+        &quot;arm&quot;: &quot;left&quot;,
+        &quot;kind&quot;: &quot;source&quot;,
+        &quot;event_kind&quot;: &quot;grasp&quot;,
+        &quot;uv&quot;: [
+          367.3018267993201,
+          278.782144760545
+        ],
+        &quot;native_frame&quot;: 58,
+        &quot;coordinate_source&quot;: &quot;recorded_grasp_tcp&quot;,
+        &quot;outside_image&quot;: false
+      },
+      {
+        &quot;arm&quot;: &quot;left&quot;,
+        &quot;kind&quot;: &quot;target&quot;,
+        &quot;uv&quot;: [
+          214.704,
+          127.414
+        ],
+        &quot;reference_frame&quot;: 0,
+        &quot;description&quot;: &quot;Top of the red block&quot;,
+        &quot;coordinate_source&quot;: &quot;reviewed_destination_surface&quot;,
+        &quot;point_id&quot;: null,
+        &quot;outside_image&quot;: false
+      }
+    ]
+  },
+  &quot;state14&quot;: [
+    -0.3670596480369568,
+    2.262974977493286,
+    1.8452304601669312,
+    -0.6856672167778015,
+    -0.22227522730827332,
+    -0.22658084332942963,
+    0.0,
+    0.004360961727797985,
+    0.009462892077863216,
+    0.004551813472062349,
+    -0.01033563632518053,
+    -0.0006893818499520421,
+    0.0008437376818619668,
+    1.0
+  ],
+  &quot;action14&quot;: [
+    -0.3670601546764374,
+    2.2633957862854004,
+    1.8437612056732178,
+    -0.6835209131240845,
+    -0.22224578261375427,
+    -0.22658893465995789,
+    0.0,
+    0.004360961727797985,
+    0.009462892077863216,
+    0.004551813472062349,
+    -0.01033563632518053,
+    -0.0006893818499520421,
+    0.0008437376818619668,
+    1.0
+  ]
+}</pre></details></figure><figure><img loading="lazy" src="beat_block_hammer-01110.webp"><figcaption>第1110帧 · strike</figcaption><p>Keep the left gripper closed around the hammer and lower its striking head onto the top of the red block.</p><details><summary>点来源与状态/动作</summary><pre>{
+  &quot;frame&quot;: 1110,
+  &quot;instruction&quot;: &quot;Keep the left gripper closed around the hammer and lower its striking head onto the top of the red block.&quot;,
+  &quot;guidance&quot;: {
+    &quot;schema&quot;: &quot;gr00t2-points-v1&quot;,
+    &quot;event_points&quot;: [
+      {
+        &quot;arm&quot;: &quot;left&quot;,
+        &quot;kind&quot;: &quot;source&quot;,
+        &quot;event_kind&quot;: &quot;grasp&quot;,
+        &quot;uv&quot;: [
+          367.3018267993201,
+          278.782144760545
+        ],
+        &quot;native_frame&quot;: 58,
+        &quot;coordinate_source&quot;: &quot;recorded_grasp_tcp&quot;,
+        &quot;outside_image&quot;: false
+      },
+      {
+        &quot;arm&quot;: &quot;left&quot;,
+        &quot;kind&quot;: &quot;target&quot;,
+        &quot;uv&quot;: [
+          214.704,
+          127.414
+        ],
+        &quot;reference_frame&quot;: 0,
+        &quot;description&quot;: &quot;Top of the red block&quot;,
+        &quot;coordinate_source&quot;: &quot;reviewed_destination_surface&quot;,
+        &quot;point_id&quot;: null,
+        &quot;outside_image&quot;: false
+      }
+    ]
+  },
+  &quot;state14&quot;: [
+    -0.3670411705970764,
+    2.270526885986328,
+    1.8218435049057007,
+    -0.652470588684082,
+    -0.22189487516880035,
+    -0.2269469052553177,
+    0.0,
+    0.004360961727797985,
+    0.009462892077863216,
+    0.004551813472062349,
+    -0.01033563632518053,
+    -0.0006893818499520421,
+    0.0008437376818619668,
+    1.0
+  ],
+  &quot;action14&quot;: [
+    -0.36704257130622864,
+    2.270805597305298,
+    1.8210783004760742,
+    -0.6512314081192017,
+    -0.22188498079776764,
+    -0.22696106135845184,
+    0.0,
+    0.004360961727797985,
+    0.009462892077863216,
+    0.004551813472062349,
+    -0.01033563632518053,
+    -0.0006893818499520421,
+    0.0008437376818619668,
+    1.0
+  ]
+}</pre></details></figure></div></section><section><h2>单手抓持未完成任务 → 补齐左手抓持后成功</h2><p>seed 100047；原策略执行400动作未完成。重放前缀399动作，实际恢复673动作，原生成功。训练保留该前缀＋成功恢复段。</p><details><summary>原失败终态与判定</summary><img class="failure" src="grab_roller-failure.webp"><p>The roller was not lifted: it remains near tabletop height while the visible gripper holds or presses near one end. The required bilateral grasp and lift did not occur before the action limit.</p></details><p><a href="grab_roller-teacher.py">实际执行的恢复程序</a> · <a href="grab_roller-data.json">完整标签与数值</a></p><div class="frames"><figure><img loading="lazy" src="grab_roller-00000.webp"><figcaption>第0帧 · Approach and grasp the roller’s right section</figcaption><p>Bring the right hand to the right section of the wooden roller and grasp it, preparing to lift it.</p><details><summary>点来源与状态/动作</summary><pre>{
+  &quot;frame&quot;: 0,
+  &quot;instruction&quot;: &quot;Bring the right hand to the right section of the wooden roller and grasp it, preparing to lift it.&quot;,
+  &quot;guidance&quot;: {
+    &quot;schema&quot;: &quot;gr00t2-points-v1&quot;,
+    &quot;event_points&quot;: [
+      {
+        &quot;arm&quot;: &quot;right&quot;,
+        &quot;kind&quot;: &quot;source&quot;,
+        &quot;event_kind&quot;: &quot;grasp&quot;,
+        &quot;uv&quot;: [
+          465.3554268148764,
+          277.3946460463118
+        ],
+        &quot;native_frame&quot;: 64,
+        &quot;coordinate_source&quot;: &quot;recorded_grasp_tcp&quot;,
+        &quot;outside_image&quot;: false
+      },
+      {
+        &quot;arm&quot;: &quot;right&quot;,
+        &quot;kind&quot;: &quot;target&quot;,
+        &quot;uv&quot;: [
+          442.81366428157673,
+          197.15770757654366
+        ],
+        &quot;native_frame&quot;: 398,
+        &quot;coordinate_source&quot;: &quot;reviewed_demonstrated_stage_goal&quot;,
+        &quot;point_id&quot;: null,
+        &quot;description&quot;: &quot;Right-hand lift endpoint above the table.&quot;,
+        &quot;outside_image&quot;: false
+      }
+    ]
+  },
+  &quot;state14&quot;: [
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    0.0,
+    1.0
+  ],
+  &quot;action14&quot;: [
+    -0.0029925000853836536,
+    -0.005034152884036303,
+    -0.0036822212859988213,
+    0.001363201648928225,
+    0.003262791084125638,
+    -0.0072966222651302814,
+    1.004683017730713,
+    -0.007607882842421532,
+    -0.01915081776678562,
+    -0.025629092007875443,
+    0.0059240469709038734,
+    -0.002379373414441943,
+    0.0008745089871808887,
+    0.9991666674613953
+  ]
+}</pre></details></figure><figure><img loading="lazy" src="grab_roller-00032.webp"><figcaption>第32帧 · Approach and grasp the roller’s right section</figcaption><p>Bring the right hand to the right section of the wooden roller and grasp it, preparing to lift it.</p><details><summary>点来源与状态/动作</summary><pre>{
+  &quot;frame&quot;: 32,
+  &quot;instruction&quot;: &quot;Bring the right hand to the right section of the wooden roller and grasp it, preparing to lift it.&quot;,
+  &quot;guidance&quot;: {
+    &quot;schema&quot;: &quot;gr00t2-points-v1&quot;,
+    &quot;event_points&quot;: [
+      {
+        &quot;arm&quot;: &quot;right&quot;,
+        &quot;kind&quot;: &quot;source&quot;,
+        &quot;event_kind&quot;: &quot;grasp&quot;,
+        &quot;uv&quot;: [
+          465.3554268148764,
+          277.3946460463118
+        ],
+        &quot;native_frame&quot;: 64,
+        &quot;coordinate_source&quot;: &quot;recorded_grasp_tcp&quot;,
+        &quot;outside_image&quot;: false
+      },
+      {
+        &quot;arm&quot;: &quot;right&quot;,
+        &quot;kind&quot;: &quot;target&quot;,
+        &quot;uv&quot;: [
+          442.81366428157673,
+          197.15770757654366
+        ],
+        &quot;native_frame&quot;: 398,
+        &quot;coordinate_source&quot;: &quot;reviewed_demonstrated_stage_goal&quot;,
+        &quot;point_id&quot;: null,
+        &quot;description&quot;: &quot;Right-hand lift endpoint above the table.&quot;,
+        &quot;outside_image&quot;: false
+      }
+    ]
+  },
+  &quot;state14&quot;: [
+    -0.0021276678889989853,
+    -1.0761194971564692e-05,
+    0.0024999603629112244,
+    0.0026193037629127502,
+    0.00102336669806391,
+    -0.010494396090507507,
+    1.0,
+    0.48435670137405396,
+    2.030059337615967,
+    1.6473281383514404,
+    -1.210378885269165,
+    -0.016127701848745346,
+    1.740316390991211,
+    1.0
+  ],
+  &quot;action14&quot;: [
+    -0.0010286503238603473,
+    -0.0019047210225835443,
+    -0.0020870615262538195,
+    0.004787254612892866,
+    0.002710101194679737,
+    -0.014122039079666138,
+    1.0033761262893677,
+    0.48525112867355347,
+    2.0244088172912598,
+    1.6553008556365967,
+    -1.2165751457214355,
+    -0.015448346734046936,
+    1.7405953407287598,
+    1.0026423931121826
+  ]
+}</pre></details></figure><figure><img loading="lazy" src="grab_roller-00231.webp"><figcaption>第231帧 · Lift the roller with the right hand</figcaption><p>Keep the right hand closed on the roller and lift it clear of the table.</p><details><summary>点来源与状态/动作</summary><pre>{
+  &quot;frame&quot;: 231,
+  &quot;instruction&quot;: &quot;Keep the right hand closed on the roller and lift it clear of the table.&quot;,
+  &quot;guidance&quot;: {
+    &quot;schema&quot;: &quot;gr00t2-points-v1&quot;,
+    &quot;event_points&quot;: [
+      {
+        &quot;arm&quot;: &quot;right&quot;,
+        &quot;kind&quot;: &quot;source&quot;,
+        &quot;event_kind&quot;: &quot;grasp&quot;,
+        &quot;uv&quot;: [
+          465.3554268148764,
+          277.3946460463118
+        ],
+        &quot;native_frame&quot;: 64,
+        &quot;coordinate_source&quot;: &quot;recorded_grasp_tcp&quot;,
+        &quot;outside_image&quot;: false
+      },
+      {
+        &quot;arm&quot;: &quot;right&quot;,
+        &quot;kind&quot;: &quot;target&quot;,
+        &quot;uv&quot;: [
+          442.81366428157673,
+          197.15770757654366
+        ],
+        &quot;native_frame&quot;: 398,
+        &quot;coordinate_source&quot;: &quot;reviewed_demonstrated_stage_goal&quot;,
+        &quot;point_id&quot;: null,
+        &quot;description&quot;: &quot;Right-hand lift endpoint above the table.&quot;,
+        &quot;outside_image&quot;: false
+      }
+    ]
+  },
+  &quot;state14&quot;: [
+    0.014844648540019989,
+    -0.0014960087137296796,
+    -0.005854416638612747,
+    0.023637032136321068,
+    0.0017826174153015018,
+    0.0027454353403300047,
+    1.0,
+    0.4946509301662445,
+    2.2332303524017334,
+    1.8917078971862793,
+    -1.2004600763320923,
+    -0.002512941835448146,
+    2.0940611362457275,
+    0.0
+  ],
+  &quot;action14&quot;: [
+    0.014642056077718735,
+    -0.003508453257381916,
+    -0.005077164154499769,
+    0.02279219590127468,
+    0.000918382836971432,
+    0.0059225535951554775,
+    1.0061419010162354,
+    0.49420177936553955,
+    2.220262289047241,
+    1.89226496219635,
+    -1.2046034336090088,
+    -0.0009758236701600254,
+    2.0864806175231934,
+    -0.005978192202746868
+  ]
+}</pre></details></figure><figure><img loading="lazy" src="grab_roller-00733.webp"><figcaption>第733帧 · Approach and grasp the roller’s left section</figcaption><p>Keep the roller supported with the right hand while opening the left hand, bringing it to the exposed left section, and closing around it.</p><details><summary>点来源与状态/动作</summary><pre>{
+  &quot;frame&quot;: 733,
+  &quot;instruction&quot;: &quot;Keep the roller supported with the right hand while opening the left hand, bringing it to the exposed left section, and closing around it.&quot;,
+  &quot;guidance&quot;: {
+    &quot;schema&quot;: &quot;gr00t2-points-v1&quot;,
+    &quot;event_points&quot;: [
+      {
+        &quot;arm&quot;: &quot;left&quot;,
+        &quot;kind&quot;: &quot;source&quot;,
+        &quot;event_kind&quot;: &quot;grasp&quot;,
+        &quot;uv&quot;: [
+          317.7012786229069,
+          168.22559513062112
+        ],
+        &quot;native_frame&quot;: 1067,
+        &quot;coordinate_source&quot;: &quot;recorded_grasp_tcp&quot;,
+        &quot;outside_image&quot;: false
+      },
+      {
+        &quot;arm&quot;: &quot;right&quot;,
+        &quot;kind&quot;: &quot;source&quot;,
+        &quot;event_kind&quot;: &quot;grasp&quot;,
+        &quot;uv&quot;: [
+          465.3554268148764,
+          277.3946460463118
+        ],
+        &quot;native_frame&quot;: 64,
+        &quot;coordinate_source&quot;: &quot;recorded_grasp_tcp&quot;,
+        &quot;outside_image&quot;: false
+      }
+    ]
+  },
+  &quot;state14&quot;: [
+    -0.6668917536735535,
+    1.6581288576126099,
+    0.7445382475852966,
+    0.9654732942581177,
+    -0.6707502007484436,
+    0.03789379447698593,
+    1.0,
+    0.4833519160747528,
+    2.298555374145508,
+    2.002723455429077,
+    -1.2665956020355225,
+    -0.025584084913134575,
+    2.23958420753479,
+    0.0
+  ],
+  &quot;action14&quot;: [
+    -0.6692113876342773,
+    1.6642682552337646,
+    0.7470836639404297,
+    0.9687305688858032,
+    -0.6730578541755676,
+    0.038004353642463684,
+    1.0,
+    0.4833519160747528,
+    2.298555374145508,
+    2.002723455429077,
+    -1.2665956020355225,
+    -0.025584084913134575,
+    2.23958420753479,
+    0.0
+  ]
+}</pre></details></figure><figure><img loading="lazy" src="grab_roller-01069.webp"><figcaption>第1069帧 · Complete the two-handed hold</figcaption><p>Finish closing the left hand around the roller while the right hand continues to support it.</p><details><summary>点来源与状态/动作</summary><pre>{
+  &quot;frame&quot;: 1069,
+  &quot;instruction&quot;: &quot;Finish closing the left hand around the roller while the right hand continues to support it.&quot;,
+  &quot;guidance&quot;: {
+    &quot;schema&quot;: &quot;gr00t2-points-v1&quot;,
+    &quot;event_points&quot;: [
+      {
+        &quot;arm&quot;: &quot;left&quot;,
+        &quot;kind&quot;: &quot;source&quot;,
+        &quot;event_kind&quot;: &quot;grasp&quot;,
+        &quot;uv&quot;: [
+          317.7012786229069,
+          168.22559513062112
+        ],
+        &quot;native_frame&quot;: 1067,
+        &quot;coordinate_source&quot;: &quot;recorded_grasp_tcp&quot;,
+        &quot;outside_image&quot;: false
+      },
+      {
+        &quot;arm&quot;: &quot;right&quot;,
+        &quot;kind&quot;: &quot;source&quot;,
+        &quot;event_kind&quot;: &quot;grasp&quot;,
+        &quot;uv&quot;: [
+          465.3554268148764,
+          277.3946460463118
+        ],
+        &quot;native_frame&quot;: 64,
+        &quot;coordinate_source&quot;: &quot;recorded_grasp_tcp&quot;,
+        &quot;outside_image&quot;: false
+      }
+    ]
+  },
+  &quot;state14&quot;: [
+    -0.8383783102035522,
+    2.3791580200195312,
+    0.9484454989433289,
+    1.4700592756271362,
+    -0.8377030491828918,
+    0.041462816298007965,
+    0.30000001192092896,
+    0.4833519160747528,
+    2.298555374145508,
+    2.002723455429077,
+    -1.2665956020355225,
+    -0.025584084913134575,
+    2.23958420753479,
+    0.0
+  ],
+  &quot;action14&quot;: [
+    -0.8383783102035522,
+    2.3791580200195312,
+    0.9484454989433289,
+    1.4700592756271362,
+    -0.8377030491828918,
+    0.041462816298007965,
+    0.20000000298023224,
+    0.4833519160747528,
+    2.298555374145508,
+    2.002723455429077,
+    -1.2665956020355225,
+    -0.025584084913134575,
+    2.23958420753479,
+    0.0
+  ]
+}</pre></details></figure><figure><img loading="lazy" src="grab_roller-01071.webp"><figcaption>第1071帧 · Complete the two-handed hold</figcaption><p>Finish closing the left hand around the roller while the right hand continues to support it.</p><details><summary>点来源与状态/动作</summary><pre>{
+  &quot;frame&quot;: 1071,
+  &quot;instruction&quot;: &quot;Finish closing the left hand around the roller while the right hand continues to support it.&quot;,
+  &quot;guidance&quot;: {
+    &quot;schema&quot;: &quot;gr00t2-points-v1&quot;,
+    &quot;event_points&quot;: [
+      {
+        &quot;arm&quot;: &quot;left&quot;,
+        &quot;kind&quot;: &quot;source&quot;,
+        &quot;event_kind&quot;: &quot;grasp&quot;,
+        &quot;uv&quot;: [
+          317.7012786229069,
+          168.22559513062112
+        ],
+        &quot;native_frame&quot;: 1067,
+        &quot;coordinate_source&quot;: &quot;recorded_grasp_tcp&quot;,
+        &quot;outside_image&quot;: false
+      },
+      {
+        &quot;arm&quot;: &quot;right&quot;,
+        &quot;kind&quot;: &quot;source&quot;,
+        &quot;event_kind&quot;: &quot;grasp&quot;,
+        &quot;uv&quot;: [
+          465.3554268148764,
+          277.3946460463118
+        ],
+        &quot;native_frame&quot;: 64,
+        &quot;coordinate_source&quot;: &quot;recorded_grasp_tcp&quot;,
+        &quot;outside_image&quot;: false
+      }
+    ]
+  },
+  &quot;state14&quot;: [
+    -0.8383783102035522,
+    2.3791580200195312,
+    0.9484454989433289,
+    1.4700592756271362,
+    -0.8377030491828918,
+    0.041462816298007965,
+    0.10000000149011612,
+    0.4833519160747528,
+    2.298555374145508,
+    2.002723455429077,
+    -1.2665956020355225,
+    -0.025584084913134575,
+    2.23958420753479,
+    0.0
+  ],
+  &quot;action14&quot;: [
+    -0.8383783102035522,
+    2.3791580200195312,
+    0.9484454989433289,
+    1.4700592756271362,
+    -0.8377030491828918,
+    0.041462816298007965,
+    0.0,
+    0.4833519160747528,
+    2.298555374145508,
+    2.002723455429077,
+    -1.2665956020355225,
+    -0.025584084913134575,
+    2.23958420753479,
+    0.0
+  ]
+}</pre></details></figure></div></section></main></html>
