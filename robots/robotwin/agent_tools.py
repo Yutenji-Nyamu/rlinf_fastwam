@@ -17,6 +17,53 @@ import numpy as np
 from rpent.tools import ToolResult, iter_tools, tool
 
 
+def retire_executed_points(
+    guidance: dict[str, Any], before: dict[str, Any], per_step: list[dict[str, Any]],
+    *, closed_threshold: float = 0.5, executed_offset: int = 0,
+) -> tuple[dict[str, Any], list[dict[str, Any]]]:
+    """Retire consumed stage points from observed transitions, without tracking them.
+
+    The event-point interface is stage-local. An initially closed gripper alone
+    does not consume a newly supplied source. Opening before its first closure
+    can be preparation for grasping, so it does not discard pending guidance.
+    Historical single-pair callers retain their original interface.
+    """
+    if "event_points" not in guidance:
+        return guidance, []
+    active = deepcopy(guidance)
+    previous = np.asarray(before["qpos_target14"])[[6, 13]]
+    updates = []
+    source_kinds = {"source", "grasp", "contact"}
+    for index, step in enumerate(per_step):
+        current = np.asarray(step["qpos_target14"])[[6, 13]]
+        for arm_index, arm in enumerate(("left", "right")):
+            closed = previous[arm_index] > closed_threshold >= current[arm_index]
+            opened = previous[arm_index] <= closed_threshold < current[arm_index]
+            points = active["event_points"]
+            pending_source = any(
+                point["arm"] == arm and point["kind"] in source_kinds for point in points
+            )
+            if closed:
+                remaining = [
+                    point for point in points
+                    if not (point["arm"] == arm and point["kind"] in source_kinds)
+                ]
+                event = "source_consumed_on_close"
+            elif opened and not pending_source:
+                remaining = [point for point in points if point["arm"] != arm]
+                event = "arm_guidance_retired_on_open"
+            else:
+                continue
+            if len(remaining) != len(points):
+                active["event_points"] = remaining
+                updates.append({
+                    "arm": arm, "event": event,
+                    "executed_offset": executed_offset + index + 1,
+                })
+        previous = current
+    return active, updates
+
+
 class GuidedStageTools:
     """Keep policy execution local until the registered function requests the agent."""
 
@@ -49,7 +96,8 @@ class GuidedStageTools:
         The function returns False to keep the VLA running, or
         {"trigger": True, "reason": "..."} to recall the agent. ctx contains
         robot_state, before_robot_state, per_step, episode_status, elapsed_s,
-        executed_steps, chunk_index and persistent memory. ctx is a dict:
+        executed_steps, chunk_index, active_guidance, guidance_updates and
+        persistent memory. ctx is a dict:
         use ctx["robot_state"]["left_gripper"], not ctx.robot_state.
         np is available.
         Opt into head_rgb only when the function needs current image pixels.
@@ -86,6 +134,8 @@ class GuidedStageTools:
         planner or invoking a language model. True returns a reason and the
         usual fresh Toolkit observation. max_chunks is an optional run budget,
         not a monitor condition or a periodic high-level replanning schedule.
+        Before the next H50, actual closing transitions consume that arm's
+        source point and subsequent opening transitions retire its target.
         """
         if self._monitor is None:
             raise RuntimeError("register_monitor must be called before running the policy")
@@ -95,6 +145,8 @@ class GuidedStageTools:
         executed = chunks = checks = 0
         trigger = "run_budget"
         decision = {"trigger": False, "reason": ""}
+        active_guidance = deepcopy(guidance)
+        guidance_updates = []
         while max_chunks is None or chunks < max_chunks:
             env = self.primitives.env
             status = self.primitives.status()
@@ -106,19 +158,27 @@ class GuidedStageTools:
                 break
             before = deepcopy(env.last_info["robot_state"])
             result = self.primitives.pi05_act(
-                chunks=1, use_length=50, instruction=instruction, guidance=guidance
+                chunks=1, use_length=50, instruction=instruction, guidance=active_guidance
             )
             count = int(result.data["executed_steps"])
             if count == 0:
                 trigger = result.data["stop_reason"]
                 break
             chunks += 1
+            per_step = deepcopy(env.last_info.get("per_step", []))
+            active_guidance, updates = retire_executed_points(
+                active_guidance, before, per_step,
+                closed_threshold=self.closed_threshold, executed_offset=executed,
+            )
+            guidance_updates.extend(updates)
             executed += count
             status = self.primitives.status()
             context = {
                 "before_robot_state": before,
                 "robot_state": deepcopy(env.last_info["robot_state"]),
-                "per_step": deepcopy(env.last_info.get("per_step", [])),
+                "per_step": per_step,
+                "active_guidance": deepcopy(active_guidance),
+                "guidance_updates": updates,
                 "episode_status": deepcopy(status),
                 "elapsed_s": self.clock() - started,
                 "executed_steps": executed, "chunk_index": chunks,
@@ -152,6 +212,8 @@ class GuidedStageTools:
             "monitor_checks": checks,
             "executed_steps": executed, "executed_chunks": chunks,
             "elapsed_s": self.clock() - started,
+            "active_guidance": active_guidance,
+            "guidance_updates": guidance_updates,
             "episode_status": self.primitives.status(),
             "task_success": self.primitives.status().get("eval_success") is True,
         })
@@ -325,7 +387,8 @@ def monitor_prompt(prompt: dict[str, Any]) -> dict[str, Any]:
         "Use register_monitor(code=..., name=..., include_head_rgb=False). Define monitor(ctx) "
         "returning False while execution should continue, or {trigger: True, reason: ...} "
         "when new agent reasoning is needed. ctx supplies before_robot_state, robot_state, "
-        "per_step, episode_status, elapsed_s, executed_steps, chunk_index and persistent memory; "
+        "per_step, episode_status, elapsed_s, executed_steps, chunk_index, active_guidance, "
+        "guidance_updates and persistent memory; "
         "ctx is a dict: use ctx['robot_state']['left_gripper'], not attribute access. "
         "np is available. Enable head_rgb only if your function uses image pixels. "
         "Keep the function short and observation-only; do not call any language model or robot "
@@ -333,8 +396,15 @@ def monitor_prompt(prompt: dict[str, Any]) -> dict[str, Any]:
         "A closed-to-open crossing from <=0.5 to >0.5 can request a release check. "
         "The native episode end also returns automatically. On a trigger, inspect its reason "
         "and the new observation, then continue, revise the substep, or finish according to "
-        "native success. Keep original grasp/release pixels for the same substep, including "
-        "the original grasp point after grasping. max_chunks is an optional explicit run budget."
+        "native success. Points identify the current stage's operation part and intended goal, "
+        "not a moving EEF/TCP track. The tool removes a source after an actual open-to-closed "
+        "transition, then retires that arm's remaining points after release, before the next H50. "
+        "Inspect active_guidance and guidance_updates when deciding whether a new stage is needed. "
+        "On a new or revised stage, replace the points using the current observation; do not carry "
+        "a consumed source or a completed destination into the next instruction. Use the target "
+        "object's action site, e.g. the block for hammering or pan interior for placing bread; "
+        "do not substitute the tool's current position or a generic lifting TCP endpoint. "
+        "max_chunks is an optional explicit run budget."
     )
     prompt.pop("PATH GUIDANCE", None)
     from robots.robotwin.visual_guidance import POINT_GUIDANCE_PROMPT

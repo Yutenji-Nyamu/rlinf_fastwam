@@ -31,7 +31,7 @@ OUTLINE_RGB = (0, 0, 0)
 RECEIPT_KEY = "_visual_guidance_receipt"
 PATH_GUIDANCE_SCHEMA = "robotwin50-guidance-v1"
 POINT_GUIDANCE_SCHEMA = "gr00t2-points-v1"
-OFFSCREEN_POLICY = "edge_cross_with_direction_language_v1"
+OFFSCREEN_POLICY = "edge_symbol_with_direction_language_v2"
 POINT_GUIDANCE_PROMPT = (
     'Pass instruction as Task goal: <original goal>\nCurrent instruction: <specific current subtask>. '
     'Use one format: guidance={schema:"gr00t2-points-v1",event_points:['
@@ -41,15 +41,17 @@ POINT_GUIDANCE_PROMPT = (
     'A target does NOT imply opening the gripper. State hold/release/orientation in the instruction. '
     'For a hammer, mark its handle as source and the block strike surface as target. '
     'For adjust_bottle, mark the bottle as source and the desired raised holding location as target. '
-    'Draw points in original head-image pixels. A target may be outside the head image: '
-    'retain its estimated original uv; the renderer shows an edge cross and adds an off-screen direction hint. '
+    'Draw points in original head-image pixels. A source or target may be outside the head image: '
+    'retain its estimated original uv; the renderer shows the same symbol at the edge with a direction hint. '
     'Never treat that edge as the true destination; specify height, orientation and stopping condition in language. '
     'left is magenta, right is cyan. Do not supply paths, lines, masks, boxes or arrows. '
     'Before a grasp mark its source and the current subtask destination when already known; '
-    'while holding retain that source and current destination. Mark each acting or supporting arm. '
+    'after grasping remove the consumed source; retain only the still-pending high-level destination. '
+    'For hammer use the block target, for pouring the receiving bin, for bread the pan center. '
+    'Do not replace these with intermediate lift/TCP points or force markers onto supporting hands. '
     'Use source for a handle to pull or lid edge to lift, target for a button to press. '
     'An arm may have no release. Do not invent a grasp or release event. '
-    'Keep the chosen points until this subtask completes or you revise it after a trigger.'
+    'Remove completed-stage points. New interaction goals are supplied after the next observation.'
 )
 
 
@@ -83,7 +85,6 @@ def normalize_guidance(guidance: dict[str, Any], image_shape) -> dict[str, Any]:
             if not np.isfinite(uv).all():raise ValueError('Point must be finite')
             height,width=image_shape[:2]
             outside=not (0<=uv[0]<width and 0<=uv[1]<height)
-            if outside and shape_kind!='release':raise ValueError('Source point must be visible in its reference image')
             canonical={**event,'arm':arm,'kind':kind,'uv':uv.tolist(),'outside_image':outside}
             if outside:
                 dim=_marker_dimensions(image_shape)
@@ -133,8 +134,14 @@ def guidance_language_hint(guidance):
     hints=[]
     for point in (guidance or {}).get('event_points',[]):
         if point.get('outside_image'):
-            phrase=f"The {point['arm']}-arm target is beyond the {point['edge_direction']} image edge; the edge cross indicates direction, not the final stopping position."
+            is_source=point['kind'] in ('source','grasp','contact')
+            role,symbol=('source','disc') if is_source else ('target','cross')
+            phrase=f"The {point['arm']}-arm {role} is beyond the {point['edge_direction']} image edge; the edge {symbol} indicates direction, not the actual object or final stopping position."
+            if point.get('direction_only'):
+                phrase=f"The next {point['arm']}-arm bottle motion goes beyond the {point['edge_direction']} image edge; the cross indicates direction only, not a precise bottle endpoint."
             if phrase not in hints:hints.append(phrase)
+        if point.get('motion_phase_instruction') and point['motion_phase_instruction'] not in hints:
+            hints.append(point['motion_phase_instruction'])
     return ' '.join(hints)
 
 
