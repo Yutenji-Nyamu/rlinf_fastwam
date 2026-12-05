@@ -1,6 +1,7 @@
 """Generalize the accepted native alignment to both arms and non-release tasks."""
 from __future__ import annotations
 import io
+import json
 from pathlib import Path
 import zipfile
 import h5py
@@ -18,6 +19,7 @@ def load_native(source: dict, episode: int, canonical_state: np.ndarray, canonic
                 raise ValueError(f'Recorded pre-action state/action mismatch: {path}')
             arms={arm:dict(gripper=saved[f'{arm}_gripper'],tcp=saved[f'{arm}_tcp']) for arm in ('left','right')}
             intrinsic=saved['intrinsic'];extrinsic=saved['extrinsic']
+            scene_points=[json.loads(str(v)) for v in saved['scene_points_json']] if 'scene_points_json' in saved else []
         events=[]
         for arm,arrays in arms.items():
             closed=arrays['gripper']<=source['gripper_closed_threshold']
@@ -25,7 +27,7 @@ def load_native(source: dict, episode: int, canonical_state: np.ndarray, canonic
                 events.append(dict(arm=arm,native_frame=int(frame),kind='close' if closed[frame] else 'open',
                                    tcp_world=arrays['tcp'][frame,:3].tolist()))
         return dict(path=str(path),indices=np.arange(len(state)),intrinsic=intrinsic,extrinsic=extrinsic,
-                    arms=arms,events=sorted(events,key=lambda e:(e['native_frame'],e['arm'])),state_alignment_max_error=0.)
+                    arms=arms,events=sorted(events,key=lambda e:(e['native_frame'],e['arm'])),state_alignment_max_error=0.,scene_points=scene_points)
     member = source["native_file_template"].format(episode_index=episode)
     with zipfile.ZipFile(source["native_archive"]) as archive:
         native_input = io.BytesIO(archive.read(member))
@@ -79,12 +81,13 @@ def complete_pairs(native: dict) -> list[dict]:
     return sorted(pairs, key=lambda pair: pair["grasp_frame"])
 
 
-def project_path(points: np.ndarray, intrinsic: np.ndarray, extrinsic: np.ndarray, image_shape) -> list:
+def project_path(points: np.ndarray, intrinsic: np.ndarray, extrinsic: np.ndarray, image_shape, *, keep_outside=False) -> list:
     xyz = np.column_stack((points, np.ones(len(points)))) @ extrinsic[:3, :].T
     pixels = xyz @ intrinsic.T
     valid = np.isfinite(pixels).all(axis=1) & (xyz[:, 2] > 0)
     with np.errstate(divide="ignore", invalid="ignore"):
         uv = pixels[:, :2] / pixels[:, 2:3]
     height, width = image_shape[:2]
-    valid &= (uv[:, 0] >= 0) & (uv[:, 0] < width) & (uv[:, 1] >= 0) & (uv[:, 1] < height)
+    if not keep_outside:
+        valid &= (uv[:, 0] >= 0) & (uv[:, 0] < width) & (uv[:, 1] >= 0) & (uv[:, 1] < height)
     return [point.tolist() if okay else None for point, okay in zip(uv, valid)]

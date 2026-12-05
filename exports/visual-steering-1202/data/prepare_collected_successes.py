@@ -48,6 +48,7 @@ def prepare(collection,expert_manifest,output):
                                             index=global_index+frame,task_index=tasks[goal]).items():columns[field].append(value)
                     columns['observation.state'].append(arrays['qpos_target14'].tolist())
                     columns['action'].append(arrays['action14'].tolist())
+                    native['scene_points_json'].append(arrays['scene_points_json'].tobytes().decode() if 'scene_points_json' in arrays else '{}')
                     for cam,key in [('cam_high','head'),('cam_left_wrist','left_wrist'),('cam_right_wrist','right_wrist')]:
                         field='observation.images.'+cam;_,height,width=info['features'][field]['shape']
                         rgb=np.asarray(Image.fromarray(arrays[key]).resize((width,height),Image.Resampling.BILINEAR))

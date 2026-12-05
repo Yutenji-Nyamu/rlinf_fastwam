@@ -1,4 +1,6 @@
-# Agent visual steering · 当前入口（2026-12-04）
+# Agent visual steering · 当前入口（2026-12-05）
+
+当前完整说明统一见[00索引](../../docs/rpent_robotwin_pi05/visual_steering_20261202/00_INDEX.md)与[21交付](../../docs/rpent_robotwin_pi05/visual_steering_20261202/21_DELIVERY_20261205.md)。原2500条初标齐；本轮目标复核和3200次自然/恢复队列继续，正式SFT尚未开始。自然16环境/卡、恢复最多10/卡，物理5/6。下列早期输入输出保留作实现证据。
 
 目标是用 **Codex agent＋RPent＋RoboTwin＋Sidney π0.5**，让 VLA 接收当前子指令与视觉提示。50任务×50局专家标签已完成；新增50任务×64次自然推理与真实失败恢复正在采集，合为一份含细语言和视觉标记的 `joint`，只做 **一次视觉＋语言 SFT**。
 
@@ -29,7 +31,7 @@
 
 推理支路先多次实际运行，观察常见失败，再写对应的常驻监视函数、从真实失败采成功恢复段。当前主动掉落样例用于检查采集/标注。
 
-12月4日最新顺序为 **50任务各64局自然采集/恢复 → 完整joint → 一次视觉＋语言SFT → 原权重/SFT权重的50任务独立seed评价 → 从原始权重开始终点1/0的FP32 GRPO → 原FastWAM EXPO/RLT**。CP47保留。共享策略合批已通，当前每卡8环境；最新回执见[统一交付](../../docs/rpent_robotwin_pi05/visual_steering_20261202/17_CURRENT_DELIVERY_20261204.md)。正式B32/每卡16/累积1、50k更新；保留既有waiter和共享Ray。成功策略轨迹和成功恢复段都沿同一数据/动作接口纳入；在线短测优先。
+当前顺序为 **50任务各64局自然采集/恢复 → 完整joint → 一次视觉＋语言SFT → 原权重/SFT权重的50任务独立seed评价 → 从原始权重开始终点1/0的FP32 GRPO → 原FastWAM EXPO/RLT**。CP47保留。共享策略合批已通，自然16环境/卡、恢复最多10/卡；最新回执见[统一交付](../../docs/rpent_robotwin_pi05/visual_steering_20261202/21_DELIVERY_20261205.md)。正式B32/每卡16/累积1、50k更新；保留既有waiter和共享Ray。成功策略轨迹和成功恢复段都沿同一数据/动作接口纳入；在线短测优先。
 
 12月3日晚batch短测在CP146后接卡、20:09交还；GRPO于20:28:39完整保存新CP147并继续下一轮。[交还与新检查点](public/grpo-return-batch-1203.json) · [更新后的完整曲线](public/grpo-1203/curves.html)。原owner识别native退出后，沿既有清理、最新完整检查点重启，异常分片日志另存；[实现与现场](../../docs/rpent_robotwin_pi05/visual_steering_20261202/13_OPERATION_AND_RECOVERY.md)。
 
@@ -47,7 +49,7 @@ Codex 看原图，给当前指令＋原图像素中的抓放点／操作点
 ```
 
 - [推理入口](inference/agent_tools.py)：agent 写一次monitor，局部持续执行原VLA；[共享绘图入口](inference/visual_guidance.py)当前使用`gr00t2-points-v1`，保留旧flat抓放点记录的兼容读取。
-- 当前训练/在线/恢复共用`event_points`与同一绘图器，抓取圆点＋释放十字。同子任务保留点，下一子任务更新。旧[路径实现](inference/visual_path_guidance.py)仅保留历史源码，当前入口不启用路径、框或箭头。
+- 当前训练/在线/恢复共用`event_points`与同一绘图器，操作对象圆点＋当前到达/作用目标十字，十字不要求释放。同子任务保留点，下一子任务更新。旧[路径实现](inference/visual_path_guidance.py)仅保留历史源码，当前入口不启用路径、框或箭头。
 - [数据流水线](data/robotwin50_pipeline.py)：恢复原记录、准备真实标注请求、接收逐局标注、合并 joint；[数据说明](data/README.md)保留原 A2B 入口。
 - [训练入口](training/README.md)和[正式配置](training/config/sidney_visual.yaml)：原 RLinf SFT／OpenPI loader／flow-matching loss；[队列挂钩](ops/formal_before_expo.py)衔接既有顺序。`private/` 为现场临时证据，不发布。
 

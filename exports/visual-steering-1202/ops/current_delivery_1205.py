@@ -1,0 +1,32 @@
+"""Small live evidence: own collection outcomes, GPU usage and filesystem capacity."""
+import collections,json,os,shutil,subprocess,time
+from pathlib import Path
+B=Path('/data/chenyiteng/deployment-20261202/visual-steering56');D=Path('/data2/chenyiteng/visual-steering-20261203/robotwin50')
+plan=json.loads((B/'collection-queue.json').read_text());transition=json.loads((B/'results/lazy-concurrency-transition-1205.json').read_text())
+done=[json.loads(p.read_text()) for p in (D/'natural-rollouts').glob('*/seed-*/done.json')]
+review=[json.loads(p.read_text()) for p in (D/'target-review-1205').glob('*/episode_*.json') if p.name.count('.')==1]
+processes=[]
+for p in Path('/proc').glob('[0-9]*'):
+ try:
+  if p.stat().st_uid!=1003:continue
+  cmd=(p/'cmdline').read_bytes().replace(b'\0',b' ').decode();s=(p/'stat').read_text().rsplit(')',1)[1].split()
+  if s[0]!='Z' and any(x in cmd for x in ['env_server.py','parallel_natural_collection.py','review_destination_points.py','agent_smoke.py','generate_teacher_program.py']):
+   env={a.split('=',1)[0]:a.split('=',1)[1] for a in (p/'environ').read_bytes().decode().split('\0') if '=' in a}
+   processes.append(dict(kind=next(x for x in ['env_server.py','parallel_natural_collection.py','review_destination_points.py','agent_smoke.py','generate_teacher_program.py'] if x in cmd),gpu=env.get('CUDA_VISIBLE_DEVICES'),pid=int(p.name)))
+ except (OSError,ProcessLookupError):pass
+gpu=subprocess.check_output(['nvidia-smi','-i','5,6','--query-gpu=index,memory.used,memory.total,utilization.gpu','--format=csv,noheader,nounits'],text=True)
+new=[r for r in done if r.get('time',0)>transition['time']]
+out=dict(time=time.time(),local_time=time.strftime('%Y-%m-%d %H:%M:%S'),
+ plan={k:plan.get(k) for k in ['physical_gpus','envs_per_gpu','recovery_envs_per_gpu','episodes_per_task','lazy_curobo']},
+ collection=dict(total=len(done),statuses=dict(collections.Counter(r['status'] for r in done)),
+  tasks=len({r['task'] for r in done}),after_transition=len(new),new_statuses=dict(collections.Counter(r['status'] for r in new)),
+  elapsed_since_transition_seconds=time.time()-transition['time']),
+ review=dict(total=len(review),statuses=dict(collections.Counter(r['status'] for r in review))),
+ gpus=[dict(zip(['index','used_mib','total_mib','utilization'],map(int,line.split(',')))) for line in gpu.splitlines()],
+ env_processes=dict(collections.Counter(p['gpu'] for p in processes if p['kind']=='env_server.py')),
+ disks={name:dict(free_gib=round(shutil.disk_usage(name).free/2**30,1),total_gib=round(shutil.disk_usage(name).total/2**30,1)) for name in ['/','/data','/data2','/dev/shm']},
+ transition=transition['state'],grpo='paused at complete CP47; terminal reward restart queued after visual SFT and evaluation',sft='not started')
+maintenance=B/'results/capture-type-requeue-1205.json'
+if maintenance.exists():
+ m=json.loads(maintenance.read_text());out['capture_fix']=dict(state=m['state'],time=m['time'],requeued=len(m.get('requeued',[])))
+(B/'results/current-delivery-1205.json').write_text(json.dumps(out,indent=2));print(json.dumps(out))

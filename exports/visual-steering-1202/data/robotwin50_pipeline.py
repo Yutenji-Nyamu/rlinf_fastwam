@@ -18,7 +18,7 @@ from build_visual_pair import (HEAD, ImageStats, calibration_at, decode_image,
     write_json, write_jsonl)
 from robotwin50_native import load_native, project_path
 from robotwin50_language import automatic_labels, validate_labels, training_text
-from robotwin50_guidance import render_guidance, select_point_events
+from robotwin50_guidance import render_guidance, select_point_events, shared_renderer, guidance_language_hint
 
 CAMS = [HEAD, "observation.images.cam_left_wrist", "observation.images.cam_right_wrist"]
 
@@ -145,10 +145,11 @@ def frame_geometry(native: dict, frame: int, segment: dict, rgb: np.ndarray, seg
         arm, at, kind = event["arm"], int(event["native_frame"]), event["kind"]
         if arm not in segment["arms"] or kind not in ("grasp", "release") or not 0 <= at < len(native["arms"][arm]["tcp"]):
             raise ValueError(f"Invalid verified event: {event}")
-        uv = project_path(native["arms"][arm]["tcp"][[at], :3], intr, extr, rgb.shape)[0]
+        uv = project_path(native["arms"][arm]["tcp"][[at], :3], intr, extr, rgb.shape,keep_outside=kind=='release')[0]
         if uv is not None:
             points.append({"arm": arm, "kind": 'source' if kind=='grasp' else 'target',
-                           "event_kind":kind, "uv": uv, "native_frame": at})
+                           "event_kind":kind, "uv": uv, "native_frame": at,
+                           "coordinate_source":"recorded_"+kind+"_tcp"})
     for point in segment.get("operation_points", []):
         reference = int(indices[point["reference_frame"]])
         reference_intr = calibration_at(native["intrinsic"], reference, (3, 3))
@@ -164,18 +165,25 @@ def frame_geometry(native: dict, frame: int, segment: dict, rgb: np.ndarray, seg
         points=[p for p in points if not (p['arm']==arm and p['kind']==role)]
         u,v=point['uv_normalized']
         points.append(dict(arm=arm,kind=role,uv=[u*(rgb.shape[1]-1),v*(rgb.shape[0]-1)],
-                           reference_frame=point['reference_frame'],description=point['description']))
+                           reference_frame=point['reference_frame'],description=point['description'],
+                           coordinate_source=point.get('coordinate_source','reviewed_image_part'),point_id=point.get('point_id')))
     for point in segment.get('spatial_targets',[]):
+        if not point.get('start_frame',segment['start_frame'])<=frame<=point.get('end_frame',segment['end_frame']):
+            continue
         arm,at=point['arm'],int(point['native_frame'])
+        if any(p['arm']==arm and p.get('semantic_role')=='target' for p in segment.get('operation_points',[])):
+            continue
         if arm not in segment['arms'] or not 0<=at<len(native['arms'][arm]['tcp']):
             raise ValueError('Invalid demonstrated holding goal')
         xyz=np.asarray([point['world_xyz']],dtype=float) if 'world_xyz' in point else native['arms'][arm]['tcp'][[at],:3]
-        uv=project_path(xyz,intr,extr,rgb.shape)[0]
+        uv=project_path(xyz,intr,extr,rgb.shape,keep_outside=True)[0]
         if uv is not None:
             points=[p for p in points if not (p['arm']==arm and p['kind']=='target')]
             points.append(dict(arm=arm,kind='target',uv=uv,native_frame=at,
-                coordinate_source=point.get('coordinate_source','demonstrated_hold_tcp_goal'),description=point['description']))
-    return {"schema": "gr00t2-points-v1", "event_points": points}
+                coordinate_source=point.get('coordinate_source','demonstrated_hold_tcp_goal'),point_id=point.get('point_id'),description=point['description']))
+    visibility=segment.get('point_visibility',{})
+    points=[p for p in points if visibility.get(p['arm'],{}).get(p['kind'],True)]
+    return shared_renderer().normalize_guidance({"schema": "gr00t2-points-v1", "event_points": points},rgb.shape)
 
 
 def build(args, manifest: dict):
@@ -189,9 +197,9 @@ def build(args, manifest: dict):
                 missing.append({"task": config["name"], "episode_index": episode})
                 continue
             labels = json.loads(path.read_text(encoding="utf-8"))
-            if labels.get('visual_semantics_pending'):
+            if labels.get('visual_semantics_pending') or labels.get('target_review_pending'):
                 missing.append({"task":config['name'],"episode_index":episode,
-                                "reason":labels['visual_semantics_pending']})
+                                "reason":labels.get('visual_semantics_pending') or 'current target review pending'})
                 continue
             validate_labels(labels, config["name"], episode, int(meta["length"]))
             annotations[(config["name"], episode)] = labels
@@ -211,6 +219,8 @@ def build(args, manifest: dict):
     args.output.mkdir(parents=True,exist_ok=getattr(args,'resume',False))
     write_json(args.output / "source_manifest.json", manifest)
     point_renderer = load_renderer(args.point_renderer)
+    renderer_hash=hashlib.sha256(Path(args.point_renderer).read_bytes()+Path(__file__).read_bytes()+
+        Path(__file__).with_name('robotwin50_guidance.py').read_bytes()).hexdigest()
     tasks, episode_metas, stats_rows, receipts = {}, [], [], []
     global_frame = 0
     for config, source, episodes in sources:
@@ -222,7 +232,8 @@ def build(args, manifest: dict):
             cache=args.output/'build-progress'/f'episode_{new_episode:06d}.json'
             if getattr(args,'resume',False) and cache.is_file():
                 saved=json.loads(cache.read_text())
-                assert saved['label_sha256']==label_hash and saved['receipt']['source']==config['name']
+                assert saved['label_sha256']==label_hash and saved.get('renderer_sha256')==renderer_hash, 'Changed labels/style: build a new versioned output root'
+                assert saved['receipt']['source']==config['name']
                 assert saved['receipt']['source_episode_index']==old_episode
                 for text in saved['texts']:
                     if text not in tasks:tasks[text]=len(tasks)
@@ -232,27 +243,26 @@ def build(args, manifest: dict):
             parquet, table, state, action, native, prompts = episode_data(config, source, old_episode)
             segments = validate_labels(labels, config["name"], old_episode, len(prompts))
             per_frame = [segment for segment in segments for _ in range(segment["start_frame"], segment["end_frame"] + 1)]
-            texts = [training_text(original, segment["instruction"]) for original, segment in zip(prompts, per_frame)]
-            text_ids = []
-            for sentence in texts:
-                if sentence not in tasks:
-                    tasks[sentence] = len(tasks)
-                text_ids.append(tasks[sentence])
+            texts,text_ids=[],[]
             table = replace_column(table, "episode_index", [new_episode] * len(prompts))
             table = replace_column(table, "index", range(global_frame, global_frame + len(prompts)))
-            table = replace_column(table, "task_index", text_ids)
             image_stats, heads, sidecar = ImageStats(), [], []
             for frame, segment in enumerate(per_frame):
                 rgb = decode_image(table[HEAD][frame].as_py(), source["root"])
                 guidance = frame_geometry(native, frame, segment, rgb, segments)
+                instruction=' '.join(x for x in (segment['instruction'],guidance_language_hint(guidance)) if x)
+                sentence=training_text(prompts[frame],instruction);texts.append(sentence)
+                if sentence not in tasks:tasks[sentence]=len(tasks)
+                text_ids.append(tasks[sentence])
                 marked = render_guidance(rgb, guidance, point_renderer)
                 image_stats.add(marked)
                 heads.append(encoded_png(marked))
                 sidecar.append({"frame_index": frame, "native_frame_index": int(native["indices"][frame]),
-                                "original_instruction": prompts[frame], "instruction": segment["instruction"],
+                                "original_instruction": prompts[frame], "instruction": instruction,
                                 "subtask_id": segment["subtask_id"], "semantic_phase": segment.get("semantic_phase"),
                                 "physical_phase": segment.get("physical_phase"), "guidance": guidance})
             table = replace_column(table, HEAD, heads)
+            table = replace_column(table, "task_index", text_ids)
             relative = Path(f"data/chunk-{new_episode // 1000:03d}/episode_{new_episode:06d}.parquet")
             (args.output / relative).parent.mkdir(parents=True, exist_ok=True)
             pq.write_table(table, args.output / relative)
@@ -278,7 +288,7 @@ def build(args, manifest: dict):
             receipts.append(receipt)
             global_frame += len(prompts)
             if getattr(args,'resume',False):
-                write_json(cache,dict(label_sha256=label_hash,texts=list(dict.fromkeys(texts)),
+                write_json(cache,dict(label_sha256=label_hash,renderer_sha256=renderer_hash,texts=list(dict.fromkeys(texts)),
                                      episode=episode_metas[-1],stats=stats_rows[-1],receipt=receipt))
             print(json.dumps(receipt), flush=True)
     info = copy.deepcopy(reference)

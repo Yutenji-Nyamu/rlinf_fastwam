@@ -12,6 +12,7 @@ for n in ['build_visual_pair.py','inspect_schema.py','recover_sources.py','relab
 paths+=list((base/'data').glob('robotwin50_*.py'))+[base/'data/export_joint_samples.py']
 paths += [base/'data'/n for n in ['annotation_frames.py','annotation_motion.py','annotation_review_frames.py','prepare_collected_successes.py','merge_joint_roots.py']]
 paths.append(base/'data/point_semantics.py')
+paths += [base/'data'/n for n in ['review_destination_points.py','shake_targets.py','test_stage_point_geometry.py']]
 paths += [p for p in (base/'gallery').iterdir() if p.is_file() and p.suffix in ('.md','.html','.js','.css')]
 paths+=list((base/'data/annotations').rglob('*.json'))
 for n in ['build_public_payload.py','activate_formal_queue.py','formal_before_expo.py','prepare_formal_hook.py','verify_formal_hook.py','pose_job.py','prepare_slot.py','prepare_scope.py','configure_slot.py','prepare_retry_slot.py','prepare_sft_command.py','prepare_online_1203.py','add_behavior_1203.py','arm_online_1203.py','single_sft_queue_1203.py']:
@@ -64,6 +65,17 @@ paths += [base/'ops'/n for n in [
  'inspect_last_contact_examples_1204.py','inspect_cup_projection_1204.py','adjudicate_cup_projection_1204.py',
  'adjudicate_dump44_1204.py','review_native_diff_1204.py']]
 paths += [docs/'00_INDEX.md',docs/'01_USER_IDEAS.md']
+paths += [p for p in docs.glob('*.md') if p.name[:2] in [str(n) for n in range(21,29)]]
+paths += [base/'ops'/n for n in [
+ 'current_delivery_1205.py','write_delivery_docs_1205.py','build_local_status_1205.py',
+ 'audit_shake_targets_1205.py','summarize_codex_usage_1205.py','fetch_related_dataset_metadata_1205.py',
+ 'recovery_model_probe_1205.py','probe_lazy_curobo_1205.py','start_lazy_probe_1205.py',
+ 'deploy_lazy_curobo_1205.py','resize_lazy_collection_1205.py','unpack_lazy_runtime_1205.py',
+ 'probe_expert_geometry_1205.py','project_expert_geometry_1205.py','use_static_api_targets_1205.py',
+ 'deploy_scene_points_1205.py','deploy_geometry_data_1205.py','start_target_queue_1205.py',
+ 'start_target_review_1205.py','retry_five_targets_1205.py','resume_target_full_1205.py',
+ 'patch_capture_rgb_reuse_1205.py','probe_capture_rgb_reuse_1205.py','start_capture_reuse_probe_1205.py','enable_capture_rgb_reuse_1205.py',
+ 'requeue_scene_capture_failures_1205.py','package_local_review_1205.py','prepare_natural_examples_1205.py']]
 paths += list((docs/'archive').glob('*before_visual_priority_20261204.md'))
 for n in ['02_EXISTING_STACK.md','03_LITERATURE_AND_CHOICES.md','04_BASELINE_AND_ENGINEERING_TREE.md','06_RECOVERY_SOURCES.md','07_RECOVERY_SANDBOX_PLAN.md','08_RECIPE_SOURCE_MATRIX.md','09_TRAINING_AND_MULTITASK.md','10_AGENT_TOOLS_AND_RECOVERY.md','11_INPUT_OUTPUT_EXAMPLES.md','12_ROBOTWIN50_DATA_AND_LABELS.md','13_OPERATION_AND_RECOVERY.md','14_REQUEST_AUDIT.md','15_REVIEW_DELIVERY_20261204.md','16_PARALLEL_COLLECTION.md','ROBOTWIN50_COVERAGE.json','RESEARCH_CAVEATS.md']:
  paths.append(docs/n)

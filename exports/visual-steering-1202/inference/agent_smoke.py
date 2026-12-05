@@ -22,12 +22,15 @@ def main():
     from codex_runtime_budget import align_tool_timeout
     tool_budget=align_tool_timeout(remaining)
     print(f'RPent tool timeout aligned to planner budget: {tool_budget}s',flush=True)
+    from agent_observation import install_compact_mcp_results,AGENT_OUTPUT_GUIDANCE
+    install_compact_mcp_results()
     prompt = args.smoke_prompt_file.read_text(encoding="utf-8")
     original_system_prompt = robot_spec.system_prompt
 
     def system_prompt(variables=None):
         assembled = dict(original_system_prompt(variables))
         assembled["THIS INTEGRATION CHECK"] = prompt
+        assembled['TOOL OUTPUT AND WAITING'] = AGENT_OUTPUT_GUIDANCE
         return assembled
 
     robot_spec.system_prompt = system_prompt

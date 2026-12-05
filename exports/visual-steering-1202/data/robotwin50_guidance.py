@@ -1,5 +1,15 @@
 """GR00T2 grasp/release points, shared by ordinary and recovery data."""
 from __future__ import annotations
+from functools import lru_cache
+from pathlib import Path
+
+@lru_cache(maxsize=1)
+def shared_renderer():
+    from build_visual_pair import load_renderer
+    return load_renderer(Path(__file__).resolve().parents[1]/'inference/visual_guidance.py')
+
+def guidance_language_hint(guidance):
+    return shared_renderer().guidance_language_hint(guidance)
 
 
 def render_guidance(rgb, guidance, point_renderer):

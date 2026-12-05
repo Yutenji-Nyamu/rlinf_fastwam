@@ -7,6 +7,7 @@ import argparse
 from dataclasses import replace
 import io
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -22,6 +23,8 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--timeout-s", type=int, default=150)
     parser.add_argument("--feedback", type=Path)
+    parser.add_argument('--model',default=os.environ.get('RPENT_TEACHER_MODEL'))
+    parser.add_argument('--effort',default=os.environ.get('RPENT_TEACHER_EFFORT'))
     args = parser.parse_args()
     with np.load(args.snapshot_dir / "replay-entry-geometry.npz", allow_pickle=False) as snapshot:
         rgb = snapshot["head"]
@@ -62,10 +65,11 @@ ORIGINAL TASK SOURCE:
 '''
     if args.feedback:
         prompt += '\nPREVIOUS REAL EXECUTION FEEDBACK (repair that program):\n' + args.feedback.read_text()
-    config = build_probe_config()
-    config = replace(config, config_overrides=config.config_overrides + ('model_reasoning_effort="xhigh"',))
+    from model_budget import probe_config
+    role=os.environ.get('RPENT_TEACHER_MODEL_ROLE','recovery')
+    config,selected=probe_config(role,model=args.model,effort=args.effort)
     answer = run_probe_turn(
-        config, prompt=prompt, model="gpt-6.1-sol", timeout_s=args.timeout_s,
+        config, prompt=prompt, model=selected['model'], timeout_s=args.timeout_s,
         image_bytes=image.getvalue(), output_schema={
             "type": "object", "properties": {
                 "python_code": {"type": "string"}, "rationale": {"type": "string"},
@@ -74,6 +78,7 @@ ORIGINAL TASK SOURCE:
         },
     )
     result = json.loads(answer)
+    result['model_configuration']=selected
     result["recovery_instruction"] = result["recovery_instruction"].strip()
     if not result["recovery_instruction"]:
         raise ValueError("Teacher candidate requires a nonempty current recovery_instruction")

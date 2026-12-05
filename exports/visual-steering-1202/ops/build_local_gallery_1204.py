@@ -8,7 +8,8 @@ with tarfile.open(ROOT.parent/'local-gallery-v2.tar.gz') as t:
  for m in t:
   target=ROOT/m.name
   assert target.resolve().is_relative_to(ROOT.resolve())
- t.extractall(ROOT,filter='data')
+  assert m.isfile() or m.isdir(), 'gallery archive must contain only regular files/directories'
+ t.extractall(ROOT)
 data=json.loads((ROOT/'gallery.json').read_text(encoding='utf8'))
 stamp=datetime.fromtimestamp(data['generated_at'],timezone(timedelta(hours=8))).strftime('%m-%d %H:%M')
 (ROOT/'tasks').mkdir(exist_ok=True)

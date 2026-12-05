@@ -10,7 +10,7 @@ sys.path[:0]=[str(B/'data'),str(B/'inference')]
 from robotwin50_pipeline import episode_data,frame_geometry
 from robotwin50_language import validate_labels,training_text
 from build_visual_pair import prepare_source,decode_image,HEAD
-from visual_guidance import render_guidance
+from visual_guidance import render_guidance,guidance_language_hint
 
 def signature(a):
     # Arm/event order reflects execution variants; semantic phase names alone
@@ -34,15 +34,21 @@ def main():
     old=ast.parse((B/'ops/export_label_gallery_1204.py').read_text())
     zh=next(ast.literal_eval(n.value) for n in old.body if isinstance(n,ast.Assign) and any(isinstance(v,ast.Name) and v.id=='ZH' for v in n.targets))
     manifest=json.loads((D/'source_manifest.json').read_text());tasks=[];overview=[]
+    existing=json.loads((out/'gallery.json').read_text()) if (out/'gallery.json').exists() else {'tasks':[]}
+    chosen={t['task']:[(e['episode'],e['reason']) for e in t['episodes']] for t in existing['tasks']}
     for config in sorted(manifest['sources'],key=lambda c:c['name']):
         task=config['name'];labels=[json.loads(p.read_text()) for p in sorted((D/'annotations'/task).glob('episode_*.json'))]
-        assert len(labels)==50 and not any(a.get('visual_semantics_pending') for a in labels)
+        assert len(labels)==50
         source=prepare_source(config);episodes=[];rowtiles=[]
-        for a,reason in select(labels,task):
+        selected_labels=[(next(a for a in labels if a['episode_index']==ep),reason) for ep,reason in chosen[task]] if task in chosen else select(labels,task)
+        for a,reason in selected_labels:
             ep=a['episode_index'];_,table,state,action,native,prompts=episode_data(config,source,ep)
             segments=validate_labels(a,task,ep,len(prompts))
             selected=sorted({0,len(prompts)-1,*[(s['start_frame']+s['end_frame'])//2 for s in segments]})
-            if len(selected)>9:selected=[selected[i] for i in np.linspace(0,len(selected)-1,9,dtype=int)]
+            # Every semantic stage stays visible. Sequential shake targets
+            # each get one representative frame, rather than a frame selector.
+            selected=sorted(set(selected)|{(p['start_frame']+p['end_frame'])//2
+                for s in segments for p in s.get('spatial_targets',[]) if 'start_frame' in p and 'end_frame' in p})
             samples=[];thumbs=[]
             for frame in selected:
                 si=next(i for i,s in enumerate(segments) if s['start_frame']<=frame<=s['end_frame']);s=segments[si]
@@ -53,7 +59,8 @@ def main():
                     name=f'{task}-{ep:02d}-{frame:04d}-{kind}.webp'
                     Image.fromarray(rgb).save(out/'images'/name,format='WEBP',quality=88,method=4)
                     images[kind]=name
-                samples.append(dict(frame=frame,segment=si,images=images,guidance=guidance,
+                instruction=' '.join(x for x in (s['instruction'],guidance_language_hint(guidance)) if x)
+                samples.append(dict(frame=frame,segment=si,images=images,guidance=guidance,instruction=instruction,
                     state14=[round(float(v),5) for v in state[frame]],action14=[round(float(v),5) for v in action[frame]]))
                 thumbs.append(Image.fromarray(marked))
             for k in (0,len(thumbs)//2,len(thumbs)-1):
@@ -63,7 +70,7 @@ def main():
             episodes.append(dict(episode=ep,reason=reason,frames=len(prompts),original_instruction=prompts[0],
                 arms=list(signature(a)[0]),segments=segments,samples=samples,
                 label_sha256=hashlib.sha256(labelpath.read_bytes()).hexdigest(),
-                annotation_method=a['provenance']['method']))
+                annotation_method=a['provenance']['method'],visual_review_version=None if a.get('visual_semantics_pending') or a.get('target_review_pending') else a.get('visual_review_version')))
         variants=collections.Counter(str(signature(a)) for a in labels)
         tasks.append(dict(task=task,title=zh[task],label_count=len(labels),
             execution_variants=[dict(signature=k,count=v) for k,v in variants.items()],episodes=episodes))

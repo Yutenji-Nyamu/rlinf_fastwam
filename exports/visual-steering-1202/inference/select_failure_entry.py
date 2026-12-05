@@ -33,7 +33,10 @@ Pinned task source:\n{a.task_source.read_text()}'''
     schema={'type':'object','properties':{'recoverable':{'type':'boolean'},'prefix_steps':{'type':'integer'},
         'failure_mode':{'type':'string'},'evidence':{'type':'string'}},
         'required':['recoverable','prefix_steps','failure_mode','evidence'],'additionalProperties':False}
-    result=json.loads(run_probe_turn(build_probe_config(),prompt=prompt,model='gpt-6.1-sol',timeout_s=240,image_bytes=images,output_schema=schema))
+    from model_budget import probe_config
+    config,selected=probe_config('failure_selection')
+    result=json.loads(run_probe_turn(config,prompt=prompt,model=selected['model'],timeout_s=240,image_bytes=images,output_schema=schema))
+    result['model_configuration']=selected
     assert 0<=result['prefix_steps']<count
     result.update(source_run=str(a.run),observed_frames=frames,source='actual_policy_failure')
     a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2));print(json.dumps(result))

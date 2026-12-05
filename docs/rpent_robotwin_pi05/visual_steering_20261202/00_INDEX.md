@@ -1,39 +1,21 @@
-# Agent＋VLA 视觉指令工程上下文
+# Agent＋VLA：当前入口
 
-更新：2026-12-04。真实接线、小样本训练/重载和共享批量推理已验收；GRPO在完整CP47交卡，5/6卡先执行视觉主线。
+**一份视觉＋细语言数据，一次π0.5 SFT，覆盖RoboTwin50。** 5/6卡先做本主线；终点奖励GRPO排在SFT和50任务评价后。
 
-**先读当前交付：[17 样例、标注、采集、训练与GRPO](17_CURRENT_DELIVERY_20261204.md)。** 工程细项在[04实现树](04_BASELINE_AND_ENGINEERING_TREE.md)，训练完整参数在09。
+[本地轨迹网页](http://127.0.0.1:9045/?task=adjust_bottle) · [采集状态与GRPO曲线](http://127.0.0.1:9045/status.html)。每任务3条不同质轨迹，多帧并排；全部图片在E盘，无需登录。
 
-当前主干：RPent＋RoboTwin 2.0＋Sidney多任务π0.5，覆盖50任务；新细语言与视觉提示合成一份joint，做一次SFT，优先于GRPO。采集50×64运行，每卡8环境；A2B100保留为历史短测数据。本地HTML入口与最新队列见[20](20_LOCAL_GALLERY_AND_COLLECTION.md)。
+2026-12-05 13:43:05：自然成功371、真实失败成功恢复33、未恢复自然失败47、基础设施跳过117。原专家2500条初标齐；本轮目标复核364/2500。 正式SFT未启动。自然采集16环境/卡、恢复最多10环境/卡；每卡一份常驻模型。
 
-2500局标签已齐，首批候选质量复查继续，新增9个例外已处理；实时数以17为准。抓取/操作圆点＋释放十字，不加线。样例直接在对话中切50任务×3条轨迹，每条多帧并排；常驻monitor、左右十字诊断、B32实测和恢复流程记录均保留。
-
-本轮逐项核对见[14交付清单](14_REQUEST_AUDIT.md)。服务器最新快照见[13运行记录](13_OPERATION_AND_RECOVERY.md)，不沿历史CP数字判断当前进度。
-
-## 按需查依据
-
-| 要查什么 | 文档 |
+| 想了解什么 | 入口 |
 |---|---|
-| 标什么点、工具语义、补帧与纠错、不同执行样例 | [18 标注做法](18_ANNOTATION_METHOD_AND_TOOL_POINTS.md) |
-| GRPO退步、终点奖励方案和实际组内信号 | [19 GRPO终点奖励](19_GRPO_TERMINAL_REWARD_REVIEW.md) |
-| 上轮指令、全部批注、漏项和实际状态 | [14交付核对](14_REQUEST_AUDIT.md) |
-| 唯一总览、当前依赖与下一步 | [04 实现树](04_BASELINE_AND_ENGINEERING_TREE.md) |
-| 真实推理图像、工具调用与四帧训练样例 | [11 输入与输出](11_INPUT_OUTPUT_EXAMPLES.md) |
-| 训练参数、细粒度语言、多任务SFT与评价 | [09 训练与多任务](09_TRAINING_AND_MULTITASK.md) |
-| 阶段反馈、定位工具与恢复程序 | [10 工具与恢复](10_AGENT_TOOLS_AND_RECOVERY.md) |
-| 全50任务、联合语言/视觉标注与流水线 | [12 全50数据](12_ROBOTWIN50_DATA_AND_LABELS.md) |
-| GRPO崩溃原因、自动接回和真实吞吐 | [13 运行记录](13_OPERATION_AND_RECOVERY.md) |
-| 每项做法的论文/源码依据 | [08 来源矩阵](08_RECIPE_SOURCE_MATRIX.md) |
-| 用户原始想法与取舍来源 | [01 原材料提取](01_USER_IDEAS.md) |
-| 既有推理、模型、动作与训练入口 | [02 已有工程](02_EXISTING_STACK.md) |
-| 扩展相关工作与恢复路线 | [03 相关工作](03_LITERATURE_AND_CHOICES.md)、[06 恢复来源](06_RECOVERY_SOURCES.md)、[07 恢复沙箱](07_RECOVERY_SANDBOX_PLAN.md) |
-| 准备期服务器快照 | [05 现场快照](05_SZ1_READ_ONLY_STATUS.md) |
-| 研究边界、待核查细项 | [RESEARCH_CAVEATS](RESEARCH_CAVEATS.md) |
+| 本轮所有要求、已交付和还在跑的事 | [21 交付核对](21_DELIVERY_20261205.md) |
+| 点标哪里、谁决定语义、谁计算坐标 | [22 标注与复核](22_POINT_SEMANTICS_AND_REVIEW.md) |
+| agent、监视、成功/失败采集、恢复、一次训练 | [23 完整工作链](23_DATA_AGENT_COLLECTION_AND_TRAINING.md) |
+| 额度、模型档位、真实工作过程 | [24 用量与选择](24_CODEX_QUOTA_AND_MODEL_CHOICES.md) |
+| 别人已经发布哪些RoboTwin/RoboDojo标签 | [25 可用数据](25_RELEASED_ANNOTATED_DATA.md) |
+| 每个任务的圆点和十字各指什么 | [26 全50任务语义表](26_TASK_POINT_CONTRACTS.md) |
+| 为什么现在16环境、仿真API能提供哪些点 | [28 显存与几何实证](28_PARALLEL_MEMORY_AND_GEOMETRY.md) |
+| 训练参数和多任务配方依据 | [09 训练与多任务](09_TRAINING_AND_MULTITASK.md) |
+| GRPO退步线索与下一项终点奖励 | [19 GRPO诊断](19_GRPO_TERMINAL_REWARD_REVIEW.md) |
 
-## 原材料与接续
-
-原材料：[ICML 27.md](<E:/0school/研二上/icml 27/ICML 27.md>)、[11月29日ZIP](<E:/0school/研二上/icml 27/Learning to Follow Multimodal Instructions for Agentic Robot Manipulation (261129).zip>)。原稿中的TODO作为研究素材，执行范围以本轮聊天为准；历史交接见[原交接](../HANDOFF_VISUAL_STEERING_20261202.md)。
-
-> 接续先读17，现场用ops/final_status_1204.py刷新。当前顺序：视觉自然采集/恢复→全50joint→一次B32/50k SFT及逐任务评价→GRPO从CP47续训→EXPO/RLT。保持H50/M10、QPOS14和原统计。监视是agent编写的常驻函数；真实失败与受控扰动分开；新joint同时包含细语言和视觉增量。
-
-- [20 本地样例、两类点、采集与队列](20_LOCAL_GALLERY_AND_COLLECTION.md)
+内部接续用[27](27_INTERNAL_HANDOFF_20261205.md)，不作为用户必读材料。原研究想法见[01](01_USER_IDEAS.md)，来源矩阵见[08](08_RECIPE_SOURCE_MATRIX.md)，历史原始输入输出见[11](11_INPUT_OUTPUT_EXAMPLES.md)。研究边界集中在RESEARCH_CAVEATS。

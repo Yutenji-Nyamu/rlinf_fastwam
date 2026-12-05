@@ -14,6 +14,7 @@ import os
 from pathlib import Path
 import subprocess
 import time
+import sys
 from urllib.request import urlopen
 
 from PIL import Image, ImageDraw
@@ -78,7 +79,9 @@ def additional_pages(request_path, frames, output, data_python):
 
 
 def complete_label(path):
-    return path.exists() and not json.loads(path.read_text()).get('visual_semantics_pending')
+    if not path.exists():return False
+    pending=json.loads(path.read_text()).get('visual_semantics_pending')
+    return not pending or pending=='stage_source_target_v3 review queued'
 
 
 def annotate(path,args):
@@ -176,12 +179,13 @@ EPISODE:\n'''+json.dumps(compact,ensure_ascii=False)+'\nPINNED EXPERT SOURCE:\n'
         'during pouring; describe the opening orientation and receiving bin in language. Do not replace that grasp '
         'with an untracked old pixel on the moving small-bin rim, or invent an in-frame point for an invisible receiver. '
         'Preserve source-and-geometry adjudications already attached to labels unless actual images disprove them.')
-    cfg=build_probe_config()
-    cfg=replace(cfg,config_overrides=cfg.config_overrides+('model_reasoning_effort="high"',))
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/'inference'))
+    from model_budget import probe_config
+    cfg,selected=probe_config('review' if args.review_existing else 'annotation',model=args.model)
     started=time.time()
     result=None
     for attempt in range(3):
-        response=run_probe_turn(cfg,prompt=prompt,model=args.model,timeout_s=args.timeout,
+        response=run_probe_turn(cfg,prompt=prompt,model=selected['model'],timeout_s=args.timeout,
                                 image_bytes=images,output_schema=SCHEMA)
         result=json.loads(response)
         write_json(out.with_name(response_prefix+f'.turn{attempt}.json'),result)
@@ -205,7 +209,7 @@ EPISODE:\n'''+json.dumps(compact,ensure_ascii=False)+'\nPINNED EXPERT SOURCE:\n'
                 raise ValueError('Operation point must be normalized within the head tile')
     label=dict(task=task,episode_index=episode,segments=result['segments'],
         visual_semantics_pending=result['visual_semantics_pending'],observation_notes=result['observation_notes'],
-        provenance=dict(method='codex_actual_multiview_and_pinned_expert_source',annotator=args.model,
+        provenance=dict(method='codex_actual_multiview_and_pinned_expert_source',annotator=selected['model'],model_configuration=selected,
             source_url=request['expert_source_url'],source_sha256=request['expert_source_sha256'],
             evidence_frames=sorted(set(evidence)),request=str(path),started=started,finished=time.time(),
             method_sources=request['method_sources']+['https://arxiv.org/abs/2403.03174']))
@@ -231,7 +235,7 @@ def main():
     parser.add_argument('--request-list',type=Path,help='Optional explicit task/episode retry list; completed labels are still skipped')
     parser.add_argument('--resume-evidence',action='store_true',help='Reuse prior frame requests and recorded TCP motion on unresolved episodes')
     parser.add_argument('--review-existing',action='store_true',help='Recheck explicit existing labels against raw and marked frames; preserve the old label')
-    parser.add_argument('--model',default='gpt-6.1-sol');parser.add_argument('--timeout',type=int,default=300)
+    parser.add_argument('--model');parser.add_argument('--timeout',type=int,default=300)
     parser.add_argument('--data-python',default='/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/bin/python')
     args=parser.parse_args()
     tasks=sorted(p for p in (args.root/'requests').iterdir() if p.is_dir() and (not args.tasks or p.name in args.tasks))
@@ -258,6 +262,12 @@ def main():
             incomplete+=row.get('status')=='error' or bool(row.get('visual_pending'))
             row['time']=time.time();stream.write(json.dumps(row,ensure_ascii=False)+'\n');stream.flush()
             print(json.dumps(row,ensure_ascii=False),flush=True)
+    if not incomplete and not any((args.tasks,args.limit_per_task,args.request_list,args.review_existing)):
+        # Every complete source root, including natural successes and recovery,
+        # passes through the same two-role target review before joint building.
+        sdk=next(str(Path(p)) for p in sys.path if (Path(p)/'openai_codex').is_dir())
+        entry="import sys,runpy;sys.path.append("+repr(sdk)+");runpy.run_path("+repr(str(Path(__file__).with_name('review_destination_points.py')))+",run_name='__main__')"
+        return subprocess.run([args.data_python,'-uB','-c',entry,'--root',str(args.root),'--workers',str(args.workers)],check=False).returncode
     return 1 if incomplete else 0
 
 

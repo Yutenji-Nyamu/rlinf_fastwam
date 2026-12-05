@@ -1,3 +1,5 @@
+> 12月5日更新：当前完整链见[23](23_DATA_AGENT_COLLECTION_AND_TRAINING.md)，点语义见[22](22_POINT_SEMANTICS_AND_REVIEW.md)，实测并发见[28](28_PARALLEL_MEMORY_AND_GEOMETRY.md)，现场数量见[21](21_DELIVERY_20261205.md)。下文保留早期接线/测量过程，旧并发、旧模型和旧采集数量不作为当前状态。
+
 # Agent＋VLA：当前实现树与下一步
 
 本轮更新：展示为[本地HTML](http://127.0.0.1:9045/?task=adjust_bottle)，50任务×3条、多帧并排；圆=操作对象/抓持部位，十字=到达/作用目标（不等于松手）。采集恢复每卡8环境，终点GRPO已排在视觉SFT和50任务评价之后。细节见[20](20_LOCAL_GALLERY_AND_COLLECTION.md)。

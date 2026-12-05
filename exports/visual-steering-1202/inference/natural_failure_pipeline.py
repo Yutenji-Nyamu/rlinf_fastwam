@@ -71,15 +71,23 @@ def main():
                 trial.rename(run/f'policy-infrastructure-{time.time_ns()}')
         if not (trial/'collection.json').exists():
             argv=list(template);argv[1]=str(BASE/'inference/agent_collect.py')
+            # At 16 environments/GPU the measured slow-window rate was 2.64 s/action.
+            # Allow the unchanged native action budget to finish under render contention.
+            wall_timeout=plan['agent_timeout_seconds']
+            if int(plan.get('envs_per_gpu',0))>=16:
+                wall_timeout=max(wall_timeout,3*int(item['native_step_limit'])+300)
             for name,value in [('--task-name',task),('--seed',seed),('--output-dir',trial),
-                ('--max-episode-steps',item['native_step_limit']),('--planner-timeout-s',plan['agent_timeout_seconds']),
+                ('--max-episode-steps',item['native_step_limit']),('--planner-timeout-s',wall_timeout),
                 ('--smoke-prompt-file',BASE/'inference/natural_collection_prompt.txt')]:replace_arg(argv,name,value)
             if 'execution_gpu' in plan:replace_arg(argv,'--cuda-device',plan['execution_gpu'])
             if plan.get('model_path'):replace_arg(argv,'--vla-model-path',plan['model_path'])
             if plan.get('policy_rlinf_repo'):replace_arg(argv,'--pi05-rlinf-repo',plan['policy_rlinf_repo'])
             if plan.get('policy_endpoint'):
                 argv+=['--vla-endpoint',plan['policy_endpoint']]
-            rc=execute(argv,run/'policy.log',plan['agent_timeout_seconds']+180)
+            from model_budget import role_config
+            online=role_config('online')
+            replace_arg(argv,'--model',online['model']);replace_arg(argv,'--reasoning-effort',online['effort'])
+            rc=execute(argv,run/'policy.log',wall_timeout+180)
             write(trial/'process-exit.json',dict(returncode=rc,time=time.time()))
             if not (trial/'collection.json').exists():
                 records.append(dict(task=task,seed=seed,status='collection_error',returncode=rc));continue
@@ -127,6 +135,7 @@ def main():
                             str(plan.get('teacher_generation_timeout_seconds',600)),
                             '--max-episode-steps',str(plan['teacher_collection_step_limit'])]
                         if feedback:argv+=['--teacher-feedback',str(feedback)]
+                        os.environ['RPENT_TEACHER_MODEL_ROLE']='recovery_retry' if attempt==plan['recovery_attempts']-1 else 'recovery'
                         rc=execute(argv,run/f'recovery-{attempt+1:02d}.log',plan['recovery_timeout_seconds'])
                     receipt=read(dest/'receipt.json') if (dest/'receipt.json').exists() else {}
                     executed_candidate|=(dest/'teacher_program.executed.py').exists()
@@ -136,7 +145,11 @@ def main():
                     feedback=run/f'feedback-{attempt+1:02d}.json'
                     write(feedback,dict(prior_program=(dest/'teacher.py').read_text() if (dest/'teacher.py').exists() else '',
                         receipt=receipt,error=read(dest/'error.json') if (dest/'error.json').exists() else None))
-                if not executed_candidate:row['status']='recovery_error'
+                if not executed_candidate:
+                    # The configured repair budget is exhausted. Preserve the real
+                    # failure and generation errors; do not spend again each restart.
+                    row.update(status='natural_failure',recovery_deferred=False,
+                               recovery_outcome='no_executable_candidate_within_budget')
         else:
             row['status']='collection_error'
             message=(run/'policy.log').read_text(errors='replace') if (run/'policy.log').exists() else ''

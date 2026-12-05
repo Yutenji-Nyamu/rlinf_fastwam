@@ -146,7 +146,8 @@ def main():
                     failed={(r['task'],r['seed']) for r in task_records if r['status']=='natural_failure' and r.get('recovery_deferred')}
                     recovery_items=[i for i in items if (i['task'],i['seed']) in failed]
                     if recovery_items:
-                        recovered={(r['task'],r['seed']):r for r in wave(recovery_items,min(width,2),recover=True)}
+                        recovery_width=min(width,plan.get('recovery_envs_per_gpu',width))
+                        recovered={(r['task'],r['seed']):r for r in wave(recovery_items,recovery_width,recover=True)}
                         task_records=[recovered.get((r['task'],r['seed']),r) for r in task_records]
                 records+=task_records
             write(root/'progress.json',dict(time=time.time(),complete=False,phase='natural',episodes=records))
@@ -154,7 +155,8 @@ def main():
         lookup={(r['task'],r['seed']):r for r in records}
         failures=[item for item in plan['episodes'] if lookup[(item['task'],item['seed'])].get('status')=='natural_failure' and lookup[(item['task'],item['seed'])].get('recovery_deferred')]
         if failures:
-            for row in wave(failures,min(width,4),recover=True):lookup[(row['task'],row['seed'])]=row
+            recovery_width=min(width,plan.get('recovery_envs_per_gpu',width))
+            for row in wave(failures,recovery_width,recover=True):lookup[(row['task'],row['seed'])]=row
         records=[lookup[(item['task'],item['seed'])] for item in plan['episodes']]
         complete=all(r['status'] in ('natural_success','natural_failure','recovered','infrastructure_skipped') and
                      not r.get('recovery_deferred') for r in records)
