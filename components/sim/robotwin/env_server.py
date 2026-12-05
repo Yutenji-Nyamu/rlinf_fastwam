@@ -317,6 +317,8 @@ def make_env(
     max_episode_steps: int = 10000,
 ) -> RoboTwinAgentEnv:
     """Construct the only simulator owner used by an RPent run."""
+    from robots.robotwin.lazy_curobo import install_lazy_curobo
+    install_lazy_curobo()
     # Temporary workaround for the pinned RoboTwin place_fan reward-construction
     # bug. Remove after the RoboTwin dependency includes the upstream fix.
     install_native_reward_compat(task_name)

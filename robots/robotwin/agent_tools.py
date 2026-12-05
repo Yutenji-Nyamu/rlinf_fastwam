@@ -40,7 +40,7 @@ class GuidedStageTools:
         self._monitor_memory = {}
         self._monitor_include_head_rgb = False
 
-    @tool
+    @tool(readonly=True)
     def register_monitor(
         self, *, code: str, name: str = "monitor", include_head_rgb: bool = False
     ) -> ToolResult:
