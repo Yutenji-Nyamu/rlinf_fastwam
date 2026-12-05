@@ -21,7 +21,7 @@
 
 ## 复用了什么
 
-旧RoboTwin＋Sidney GRPO已经跑过两卡64环境，每卡32，串行4批组成每轮256条；每卡模型使用`predict_action_batch`。[旧运行合同](../../rlinf-shenzhen-multitask-pi05/evidence/PI05_ADV_LAUNCH_CONTRACT_20260906.md)
+旧 RoboTwin＋Sidney GRPO 已经跑过两卡 64 环境，每卡 32，串行 4 批组成每轮 256 条。每卡模型使用 `predict_action_batch`。[旧运行合同中的配置](evidence/reference_parallel_grpo_0906.md)
 
 本次保留已验收的RPent单回合、agent monitor、原任务动作上限、H50/M10/QPOS14和逐动作落盘，只增加共享策略服务与环境调度。旧GPU编号4/5不搬过来，本次只用5/6。
 

@@ -19,3 +19,5 @@
 数据侧在采集后沿用专家标注经验，批量处理新增成功和恢复成功，按任务抽不同轨迹看图，修正同类错误后重建。专家和新增合为一份后，检查数据、发联合版 Release，再做正式视觉 SFT 和 50 任务前后评估。专家首版与这次联合发布分别编号。
 
 标注、恢复和 GPU 采集代码位于现有大仓的视觉 SFT 分支。旧栈和升级栈的 RPent 改动各自保存在原大仓的分支里。专题索引链接两种入口。登录材料和服务器进程原始排查记录仅留运行端。[总索引](00_INDEX.md) · [标注循环](31_PIPELINE_REVIEW_LOOP.md) · [在线执行](30_INFERENCE_POINT_CONTRACT.md)
+
+按 Git 内容逐文件对读了发布标签所对应的 593 份专题文件、7 份 RLinf 原生改动，以及旧、新 RPent 的 21 和 18 份原生文件。补入数据源清点脚本、常驻监视示例和相机采集辅助代码。可直接核对数据包校验、来源提交及文件数。[发布回执](../../../exports/visual-steering-1202/public/expert-release-v011-published.json) · [仓库核对结果](../../../exports/visual-steering-1202/public/instruction-source-audit-1205.json)

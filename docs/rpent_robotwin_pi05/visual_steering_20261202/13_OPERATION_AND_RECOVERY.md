@@ -20,7 +20,7 @@
 
 点式统一的原464帧样例、1193帧受控恢复sidecar已通过原loader。新增操作/接触点与抓点共用圆；按铃、开盖、抓放3局417帧通过同一loader及续建检查，5局881帧合并通过。旧/新RPent针对性检查15/13项通过。2500局语义标注已四路后台运行，23:50现场207局有标签，完整joint尚在准备。[操作样例检查](../../../exports/visual-steering-1202/public/operation-joint-check.json) · [适配器检查](../../../exports/visual-steering-1202/public/contact-adapters-check.json)
 
-**效果诊断依据：** CPU检查旧CP148发现动作专家BF16矩阵自起点仅4.57%元素改变，FP32动作专家参数99.10%；实际Adam状态也为BF16。六版历史、末段失败与512候选保留于[诊断](../../../exports/dojo-stage-grpo-1129/dec03/README.md)。本次按用户决定先修精度，采样仍256。
+CPU 检查旧 CP148 发现动作专家 BF16 矩阵自起点仅 4.57% 元素改变，FP32 动作专家参数有 99.10% 改变，实际 Adam 状态也为 BF16。本次先修精度，采样沿用 256。[六版历史、末段失败与 512 候选](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/eea29a2a18c9e83490f5f5cff453a04260394336/experiments/dojo-bottle-stage-grpo/process-scaling/dec03/README.md)
 
 ## GRPO：让原生进程退出及时传回 owner
 

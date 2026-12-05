@@ -41,6 +41,7 @@ paths += [base/'ops'/n for n in ['export_label_gallery_1204.py','package_gallery
 for n in ['prepare_global_batch_slot_1203.py','arm_global_batch_slot_1203.py','batch_slot_status_1203.py','verify_batch_grpo_return_1203.py','collect_grpo_curves_1203.py','render_grpo_curves_1203.py','plot_grpo_1203.py','publish_grpo_curves_1203.py']:
  paths.append(base/'ops'/n)
 docs=root/'docs/rpent_robotwin_pi05/visual_steering_20261202'
+paths.append(docs/'evidence/reference_parallel_grpo_0906.md')
 paths += [base/'ops'/n for n in ['launch_quality_review_1204.py','finish_missing_labels_1204.py',
  'finish_quality_review_1204.py','start_quality_finisher_1204.py','visual_priority_pipeline_1204.py',
  'check_collection_classification_1204.py','final_status_1204.py','start_natural_recovery_online_1204.py',
