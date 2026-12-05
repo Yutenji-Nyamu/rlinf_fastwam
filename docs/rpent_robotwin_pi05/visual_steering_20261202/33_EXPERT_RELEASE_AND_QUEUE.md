@@ -1,6 +1,26 @@
 # 专家数据第一版与后续顺序
 
-**v0.1.1 收录 RoboTwin 50 个任务各 50 条官方专家轨迹。** 2,500 条均通过当前目标复核，549,787 帧可读取细指令、视觉标记和真实 14 维状态、动作。[下载完整专家版](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/robotwin50-expert-visual-v0.1.1)
+**v0.1.1 为全部 2,500 条专家轨迹发布了我们的标注与动作。** RoboTwin 50 个任务各 50 条，549,787 帧均可读取细指令、圆点和十字的位置、真实 14 维状态与动作。[下载专家标注 v0.1.1](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/robotwin50-expert-visual-v0.1.1)
+
+| 下载或存储的内容 | 大小 |
+|---|---:|
+| 主 ZIP，含所有派生标注、状态、动作、帧索引和绘图代码 | 18.09 MiB |
+| 另附的一条完整三相机轨迹，面包放入煎锅 | 44.25 MiB |
+| GitHub Release 全部七个附件合计 | 62.84 MiB |
+| 对应的 50 个官方压缩包，含全部三相机原图 | 23.78 GB（22.15 GiB） |
+| 服务器已转换的完整三视图训练源文件 | 134.6 GiB |
+
+原图已有固定公开版本。按任务取源，能让只看一个任务的人少下载，也能通过 SHA-256 和逐帧索引重建同一输入。服务器的 134.6 GiB 是另一种存储格式。需要一次缓存全部相机数据时，可在解压后的主 ZIP 目录执行以下 Python 代码。[全部官方原始包](https://huggingface.co/datasets/TianxingChen/RoboTwin2.0/tree/9dc9299c163db059931898a9f0852098a61155a1/dataset)
+
+```python
+import json
+from pathlib import Path
+from read_expert_release import fetch_native
+
+root = Path(".")
+for task in json.loads((root / "manifest.json").read_text())["tasks"]:
+    fetch_native(root, task["task"], root / "rgb-cache")
+```
 
 首版 v0.1.0 有 7 条待决。两条鼠标垫用已知尺寸、相机标定和可见角求出垫面中心，原图横坐标分别为 318.6 和 310.0（宽 320）。最后五条摇瓶用多视角或多时刻测定瓶盖相对夹爪的位置，核对每条六个摆动端点。可见端点用图上的瓶盖位置，出画端点给出屏幕边缘方向。两次发布分别冻结，可以复现修改前后的数据。[首版](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/robotwin50-expert-visual-v0.1.0) · [七条实图](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/download/robotwin50-expert-visual-v0.1.1/calibrated-targets.jpg) · [几何复核代码](../../../exports/visual-steering-1202/data/expert_anchor_review.py)
 

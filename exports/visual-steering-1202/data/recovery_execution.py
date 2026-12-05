@@ -33,6 +33,19 @@ def recorded_execution_evidence(run,records):
         else:phase_spans[-1]['end_frame']=i
     evidence=dict(recorded_phase_spans=phase_spans,
                   rule='Label only recorded executed actions. Native success can stop the program before later planned calls.')
+    commands=[]
+    for frame, record in enumerate(records):
+        if record['phase'] != 'policy' or not record.get('instruction'):
+            continue
+        instruction=record['instruction'].partition('\nCurrent instruction:')[2].strip() or record['instruction']
+        guidance=record.get('requested_policy_guidance')
+        if (commands and commands[-1]['end_frame']==frame-1 and commands[-1]['instruction']==instruction
+                and commands[-1]['requested_guidance']==guidance):
+            commands[-1]['end_frame']=frame
+        else:
+            commands.append(dict(start_frame=frame,end_frame=frame,instruction=instruction,requested_guidance=guidance))
+    if commands:
+        evidence['recorded_policy_commands']=commands
     teacher=next((s for s in phase_spans if s['phase']=='teacher'),None)
     path=Path(run)/'teacher-program-result.json'
     if teacher and path.exists():

@@ -1,0 +1,107 @@
+{
+  "task": "place_container_plate",
+  "seed": 100005,
+  "frames": 127,
+  "review": "reviewed",
+  "state_action_wrists_equal": true,
+  "commands": 2,
+  "phases": [
+    {
+      "start_frame": 0,
+      "end_frame": 56,
+      "instruction": "Use the left arm to grasp the light blue curved bowl-shaped container, keeping it upright.",
+      "arms": [
+        "left"
+      ]
+    },
+    {
+      "start_frame": 57,
+      "end_frame": 123,
+      "instruction": "Carry the bowl upright to the center of the plate, set it down, and open the left gripper to release it.",
+      "arms": [
+        "left"
+      ]
+    },
+    {
+      "start_frame": 124,
+      "end_frame": 126,
+      "instruction": "The bowl rests upright on the plate; placement is complete.",
+      "arms": []
+    }
+  ],
+  "examples": [
+    {
+      "frame": 0,
+      "guidance": {
+        "schema": "gr00t2-points-v1",
+        "event_points": [
+          {
+            "arm": "left",
+            "kind": "source",
+            "uv": [
+              24.921,
+              325.24100000000004
+            ],
+            "reference_frame": 0,
+            "description": "Visible left side of the blue bowl near its rim.",
+            "coordinate_source": "reviewed_manipulated_part",
+            "point_id": null,
+            "outside_image": false
+          },
+          {
+            "arm": "left",
+            "kind": "target",
+            "uv": [
+              316.4930006839595,
+              347.2846064068861
+            ],
+            "native_frame": 0,
+            "coordinate_source": "recorded_sim_actor_functional_point",
+            "point_id": "plate/functional:0",
+            "description": "Center of the dish plate.",
+            "direction_only": false,
+            "motion_phase_instruction": "",
+            "outside_image": false
+          }
+        ]
+      }
+    },
+    {
+      "frame": 57,
+      "guidance": {
+        "schema": "gr00t2-points-v1",
+        "event_points": [
+          {
+            "arm": "left",
+            "kind": "target",
+            "uv": [
+              316.4930006839595,
+              347.2846064068861
+            ],
+            "native_frame": 57,
+            "coordinate_source": "recorded_sim_actor_functional_point",
+            "point_id": "plate/functional:0",
+            "description": "Center of the dish plate.",
+            "direction_only": false,
+            "motion_phase_instruction": "",
+            "outside_image": false
+          }
+        ]
+      }
+    },
+    {
+      "frame": 124,
+      "guidance": {
+        "schema": "gr00t2-points-v1",
+        "event_points": []
+      }
+    },
+    {
+      "frame": 126,
+      "guidance": {
+        "schema": "gr00t2-points-v1",
+        "event_points": []
+      }
+    }
+  ]
+}

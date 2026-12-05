@@ -1,4 +1,4 @@
-from recovery_execution import executed_tool_spans
+from recovery_execution import executed_tool_spans, recorded_execution_evidence
 
 def test_native_success_prevents_planned_lift_from_becoming_supervision():
     result={'return':{'results':[
@@ -13,3 +13,13 @@ def test_native_success_prevents_planned_lift_from_becoming_supervision():
 def test_flat_result_uses_executed_count_even_when_native_success_is_incomplete():
     got=executed_tool_spans({'return':{'results':[{'action':'lower','executed_steps':57,'completed':False,'stop_reason':'native_success'}]}},1054)
     assert got['executed_tool_spans'][0]['end_frame']==1110
+
+def test_actual_policy_commands_split_on_point_changes_and_exclude_replayed_requests(tmp_path):
+    first={'phase':'policy','instruction':'Task goal: place cup\nCurrent instruction: grasp cup',
+           'requested_policy_guidance':{'event_points':[{'arm':'right','uv':[12,45]}]}}
+    second={**first,'requested_policy_guidance':{'event_points':[{'arm':'right','uv':[40,21]}]}}
+    rows=[first,first,second,{**second,'phase':'prefix_replay'},{**second,'phase':'teacher'}]
+    spans=recorded_execution_evidence(tmp_path,rows)['recorded_policy_commands']
+    assert [(s['start_frame'],s['end_frame']) for s in spans]==[(0,1),(2,2)]
+    assert all(s['instruction']=='grasp cup' for s in spans)
+    assert spans[1]['requested_guidance']==second['requested_policy_guidance']

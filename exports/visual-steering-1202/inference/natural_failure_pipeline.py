@@ -84,8 +84,9 @@ def main():
             if plan.get('policy_rlinf_repo'):replace_arg(argv,'--pi05-rlinf-repo',plan['policy_rlinf_repo'])
             if plan.get('policy_endpoint'):
                 argv+=['--vla-endpoint',plan['policy_endpoint']]
-            from model_budget import role_config
-            online=role_config('online')
+            from model_budget import online_config, role_config
+            online=role_config('online') if plan.get('evaluation_only') else online_config(task,seed,root)
+            write(trial.parent/'online-model.json', dict(task=task, seed=seed, **online))
             replace_arg(argv,'--model',online['model']);replace_arg(argv,'--reasoning-effort',online['effort'])
             rc=execute(argv,run/'policy.log',wall_timeout+180)
             write(trial/'process-exit.json',dict(returncode=rc,time=time.time()))

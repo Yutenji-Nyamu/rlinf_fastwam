@@ -42,6 +42,8 @@ def prepare(collection,expert_manifest,output):
             prompts=[]
             for frame,record in enumerate(records):
                 with np.load(record['array_path'],allow_pickle=False) as arrays:
+                    if frame==0:
+                        head_h,head_w=arrays['head'].shape[:2]
                     goal=record.get('original_instruction',record['instruction']).removeprefix('Task goal: ').split('\nCurrent instruction:')[0]
                     prompts.append(goal)
                     if goal not in tasks:tasks[goal]=len(tasks)
@@ -77,7 +79,7 @@ def prepare(collection,expert_manifest,output):
             aligned=load_native(cfg,number,state,action)
             emit_request(output/'requests',cfg,number,parquet,table,aligned,prompts)
             request_path=output/'requests'/task/f'episode_{number:06d}.json';request=json.loads(request_path.read_text())
-            request['execution_context']=dict(source_run=str(run),phase=phase,successful=True,
+            request['execution_context']=dict(source_run=str(run),phase=phase,successful=True,policy_head_wh=[int(head_w),int(head_h)],
                 instructions=list(dict.fromkeys(r['instruction'] for r in records)),
                 executed_program=(run/'teacher_program.executed.py').read_text() if 'teacher' in phases else None,
                 **recorded_execution_evidence(run,records))

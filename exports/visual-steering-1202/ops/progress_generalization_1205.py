@@ -18,10 +18,11 @@ for hours in [1,2,3]:
  r=[r for r in rows if now-r.get('time',r['_mtime'])<hours*3600]
  windows.append(dict(hours=hours,records=len(r),per_hour=round(len(r)/hours,1),statuses=dict(collections.Counter(r['status'] for r in r))))
 roots={}
-for name in ['annotations','collected','natural-recovery-examples-1205','natural-success-examples-1205','expert-joint','joint']:
+plate_checks=sorted(p.name for p in D.glob('natural-plate-check-1206*') if p.is_dir())
+for name in ['annotations','collected','natural-recovery-examples-1205','natural-success-examples-1205','expert-joint','joint',*plate_checks]:
  p=D/name
  roots[name]=dict(exists=p.exists(),annotations=len(list(p.glob('annotations/*/episode_*.json'))),
-  review=len(list(p.glob('target-review-1205/*/episode_*.json'))),
+  review=sum(json.loads(r.read_text()).get('status')=='reviewed' for r in p.glob('target-review-1205/*/episode_*.json') if r.name.count('.')==1),
   build_complete=(p/'BUILD_COMPLETE.json').exists(),sample_complete=(p/'SAMPLE_COMPLETE.json').exists())
 prior=B/'results/progress-generalization-1205.json'
 usage=json.loads(prior.read_text()).get('own_usage_gib',{}) if os.environ.get('PROGRESS_SKIP_DU') and prior.exists() else {}

@@ -135,6 +135,39 @@ Current inclusive canonical phases: {json.dumps(simple)}
 Observed canonical frames: {frames}
 '''
 
+def simple_plate_arm(config,segments,indices,candidates,grasps,image_shape):
+ if config['name']!='place_container_plate' or config.get('native_format')!='recorded_npz' or len(segments) not in (2,3):
+  return None
+ if len(grasps)!=1 or grasps[0]['outside']:return None
+ from visual_guidance import _marker_dimensions
+ dims=_marker_dimensions(image_shape)
+ height,width=image_shape[:2]
+ u,v=grasps[0]['uv_normalized']
+ if min(u*(width-1),(1-u)*(width-1),v*(height-1),(1-v)*(height-1))<dims['radius_px']+dims['outline_px']:return None
+ arm=grasps[0]['arm']
+ first,place=segments[:2]
+ events={(e['arm'],e['kind'],e['native_frame']) for s in segments for e in s.get('verified_events',[])}
+ expected={(arm,'grasp',int(indices[first['end_frame']])),(arm,'release',int(indices[place['end_frame']]))}
+ if events!=expected or any(s['arms']!=[arm] for s in (first,place)):return None
+ if any('plate/functional:0' not in candidates.get(s['start_frame'],{}) for s in (first,place)):return None
+ return arm
+
+
+def matches_plate_evidence(response,arm,count):
+ rows=sorted(response['segments'],key=lambda d:d['segment'])
+ if [r['segment'] for r in rows]!=list(range(count)) or any(r['unresolved'] for r in rows):return False
+ for i,row in enumerate(rows):
+  arms=row['arms']
+  if i==2:
+   if any(a['arm']!=arm or a['source_mode']!='none' or a['target_mode']!='none' for a in arms):return False
+   continue
+  if len(arms)!=1:return False
+  a=arms[0]
+  if a['arm']!=arm or a['source_mode']!=('recorded_grasp' if i==0 else 'none'):return False
+  if a['target_mode']!='sim_point' or a['target_point_id']!='plate/functional:0':return False
+ return True
+
+
 def review(config,ep,root,model=None,*,measurement=None):
  render_review=expected_render_review(config)
  out=root/'target-review-1205'/config['name']/f'episode_{ep:06d}.json'
@@ -243,8 +276,13 @@ def review(config,ep,root,model=None,*,measurement=None):
  attempt=2 if previous else 1
  if measurement is None:
   from rpent.planner.codex import run_probe_turn
-  cfg,selected=probe_config('review' if previous else 'point_review',model=model)
+  plate_arm=simple_plate_arm(config,segments,native['indices'],candidates,grasp_candidates,rgb.shape) if not previous and not model else None
+  cfg,selected=probe_config('review' if previous else 'point_review',model=model,effort='low' if plate_arm else None)
   response=json.loads(run_probe_turn(cfg,prompt=prompt,model=selected['model'],timeout_s=300,image_bytes=images,output_schema=SCHEMA))
+  if plate_arm and not matches_plate_evidence(response,plate_arm,len(segments)):
+   out.with_suffix('.low-plate-candidate.json').write_text(json.dumps(dict(model=selected,response=response),ensure_ascii=False))
+   cfg,selected=probe_config('point_review',model=model)
+   response=json.loads(run_probe_turn(cfg,prompt=prompt,model=selected['model'],timeout_s=300,image_bytes=images,output_schema=SCHEMA))
   out.with_suffix(f'.attempt-{attempt}.json').write_text(json.dumps(dict(model=selected,response=response,evidence_frames=frames),ensure_ascii=False,indent=2))
  else:
   prior=json.loads(out.with_suffix('.attempt-2.json').read_bytes())

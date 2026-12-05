@@ -1,6 +1,6 @@
 # RoboTwin50 expert visual and language annotations
 
-This release packages the stage instructions and visual targets added to 2,500 RoboTwin 2.0 expert trajectories, 50 per task. Each episode preserves the demonstrated 14-dimensional joint state and next action. The `reviewed` field selects the examples that passed the current rendering review. Episodes awaiting review include their stage proposals and demonstrated actions in a separate manifest split. The frame-to-prompt and frame-to-guidance maps are supplied for the reviewed split.
+Version 0.1.1 contains the added stage instructions and visual targets for all 2,500 RoboTwin 2.0 expert trajectories, 50 per task. All 2,500 episodes passed the current rendering review. Each of their 549,787 frames has a prompt mapping, its active visual marks, a 14-dimensional joint state and the next action. The 18.09 MiB ZIP contains the annotations and numeric trajectories. The separate 44.25 MiB Parquet example contains three camera views of a complete trajectory. The reader reconstructs the other camera views from 50 pinned official archives totaling 23,780,715,316 bytes (22.15 GiB). The complete converted three-camera training source on the server occupies 134.6 GiB. [Release assets](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/robotwin50-expert-visual-v0.1.1)
 
 ## Try one real input
 

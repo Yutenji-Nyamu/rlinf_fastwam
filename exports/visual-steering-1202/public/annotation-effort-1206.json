@@ -1,0 +1,164 @@
+[
+  {
+    "role": "annotation",
+    "task": "adjust_bottle",
+    "effort": "low",
+    "status": "completed",
+    "error": null,
+    "candidate_bounds": [
+      [
+        0,
+        63
+      ],
+      [
+        64,
+        119
+      ]
+    ],
+    "reviewed_bounds": [
+      [
+        0,
+        65
+      ],
+      [
+        66,
+        119
+      ]
+    ],
+    "candidate_events": [
+      [
+        "right",
+        "grasp",
+        65
+      ]
+    ],
+    "reviewed_events": [
+      [
+        "right",
+        "grasp",
+        65
+      ]
+    ]
+  },
+  {
+    "role": "annotation",
+    "task": "handover_block",
+    "effort": "low",
+    "status": "validation_failed",
+    "error": "Visual events require an actual acting arm; idle intervals have no points",
+    "candidate_bounds": [],
+    "reviewed_bounds": [],
+    "candidate_events": null,
+    "reviewed_events": null
+  },
+  {
+    "role": "failure_selection",
+    "task": "click_bell",
+    "seed": 100003,
+    "effort": "low",
+    "candidate": {
+      "recoverable": true,
+      "prefix_steps": 26,
+      "failure_mode": "The policy stalled in a prolonged hover above and to the side of the bell without making the downward contact needed to click it; the run then exhausted all 400 actions with eval_success=false. The bell remains on the tabletop and appears reachable.",
+      "evidence": "At 0 actions, the bell is visible on the table with the gripper well away. At 26 actions, the gripper has moved beside/over the bell but has not touched its top. Frames from 53 through 399 show essentially the same offset hovering pose and unchanged bell. Start recovery at 26, the earliest displayed state showing this stalled approach.",
+      "observed_frames": [
+        0,
+        26,
+        53,
+        79,
+        106,
+        133,
+        159,
+        186,
+        212,
+        239,
+        266,
+        292,
+        319,
+        345,
+        372,
+        399
+      ]
+    },
+    "accepted_entry": {
+      "recoverable": true,
+      "prefix_steps": 79,
+      "failure_mode": "The right gripper stalls near the bell without completing a successful centered press.",
+      "evidence": "At 79 actions, the head view shows the right gripper just above and offset from the bell's top button; the wrist view shows the button unobstructed with a gripper tip near its lower edge. Later frames show repeated small movements around this position without task success. The bell remains upright on the table and within reach, supporting another alignment and press attempt.",
+      "observed_frames": [
+        0,
+        26,
+        53,
+        79,
+        106,
+        133,
+        159,
+        186,
+        212,
+        239,
+        266,
+        292,
+        319,
+        345,
+        372,
+        399
+      ]
+    },
+    "original_recovery_outcome": "recovered"
+  },
+  {
+    "role": "failure_selection",
+    "task": "beat_block_hammer",
+    "seed": 100056,
+    "effort": "low",
+    "candidate": {
+      "recoverable": true,
+      "prefix_steps": 186,
+      "failure_mode": "The hammer was grasped and lifted, but the attempted placement/alignment over the red block stalled. By 106 actions it is still held above the tabletop, and from 133 through the final frames it remains held upright with its yellow handle tip near the table, well away from the block. The 186-action frame is a suitable recovery entry: the hammer is still in the gripper and both hammer and block remain on the table within apparent arm reach.",
+      "evidence": "At 0 actions the hammer lies near the center and the red block is to its left. At 53–106 actions the gripper closes around the hammer and raises it; at 133, 159, 186, and later frames the hammer stays nearly stationary in the gripper while the block remains visibly separate and unmoved. No contact or alignment with the block is visible.",
+      "observed_frames": [
+        0,
+        26,
+        53,
+        79,
+        106,
+        133,
+        159,
+        186,
+        212,
+        239,
+        266,
+        292,
+        319,
+        345,
+        372,
+        399
+      ]
+    },
+    "accepted_entry": {
+      "recoverable": true,
+      "prefix_steps": 186,
+      "failure_mode": "Failed hammer grasp followed by repeated ineffective regrasp attempts; the hammer never reaches the block.",
+      "evidence": "At step 186, the hammer lies on the tabletop with its handle exposed, while the open gripper is above its head. The red block remains separate to the left. Later frames show essentially the same arrangement through step 399. Both objects remain on the table within the robot's workspace, supporting a regrasp recovery entry.",
+      "observed_frames": [
+        0,
+        26,
+        53,
+        79,
+        106,
+        133,
+        159,
+        186,
+        212,
+        239,
+        266,
+        292,
+        319,
+        345,
+        372,
+        399
+      ]
+    },
+    "original_recovery_outcome": "recovered"
+  }
+]

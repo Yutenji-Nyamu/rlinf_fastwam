@@ -1,12 +1,14 @@
 # Agent＋VLA：当前入口
 
+12 月 6 日更新了[专家包大小与取图方式](33_EXPERT_RELEASE_AND_QUEUE.md)、[新采轨迹的标注方法和实图](31_PIPELINE_REVIEW_LOOP.md)及[真实样本降档试验](24_CODEX_QUOTA_AND_MODEL_CHOICES.md)。
+
 **一份视觉＋细语言数据，一次 π0.5 SFT，覆盖 RoboTwin50。** 2,500 条官方专家轨迹全部通过当前复核，549,787 帧可用。5/6 卡先采集和恢复，然后从头做终点奖励 GRPO。新增数据标注、交互复核及联合版发布完成后做正式 SFT。[下载专家数据](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/robotwin50-expert-visual-v0.1.1) · [数据和队列](33_EXPERT_RELEASE_AND_QUEUE.md)
 
 [本地轨迹网页](http://127.0.0.1:9045/?task=adjust_bottle) · [两条真实失败恢复](http://127.0.0.1:9045/recovery/) · [采集状态与GRPO曲线](http://127.0.0.1:9045/status.html)。每任务3条不同质轨迹，多帧并排；全部图片在E盘，无需登录。
 
 **当前先修数据语义：点表示 agent 要求的高层目标，抓取执行后清旧圆点，放置完成后清旧十字。** 锤子指方块、倒桶指大桶开口、面包指锅内中心；不把普通抬手轨迹画成任务目标。
 
-最新数量见[21](21_DELIVERY_20261205.md)和[现场网页](http://127.0.0.1:9045/status.html)。已另抽未展示的54条、覆盖50任务实际看图，发现共性问题后改共享入口并重跑相关全量；[本轮具体修订与证据](32_RANDOM_REVIEW_AND_CONTACT_FIXES.md)。3条新增自然成功已走同一标注链，两条真实恢复2183帧通过原loader；正式SFT未开始，常规额度已恢复。
+最新数量见[现场网页](http://127.0.0.1:9045/status.html)。另抽 54 条专家轨迹覆盖 50 任务，发现共性问题后已改共享入口并重跑。5 条自然成功、2 条真实恢复已完成样例标注，其中恢复轨迹 2,183 帧通过原训练读取器。[现场核对](21_DELIVERY_20261205.md) · [专家抽查](32_RANDOM_REVIEW_AND_CONTACT_FIXES.md)
 
 | 想了解什么 | 入口 |
 |---|---|

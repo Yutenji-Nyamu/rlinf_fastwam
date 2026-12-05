@@ -1,9 +1,11 @@
 # 内部接续 · 2026-12-05
 
+12 月 6 日的续接入口为[新采标注](31_PIPELINE_REVIEW_LOOP.md)、[额度试验](24_CODEX_QUOTA_AND_MODEL_CHOICES.md)和[专家发布说明](33_EXPERT_RELEASE_AND_QUEUE.md)。训练侧新增的 `recorded_policy_commands` 来自真实执行时的指令与点，保留起止帧和头图尺寸。恢复轨迹使用前缀与实际执行的工具区间。在深圳 1 机，运行中的自然采集使用标准 5、6 卡队列，临时在线试验按 `online_effort_trial.json` 的精确任务和种子取档，结果可用 `ops/online_effort_results.py` 更新。
+
 ## 当前路由
 
 <!-- collection-snapshot -->
-2026-12-05 21:40:37，已记录 1416/3200 个预定回合。其中自然成功 810，恢复成功 33，真实失败 467（其中 379 条排队恢复），设施跳过 106。专家复核 2500/2500。
+2026-12-06 00:51:31，已记录 1879/3200 个预定回合。其中自然成功 1113，恢复成功 33，真实失败 617（其中 529 条排队恢复），设施跳过 116。专家复核 2500/2500。
 <!-- /collection-snapshot -->
 
 新队列由 `ops/collection_first_queue.py` 等采集与延后恢复完成，再启动原 Dojo 权重的终点 GRPO。新增数据离线标注、交互审图并发布联合版。两个前置条件都满足后，从原 Sidney 做一次 B32 SFT。[专家版本与回执](33_EXPERT_RELEASE_AND_QUEUE.md)

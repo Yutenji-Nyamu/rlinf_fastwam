@@ -1,0 +1,108 @@
+{
+  "task": "place_container_plate",
+  "seed": 100028,
+  "frames": 140,
+  "review": "reviewed",
+  "state_action_wrists_equal": true,
+  "commands": 2,
+  "phases": [
+    {
+      "start_frame": 0,
+      "end_frame": 62,
+      "instruction": "Use the right arm to approach and grasp the round white cup with a narrow base, keeping it upright.",
+      "arms": [
+        "right"
+      ]
+    },
+    {
+      "start_frame": 63,
+      "end_frame": 136,
+      "instruction": "Carry the grasped cup upright to the center of the round green plate and lower it until supported.",
+      "arms": [
+        "right"
+      ]
+    },
+    {
+      "start_frame": 137,
+      "end_frame": 139,
+      "instruction": "The cup is released on the plate; finish withdrawing the right arm without disturbing it.",
+      "arms": [
+        "right"
+      ]
+    }
+  ],
+  "examples": [
+    {
+      "frame": 0,
+      "guidance": {
+        "schema": "gr00t2-points-v1",
+        "event_points": [
+          {
+            "arm": "right",
+            "kind": "source",
+            "event_kind": "grasp",
+            "uv": [
+              617.1878794796104,
+              176.5354843476543
+            ],
+            "native_frame": 62,
+            "coordinate_source": "recorded_grasp_tcp",
+            "outside_image": false
+          },
+          {
+            "arm": "right",
+            "kind": "target",
+            "uv": [
+              420.200353690402,
+              359.68575274021237
+            ],
+            "native_frame": 0,
+            "coordinate_source": "recorded_sim_actor_functional_point",
+            "point_id": "plate/functional:0",
+            "description": "Center of the round green plate.",
+            "direction_only": false,
+            "motion_phase_instruction": "",
+            "outside_image": false
+          }
+        ]
+      }
+    },
+    {
+      "frame": 63,
+      "guidance": {
+        "schema": "gr00t2-points-v1",
+        "event_points": [
+          {
+            "arm": "right",
+            "kind": "target",
+            "uv": [
+              420.200353690402,
+              359.68575274021237
+            ],
+            "native_frame": 63,
+            "coordinate_source": "recorded_sim_actor_functional_point",
+            "point_id": "plate/functional:0",
+            "description": "Center of the round green plate.",
+            "direction_only": false,
+            "motion_phase_instruction": "",
+            "outside_image": false
+          }
+        ]
+      }
+    },
+    {
+      "frame": 137,
+      "guidance": {
+        "schema": "gr00t2-points-v1",
+        "event_points": []
+      }
+    },
+    {
+      "frame": 139,
+      "guidance": {
+        "schema": "gr00t2-points-v1",
+        "event_points": []
+      }
+    }
+  ]
+}
