@@ -106,11 +106,22 @@
         "operation_points": [
           {
             "arm": "left",
+            "semantic_role": "source",
+            "reference_frame": 0,
+            "uv_normalized": [
+              0.552,
+              0.583
+            ],
+            "description": "Black hammer grip",
+            "coordinate_source": "reviewed_manipulated_part"
+          },
+          {
+            "arm": "left",
             "semantic_role": "target",
             "reference_frame": 0,
             "uv_normalized": [
-              0.336,
-              0.266
+              0.334,
+              0.271
             ],
             "description": "Top of the red block",
             "coordinate_source": "reviewed_destination_surface"
@@ -122,7 +133,8 @@
             "source": true,
             "target": true
           }
-        }
+        },
+        "point_contract": "task_goal_v4"
       },
       {
         "start_frame": 59,
@@ -147,8 +159,8 @@
             "semantic_role": "target",
             "reference_frame": 0,
             "uv_normalized": [
-              0.336,
-              0.266
+              0.334,
+              0.271
             ],
             "description": "Top of the red block",
             "coordinate_source": "reviewed_destination_surface"
@@ -157,10 +169,11 @@
         "spatial_targets": [],
         "point_visibility": {
           "left": {
-            "source": true,
+            "source": false,
             "target": true
           }
-        }
+        },
+        "point_contract": "task_goal_v4"
       },
       {
         "start_frame": 196,
@@ -179,21 +192,27 @@
             "native_frame": 58
           }
         ],
-        "operation_points": [],
-        "spatial_targets": [
+        "operation_points": [
           {
             "arm": "left",
-            "native_frame": 753,
-            "coordinate_source": "reviewed_demonstrated_stage_goal",
-            "description": "Endpoint of the retained hammer tilt and slight lift"
+            "semantic_role": "target",
+            "reference_frame": 0,
+            "uv_normalized": [
+              0.334,
+              0.271
+            ],
+            "description": "Top of the red block",
+            "coordinate_source": "reviewed_destination_surface"
           }
         ],
+        "spatial_targets": [],
         "point_visibility": {
           "left": {
-            "source": true,
+            "source": false,
             "target": true
           }
-        }
+        },
+        "point_contract": "task_goal_v4"
       },
       {
         "start_frame": 754,
@@ -218,8 +237,8 @@
             "semantic_role": "target",
             "reference_frame": 0,
             "uv_normalized": [
-              0.336,
-              0.266
+              0.334,
+              0.271
             ],
             "description": "Top of the red block",
             "coordinate_source": "reviewed_destination_surface"
@@ -228,10 +247,11 @@
         "spatial_targets": [],
         "point_visibility": {
           "left": {
-            "source": true,
+            "source": false,
             "target": true
           }
-        }
+        },
+        "point_contract": "task_goal_v4"
       },
       {
         "start_frame": 1054,
@@ -256,8 +276,8 @@
             "semantic_role": "target",
             "reference_frame": 0,
             "uv_normalized": [
-              0.336,
-              0.266
+              0.334,
+              0.271
             ],
             "description": "Top of the red block",
             "coordinate_source": "reviewed_destination_surface"
@@ -266,10 +286,11 @@
         "spatial_targets": [],
         "point_visibility": {
           "left": {
-            "source": true,
+            "source": false,
             "target": true
           }
-        }
+        },
+        "point_contract": "task_goal_v4"
       }
     ],
     "observation_notes": "Overall goal: Take the yellow and black hammer grip using the left arm and hit the block. The frame-58 close is consistent with the left fingers grasping the grip; no release is recorded. The original label starts the strike at frame 317, but the executed spans show tilting through frame 670, lifting through frame 753, alignment through frame 1053, and lowering beginning at frame 1054. The target cross remains on the stationary block; the retained grasp event supplies the fixed handle reference. Native success stopped the first lowering call, so later planned lowering calls are not labeled as executed. The exact contact frame is not established.",
@@ -310,8 +331,8 @@
       ],
       "reviewed_existing_label": true
     },
-    "point_semantics": "source-disc_target-cross-v3",
-    "visual_review_version": "stage_source_target_v3"
+    "point_semantics": "source-disc_target-cross-v4",
+    "visual_review_version": "task_goal_v4"
   },
   "samples": [
     {
@@ -323,21 +344,22 @@
           {
             "arm": "left",
             "kind": "source",
-            "event_kind": "grasp",
             "uv": [
-              367.3018267993201,
-              278.782144760545
+              352.728,
+              279.257
             ],
-            "native_frame": 58,
-            "coordinate_source": "recorded_grasp_tcp",
+            "reference_frame": 0,
+            "description": "Black hammer grip",
+            "coordinate_source": "reviewed_manipulated_part",
+            "point_id": null,
             "outside_image": false
           },
           {
             "arm": "left",
             "kind": "target",
             "uv": [
-              214.704,
-              127.414
+              213.42600000000002,
+              129.809
             ],
             "reference_frame": 0,
             "description": "Top of the red block",
@@ -389,21 +411,22 @@
           {
             "arm": "left",
             "kind": "source",
-            "event_kind": "grasp",
             "uv": [
-              367.3018267993201,
-              278.782144760545
+              352.728,
+              279.257
             ],
-            "native_frame": 58,
-            "coordinate_source": "recorded_grasp_tcp",
+            "reference_frame": 0,
+            "description": "Black hammer grip",
+            "coordinate_source": "reviewed_manipulated_part",
+            "point_id": null,
             "outside_image": false
           },
           {
             "arm": "left",
             "kind": "target",
             "uv": [
-              214.704,
-              127.414
+              213.42600000000002,
+              129.809
             ],
             "reference_frame": 0,
             "description": "Top of the red block",
@@ -454,22 +477,10 @@
         "event_points": [
           {
             "arm": "left",
-            "kind": "source",
-            "event_kind": "grasp",
-            "uv": [
-              367.3018267993201,
-              278.782144760545
-            ],
-            "native_frame": 58,
-            "coordinate_source": "recorded_grasp_tcp",
-            "outside_image": false
-          },
-          {
-            "arm": "left",
             "kind": "target",
             "uv": [
-              214.704,
-              127.414
+              213.42600000000002,
+              129.809
             ],
             "reference_frame": 0,
             "description": "Top of the red block",
@@ -520,27 +531,15 @@
         "event_points": [
           {
             "arm": "left",
-            "kind": "source",
-            "event_kind": "grasp",
-            "uv": [
-              367.3018267993201,
-              278.782144760545
-            ],
-            "native_frame": 58,
-            "coordinate_source": "recorded_grasp_tcp",
-            "outside_image": false
-          },
-          {
-            "arm": "left",
             "kind": "target",
             "uv": [
-              153.19427456046904,
-              147.04787063323403
+              213.42600000000002,
+              129.809
             ],
-            "native_frame": 753,
-            "coordinate_source": "reviewed_demonstrated_stage_goal",
+            "reference_frame": 0,
+            "description": "Top of the red block",
+            "coordinate_source": "reviewed_destination_surface",
             "point_id": null,
-            "description": "Endpoint of the retained hammer tilt and slight lift",
             "outside_image": false
           }
         ]
@@ -586,22 +585,10 @@
         "event_points": [
           {
             "arm": "left",
-            "kind": "source",
-            "event_kind": "grasp",
-            "uv": [
-              367.3018267993201,
-              278.782144760545
-            ],
-            "native_frame": 58,
-            "coordinate_source": "recorded_grasp_tcp",
-            "outside_image": false
-          },
-          {
-            "arm": "left",
             "kind": "target",
             "uv": [
-              214.704,
-              127.414
+              213.42600000000002,
+              129.809
             ],
             "reference_frame": 0,
             "description": "Top of the red block",
@@ -652,22 +639,10 @@
         "event_points": [
           {
             "arm": "left",
-            "kind": "source",
-            "event_kind": "grasp",
-            "uv": [
-              367.3018267993201,
-              278.782144760545
-            ],
-            "native_frame": 58,
-            "coordinate_source": "recorded_grasp_tcp",
-            "outside_image": false
-          },
-          {
-            "arm": "left",
             "kind": "target",
             "uv": [
-              214.704,
-              127.414
+              213.42600000000002,
+              129.809
             ],
             "reference_frame": 0,
             "description": "Top of the red block",
@@ -718,22 +693,10 @@
         "event_points": [
           {
             "arm": "left",
-            "kind": "source",
-            "event_kind": "grasp",
-            "uv": [
-              367.3018267993201,
-              278.782144760545
-            ],
-            "native_frame": 58,
-            "coordinate_source": "recorded_grasp_tcp",
-            "outside_image": false
-          },
-          {
-            "arm": "left",
             "kind": "target",
             "uv": [
-              214.704,
-              127.414
+              213.42600000000002,
+              129.809
             ],
             "reference_frame": 0,
             "description": "Top of the red block",

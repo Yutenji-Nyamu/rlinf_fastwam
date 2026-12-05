@@ -66,7 +66,18 @@ paths += [base/'ops'/n for n in [
  'inspect_last_contact_examples_1204.py','inspect_cup_projection_1204.py','adjudicate_cup_projection_1204.py',
  'adjudicate_dump44_1204.py','review_native_diff_1204.py']]
 paths += [docs/'00_INDEX.md',docs/'01_USER_IDEAS.md']
-paths += [p for p in docs.glob('*.md') if p.name[:2] in [str(n) for n in range(21,29)]]
+paths += [p for p in docs.glob('*.md') if p.name[:2] in [str(n) for n in range(21,32)]]
+paths += list((docs/'audit_1205').glob('*.md'))
+paths += [base/'data'/n for n in ['task_goal_geometry.py','test_task_goal_geometry.py','test_stage_point_lifetime.py','test_shake_targets.py']]
+paths += [base/'data'/n for n in ['refine_receiver_stage.py','test_refine_receiver_stage.py']]
+paths += [base/'ops'/n for n in ['add_observed_frame_feedback_1205.py','inspect_receiver_stage_1205.py','check_receiver_refinement_1205.py']]
+paths.append(base/'ops/switch_global_collection_1205.py')
+paths += [base/'ops'/n for n in ['collection_drain_status_1205.py','export_bin30_contact_1205.py','retry_offscreen_roller_1205.py']]
+paths.append(base/'ops/record_regular_budget_1205.py')
+paths += [base/'ops'/n for n in ['record_scheduler_checks_1205.py','finalize_review_delivery_1205.py']]
+paths += [docs/'archive'/n for n in ['04_before_task_goal_v4_1205.md','21_before_final_iteration_1205.md']]
+paths += [base/'ops'/n for n in ['recovery_liveness_1205.py','export_shake_endpoint_frames_1205.py','inspect_v4_pending_1205.py','inspect_lift_pot_contact_1205.py','start_natural_v4_review_1205.py','review_roller_source_feedback_1205.py','reset_remaining_v4_1205.py','check_v4_joint_1205.py']]
+paths += [base/'ops'/n for n in ['audit_goal_structure_1205.py','build_task_goal_payload_1205.py','deploy_task_goal_1205.py','pause_obsolete_review_1205.py','start_v4_gallery_1205.py','start_v4_gallery_review_1205.py','record_visual_feedback_1205.py','dustbin_mesh_geometry_1205.py','probe_dustbin_opening_1205.py','inspect_v4_pilot_1205.py']]
 paths += [base/'ops'/n for n in [
  'current_delivery_1205.py','write_delivery_docs_1205.py','build_local_status_1205.py',
  'audit_shake_targets_1205.py','summarize_codex_usage_1205.py','fetch_related_dataset_metadata_1205.py',

@@ -45,6 +45,8 @@ def run_data_before_sft(status):
         label(DATA,'finish-expert-labels')
         while not (DATA/'QUALITY_REVIEW_COMPLETE.json').exists():
             status('VISUAL_DATA_QUALITY_REVIEW',root=str(DATA));time.sleep(30)
+        while not (DATA/'TASK_GOAL_V4_COMPLETE.json').exists():
+            status('VISUAL_DATA_TARGET_REVIEW',root=str(DATA),contract='task_goal_v4');time.sleep(30)
         call([PYTHON,'-uB',str(BASE/'data/robotwin50_pipeline.py'),'build','--manifest',str(DATA/'source_manifest.json'),
               '--annotations',str(DATA/'annotations'),'--output',str(expert),'--resume'],'build-expert-joint')
     added=DATA/'collected'
@@ -55,6 +57,13 @@ def run_data_before_sft(status):
     extra=added/'joint'
     if manifest['sources'] and not (extra/'SAMPLE_COMPLETE.json').exists():
         label(added,'label-collected-successes')
+        entry="import sys,runpy;sys.path.append('/data/chenyiteng/projects/rpent_robotwin_lingbotvla/.venv-robotwin/lib/python3.11/site-packages');runpy.run_path("+repr(str(BASE/'data/review_destination_points.py'))+",run_name='__main__')"
+        for attempt in range(2):
+            try:
+                call([PYTHON,'-uB','-c',entry,'--root',str(added),'--workers','8'],'review-collected-task-goals')
+                break
+            except subprocess.CalledProcessError:
+                if attempt:raise
         call([PYTHON,'-uB',str(BASE/'data/robotwin50_pipeline.py'),'build','--manifest',str(added/'source_manifest.json'),
               '--annotations',str(added/'annotations'),'--output',str(extra),'--resume'],'build-collected-joint')
     command=[PYTHON,'-uB',str(BASE/'data/merge_joint_roots.py'),'--expert',str(expert),

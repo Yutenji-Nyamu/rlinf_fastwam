@@ -1,0 +1,165 @@
+{
+  "started": 1796457565.167246,
+  "finished": 1796457686.978263,
+  "dataset": "/data2/chenyiteng/visual-steering-20261203/robotwin50/natural-recovery-examples-1205/joint-task-goal-v4",
+  "build_invocations": 1,
+  "cuda_visible_devices": "",
+  "mode": "data_only_no_model_or_training",
+  "build": {
+    "format": "robotwin50-joint-visual-language-v1",
+    "point_contract": "task_goal_v4",
+    "ready_for_formal_training": false,
+    "tasks": {
+      "beat_block_hammer": 1,
+      "grab_roller": 1
+    },
+    "episodes": 2,
+    "frames": 2183,
+    "output": "/data2/chenyiteng/visual-steering-20261203/robotwin50/natural-recovery-examples-1205/joint-task-goal-v4",
+    "language_complete": true,
+    "action_space": "unchanged_canonical_absolute_qpos14",
+    "fps": 50,
+    "guidance_schema": "gr00t2-points-v1",
+    "visual_style": "grasp_or_operation_disc_release_cross_no_lines",
+    "renderer": "/data/chenyiteng/deployment-20261202/visual-steering56/data/robotwin50_guidance.py",
+    "normalization": "reuse_Sidney_original_mean_std_no_reestimation"
+  },
+  "contracts": [
+    {
+      "task": "beat_block_hammer",
+      "episode_index": 0,
+      "frames": 1111,
+      "point_contract": "task_goal_v4",
+      "state_action_equal": true,
+      "wrists_equal": true,
+      "all_joint_language_equal": true,
+      "state_sha256": "1f4680c13e6b437432f4e1f3204af35a978d648cae38313044bc571b15c172dd",
+      "action_sha256": "fecf7923e48be1b0050e07cefaa5b358fc655ccd0e26584e58cc2576c649fa4d",
+      "visual_sample": {
+        "frame": 0,
+        "changed_pixels": 2346,
+        "text": "Task goal: Take the yellow and black hammer grip using the left arm, hit the block.\nCurrent instruction: Use the left arm to approach and grasp the black grip of the yellow and black hammer.",
+        "guidance": {
+          "schema": "gr00t2-points-v1",
+          "event_points": [
+            {
+              "arm": "left",
+              "kind": "source",
+              "uv": [
+                352.728,
+                279.257
+              ],
+              "reference_frame": 0,
+              "description": "Black hammer grip",
+              "coordinate_source": "reviewed_manipulated_part",
+              "point_id": null,
+              "outside_image": false
+            },
+            {
+              "arm": "left",
+              "kind": "target",
+              "uv": [
+                213.42600000000002,
+                129.809
+              ],
+              "reference_frame": 0,
+              "description": "Top of the red block",
+              "coordinate_source": "reviewed_destination_surface",
+              "point_id": null,
+              "outside_image": false
+            }
+          ]
+        }
+      }
+    },
+    {
+      "task": "grab_roller",
+      "episode_index": 1,
+      "frames": 1072,
+      "point_contract": "task_goal_v4",
+      "state_action_equal": true,
+      "wrists_equal": true,
+      "all_joint_language_equal": true,
+      "state_sha256": "05837c0335f2408edf2b6bfd268e5f96b390cbae8049df1ceeab0ba53994a62a",
+      "action_sha256": "54044a6ff341f67690f82aa0382f70a5b14c12f4b994298fc8ddfd726c5b9733",
+      "visual_sample": {
+        "frame": 0,
+        "changed_pixels": 2346,
+        "text": "Task goal: Secure the wooden rolling tool from the table using arms\nCurrent instruction: Bring the right hand to the right section of the wooden roller, grasp it, and prepare to lift it.",
+        "guidance": {
+          "schema": "gr00t2-points-v1",
+          "event_points": [
+            {
+              "arm": "right",
+              "kind": "source",
+              "uv": [
+                465.192,
+                299.375
+              ],
+              "reference_frame": 0,
+              "description": "Right section of the wooden roller",
+              "coordinate_source": "reviewed_manipulated_part",
+              "point_id": null,
+              "outside_image": false
+            },
+            {
+              "arm": "right",
+              "kind": "target",
+              "uv": [
+                442.81366428157673,
+                197.15770757654366
+              ],
+              "native_frame": 398,
+              "coordinate_source": "reviewed_demonstrated_stage_goal",
+              "point_id": null,
+              "description": "Raised holding position",
+              "direction_only": false,
+              "motion_phase_instruction": "",
+              "outside_image": false
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "loader": {
+    "mode": "data",
+    "dataset": "/data2/chenyiteng/visual-steering-20261203/robotwin50/natural-recovery-examples-1205/joint-task-goal-v4",
+    "stats_sha256": "dce9aa230699df9ba9e6a8cc88c2bdb2b838e564000305df06b1845b811320cf",
+    "loader_source": "/data/chenyiteng/deployment-20261202/visual-steering56/rlinf/rlinf/data/datasets/openpi_rlinf/official_sft_data_loader.py",
+    "openpi_loader_source": "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/lib/python3.11/site-packages/openpi/training/data_loader.py",
+    "lerobot_version": "0.3.3",
+    "actions_shape": [
+      1,
+      50,
+      32
+    ],
+    "state_shape": [
+      1,
+      32
+    ],
+    "images": {
+      "base_0_rgb": [
+        1,
+        3,
+        224,
+        224
+      ],
+      "left_wrist_0_rgb": [
+        1,
+        3,
+        224,
+        224
+      ],
+      "right_wrist_0_rgb": [
+        1,
+        3,
+        224,
+        224
+      ]
+    },
+    "use_quantile_norm": false,
+    "asset_id": "robotwin",
+    "finite_batch": true
+  }
+}

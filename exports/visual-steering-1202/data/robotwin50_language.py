@@ -71,7 +71,8 @@ def validate_labels(labels: dict, task: str, episode: int, frame_count: int) -> 
             if point['arm'] not in segment['arms'] or not 0<=point['reference_frame']<frame_count:
                 raise ValueError('Operation point requires an actual arm and reference frame')
             uv=point['uv_normalized']
-            if len(uv)!=2 or not all(isinstance(v,(int,float)) and 0<=v<=1 for v in uv):
+            geometry_source=point.get('coordinate_source')=='recorded_sim_actor_functional_point'
+            if len(uv)!=2 or not all(isinstance(v,(int,float)) and np.isfinite(v) and (geometry_source or 0<=v<=1) for v in uv):
                 raise ValueError('Operation point must be normalized within the head image')
         for point in segment.get('spatial_targets',[]):
             if point['arm'] not in segment['arms'] or not isinstance(point['native_frame'],int):

@@ -1,6 +1,6 @@
 {
-  "time": 1796451442.6583407,
-  "local_time": "2026-12-05 14:17:22",
+  "time": 1796459649.6168783,
+  "local_time": "2026-12-05 16:34:09",
   "plan": {
     "physical_gpus": [
       5,
@@ -12,70 +12,76 @@
     "lazy_curobo": true
   },
   "collection": {
-    "total": 569,
+    "total": 610,
     "statuses": {
-      "natural_success": 380,
+      "natural_success": 400,
       "recovered": 33,
-      "natural_failure": 82,
+      "natural_failure": 103,
       "infrastructure_skipped": 74
     },
     "tasks": 11,
-    "after_transition": 55,
+    "after_transition": 96,
     "new_statuses": {
-      "natural_failure": 35,
-      "natural_success": 20
+      "natural_failure": 56,
+      "natural_success": 40
     },
-    "elapsed_since_transition_seconds": 4644.176282405853
+    "elapsed_since_transition_seconds": 12851.134601831436
   },
   "review": {
-    "total": 705,
+    "total": 1351,
     "statuses": {
-      "reviewed": 692,
-      "error": 13
-    }
+      "reviewed": 319,
+      "error": 2
+    },
+    "versions": {
+      "stage_source_target_v3": 1030,
+      "task_goal_v4": 321
+    },
+    "current_contract": "task_goal_v4"
   },
   "gpus": [
     {
       "index": 5,
-      "used_mib": 9760,
+      "used_mib": 75762,
       "total_mib": 81559,
-      "utilization": 0
+      "utilization": 99
     },
     {
       "index": 6,
-      "used_mib": 46707,
+      "used_mib": 75576,
       "total_mib": 81559,
       "utilization": 100
     }
   ],
   "env_processes": {
-    "6": 9
+    "6": 16,
+    "5": 16
   },
   "server": {
     "logical_cpus": 128,
     "load_1_5_15": [
-      44.2177734375,
-      55.84765625,
-      54.9765625
+      43.28662109375,
+      40.46142578125,
+      40.619140625
     ],
-    "ram_available_gib": 1732.3,
+    "ram_available_gib": 1678.1,
     "ram_total_gib": 2015.5
   },
   "disks": {
     "/": {
-      "free_gib": 235.3,
+      "free_gib": 235.5,
       "total_gib": 295.1
     },
     "/data": {
-      "free_gib": 278.6,
+      "free_gib": 278.5,
       "total_gib": 3519.8
     },
     "/data2": {
-      "free_gib": 7330.6,
+      "free_gib": 7246.2,
       "total_gib": 18551.9
     },
     "/dev/shm": {
-      "free_gib": 978.7,
+      "free_gib": 972.5,
       "total_gib": 1007.8
     }
   },
@@ -86,5 +92,37 @@
     "state": "handed_to_existing_owner",
     "time": 1796449926.7433429,
     "requeued": 43
+  },
+  "scheduler_transition": {
+    "time": 1796459310.9116654,
+    "state": "handed_to_existing_owner",
+    "coordinator": 468699,
+    "identity": {
+      "ppid": 3711092,
+      "start_ticks": 59131723,
+      "cmd": "/data/chenyiteng/projects/rpent_robotwin_lingbotvla/.venv-robotwin/bin/python -uB /data/chenyiteng/deployment-20261202/visual-steering56/inference/parallel_natural_collection.py --plan /data/chenyiteng/deployment-20261202/visual-steering56/collection-queue.json "
+    },
+    "plan": "/data/chenyiteng/deployment-20261202/visual-steering56/collection-queue.json",
+    "scheduler": "global_natural_then_recovery",
+    "source_sha256": "2ef8c7f2fa3162e956050ee6b904cdb7c338f5f9ffac047d19614b052c6b2756",
+    "natural_envs_per_gpu": 16,
+    "recovery_envs_per_gpu": 10,
+    "drain_seconds": 4890,
+    "helper_pid": 1458041,
+    "stopped_subtree": [
+      468709,
+      1383837,
+      468699
+    ],
+    "healthy_episode_children_interrupted": 0
+  },
+  "scheduler_runtime": {
+    "time": 1796459446.3508158,
+    "pid": 3019573,
+    "mode": "global_natural_then_recovery",
+    "envs_per_gpu": 16,
+    "recovery_envs_per_gpu": 10,
+    "task_count": 50,
+    "episodes": 3200
   }
 }

@@ -15,7 +15,7 @@ esc=lambda value:html.escape(str(value))
 for c in manifest['sources']:
  task=c['name'];row=next(r for r in selected if r['task']==task);run=Path(row['recovery_run'])
  label=json.loads((O/'annotations'/task/'episode_000000.json').read_text())
- assert label.get('visual_review_version')=='stage_source_target_v3' and not label.get('target_review_pending')
+ assert label.get('visual_review_version')=='task_goal_v4' and not label.get('target_review_pending')
  source=prepare_source(c);_,table,state,action,native,prompts=episode_data(c,source,0);segments=label['segments']
  frames=sorted({0,len(prompts)-1,*[(s['start_frame']+s['end_frame'])//2 for s in segments]})
  figures=[];samples=[]
@@ -36,8 +36,12 @@ for c in manifest['sources']:
  sections.append(f'<section><h2>{esc(titles[task])}</h2><p>seed {row["seed"]}；原策略执行{row["policy_actions"]}动作未完成。重放前缀{prefix}动作，实际恢复{teacher}动作，原生成功。训练保留该前缀＋成功恢复段。</p><details><summary>原失败终态与判定</summary><img class="failure" src="{task}-failure.webp"><p>{esc(row["failure"]["failure_mode"])}</p></details><p><a href="{task}-teacher.py">实际执行的恢复程序</a> · <a href="{task}-data.json">完整标签与数值</a></p><div class="frames">{"".join(figures)}</div></section>')
 page='''<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>真实失败恢复样例</title><style>body{font:16px/1.6 system-ui;background:#f4f6f8;color:#17232f;margin:0}main{max-width:1400px;margin:auto;padding:24px}section{background:white;padding:20px;margin:20px 0}h1{font-size:26px}h2{font-size:21px}.frames{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}figure{margin:0}img{width:100%;height:auto}.failure{max-width:480px}pre{white-space:pre-wrap;font-size:12px}a,summary{color:#185fa5}@media(max-width:1000px){.frames{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.frames{grid-template-columns:1fr}}</style><main><a href="../">← 50任务专家标注</a><h1>真实推理失败 → 程序恢复 → 同一种视觉语言标签</h1><p>这两条来自已采集的自然失败。原失败只用于定位与恢复；成功前缀和实际恢复动作进入训练。圆点为操作对象，十字为当前到达或作用目标。</p>'''+''.join(sections)+'</main></html>'
 (out/'index.html').write_text(page)
-summary=dict(time=time.time(),cases=[{k:r[k] for k in ['task','seed','policy_actions','prefix_actions','teacher_actions','successful']} for r in records],frames=sum(len(r['samples']) for r in records),source='actual_policy_failure',labels='stage_source_target_v3')
+summary=dict(time=time.time(),cases=[{k:r[k] for k in ['task','seed','policy_actions','prefix_actions','teacher_actions','successful']} for r in records],frames=sum(len(r['samples']) for r in records),source='actual_policy_failure',labels='task_goal_v4')
 (out/'summary.json').write_text(json.dumps(summary,indent=2))
+current_files={'index.html','summary.json'}
+for r in records:
+ task=r['task'];current_files.update([f'{task}-failure.webp',f'{task}-teacher.py',f'{task}-data.json'])
+ current_files.update(f'{task}-{s["frame"]:05d}.webp' for s in r['samples'])
 with tarfile.open(B/'results/natural-recovery-gallery-1205.tar.gz','w:gz') as tar:
- for p in out.iterdir():tar.add(p,arcname=p.name)
+ for name in sorted(current_files):tar.add(out/name,arcname=name)
 print(json.dumps(summary))

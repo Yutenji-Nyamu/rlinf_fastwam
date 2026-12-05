@@ -4,7 +4,9 @@
 
 [本地轨迹网页](http://127.0.0.1:9045/?task=adjust_bottle) · [两条真实失败恢复](http://127.0.0.1:9045/recovery/) · [采集状态与GRPO曲线](http://127.0.0.1:9045/status.html)。每任务3条不同质轨迹，多帧并排；全部图片在E盘，无需登录。
 
-2026-12-05 14:17:22：自然成功380、真实失败成功恢复33、未恢复自然失败82、基础设施跳过74。原专家2500条初标齐；本轮目标复核692/2500。 正式SFT未启动。自然采集16环境/卡、恢复最多10环境/卡；每卡一份常驻模型。
+**当前先修数据语义：点表示 agent 要求的高层目标，抓取执行后清旧圆点，放置完成后清旧十字。** 锤子指方块、倒桶指大桶开口、面包指锅内中心；不把普通抬手轨迹画成任务目标。
+
+2026-12-05 16:34:09：自然成功400条，真实失败后恢复成功33条；未恢复自然失败103条，基础设施跳过74条。 新版逐条复核319/2500继续；150条展示已重新生成并审看重点修订。两条真实恢复2183帧通过原loader，正式SFT未开始。常规额度已恢复，详情见[21](21_DELIVERY_20261205.md)。
 
 | 想了解什么 | 入口 |
 |---|---|
@@ -14,8 +16,11 @@
 | 额度、模型档位、真实工作过程 | [24 用量与选择](24_CODEX_QUOTA_AND_MODEL_CHOICES.md) |
 | 别人已经发布哪些RoboTwin/RoboDojo标签 | [25 可用数据](25_RELEASED_ANNOTATED_DATA.md) |
 | 每个任务的圆点和十字各指什么 | [26 全50任务语义表](26_TASK_POINT_CONTRACTS.md) |
+| 这次为什么标错、怎样一起修、哪些还没验证 | [29 高层目标修订](29_TASK_GOAL_REVISION_1205.md) |
+| 真实推理怎样清旧点、监视函数怎样召回agent | [30 在线指挥](30_INFERENCE_POINT_CONTRACT.md) |
+| 原数据怎样变成标签、看图反馈、再生成与训练数据 | [31 完整复核循环](31_PIPELINE_REVIEW_LOOP.md) |
 | 为什么现在16环境、仿真API能提供哪些点 | [28 显存与几何实证](28_PARALLEL_MEMORY_AND_GEOMETRY.md) |
 | 训练参数和多任务配方依据 | [09 训练与多任务](09_TRAINING_AND_MULTITASK.md) |
 | GRPO退步线索与下一项终点奖励 | [19 GRPO诊断](19_GRPO_TERMINAL_REWARD_REVIEW.md) |
 
-内部接续用[27](27_INTERNAL_HANDOFF_20261205.md)，不作为用户必读材料。原研究想法见[01](01_USER_IDEAS.md)，来源矩阵见[08](08_RECIPE_SOURCE_MATRIX.md)，历史原始输入输出见[11](11_INPUT_OUTPUT_EXAMPLES.md)。研究边界集中在RESEARCH_CAVEATS。
+内部接续用[27](27_INTERNAL_HANDOFF_20261205.md)，不作为用户必读材料。三组实图审查：[01–17](audit_1205/TASKS_01_17.md)、[18–34](audit_1205/TASKS_18_34.md)、[35–50](audit_1205/TASKS_35_50.md)。原研究想法见[01](01_USER_IDEAS.md)，来源矩阵见[08](08_RECIPE_SOURCE_MATRIX.md)，[11](11_INPUT_OUTPUT_EXAMPLES.md)保留历史输入输出，当前接口以22／26／30为准。研究边界集中在RESEARCH_CAVEATS。

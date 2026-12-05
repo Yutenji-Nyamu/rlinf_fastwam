@@ -11,4 +11,4 @@ with tarfile.open(archive,'w:gz') as tar:
   tar.add(root/'images'/name,arcname='images/'+name)
  for p in root.glob('overview-*.jpg'):tar.add(p,arcname=p.name)
 print(json.dumps(dict(tasks=len(data['tasks']),episodes=sum(len(t['episodes']) for t in data['tasks']),images=len(files),
- reviewed=sum(e.get('visual_review_version')=='stage_source_target_v3' for t in data['tasks'] for e in t['episodes']),bytes=archive.stat().st_size)))
+ reviewed=sum(e.get('visual_review_version')=='task_goal_v4' for t in data['tasks'] for e in t['episodes']),bytes=archive.stat().st_size)))

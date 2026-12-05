@@ -18,7 +18,7 @@ from build_visual_pair import (HEAD, ImageStats, calibration_at, decode_image,
     write_json, write_jsonl)
 from robotwin50_native import load_native, project_path
 from robotwin50_language import automatic_labels, validate_labels, training_text
-from robotwin50_guidance import render_guidance, select_point_events, shared_renderer, guidance_language_hint
+from robotwin50_guidance import render_guidance, select_point_events, shared_renderer, guidance_language_hint, explicit_source_visible
 
 CAMS = [HEAD, "observation.images.cam_left_wrist", "observation.images.cam_right_wrist"]
 
@@ -140,17 +140,19 @@ def frame_geometry(native: dict, frame: int, segment: dict, rgb: np.ndarray, seg
     intr = calibration_at(native["intrinsic"], native_frame, (3, 3))
     extr = calibration_at(native["extrinsic"], native_frame, (3, 4))
     points = []
-    events = select_point_events(segments, segment, native_frame)
+    events = select_point_events(segments, segment, native_frame, strict=True,
+        native_start=int(indices[segment['start_frame']]),native_end=int(indices[segment['end_frame']]))
     for event in events:
         arm, at, kind = event["arm"], int(event["native_frame"]), event["kind"]
         if arm not in segment["arms"] or kind not in ("grasp", "release") or not 0 <= at < len(native["arms"][arm]["tcp"]):
             raise ValueError(f"Invalid verified event: {event}")
-        uv = project_path(native["arms"][arm]["tcp"][[at], :3], intr, extr, rgb.shape,keep_outside=kind=='release')[0]
+        uv = project_path(native["arms"][arm]["tcp"][[at], :3], intr, extr, rgb.shape,keep_outside=True)[0]
         if uv is not None:
             points.append({"arm": arm, "kind": 'source' if kind=='grasp' else 'target',
                            "event_kind":kind, "uv": uv, "native_frame": at,
                            "coordinate_source":"recorded_"+kind+"_tcp"})
     for point in segment.get("operation_points", []):
+        if not point.get('start_frame',segment['start_frame'])<=frame<=point.get('end_frame',segment['end_frame']):continue
         reference = int(indices[point["reference_frame"]])
         reference_intr = calibration_at(native["intrinsic"], reference, (3, 3))
         reference_extr = calibration_at(native["extrinsic"], reference, (3, 4))
@@ -162,6 +164,10 @@ def frame_geometry(native: dict, frame: int, segment: dict, rgb: np.ndarray, seg
         # Source and destination have distinct meanings, independent of gripper events.
         role=point.get('semantic_role','source')
         if role not in ('source','target'):raise ValueError('Unknown point semantic role')
+        if role=='source':
+            if not explicit_source_visible(segment,arm,native_frame,
+                    native_start=int(indices[segment['start_frame']]),
+                    native_end=int(indices[segment['end_frame']])):continue
         points=[p for p in points if not (p['arm']==arm and p['kind']==role)]
         u,v=point['uv_normalized']
         points.append(dict(arm=arm,kind=role,uv=[u*(rgb.shape[1]-1),v*(rgb.shape[0]-1)],
@@ -175,14 +181,21 @@ def frame_geometry(native: dict, frame: int, segment: dict, rgb: np.ndarray, seg
             continue
         if arm not in segment['arms'] or not 0<=at<len(native['arms'][arm]['tcp']):
             raise ValueError('Invalid demonstrated holding goal')
-        xyz=np.asarray([point['world_xyz']],dtype=float) if 'world_xyz' in point else native['arms'][arm]['tcp'][[at],:3]
-        uv=project_path(xyz,intr,extr,rgb.shape,keep_outside=True)[0]
+        if 'uv_normalized' in point:
+            u,v=point['uv_normalized'];uv=[u*(rgb.shape[1]-1),v*(rgb.shape[0]-1)]
+        else:
+            xyz=np.asarray([point['world_xyz']],dtype=float) if 'world_xyz' in point else native['arms'][arm]['tcp'][[at],:3]
+            uv=project_path(xyz,intr,extr,rgb.shape,keep_outside=True)[0]
         if uv is not None:
             points=[p for p in points if not (p['arm']==arm and p['kind']=='target')]
             points.append(dict(arm=arm,kind='target',uv=uv,native_frame=at,
-                coordinate_source=point.get('coordinate_source','demonstrated_hold_tcp_goal'),point_id=point.get('point_id'),description=point['description']))
+                coordinate_source=point.get('coordinate_source','demonstrated_hold_tcp_goal'),point_id=point.get('point_id'),description=point['description'],
+                direction_only=point.get('direction_only',False),motion_phase_instruction=point.get('motion_phase_instruction','')))
+    from robotwin50_guidance import explicit_target_visible
     visibility=segment.get('point_visibility',{})
-    points=[p for p in points if visibility.get(p['arm'],{}).get(p['kind'],True)]
+    points=[p for p in points if visibility.get(p['arm'],{}).get(p['kind'],True) and
+            (p['kind']!='target' or explicit_target_visible(segment,p['arm'],native_frame,
+                native_start=int(indices[segment['start_frame']]),native_end=int(indices[segment['end_frame']])))]
     return shared_renderer().normalize_guidance({"schema": "gr00t2-points-v1", "event_points": points},rgb.shape)
 
 
@@ -197,7 +210,7 @@ def build(args, manifest: dict):
                 missing.append({"task": config["name"], "episode_index": episode})
                 continue
             labels = json.loads(path.read_text(encoding="utf-8"))
-            if labels.get('visual_semantics_pending') or labels.get('target_review_pending'):
+            if labels.get('visual_review_version')!='task_goal_v4' or labels.get('visual_semantics_pending') or labels.get('target_review_pending'):
                 missing.append({"task":config['name'],"episode_index":episode,
                                 "reason":labels.get('visual_semantics_pending') or 'current target review pending'})
                 continue
@@ -304,7 +317,7 @@ def build(args, manifest: dict):
     counts = {config["name"]: len(episodes) for config, _, episodes in sources}
     full = (manifest.get("complete") is True and len(counts) == 50 and len(manifest["expected_tasks"]) == 50
             and set(counts) == set(manifest["expected_tasks"]) and all(count == 50 for count in counts.values()))
-    summary = {"format": "robotwin50-joint-visual-language-v1", "ready_for_formal_training": full,
+    summary = {"format": "robotwin50-joint-visual-language-v1", "point_contract":"task_goal_v4", "ready_for_formal_training": full,
                "tasks": counts, "episodes": len(receipts), "frames": global_frame,
                "output": str(args.output), "language_complete": True,
                "action_space": "unchanged_canonical_absolute_qpos14", "fps": info["fps"],

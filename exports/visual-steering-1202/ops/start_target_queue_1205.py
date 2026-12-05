@@ -11,7 +11,7 @@ if os.environ.get('RPENT_TARGET_QUEUE_CHILD')!='1':
  for path in (D/'annotations').glob('*/episode_*.json'):
   label=json.loads(path.read_text());r=D/'target-review-1205'/path.parent.name/path.name
   result=json.loads(r.read_text()) if r.exists() else {}
-  if result.get('status')=='reviewed' and result.get('model',{}).get('model')=='gpt-6.1-terra':continue
+  if result.get('status')=='reviewed' and result.get('version')=='task_goal_v4' and label.get('visual_review_version')=='task_goal_v4' and not label.get('target_review_pending'):continue
   label['target_review_pending']=True;tmp=path.with_suffix('.next');tmp.write_text(json.dumps(label,indent=2));tmp.replace(path);count+=1
  with (B/'results/target-review-queue-1205.log').open('w') as log:
   p=subprocess.Popen(['/usr/bin/python3','-uB',str(B/'ops/start_target_queue_1205.py')],

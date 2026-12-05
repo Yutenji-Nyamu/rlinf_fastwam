@@ -22,7 +22,7 @@ out=dict(time=time.time(),local_time=time.strftime('%Y-%m-%d %H:%M:%S'),
  collection=dict(total=len(done),statuses=dict(collections.Counter(r['status'] for r in done)),
   tasks=len({r['task'] for r in done}),after_transition=len(new),new_statuses=dict(collections.Counter(r['status'] for r in new)),
   elapsed_since_transition_seconds=time.time()-transition['time']),
- review=dict(total=len(review),statuses=dict(collections.Counter(r['status'] for r in review))),
+ review=dict(total=len(review),statuses=dict(collections.Counter(r['status'] for r in review if r.get('version')=='task_goal_v4')),versions=dict(collections.Counter(r.get('version','legacy') for r in review)),current_contract='task_goal_v4'),
  gpus=[dict(zip(['index','used_mib','total_mib','utilization'],map(int,line.split(',')))) for line in gpu.splitlines()],
  env_processes=dict(collections.Counter(p['gpu'] for p in processes if p['kind']=='env_server.py')),
  server=dict(logical_cpus=os.cpu_count(),load_1_5_15=os.getloadavg(),ram_available_gib=round(meminfo['MemAvailable']/2**20,1),ram_total_gib=round(meminfo['MemTotal']/2**20,1)),
@@ -31,4 +31,7 @@ out=dict(time=time.time(),local_time=time.strftime('%Y-%m-%d %H:%M:%S'),
 maintenance=B/'results/capture-type-requeue-1205.json'
 if maintenance.exists():
  m=json.loads(maintenance.read_text());out['capture_fix']=dict(state=m['state'],time=m['time'],requeued=len(m.get('requeued',[])))
+for key,path in [('scheduler_transition',B/'results/global-collection-transition-1205.json'),
+                 ('scheduler_runtime',D/'natural-rollouts/parallel-runtime/scheduler.json')]:
+ if path.exists():out[key]=json.loads(path.read_text())
 (B/'results/current-delivery-1205.json').write_text(json.dumps(out,indent=2));print(json.dumps(out))

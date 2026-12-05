@@ -25,7 +25,7 @@ else:
   for label in (D/'annotations').glob('*/episode_*.json'):
    p=D/'target-review-1205'/label.parent.name/label.name
    r=json.loads(p.read_text()) if p.exists() else dict(task=label.parent.name,episode=int(label.stem.split('_')[-1]),status='missing')
-   if r.get('status')=='reviewed':continue
+   if r.get('status')=='reviewed' and r.get('version')=='task_goal_v4':continue
    is_semantic=r.get('status')=='needs_frames'
    if not semantic and is_semantic:continue
    backup=p.with_suffix(f'.before-finisher-{model}.json');backup.parent.mkdir(exist_ok=True)
@@ -39,7 +39,10 @@ else:
  labels=list((D/'annotations').glob('*/episode_*.json'));pending=[]
  for label in labels:
   p=D/'target-review-1205'/label.parent.name/label.name;r=json.loads(p.read_text()) if p.exists() else {}
-  if r.get('status')!='reviewed':pending.append(dict(task=label.parent.name,episode=label.name,status=r.get('status','missing'),error=r.get('error')))
+  if r.get('status')!='reviewed' or r.get('version')!='task_goal_v4':pending.append(dict(task=label.parent.name,episode=label.name,status=r.get('status','missing'),error=r.get('error')))
  done=dict(time=time.time(),state='complete' if len(labels)==2500 and not pending else 'needs_specific_review',episodes=len(labels),reviewed=len(labels)-len(pending),pending=pending,attempts=attempts)
- if done['state']=='complete':(D/'TARGET_REVIEW_COMPLETE.json').write_text(json.dumps(done))
+ if done['state']=='complete':
+  done['version']='task_goal_v4'
+  (D/'TARGET_REVIEW_COMPLETE.json').write_text(json.dumps(done))
+  (D/'TASK_GOAL_V4_COMPLETE.json').write_text(json.dumps(done))
  receipt.write_text(json.dumps(done,ensure_ascii=False,indent=2));print(json.dumps(done,ensure_ascii=False))

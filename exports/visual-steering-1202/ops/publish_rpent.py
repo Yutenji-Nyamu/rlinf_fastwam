@@ -21,7 +21,7 @@ for name,branch,files in cases:
  assert git('remote','get-url','publication').strip()==url
  git('add','--',*files);git('diff','--cached','--check')
  changed=git('diff','--cached','--name-only').splitlines();assert set(changed)<=set(files)
- if changed:print(git('commit','-s','-m','feat(robotwin): defer planning allocation and preserve semantic point geometry'),flush=True)
+ if changed:print(git('commit','-s','-m','fix(robotwin): retire consumed guidance and preserve offscreen goals'),flush=True)
  head=git('rev-parse','HEAD').strip()
  print(git('push','publication','HEAD:refs/heads/'+branch),flush=True)
  remote=git('ls-remote','publication','refs/heads/'+branch).split()[0];assert remote==head

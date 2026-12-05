@@ -10,7 +10,7 @@ SOURCE_OPERATIONS={'open_laptop','open_microwave','put_object_cabinet','lift_pot
     'adjust_bottle','rotate_qrcode','shake_bottle','shake_bottle_horizontally','dump_bin_bigbin','hanging_mug'}
 
 def apply_semantics(label,indices,expert_demo=True):
-    if label.get('visual_review_version')=='stage_source_target_v3':
+    if label.get('visual_review_version') in ('stage_source_target_v3','task_goal_v4'):
         return label
     task=label['task'];segments=label['segments']
     for s in segments:

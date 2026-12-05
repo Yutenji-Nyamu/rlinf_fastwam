@@ -32,7 +32,7 @@ git('add','--',*native,*[f for f in files if f not in prompts])
 git('add','-f','--',*prompts)  # Repository-wide *.txt ignore; reviewed source only.
 git('diff','--cached','--check')
 changed=git('diff','--cached','--name-only').splitlines();assert set(changed)<=set(native+files)
-if changed:print(git('commit','-s','-m','feat: unify RoboTwin50 target labels and optimize parallel collection'),flush=True)
+if changed:print(git('commit','-s','-m','fix: align RoboTwin50 high-level goals and review rendered labels'),flush=True)
 head=git('rev-parse','HEAD').strip()
 print(git('push','publication','HEAD:refs/heads/'+branch),flush=True)
 remote=git('ls-remote','publication','refs/heads/'+branch).split()[0];assert remote==head
