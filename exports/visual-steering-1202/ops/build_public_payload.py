@@ -12,6 +12,9 @@ for n in ['build_visual_pair.py','inspect_schema.py','recover_sources.py','relab
 paths+=list((base/'data').glob('robotwin50_*.py'))+[base/'data/export_joint_samples.py']
 paths += [base/'data'/n for n in ['annotation_frames.py','annotation_motion.py','annotation_review_frames.py','prepare_collected_successes.py','merge_joint_roots.py']]
 paths.append(base/'data/point_semantics.py')
+paths += [base/'data'/n for n in ('expert_release.py','read_expert_release.py','EXPERT_RELEASE.md')]
+paths += [base/'data'/n for n in ('inspect_robotwin50_archives.py','inventory_robotwin50.py','make_robotwin50_coverage.py')]
+paths += [base/'ops'/n for n in ('verify_expert_release.py','publish_expert_release.py')]
 paths += [base/'data'/n for n in ['review_destination_points.py','shake_targets.py','test_stage_point_geometry.py']]
 paths += [base/'data'/n for n in ['recovery_execution.py','test_recovery_execution.py']]
 paths += [p for p in (base/'gallery').iterdir() if p.is_file() and p.suffix in ('.md','.html','.js','.css')]
@@ -66,7 +69,7 @@ paths += [base/'ops'/n for n in [
  'inspect_last_contact_examples_1204.py','inspect_cup_projection_1204.py','adjudicate_cup_projection_1204.py',
  'adjudicate_dump44_1204.py','review_native_diff_1204.py']]
 paths += [docs/'00_INDEX.md',docs/'01_USER_IDEAS.md']
-paths += [p for p in docs.glob('*.md') if p.name[:2] in [str(n) for n in range(21,33)]]
+paths += [p for p in docs.glob('*.md') if p.name[:2] in [str(n) for n in range(21,34)]]
 paths += list((docs/'audit_1205').glob('*.md'))
 paths += [base/'data'/n for n in ['task_goal_geometry.py','test_task_goal_geometry.py','test_stage_point_lifetime.py','test_shake_targets.py']]
 paths += [base/'data'/n for n in ['refine_receiver_stage.py','test_refine_receiver_stage.py']]

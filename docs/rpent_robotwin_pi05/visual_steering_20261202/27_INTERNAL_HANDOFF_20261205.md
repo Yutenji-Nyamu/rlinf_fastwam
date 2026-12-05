@@ -80,3 +80,5 @@ before_sft_data.py等待采集完，原专家／自然成功／真实恢复全�
 ## 发布
 
 原大仓Yutenji-Nyamu/rlinf_fastwam三个分支：codex/visual-steering-sft-20261202、codex/rpent-visual-steering-20261202、codex/rpent-latest-visual-steering-20261202。只明列源码/轻量证据，最新核远端哈希见public/published-1205.json。完整回放、权重、认证和原始SDK会话不推。Windows根git忽略这些目录，clean不等于无改动。
+
+本轮已核远端提交：`c394155e928741df2246ea4c6557f09b91691347`，分支`codex/visual-steering-sft-20261202`；42文件源码/文档/轻量证据。运行作业继续。
