@@ -6,7 +6,8 @@ def sha(path):
  with path.open('rb') as stream:return hashlib.file_digest(stream,'sha256').hexdigest()
 def main():
  p=argparse.ArgumentParser();p.add_argument('folder',type=Path);p.add_argument('--source-manifest',type=Path,required=True);a=p.parse_args()
- folder=a.folder; bundle=folder/'robotwin50-expert-visual-v0.1.0.zip'
+ folder=a.folder; version=json.loads((folder/'manifest.json').read_bytes())['version']
+ bundle=folder/f'robotwin50-expert-visual-v{version}.zip'
  sources={c['name']:c for c in json.loads(a.source_manifest.read_bytes())['sources']}
  with tempfile.TemporaryDirectory(dir=folder) as tmp:
   root=Path(tmp)
@@ -56,5 +57,8 @@ def main():
   for col in t.column_names:
    assert all(x.get('bytes') and not any(s in str(x.get('path') or '') for s in ('/home/','/data/','/data2/','C:\\\\Users')) for x in t[col].to_pylist())
   report=dict(tasks=len(manifest['tasks']),episodes=total,reviewed=checked,frames=frames,reviewed_frames=row_total,pending=pending,standalone_example=dict(task=name,episode=ep,frame=f,training_render_pixel_exact=True,native_vs_canonical=checks),camera_checks=task_camera_checks,bundle_sha256=sha(bundle))
+  if version=='0.1.1':
+   from verify_expert_anchor_frames import verify_frames
+   report['calibrated_target_checks']=verify_frames(root,folder,a.source_manifest,sources)
   (folder/'verification.json').write_text(json.dumps(report,indent=2)+'\n');print(json.dumps(report))
 if __name__=='__main__':main()

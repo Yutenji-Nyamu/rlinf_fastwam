@@ -34,7 +34,7 @@
 | 动作与探索 | H50，最多700动作，10次去噪，noise0.5 |
 | 优化 | LR5e-6，每轮2次更新；不同时改512或LR |
 | 评价 | 原固定32布局与相同评价入口，按相同采样量比较 |
-| 本轮状态 | 已排在视觉采集/恢复、一次SFT、50任务前后评价之后；尚未启动新GRPO |
+| 本轮状态 | 5/6 卡先完成采集及恢复，随后新 GRPO 从原始权重启动，正式视觉 SFT 排在其后 |
 
 ## 3. 二值奖励会不会几乎没有信号
 
@@ -61,6 +61,6 @@
 
 部署：`/home/chenyiteng/deployment-20261204/bottle-terminal-fp32-56`。复用12月3日FP32代码，仅改native `training_reward=binary`及算法`advantage_mode=trajectory`；正式从原始`dojo-pi05-arx-x5-seed1-59999-pytorch`开始，300轮/256/G8/LR5e-6等保持。旧CP47不动。
 
-`training/launch_sft.sh`成功后进入`ops/after_visual_sft_1204.py`：50任务、每任务64个独立seed，分别评价原权重和唯一SFT权重；评价不恢复、不回流训练。完成后沿原owner的重启机制读入新GRPO配置。训练前后seed池为200000起，与自然采集的100000起分开；原生重置换seed会记录并按实际seed配对。
+`ops/collection_first_queue.py` 等待 3,200 个预定回合和延后恢复均有最终结果，然后沿原 owner 的重启机制启动新 GRPO。完成后，`training/launch_sft.sh` 核对新 GRPO 的完成回执和已发布联合数据，再做一次正式 SFT。`ops/after_visual_sft_1204.py` 用同一组独立 seed 评价训练前后的 50 个任务，每任务 64 局。评估 seed 从 200000 起，采集 seed 从 100000 起，遇原生重置换 seed 按实际 seed 配对。
 
 [排队回执](../../../exports/visual-steering-1202/public/terminal-grpo-queued-1204.json) · [实际配方](../../../exports/visual-steering-1202/public/terminal-grpo-prepared-1204.json) · [CPU检查](../../../exports/visual-steering-1202/public/terminal-grpo-cpu-check-1204.json)。完整SFT权重及后评结果尚未产生。

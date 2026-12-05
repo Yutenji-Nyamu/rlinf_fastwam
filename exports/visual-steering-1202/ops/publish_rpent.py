@@ -8,9 +8,9 @@ common=['robots/robotwin/pi05.py','robots/robotwin/primitives.py','robots/robotw
 cases=[('rpent','codex/rpent-visual-steering-20261202',common+['rpent/planner/codex.py','tests/test_robotwin_guidance.py','robots/robotwin/rlinf_env.py','robots/robotwin/recovery_capture.py','tests/test_recovery_capture.py']),('rpent-latest','codex/rpent-latest-visual-steering-20261202',common+['robots/robotwin/agent_tools.py','tests/unit_tests/robots/robotwin/test_guided_stage_tools.py','robots/robotwin/robot_spec.py','robots/robotwin/toolkit.py','rpent/components/models/backends.py','tests/unit_tests/robots/robotwin/test_robotwin_toolkit_contracts.py','tests/unit_tests/robots/test_robotwin_guidance.py','tests/unit_tests/robots/test_robotwin_guidance_registration.py'])]
 receipts=[]
 for name,branch,files in cases:
- files += ['robots/robotwin/lazy_curobo.py']
+ files += ['robots/robotwin/lazy_curobo.py','robots/robotwin/release_monitor_example.py']
  if name=='rpent':files=files+['robots/robotwin/collection_rendering.py','robots/robotwin/env_server.py','robots/robotwin/scene_points.py','tests/test_scene_points.py','tests/test_lazy_curobo.py']
- else:files+=['components/sim/robotwin/env_server.py']
+ else:files+=['components/sim/robotwin/env_server.py','robots/robotwin/collection_rendering.py']
  r=b/name
  def git(*args):return subprocess.check_output(['git',*args],cwd=r,text=True,stderr=subprocess.STDOUT)
  assert git('branch','--show-current').strip()==branch
@@ -21,7 +21,7 @@ for name,branch,files in cases:
  assert git('remote','get-url','publication').strip()==url
  git('add','--',*files);git('diff','--cached','--check')
  changed=git('diff','--cached','--name-only').splitlines();assert set(changed)<=set(files)
- if changed:print(git('commit','-s','-m','fix(robotwin): retire consumed guidance and preserve offscreen goals'),flush=True)
+ if changed:print(git('commit','-s','-m','chore(robotwin): synchronize reviewed monitor and camera helpers'),flush=True)
  head=git('rev-parse','HEAD').strip()
  print(git('push','publication','HEAD:refs/heads/'+branch),flush=True)
  remote=git('ls-remote','publication','refs/heads/'+branch).split()[0];assert remote==head

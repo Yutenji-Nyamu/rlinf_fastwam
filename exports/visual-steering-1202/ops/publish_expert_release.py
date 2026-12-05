@@ -7,7 +7,6 @@ import time
 from pathlib import Path
 
 REPO = 'Yutenji-Nyamu/rlinf_fastwam'
-TAG = 'robotwin50-expert-visual-v0.1.0'
 BRANCH = 'codex/visual-steering-sft-20261202'
 
 
@@ -33,13 +32,19 @@ def main():
     p.add_argument('--commit', required=True)
     a = p.parse_args()
     root = a.folder
+    version = json.loads((root / 'manifest.json').read_bytes())['version']
+    if version not in ('0.1.0','0.1.1'):raise ValueError('Unknown expert release version')
+    tag = 'robotwin50-expert-visual-v' + version
     proof = json.loads((root / 'verification.json').read_bytes())
-    bundle = root / (TAG + '.zip')
+    bundle = root / (tag + '.zip')
     assert sha(bundle) == proof['bundle_sha256'] and len(proof['camera_checks']) == proof['tasks'] == 50
     assert api('user')['login'] == REPO.split('/')[0]
     repo = f'repos/{REPO}'
     assert api(f'{repo}/commits/{BRANCH}')['sha'] == a.commit
     assets = [bundle, root / 'example-place_bread_skillet-000000.parquet', root / 'example-marked.png', root / 'manifest.json', root / 'verification.json']
+    if version == '0.1.1':
+        assert len(proof['calibrated_target_checks']) == 7 and proof['reviewed'] == 2500
+        assets.append(root / 'calibrated-targets.jpg')
     sums = {f.name: sha(f) for f in assets}
     checks = root / 'SHA256SUMS.txt'
     checks.write_text(''.join(f'{v}  {k}\n' for k,v in sums.items()))
@@ -47,10 +52,11 @@ def main():
     size = {f.name: f.stat().st_size for f in assets}
     sums[checks.name] = sha(checks)
     assert max(size.values()) < 2**31
-    title = 'RoboTwin50 expert visual and language annotations v0.1.0'
+    title = 'RoboTwin50 expert visual and language annotations v' + version
     text = (f"50 tasks × 50 original expert trajectories. The release contains all {proof['episodes']:,} episode labels, demonstrated joint states and actions. "
             f"The reviewed split contains {proof['reviewed']:,} episodes and {proof['reviewed_frames']:,} training frames with instructions and visual targets. "
-            f"The manifest identifies the {len(proof['pending'])} pending episodes.\n\n"
+            + (f"The manifest identifies {len(proof['pending'])} pending episodes.\n\n" if proof['pending'] else
+               "All 2,500 episodes are reviewed. This revision resolves the two clipped receiver surfaces and five bottle-motion trajectories from v0.1.0.\n\n") +
             'Download the main ZIP and the example Parquet to reproduce a complete three-camera trajectory. '
             'All other camera streams can be read from their original, revision- and SHA-pinned RoboTwin archives with the included `--download-native` option. '
             'Verification covers every frame index and action shape, plus a pixel-by-pixel reconstruction of all three cameras and the marked head view on one frame per task. '
@@ -58,8 +64,8 @@ def main():
             f'[Reader and data layout](https://github.com/{REPO}/blob/{a.commit}/exports/visual-steering-1202/data/EXPERT_RELEASE.md) · '
             '[Original RoboTwin dataset](https://huggingface.co/datasets/TianxingChen/RoboTwin2.0)')
     entries = api(f'{repo}/releases?per_page=100')
-    existing = next((r for r in entries if r['tag_name'] == TAG), None)
-    release = existing or api(f'{repo}/releases', dict(tag_name=TAG,target_commitish=a.commit,name=title,body=text,draft=True,prerelease=True), 'POST')
+    existing = next((r for r in entries if r['tag_name'] == tag), None)
+    release = existing or api(f'{repo}/releases', dict(tag_name=tag,target_commitish=a.commit,name=title,body=text,draft=True,prerelease=bool(proof['pending'])), 'POST')
     endpoint = f"{repo}/releases/{release['id']}"
     if release['target_commitish'] != a.commit:
         raise ValueError('Existing snapshot has a different source commit')
@@ -73,7 +79,7 @@ def main():
                 break
             if not release['draft']:
                 raise ValueError('Published snapshot lacks the expected asset')
-            result = subprocess.run(['gh','release','upload',TAG,str(path),'--repo',REPO], capture_output=True, timeout=360)
+            result = subprocess.run(['gh','release','upload',tag,str(path),'--repo',REPO], capture_output=True, timeout=360)
             if result.returncode and attempt == 2:
                 raise RuntimeError(result.stderr.decode(errors='replace')[-650:])
             if result.returncode:
@@ -90,9 +96,9 @@ def main():
             raw = subprocess.check_output(['gh','api',f"{repo}/releases/assets/{v['id']}",'-H','Accept: application/octet-stream'],timeout=180)
             assert hashlib.sha256(raw).hexdigest() == sums[v['name']]
     if release['draft']:
-        api(endpoint, dict(draft=False,prerelease=True,make_latest='false'), 'PATCH')
-    live = api(f'{repo}/releases/tags/{TAG}')
-    assert not live['draft'] and live['published_at'] and api(f'{repo}/git/ref/tags/{TAG}')['object']['sha'] == a.commit
+        api(endpoint, dict(draft=False,prerelease=bool(proof['pending']),make_latest='false'), 'PATCH')
+    live = api(f'{repo}/releases/tags/{tag}')
+    assert not live['draft'] and live['published_at'] and api(f'{repo}/git/ref/tags/{tag}')['object']['sha'] == a.commit
     receipt=dict(url=live['html_url'], published=live['published_at'], commit=a.commit, assets=size, sha256=sums)
     (root / 'published.json').write_text(json.dumps(receipt,indent=2))
     print(json.dumps(receipt),flush=True)

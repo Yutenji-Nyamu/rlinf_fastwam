@@ -1,6 +1,14 @@
 # 内部接续 · 2026-12-05
 
-## 晚间最新路由
+## 当前路由
+
+<!-- collection-snapshot -->
+2026-12-05 21:35:12，已记录 1405/3200 个预定回合。其中自然成功 802，恢复成功 33，真实失败 464（其中 376 条排队恢复），设施跳过 106。专家复核 2500/2500。
+<!-- /collection-snapshot -->
+
+新队列由 `ops/collection_first_queue.py` 等采集与延后恢复完成，再启动原 Dojo 权重的终点 GRPO。新增数据离线标注、交互审图并发布联合版。两个前置条件都满足后，从原 Sidney 做一次 B32 SFT。[专家版本与回执](33_EXPERT_RELEASE_AND_QUEUE.md)
+
+## 19:43 历史快照
 
 2026-12-05 19:43:48：已记录1107/3200；自然成功641，恢复成功33，真实失败335，基础设施跳过98。官方2500条初标齐，符合当前具体修订版本的复核2106/2500。 5/6卡仍自然16环境/卡。先读32新增问题与31流程；21为用户简洁交付。当前专项PID2568981（100条mic/block，2路medium），finisher已替换为2598491，等待原主队列3907101和专项结束，再处理未决与旧接触版本。原4099970已核无子进程后替换。新增自然成功3条在D/natural-success-examples-1205；瓶子边界已修，交接积木5段改6段后实际看f0/120/155/189，接收源点在呈现到位后才出现并落在暴露下段。新版success/共21帧已安装。后续换未展示样本继续复看，不把PREPARED当全量视觉验收。
 
@@ -33,7 +41,7 @@
 
 ## 方向与入口
 
-一份视觉＋细语言joint，一次Sidney π0.5 SFT：global32、micro16×2卡、累计1、50k。之后50任务前后评价，再原始Dojo权重、FP32、终点1/0、256/G8 GRPO。旧CP47保留。只用物理5/6卡。
+物理 5/6 卡先采集与恢复，再从原始 Dojo 权重启动 FP32、终点 1/0、256/G8 的新 GRPO。保留旧 CP47。数据侧新增轨迹沿用专家标注，交互检查后合成一份视觉＋细语言联合版 Release。新 GRPO 完成且联合版已发布，才从原始 Sidney π0.5 做一次 SFT（global32、micro16×2 卡、累计 1、50k），随后跑 50 任务前后评价。[当前入口](33_EXPERT_RELEASE_AND_QUEUE.md)
 
 SZ1本人chenyiteng，固定host key。B=/data/chenyiteng/deployment-20261202/visual-steering56；D=/data2/chenyiteng/visual-steering-20261203/robotwin50。动态数运行ops/current_delivery_1205.py。
 

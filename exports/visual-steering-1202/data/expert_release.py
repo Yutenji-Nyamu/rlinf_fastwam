@@ -137,6 +137,7 @@ def main():
     parser.add_argument('--root', required=True, type=Path)
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--workers', type=int, default=4)
+    parser.add_argument('--version', choices=('0.1.0','0.1.1'), default='0.1.0')
     args = parser.parse_args()
     data, output = args.root, args.output
     configs = read(data / 'source_manifest.json')['sources']
@@ -147,10 +148,12 @@ def main():
     with ProcessPoolExecutor(max_workers=args.workers) as pool:
         tasks = list(pool.map(build_task, [(c, data, output) for c in configs]))
     rows = [ep for t in tasks for ep in t['episodes']]
-    manifest = dict(version='0.1.0', tasks=tasks, episodes=len(rows), reviewed=sum(e['reviewed'] for e in rows),
+    manifest = dict(version=args.version, tasks=tasks, episodes=len(rows), reviewed=sum(e['reviewed'] for e in rows),
                     frames=sum(e['frames'] for e in rows), reviewed_frames=sum(e['frames'] for e in rows if e['reviewed']))
     (output / 'manifest.json').write_bytes(dump(manifest))
-    bundle = output / 'robotwin50-expert-visual-v0.1.0.zip'
+    if args.version == '0.1.1' and manifest['reviewed'] != 2500:
+        raise ValueError('The complete expert release requires all 2500 current reviews')
+    bundle = output / f'robotwin50-expert-visual-v{args.version}.zip'
     with zipfile.ZipFile(bundle.with_suffix('.partial'), 'w', zipfile.ZIP_STORED, strict_timestamps=False) as archive:
         archive.write(output / 'manifest.json', 'manifest.json')
         for t in tasks:

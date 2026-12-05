@@ -1,12 +1,14 @@
 # 专家数据第一版与后续顺序
 
-**v0.1.0 收录 RoboTwin 50 个任务各 50 条官方专家轨迹。** 2,500 条均有初标和真实 14 维状态、动作。2,493 条通过当前视觉目标复核，提供 548,130 帧可直接使用的细指令和画点。另 7 条保留在待复核清单，整包共 549,787 帧。[GitHub Release](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/robotwin50-expert-visual-v0.1.0)
+**v0.1.1 收录 RoboTwin 50 个任务各 50 条官方专家轨迹。** 2,500 条均通过当前目标复核，549,787 帧可读取细指令、视觉标记和真实 14 维状态、动作。[下载完整专家版](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/robotwin50-expert-visual-v0.1.1)
+
+首版 v0.1.0 有 7 条待决。两条鼠标垫用已知尺寸、相机标定和可见角求出垫面中心，原图横坐标分别为 318.6 和 310.0（宽 320）。最后五条摇瓶用多视角或多时刻测定瓶盖相对夹爪的位置，核对每条六个摆动端点。可见端点用图上的瓶盖位置，出画端点给出屏幕边缘方向。两次发布分别冻结，可以复现修改前后的数据。[首版](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/robotwin50-expert-visual-v0.1.0) · [七条实图](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/download/robotwin50-expert-visual-v0.1.1/calibrated-targets.jpg) · [几何复核代码](../../../exports/visual-steering-1202/data/expert_anchor_review.py)
 
 下载主 ZIP 和面包入锅示例 Parquet 即可查看一整条轨迹。只下载主 ZIP 也能读全部动作、指令和点。读其他任务的三相机图像时，读取器会按任务下载固定版本的官方相机包、校验 SHA-256 并缓存。源点用圆、目的点用十字，仅标记头图。三个相机和画点头图已用发布读取器与训练侧输入逐像素对读，每任务实测一帧。[读取示例](../../../exports/visual-steering-1202/data/EXPERT_RELEASE.md) · [原数据](https://huggingface.co/datasets/TianxingChen/RoboTwin2.0)
 
 | 数据 | 怎样处理 | 这一项怎样算完成 |
 |---|---|---|
-| 官方示教 | 用真实动作、相机和阶段语义补细指令与目标点，问题例单列 | 每条有复核结果和有效帧范围。v0.1.0 已冻结，剩余 5 条摇瓶涉及出画瓶盖，2 条鼠标垫涉及画外接收面 |
+| 官方示教 | 用真实动作、相机和阶段语义补细指令与目标点，问题例另取实际几何证据 | v0.1.1 的 2,500 条均有复核结果和完整的逐帧映射 |
 | 自然成功 | 留实际三视图、状态与执行动作，按专家数据的同一语义重新标 | 每条有完整阶段、实际动作臂、可重画的点和当前指令 |
 | 自然失败 | 留失败前缀、事件、种子，进入按真实失败恢复的队列 | 每个预定回合有最终结果，每次恢复有介入点、执行回执和原生成功判定 |
 | 恢复成功 | 对照失败现场，保留重放前缀与实际成功修复过程 | 轨迹通过同一标注与读取链，保留原失败 ID，合并时只计一次 |

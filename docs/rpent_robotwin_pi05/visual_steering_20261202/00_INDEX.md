@@ -1,6 +1,6 @@
 # Agent＋VLA：当前入口
 
-**一份视觉＋细语言数据，一次 π0.5 SFT，覆盖 RoboTwin50。** 专家首版见 [GitHub Release](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/robotwin50-expert-visual-v0.1.0)。5/6 卡先采集和恢复，然后从头做终点奖励 GRPO。新增数据标注、交互复核及联合版发布完成后做正式 SFT。[数据和队列](33_EXPERT_RELEASE_AND_QUEUE.md)
+**一份视觉＋细语言数据，一次 π0.5 SFT，覆盖 RoboTwin50。** 2,500 条官方专家轨迹全部通过当前复核，549,787 帧可用。5/6 卡先采集和恢复，然后从头做终点奖励 GRPO。新增数据标注、交互复核及联合版发布完成后做正式 SFT。[下载专家数据](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/robotwin50-expert-visual-v0.1.1) · [数据和队列](33_EXPERT_RELEASE_AND_QUEUE.md)
 
 [本地轨迹网页](http://127.0.0.1:9045/?task=adjust_bottle) · [两条真实失败恢复](http://127.0.0.1:9045/recovery/) · [采集状态与GRPO曲线](http://127.0.0.1:9045/status.html)。每任务3条不同质轨迹，多帧并排；全部图片在E盘，无需登录。
 

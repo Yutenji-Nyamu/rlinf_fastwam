@@ -1,5 +1,5 @@
 """One queued data job: natural trials -> successful segments -> joint labels/data."""
-import json,os,subprocess,sys,time
+import fcntl,json,os,subprocess,sys,time
 from pathlib import Path
 
 BASE=Path('/data/chenyiteng/deployment-20261202/visual-steering56')
@@ -26,6 +26,13 @@ def run_data_before_sft(status):
             status('VISUAL_DATA_RETRY',stage='natural_collection',error=str(error)[-800:])
             time.sleep(30)
     assert completion.is_file()
+    with (BASE/'visual-joint-data.lock').open('a') as lock:
+        fcntl.flock(lock,fcntl.LOCK_EX)
+        if not (DATA/'joint/BUILD_COMPLETE.json').is_file():
+            prepare_joint(status,plan,completion,env)
+
+
+def prepare_joint(status,plan,completion,env):
     cpu={**env,'CUDA_VISIBLE_DEVICES':'','JAX_PLATFORMS':'cpu','OMP_NUM_THREADS':'4'}
     def call(command,name):
         status('VISUAL_DATA_PREPARATION',stage=name)
@@ -40,15 +47,6 @@ def run_data_before_sft(status):
                 return
             except subprocess.CalledProcessError as error:
                 status('VISUAL_DATA_RETRY',stage=name,error=str(error));time.sleep(30)
-    expert=DATA/'expert-joint'
-    if not (expert/'BUILD_COMPLETE.json').exists():
-        label(DATA,'finish-expert-labels')
-        while not (DATA/'QUALITY_REVIEW_COMPLETE.json').exists():
-            status('VISUAL_DATA_QUALITY_REVIEW',root=str(DATA));time.sleep(30)
-        while not (DATA/'TASK_GOAL_V4_COMPLETE.json').exists():
-            status('VISUAL_DATA_TARGET_REVIEW',root=str(DATA),contract='task_goal_v4');time.sleep(30)
-        call([PYTHON,'-uB',str(BASE/'data/robotwin50_pipeline.py'),'build','--manifest',str(DATA/'source_manifest.json'),
-              '--annotations',str(DATA/'annotations'),'--output',str(expert),'--resume'],'build-expert-joint')
     added=DATA/'collected'
     if not (added/'source_manifest.json').exists():
         call([PYTHON,'-uB',str(BASE/'data/prepare_collected_successes.py'),'--collection',str(completion),
@@ -66,6 +64,15 @@ def run_data_before_sft(status):
                 if attempt:raise
         call([PYTHON,'-uB',str(BASE/'data/robotwin50_pipeline.py'),'build','--manifest',str(added/'source_manifest.json'),
               '--annotations',str(added/'annotations'),'--output',str(extra),'--resume'],'build-collected-joint')
+    expert=DATA/'expert-joint'
+    if not (expert/'BUILD_COMPLETE.json').exists():
+        label(DATA,'finish-expert-labels')
+        while not (DATA/'QUALITY_REVIEW_COMPLETE.json').exists():
+            status('VISUAL_DATA_QUALITY_REVIEW',root=str(DATA));time.sleep(30)
+        while not (DATA/'TASK_GOAL_V4_COMPLETE.json').exists():
+            status('VISUAL_DATA_TARGET_REVIEW',root=str(DATA),contract='task_goal_v4');time.sleep(30)
+        call([PYTHON,'-uB',str(BASE/'data/robotwin50_pipeline.py'),'build','--manifest',str(DATA/'source_manifest.json'),
+              '--annotations',str(DATA/'annotations'),'--output',str(expert),'--resume'],'build-expert-joint')
     command=[PYTHON,'-uB',str(BASE/'data/merge_joint_roots.py'),'--expert',str(expert),
              '--output',str(DATA/'joint'),'--collection',str(completion)]
     if manifest['sources']:command+=['--extra',str(extra)]

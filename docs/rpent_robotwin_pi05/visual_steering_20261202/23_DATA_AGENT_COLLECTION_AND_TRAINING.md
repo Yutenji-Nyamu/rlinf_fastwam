@@ -7,13 +7,13 @@
 自然推理50×64 ─┬─ 原生成功 ── 同样标注 ─────────┤
               └─ 实际失败 → 重放前缀 → Codex修复 ─┤
                               成功才收动作监督    ↓
-                         一份视觉＋细语言 joint
+                         交互检查，打包一份视觉＋细语言 joint Release
                                   ↓
-                       Sidney π0.5 一次B32 SFT
+                       Sidney π0.5 一次B32 SFT（等下方 GPU 队列）
                                   ↓
                           原/SFT权重评50任务
-                                  ↓
-                        FP32＋终点1/0 GRPO
+
+5/6卡时序：自然采集与恢复 → 原 Dojo 权重终点1/0 GRPO → 视觉 SFT 和评价
 ```
 
 原专家50任务各50条；新自然推理每任务64次，成功也保留。错误退出、超时和不稳定初始化不冒充任务失败；真实失败的完整日志仍留作定位、监视器和恢复入口依据。受控掉落演示与自然失败数据分开记录。
@@ -56,4 +56,4 @@ agent可编写并注册常驻monitor。一次调用内部持续`VLA → monitor 
 
 B32的依据是本机实测31.11窗口/秒、约68.8GiB/卡、约91% GPU活跃率；B64占78–79GiB但吞吐更低。LR2.5e-5、warmup1000、AdamW β(.9,.95)、wd.01、clip1与50k步沿Sidney。完整配方及Sidney/StarVLA/Motus/TurboVLA对照见[09](09_TRAINING_AND_MULTITASK.md)。
 
-GRPO保留完整CP47；下一项从原始权重开始，保留FP32、256/G8和原LR，只改终点成功1/失败0与整轨迹优势，排在指令遵循数据/SFT/评价之后。[原因与曲线](19_GRPO_TERMINAL_REWARD_REVIEW.md)。
+旧 GRPO 的完整 CP47 保留。采集与恢复完成后，新 GRPO 从原 Dojo 权重开始，沿用 FP32、256/G8 和原学习率，使用终点 1/0 与整轨迹优势。新增轨迹在 CPU 侧整理。联合版发布且新 GRPO 完成后，正式 SFT 使用原 Sidney 权重。[原因与曲线](19_GRPO_TERMINAL_REWARD_REVIEW.md)

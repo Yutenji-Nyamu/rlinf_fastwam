@@ -8,7 +8,6 @@ from PIL import Image,ImageDraw
 BASE=Path(__file__).resolve().parents[1]
 sys.path[:0]=[str(BASE/'inference'),str(BASE/'data')]
 from model_budget import probe_config
-from rpent.planner.codex import run_probe_turn
 from robotwin50_pipeline import episode_data
 from build_visual_pair import prepare_source,decode_image,HEAD
 from robotwin50_language import validate_labels
@@ -136,7 +135,7 @@ Current inclusive canonical phases: {json.dumps(simple)}
 Observed canonical frames: {frames}
 '''
 
-def review(config,ep,root,model=None):
+def review(config,ep,root,model=None,*,measurement=None):
  render_review=expected_render_review(config)
  out=root/'target-review-1205'/config['name']/f'episode_{ep:06d}.json'
  labelpath=root/'annotations'/config['name']/f'episode_{ep:06d}.json'
@@ -149,7 +148,7 @@ def review(config,ep,root,model=None):
  if previous and previous.get('status')=='reviewed' and label.get('visual_review_version')!=VERSION:previous=None
  if previous and previous.get('version')==VERSION:
   if review_is_current(previous,label,config):return previous
-  if previous['status']!='reviewed' and previous.get('attempt',1)>=2 and previous.get('render_review')==render_review:return previous
+  if measurement is None and previous['status']!='reviewed' and previous.get('attempt',1)>=2 and previous.get('render_review')==render_review:return previous
  if previous and previous.get('version')!=VERSION:previous=None
  source=prepare_source(config);_,table,_,action,native,prompts=episode_data(config,source,ep)
  receiver_refinement={}
@@ -239,11 +238,22 @@ def review(config,ep,root,model=None):
   if execution:prompt+='\nACTUAL COLLECTED EXECUTION: follow recorded tool spans and observed frames. Program source can contain later planned calls that never ran after native success; never describe them as executed motion. '+json.dumps(execution)
  if previous:prompt+='\nPrior unresolved observations: '+previous.get('response',{}).get('notes',previous.get('error',''))
  if previous and previous.get('human_review_feedback'):prompt+='\nHuman visual review of the generated marked frames: '+previous['human_review_feedback']
- cfg,selected=probe_config('review' if previous else 'point_review',model=model);start=time.time()
- response=json.loads(run_probe_turn(cfg,prompt=prompt,model=selected['model'],timeout_s=300,image_bytes=images,output_schema=SCHEMA))
+ start=time.time()
  out.parent.mkdir(parents=True,exist_ok=True)
  attempt=2 if previous else 1
- out.with_suffix(f'.attempt-{attempt}.json').write_text(json.dumps(dict(model=selected,response=response,evidence_frames=frames),ensure_ascii=False,indent=2))
+ if measurement is None:
+  from rpent.planner.codex import run_probe_turn
+  cfg,selected=probe_config('review' if previous else 'point_review',model=model)
+  response=json.loads(run_probe_turn(cfg,prompt=prompt,model=selected['model'],timeout_s=300,image_bytes=images,output_schema=SCHEMA))
+  out.with_suffix(f'.attempt-{attempt}.json').write_text(json.dumps(dict(model=selected,response=response,evidence_frames=frames),ensure_ascii=False,indent=2))
+ else:
+  prior=json.loads(out.with_suffix('.attempt-2.json').read_bytes())
+  selected=prior['model'];response=prior['response']
+  baseline=out.with_suffix('.pre-measurement.json')
+  if not baseline.exists():baseline.write_bytes(out.read_bytes())
+  from expert_anchor_review import apply_receiver_measurement
+  if 'pad_center_world' in measurement:
+   apply_receiver_measurement(response,measurement,candidates)
  assert sorted(d['segment'] for d in response['segments'])==list(range(len(segments)))
  all_events=[e for s in segments for e in s.get('verified_events',[])]
  for d in response['segments']:
@@ -265,7 +275,7 @@ def review(config,ep,root,model=None):
      f=a[f'{role}_frame'];key=a[f'{role}_point_id'];xyz=candidates[f][key]
      if role=='target':
       s['spatial_targets'].append(dict(arm=arm,native_frame=int(native['indices'][f]),world_xyz=xyz,
-       point_id=key,coordinate_source='fixed_task_asset_opening_geometry' if key in fixed_task_goal_candidates(config['name']) else 'recorded_sim_actor_functional_point',description=a['target_description']))
+       point_id=key,coordinate_source=('calibrated_receiver_surface' if measurement and key=='pad_surface_center' else 'fixed_task_asset_opening_geometry' if key in fixed_task_goal_candidates(config['name']) else 'recorded_sim_actor_functional_point'),description=a['target_description']))
      else:
       from robotwin50_native import project_path
       from build_visual_pair import calibration_at
@@ -301,11 +311,15 @@ def review(config,ep,root,model=None):
      p['motion_phase_instruction']=match.get('phase_instruction','')
      if match.get('visibility','visible')=='offscreen':
       at=int(native['indices'][f]);rgb=decode_image(table[HEAD][f].as_py(),source['root'])
-      uv=project_path(native['arms'][p['arm']]['tcp'][[at],:3],calibration_at(native['intrinsic'],at,(3,3)),calibration_at(native['extrinsic'],at,(3,4)),rgb.shape,keep_outside=True)[0]
+      xyz=native['arms'][p['arm']]['tcp'][[at],:3]
+      cap=measurement.get('motion_world',{}).get(str(f)) if measurement else None
+      if cap is not None:xyz=np.asarray([cap])
+      uv=project_path(xyz,calibration_at(native['intrinsic'],at,(3,3)),calibration_at(native['extrinsic'],at,(3,4)),rgb.shape,keep_outside=True)[0]
       direction='' if uv is None else '-'.join(v for v in ('top' if uv[1]<0 else 'bottom' if uv[1]>=rgb.shape[0] else '', 'left' if uv[0]<0 else 'right' if uv[0]>=rgb.shape[1] else '') if v)
       if not offscreen_bearing_agrees(match['edge_direction'],direction):
        d['unresolved']=True;d['note']+=' Offscreen bottle direction and future motion bearing disagree at '+str(f)
       p.update(coordinate_source='recorded_future_tcp_bearing',direction_only=True,description=match['description'],review_edge_direction=match['edge_direction'])
+      if cap is not None:p.update(coordinate_source='calibrated_future_bottle_cap_bearing',world_xyz=cap)
      else:
       assert all(0<=v<=1 for v in match['uv'])
       p.update(uv_normalized=match['uv'],coordinate_source='reviewed_bottle_motion_goal',description=match['description'])
@@ -321,6 +335,7 @@ def review(config,ep,root,model=None):
   status='needs_frames' if any(d['unresolved'] for d in response['segments']) else 'reviewed',response=response,
   evidence_frames=frames,wrist_evidence=views,grasp_candidates=grasp_candidates,source_sha256=hashlib.sha256(codepath.read_bytes()).hexdigest(),
   fixed_geometry=fixed_task_goal_provenance(config['name']),changed=label!=old)
+ if measurement is not None:record['calibrated_target_review']=measurement
  if record['status']=='reviewed':
   tmp=labelpath.with_suffix('.next');tmp.write_text(json.dumps(label,ensure_ascii=False,indent=2));tmp.replace(labelpath)
  else:

@@ -31,11 +31,13 @@ out=dict(time=time.time(),local_time=time.strftime('%Y-%m-%d %H:%M:%S'),
  env_processes=dict(collections.Counter(p['gpu'] for p in processes if p['kind']=='env_server.py')),
  server=dict(logical_cpus=os.cpu_count(),load_1_5_15=os.getloadavg(),ram_available_gib=round(meminfo['MemAvailable']/2**20,1),ram_total_gib=round(meminfo['MemTotal']/2**20,1)),
  disks={name:dict(free_gib=round(shutil.disk_usage(name).free/2**30,1),total_gib=round(shutil.disk_usage(name).total/2**30,1)) for name in ['/','/home','/data','/data2','/dev/shm']},
- transition=transition['state'],grpo='paused at complete CP47; terminal reward restart queued after visual SFT and evaluation',sft='not started')
+ transition=transition['state'],grpo=('terminal GRPO handoff recorded' if (Path.home()/'deployment-20261204/bottle-terminal-fp32-56/handoff.json').is_file() else 'old CP47 preserved; terminal reward restart after natural collection and recovery' if (B/'collection-first-order.json').is_file() else 'old CP47 preserved; see terminal GRPO queue'),sft='completed' if (B/'sidney_visual-complete.json').is_file() else 'see formal training queue')
 maintenance=B/'results/capture-type-requeue-1205.json'
 if maintenance.exists():
  m=json.loads(maintenance.read_text());out['capture_fix']=dict(state=m['state'],time=m['time'],requeued=len(m.get('requeued',[])))
 for key,path in [('scheduler_transition',B/'results/global-collection-transition-1205.json'),
                  ('scheduler_runtime',D/'natural-rollouts/parallel-runtime/scheduler.json')]:
  if path.exists():out[key]=json.loads(path.read_text())
+out['collection']['deferred_recovery']=sum(r['status']=='natural_failure' and bool(r.get('recovery_deferred')) for r in done)
+out['collection']['completed_tasks']=sum(n==plan['episodes_per_task'] for n in collections.Counter(r['task'] for r in done).values())
 (B/'results/current-delivery-1205.json').write_text(json.dumps(out,indent=2));print(json.dumps(out))

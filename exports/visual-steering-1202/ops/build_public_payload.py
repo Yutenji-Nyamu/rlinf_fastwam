@@ -13,8 +13,12 @@ paths+=list((base/'data').glob('robotwin50_*.py'))+[base/'data/export_joint_samp
 paths += [base/'data'/n for n in ['annotation_frames.py','annotation_motion.py','annotation_review_frames.py','prepare_collected_successes.py','merge_joint_roots.py']]
 paths.append(base/'data/point_semantics.py')
 paths += [base/'data'/n for n in ('expert_release.py','read_expert_release.py','EXPERT_RELEASE.md')]
+paths += [base/'data'/n for n in ('expert_anchor_review.py','expert_anchor_evidence.json')]
 paths += [base/'data'/n for n in ('inspect_robotwin50_archives.py','inventory_robotwin50.py','make_robotwin50_coverage.py')]
 paths += [base/'ops'/n for n in ('verify_expert_release.py','publish_expert_release.py')]
+paths.append(base/'ops/verify_expert_anchor_frames.py')
+paths.append(base/'ops/refresh_expert_delivery_1205.py')
+paths += [base/'ops'/n for n in ('collection_first_queue.py','test_collection_first_queue.py','audit_instruction_sources.py')]
 paths += [base/'data'/n for n in ['review_destination_points.py','shake_targets.py','test_stage_point_geometry.py']]
 paths += [base/'data'/n for n in ['recovery_execution.py','test_recovery_execution.py']]
 paths += [p for p in (base/'gallery').iterdir() if p.is_file() and p.suffix in ('.md','.html','.js','.css')]

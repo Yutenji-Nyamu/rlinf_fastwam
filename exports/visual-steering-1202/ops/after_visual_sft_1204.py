@@ -82,6 +82,7 @@ def main():
     save(B/'visual-evaluation-complete.json',dict(time=time.time(),complete=True,tasks=50,
         episodes=len(post),result=str(B/'results/sft-evaluation-task-results.json')))
     save(B/'formal-complete.json',dict(time=time.time(),configs=['sidney_visual'],evaluation_complete=True))
-    runpy.run_path(str(B/'ops/terminal_grpo_queue_1204.py'))['activate']()
+    if read(B/'terminal-grpo-queue.json').get('after') != 'collection':
+        runpy.run_path(str(B/'ops/terminal_grpo_queue_1204.py'))['activate']()
 
 if __name__=='__main__':main()

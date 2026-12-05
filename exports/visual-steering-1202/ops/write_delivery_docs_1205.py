@@ -2,6 +2,9 @@
 import json,re,shutil
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[3];B=ROOT/'exports/visual-steering-1202';D=ROOT/'docs/rpent_robotwin_pi05/visual_steering_20261202'
+if (D/'33_EXPERT_RELEASE_AND_QUEUE.md').is_file():
+ from refresh_expert_delivery_1205 import main
+ main();raise SystemExit(0)
 def write(path,text):path.write_text(text.strip()+'\n',encoding='utf8')
 def archive(path):
  dest=D/'archive'/('20261205-before-'+path.name)

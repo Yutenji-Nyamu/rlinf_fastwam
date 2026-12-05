@@ -1,4 +1,4 @@
-"""Prepare terminal-reward GRPO now; activate only after visual SFT + evaluation.
+"""Prepare terminal-reward GRPO and hand off at the configured predecessor.
 
 Reuse the existing FP32 code and the existing exact-owner retry handoff. No GPU
 process is started by stage(). The original CP47 remains in its original run.
@@ -72,10 +72,15 @@ def stage():
     save(NEW/'prepared.json',proof);save(B/'terminal-grpo-queue.json',proof)
     return proof
 
-def activate():
-    # This runs inside the visual slot only after all GPU children have exited.
-    proof=read(NEW/'prepared.json');assert (B/'formal-complete.json').is_file()
-    evaluation=read(B/'visual-evaluation-complete.json');assert evaluation['complete'] and evaluation['tasks']==50
+def activate(collection=None):
+    if collection is None:
+        assert read(B/'terminal-grpo-queue.json').get('after') != 'collection'
+        assert (B/'formal-complete.json').is_file()
+        evaluation=read(B/'visual-evaluation-complete.json');assert evaluation['complete'] and evaluation['tasks']==50
+        predecessor={'visual_evaluation':evaluation}
+    else:
+        assert read(B/'terminal-grpo-queue.json')['after']=='collection' and collection['episodes']==3200
+        predecessor={'collection':collection}
     assert read(OWNER/'plan.json')['training_source']==str(OLD/'source')
     sys.path.insert(0,str(QUEUE/'ops'))
     from common import same,exact_signal
@@ -98,7 +103,7 @@ def activate():
             for rel in reversed(changed):copy(NEW/'previous-head'/rel,OWNER/rel)
             raise
         save(NEW/'handoff.json',dict(time=time.time(),old_checkpoint=47,old_run=str(OLD),new_resume=None,
-            previous_owner=identity,visual_evaluation=evaluation))
+            previous_owner=identity,**predecessor))
         # The active owner cached its previous route before entering the visual
         # slot. Its existing primary retry gate must reload the new plan.
         exact_signal(identity,signal.SIGTERM)

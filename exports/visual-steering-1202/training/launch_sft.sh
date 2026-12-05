@@ -14,6 +14,9 @@ runtime=${SFT_RUNTIME:-/data/chenyiteng/deployment-20261202/visual-steering56/rl
 training=${SFT_TRAINING:-/data/chenyiteng/deployment-20261202/visual-steering56/training}
 python=${SFT_PYTHON:-/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/bin/python}
 timeout_seconds=${SFT_TIMEOUT_SECONDS:-$default_timeout}
+if [[ "$config_name" == sidney_visual && -f "$training/../collection-first-order.json" ]]; then
+  "$python" -uB "$training/../ops/collection_first_queue.py" wait-sft || exit $?
+fi
 if ! [[ "$timeout_seconds" =~ ^[0-9]+$ ]]; then
   echo "Invalid SFT_TIMEOUT_SECONDS" >&2; exit 2
 fi

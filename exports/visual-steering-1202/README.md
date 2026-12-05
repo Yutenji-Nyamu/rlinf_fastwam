@@ -31,7 +31,7 @@
 
 推理支路先多次实际运行，观察常见失败，再写对应的常驻监视函数、从真实失败采成功恢复段。当前主动掉落样例用于检查采集/标注。
 
-当前顺序为 **50任务各64局自然采集/恢复 → 完整joint → 一次视觉＋语言SFT → 原权重/SFT权重的50任务独立seed评价 → 从原始权重开始终点1/0的FP32 GRPO → 原FastWAM EXPO/RLT**。CP47保留。共享策略合批已通，自然16环境/卡、恢复最多10/卡；最新回执见[统一交付](../../docs/rpent_robotwin_pi05/visual_steering_20261202/21_DELIVERY_20261205.md)。正式B32/每卡16/累积1、50k更新；保留既有waiter和共享Ray。成功策略轨迹和成功恢复段都沿同一数据/动作接口纳入；在线短测优先。
+5/6 卡先完成 50 任务各 64 局自然采集及真实失败恢复，随后从原 Dojo 权重启动终点 1/0 的 FP32 GRPO，旧 CP47 保留。CPU 侧整理新增成功和恢复成功的轨迹，沿专家流程标注、交互看图并发布联合数据。新 GRPO、数据发布均完成后，从原 Sidney 权重做一次视觉语言 SFT（B32、每卡16、50k 更新）和 50 任务独立 seed 评价。自然采集每卡 16 环境，恢复最多 10 环境。[数据与执行顺序](../../docs/rpent_robotwin_pi05/visual_steering_20261202/33_EXPERT_RELEASE_AND_QUEUE.md)
 
 12月3日晚batch短测在CP146后接卡、20:09交还；GRPO于20:28:39完整保存新CP147并继续下一轮。[交还与新检查点](public/grpo-return-batch-1203.json) · [更新后的完整曲线](public/grpo-1203/curves.html)。原owner识别native退出后，沿既有清理、最新完整检查点重启，异常分片日志另存；[实现与现场](../../docs/rpent_robotwin_pi05/visual_steering_20261202/13_OPERATION_AND_RECOVERY.md)。
 

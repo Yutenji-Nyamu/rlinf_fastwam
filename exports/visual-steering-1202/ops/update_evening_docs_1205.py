@@ -2,6 +2,9 @@
 import json
 from pathlib import Path
 B=Path(__file__).resolve().parents[1];R=B.parents[1];D=R/'docs/rpent_robotwin_pi05/visual_steering_20261202'
+if (D/'33_EXPERT_RELEASE_AND_QUEUE.md').is_file():
+ from refresh_expert_delivery_1205 import main
+ main();raise SystemExit(0)
 s=json.loads((B/'public/current-delivery-1205.json').read_text(encoding='utf8'));p=json.loads((B/'public/progress-generalization-1205.json').read_text(encoding='utf8'))
 c=s['collection']['statuses'];v=s['review']['current_render_reviewed'];speed=next(w['per_hour'] for w in p['windows'] if w['hours']==2)
 eta=(3200-s['collection']['total'])/speed

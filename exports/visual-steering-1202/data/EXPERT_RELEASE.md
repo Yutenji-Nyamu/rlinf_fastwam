@@ -1,10 +1,10 @@
-# RoboTwin50 expert visual and language annotations, v0.1.0
+# RoboTwin50 expert visual and language annotations
 
 This release packages the stage instructions and visual targets added to 2,500 RoboTwin 2.0 expert trajectories, 50 per task. Each episode preserves the demonstrated 14-dimensional joint state and next action. The `reviewed` field selects the examples that passed the current rendering review. Episodes awaiting review include their stage proposals and demonstrated actions in a separate manifest split. The frame-to-prompt and frame-to-guidance maps are supplied for the reviewed split.
 
 ## Try one real input
 
-Download `robotwin50-expert-visual-v0.1.0.zip` and `example-place_bread_skillet-000000.parquet`. Extract the ZIP, open that directory and run the following with Python 3.11, NumPy, Pillow and PyArrow installed. The command prints the task, current instruction, state and action, then writes the head image with the same markers used for training. Both wrist images are also available through `read_frame`.
+Download the versioned `robotwin50-expert-visual-v*.zip` and `example-place_bread_skillet-000000.parquet` from the same release. Extract the ZIP, open that directory and run the following with Python 3.11, NumPy, Pillow and PyArrow installed. The command prints the task, current instruction, state and action, then writes the head image with the same markers used for training. Both wrist images are also available through `read_frame`.
 
 ```sh
 python read_expert_release.py --parquet /path/to/example-place_bread_skillet-000000.parquet --frame 135 --out sample.png
