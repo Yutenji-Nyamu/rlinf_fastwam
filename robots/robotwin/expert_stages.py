@@ -2,6 +2,9 @@
 import json
 import numpy as np
 
+# RoboTwin 11702113, envs/stamp_seal.py. The installed release still uses 0.10 m.
+STAMP_PLACEMENT_PRE_DIS = 0.03
+
 
 # These installed play_once methods each grasp one object and call place_actor once.
 # Their target may be a functional point, a constrained strike, or a relative position.
@@ -47,6 +50,8 @@ def official_held_placement(task,task_name):
         pose=np.asarray(pose,dtype=float)
         if pose.shape not in ((3,),(7,)) or not np.isfinite(pose).all():
             raise ValueError(f'Unexpected target pose in {task_name}.play_once')
+        if task_name == 'stamp_seal':
+            stage.options['pre_dis'] = STAMP_PLACEMENT_PRE_DIS
         return dict(arm=stage.arm,action='place_actor',actor=actor,target_pose=pose.tolist(),options=stage.options)
     return None
 
