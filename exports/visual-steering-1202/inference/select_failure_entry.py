@@ -22,22 +22,24 @@ def main():
                 for col,key in enumerate(('head','left_wrist','right_wrist')):
                     canvas.paste(Image.fromarray(arrays[key]).resize((240,180)),(col*240,row*204+24))
         b=io.BytesIO();canvas.save(b,format='PNG');images.append(b.getvalue())
-    prompt=f'''Inspect this REAL failed agent+VLA episode. No perturbation was injected.
-Task and final result: {json.dumps(summary)}
-Choose an observed state to start a recovery program, using prefix_steps as the number of already executed
-policy actions before that state (0 <= prefix_steps < {count}). Prefer a displayed frame at or just before
-the observed recoverable failure. State the actual failure mode and image evidence; do not manufacture an error.
-If the object is irretrievably outside reach or recovery is unsupported by evidence, set recoverable=false.
+    request=json.loads((a.run/'request.json').read_bytes())
+    task_goal=(request.get('original_instruction') or request['instruction']).removeprefix('Task goal: ').split('\nCurrent instruction:',1)[0].strip()
+    prompt=f'''Inspect this real failed agent+VLA episode. The complete task is: {task_goal}
+Task, seed and native final result: {json.dumps({k:summary[k] for k in ('task','seed','policy_actions','policy_status')})}
+Choose a displayed state in which a concrete error or unfinished subgoal has become visible and a repair is still possible.
+When several frames show the same error, choose the first of them. For example, if a grasp topples a block and the arm later hovers for many frames, choose the first observed recoverable toppled state.
+Use the last frame when it reveals a new actionable failure. Describe what went wrong and cite the frame and the object or gripper evidence.
+prefix_steps is the number of policy actions already executed before that image. If no displayed failure state is recoverable, set recoverable=false.
 This is a recovery-entry selection only. Do not generate synthetic labels or claim recovery success.
 Pinned task source:\n{a.task_source.read_text()}'''
-    schema={'type':'object','properties':{'recoverable':{'type':'boolean'},'prefix_steps':{'type':'integer'},
+    schema={'type':'object','properties':{'recoverable':{'type':'boolean'},'prefix_steps':{'type':'integer','enum':frames},
         'failure_mode':{'type':'string'},'evidence':{'type':'string'}},
         'required':['recoverable','prefix_steps','failure_mode','evidence'],'additionalProperties':False}
     from model_budget import probe_config
     config,selected=probe_config('failure_selection')
     result=json.loads(run_probe_turn(config,prompt=prompt,model=selected['model'],timeout_s=240,image_bytes=images,output_schema=schema))
     result['model_configuration']=selected
-    assert 0<=result['prefix_steps']<count
+    assert result['prefix_steps'] in frames
     result.update(source_run=str(a.run),observed_frames=frames,source='actual_policy_failure')
     a.output.write_text(json.dumps(result,ensure_ascii=False,indent=2));print(json.dumps(result))
 if __name__=='__main__':main()

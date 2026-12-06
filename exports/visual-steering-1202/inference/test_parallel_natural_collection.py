@@ -3,11 +3,24 @@ from collections import Counter
 import threading
 import time
 
-from parallel_natural_collection import completed_trials
+from parallel_natural_collection import completed_trials, saved_natural_wave
+from natural_failure_pipeline import write
 
 
 def items(count):
     return [dict(task=f'task-{i//2}',seed=i) for i in range(count)]
+
+
+def test_recovery_only_resume_requires_every_initial_outcome(tmp_path):
+    queue=items(2)
+    def save(item,status):
+        write(tmp_path/item['task']/f"seed-{item['seed']}"/'done.json',dict(**item,status=status))
+    save(queue[0],'natural_failure')
+    assert saved_natural_wave(tmp_path,queue) is None
+    save(queue[1],'collection_error')
+    assert saved_natural_wave(tmp_path,queue) is None
+    save(queue[1],'recovered')
+    assert len(saved_natural_wave(tmp_path,queue))==2
 
 
 def test_other_task_refills_while_one_trial_is_still_running():

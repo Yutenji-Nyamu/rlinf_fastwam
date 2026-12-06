@@ -16,6 +16,16 @@ def prepare(collection,expert_manifest,output):
     expert=json.loads(expert_manifest.read_text());templates={s['name']:s for s in expert['sources']}
     by_task=defaultdict(list)
     for episode in gathered['episodes']:
+        if collection.name=='COLLECTION_COMPLETE.json' and episode['status']=='natural_failure':
+            # A matched recheck can rescue a seed after its original worker has returned.
+            retained=collection.parent/episode['task']/f"seed-{episode['seed']}"/'done.json'
+            if retained.is_file():
+                candidate=json.loads(retained.read_bytes())
+                if (candidate['status']=='recovered' and candidate['task']==episode['task']
+                        and candidate['seed']==episode['seed']):
+                    episode=candidate
+        if episode.get('status') not in ('natural_success','recovered'):
+            continue
         for segment in episode.get('training_segments',[]):by_task[episode['task']].append(segment)
     sources=[];lineage=[]
     for task,segments in sorted(by_task.items()):

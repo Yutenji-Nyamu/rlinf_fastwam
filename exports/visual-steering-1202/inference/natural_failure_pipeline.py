@@ -33,6 +33,17 @@ def teacher_route_unavailable(attempt_dir):
         return False
     return route_error(attempt_dir/'teacher-generation.log')
 
+def recovery_infrastructure_error(attempt_dir):
+    if teacher_route_unavailable(attempt_dir):
+        return 'teacher_route_unavailable'
+    if any((attempt_dir/name).is_file() for name in
+           ('ready-for-teacher.json','teacher.py','teacher_program.executed.py','receipt.json')):
+        return None
+    error=attempt_dir/'error.json'
+    if error.is_file() and 'env.reset: HTTP request failed: timed out' in read(error).get('error',''):
+        return 'env_reset_timeout'
+    return None
+
 def backoff_on_route_error(root, seed, mark=False):
     # Multiple episode workers share a single network route. After a confirmed
     # outage, briefly stagger their next SDK requests without touching the sim.
@@ -47,6 +58,10 @@ def recovery_feedback(dest,receipt):
     info=dict(prior_program=(dest/'teacher.py').read_text() if (dest/'teacher.py').exists() else '',
               receipt={k:receipt[k] for k in ('teacher_executed','replay_prefix_steps','final_status','successful_teacher_candidate') if k in receipt},
               error=read(dest/'error.json') if (dest/'error.json').exists() else None)
+    rejected=dest/'last-rejected-motion.json'
+    if rejected.is_file():info['last_rejected_motion']=read(rejected)
+    diagnostic=dest/'native-goal-diagnostic.json'
+    if diagnostic.is_file():info['previous_final_goal_measurement']=read(diagnostic)
     path=dest/'teacher-program-result.json'
     if path.is_file():
         result=read(path).get('return')
@@ -59,7 +74,8 @@ def recovery_feedback(dest,receipt):
                 if len(issues)>=12:return
                 if isinstance(obj,dict):
                     details={k:v for k,v in obj.items() if k in ('error','reason','step','stage','plan_failed','stop_reason','success') and isinstance(v,(str,int,float,bool))}
-                    if details and any(details.get(k) for k in ('error','reason','plan_failed','stop_reason')):issues.append({k:str(v)[:240] if isinstance(v,str) else v for k,v in details.items()})
+                    is_issue=details.get('error') or details.get('plan_failed') or details.get('success') is False or details.get('stop_reason') in ('plan_failed','runtime_failure','budget_exhausted')
+                    if is_issue:issues.append({k:str(v)[:240] if isinstance(v,str) else v for k,v in details.items()})
                     for v in obj.values():collect(v)
                 elif isinstance(obj,list):
                     for v in obj:collect(v)
@@ -76,9 +92,9 @@ def rejected_initialization(summary,message,environment_log):
     if 'SubEnv 0 reset error' in message and 'Objects is unstable in seed(' in environment_log:
         return dict(reason='native object-stability reset failed before any policy action')
     return None
-def execute(argv,log,timeout):
+def execute(argv,log,timeout,*,cwd=None,env=None):
     with log.open('w') as stream:
-        result=subprocess.Popen(argv,stdout=stream,stderr=subprocess.STDOUT,start_new_session=True)
+        result=subprocess.Popen(argv,stdout=stream,stderr=subprocess.STDOUT,start_new_session=True,cwd=cwd,env=env)
         try:return result.wait(timeout)
         except subprocess.TimeoutExpired:
             os.killpg(result.pid,signal.SIGTERM)
@@ -92,7 +108,20 @@ def execute(argv,log,timeout):
 
 def main():
     p=argparse.ArgumentParser();p.add_argument('--plan',type=Path,required=True);p.add_argument('--tasks',nargs='*')
-    a=p.parse_args();plan=read(a.plan);root=Path(plan['output']);root.mkdir(parents=True,exist_ok=True)
+    a=p.parse_args();plan=read(a.plan)
+    if plan.get('partial') and plan.get('defer_recovery') is False and len(plan['episodes'])==1:
+        import fcntl
+        item=plan['episodes'][0]
+        path=Path(plan['output'])/item['task']/f"seed-{item['seed']}"/'recovery-worker.lock'
+        path.parent.mkdir(parents=True,exist_ok=True)
+        with path.open('a') as lock:
+            fcntl.flock(lock,fcntl.LOCK_EX)
+            return collect(plan,a.tasks)
+    return collect(plan,a.tasks)
+
+
+def collect(plan,tasks):
+    root=Path(plan['output']);root.mkdir(parents=True,exist_ok=True)
     env_file=BASE/'inference-environment.json'
     if env_file.is_file():
         # A long-running coordinator may predate an approved project proxy change.
@@ -105,7 +134,7 @@ def main():
     source_cache=Path(plan['source_cache']);records=[]
     for item in plan['episodes']:
         task,seed=item['task'],item['seed']
-        if a.tasks and task not in a.tasks:continue
+        if tasks and task not in tasks:continue
         run=root/task/f'seed-{seed}';trial=run/'policy'
         if (run/'done.json').exists():
             previous=read(run/'done.json')
@@ -197,10 +226,11 @@ def main():
                     if receipt.get('successful_teacher_candidate'):
                         row.update(status='recovered',recovery_run=str(dest),
                             training_segments=[dict(run=str(dest),phases=['prefix_replay','teacher'])]);break
-                    if teacher_route_unavailable(dest):
-                        backoff_on_route_error(root,seed,mark=True)
+                    unavailable=recovery_infrastructure_error(dest)
+                    if unavailable:
+                        if unavailable=='teacher_route_unavailable':backoff_on_route_error(root,seed,mark=True)
                         row.update(recovery_deferred=True,recovery_attempt_budget=attempt,
-                                   recovery_outcome='teacher_route_unavailable')
+                                   recovery_outcome=unavailable)
                         break
                     feedback=run/f'feedback-{attempt+1:02d}.json'
                     write(feedback,recovery_feedback(dest,receipt))
@@ -227,6 +257,6 @@ def main():
         ('collection_error','failure_selection_error','recovery_error') and not r.get('recovery_deferred') for r in records)
     result=dict(complete=complete,episodes=records,time=time.time())
     write(root/'COLLECTION_COMPLETE.json' if complete else progress,result)
-    return 0 if complete or a.tasks or plan.get('partial',False) else 1
+    return 0 if complete or tasks or plan.get('partial',False) else 1
 
 if __name__=='__main__':raise SystemExit(main())

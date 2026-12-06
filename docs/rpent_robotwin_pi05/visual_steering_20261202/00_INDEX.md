@@ -1,8 +1,10 @@
 # Agent＋VLA：当前入口
 
+为什么真实失败难救回，以及修了哪些流程，见[恢复结果与复测](38_RECOVERY_FAILURE_EVIDENCE.md)。[单独看按尺寸排积木的 4 × 4 图](http://127.0.0.1:9045/blocks-ranking-size-100062-4x4.png)
+
 50 个任务的完整专家数据已公开，共 2,500 条、549,787 帧、22.17 GiB，含全部三相机原图。[ModelScope 完整专家数据](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin50-Visual-Language-Steering) · [发布与下载验证](36_DATA_RELEASE_AND_CLOUD.md)
 
-本地轨迹页可选专家、自然成功、恢复成功和原始失败，每条轨迹的关键帧直接并排。25 条新采正样本已走完训练读取与看图，共 10,113 帧。4 条原始失败可对照在线指令、点与真实结果。三个长扫码回合能看到茶盒举起后重新瞄准的位置。[看扫码](http://127.0.0.1:9045/?source=natural&task=scan_object#seed-100004) · [看失败敲块](http://127.0.0.1:9045/?source=failed&task=beat_block_hammer) · [新采修订及对应代码](37_COLLECTED_CONTACT_REVIEW.md)
+本地轨迹页收录专家示教、自然成功和真实失败后恢复成功。新采 25 条已从训练文件逐帧验证，16 条自然成功、9 条恢复成功，共 10,113 帧。[积木恢复 16 帧](http://127.0.0.1:9045/blocks-ranking-size-100062-4x4.png) · [看反复扫码](http://127.0.0.1:9045/?source=natural&task=scan_object#seed-100004) · [新采修订与网页](37_COLLECTED_CONTACT_REVIEW.md)
 
 数据从哪来、agent 思考时是否录帧、恢复怎样用代码和计费，见[35 采集与恢复实测](35_DATA_AND_AGENT_AUDIT.md)。GitHub 已有哪些、ModelScope 整包有多大、何时纳入新数据，见[36 发布清单](36_DATA_RELEASE_AND_CLOUD.md)。
 
@@ -12,7 +14,7 @@
 
 **当前先修数据语义：点表示 agent 要求的高层目标，抓取执行后清旧圆点，放置完成后清旧十字。** 锤子指方块、倒桶指大桶开口、面包指锅内中心；不把普通抬手轨迹画成任务目标。
 
-专家另外换样 54 条覆盖 50 任务。新采样例已扩至 13 条自然成功、9 条恢复成功，共 9,115 个实际动作，另有两条未救回的原始失败可对照。扫码盒面的目标点、重抓锤柄的起始帧和闹钟接触点均已修订。[换样与实际修订](37_COLLECTED_CONTACT_REVIEW.md) · [专家抽查](32_RANDOM_REVIEW_AND_CONTACT_FIXES.md)
+专家另外换样 54 条覆盖 50 任务。新采已换样复查 16 条自然成功与 9 条成功恢复。扫码盒面的目标点、重抓锤柄的起始帧和闹钟接触点均已修订。[换样与实际修订](37_COLLECTED_CONTACT_REVIEW.md) · [专家抽查](32_RANDOM_REVIEW_AND_CONTACT_FIXES.md)
 
 | 想了解什么 | 入口 |
 |---|---|

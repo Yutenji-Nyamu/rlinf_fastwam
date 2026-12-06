@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import argparse
+from contextlib import chdir
 import hashlib
 import json
 import logging
@@ -16,6 +17,7 @@ import signal
 import subprocess
 import sys
 import time
+from zipfile import BadZipFile
 
 import numpy as np
 
@@ -37,6 +39,63 @@ def save_policy_actions(records: Path, output: Path) -> list:
     return actions
 
 
+def replay_starts_at_reference(output: Path, source: Path, status: dict) -> bool:
+    if status.get('native_actions') != 0 or status.get('policy_actions') != 0 or status.get('take_action_cnt') != 0:
+        return False
+    reference = source / 'native_steps/policy/step-000000.npz'
+    if not reference.is_file():
+        return False
+    try:
+        with np.load(output / 'initial.npz', allow_pickle=False) as current, np.load(reference, allow_pickle=False) as prior:
+            return all(key in current and key in prior and np.array_equal(current[key], prior[key])
+                       for key in ('head','left_wrist','right_wrist','qpos_target14'))
+    except (OSError, ValueError, EOFError, BadZipFile):
+        return False
+
+
+def run_teacher(program: Path, primitive):
+    original = primitive.move_to
+    options=[]
+    measurements=[]
+    run_info=program.parent/'run.json'
+    task=json.loads(run_info.read_bytes()).get('task_name') if run_info.is_file() else None
+    def measure_placement():
+        result=primitive.env._client.call("recovery.goal_outcome",timeout_s=5)
+        measurements.append(dict(action_count=primitive.status().get('take_action_cnt'),measurement=result))
+        return result
+    def record_motion(**kwargs):
+        arm=kwargs['arm']
+        before=list(primitive.env.last_info['robot_state'][arm+'_eef_pose'])
+        result=original(**kwargs)
+        if result.data.get('stop_reason')=='plan_failed':
+            write_json(program.parent/'last-rejected-motion.json', dict(
+                arm=arm,start_eef=before,requested_eef_xyz=kwargs['xyz'],
+                requested_wxyz=kwargs.get('quat') if kwargs.get('quat') is not None else before[3:],
+                plan_status=result.data.get('plan_status'),executed_steps=result.data.get('executed_steps')))
+        return result
+    def move_to_candidates(*,arm,poses,gripper=None):
+        """Try equivalent approach poses only while the planner reports zero executed steps."""
+        if not poses:raise ValueError('Expected at least one pose')
+        for index,pose in enumerate(poses):
+            result=record_motion(arm=arm,xyz=pose['xyz'],quat=pose.get('quat'),gripper=gripper,substeps=0)
+            data=result.data
+            options.append(dict(arm=arm,option=index,stop_reason=data.get('stop_reason'),steps=data.get('executed_steps')))
+            if data.get('stop_reason')!='plan_failed' or data.get('executed_steps')!=0:break
+        return result
+    primitive.move_to=record_motion
+    primitive.move_to_candidates=move_to_candidates
+    if task in ('stamp_seal','handover_block'):primitive.measure_placement=measure_placement
+    try:
+        with chdir(program.parent):
+            return runpy.run_path(str(program))['recover'](primitive)
+    finally:
+        primitive.move_to=original
+        del primitive.move_to_candidates
+        if task in ('stamp_seal','handover_block'):del primitive.measure_placement
+        if measurements:write_json(program.parent/'teacher-goal-readings.json',measurements)
+        if options:write_json(program.parent/'motion-options.json',options)
+
+
 def main() -> int:
     signal.signal(signal.SIGTERM, lambda *_: sys.exit(143))
     parser = argparse.ArgumentParser(description=__doc__)
@@ -52,6 +111,7 @@ def main() -> int:
     parser.add_argument("--teacher-wait-seconds", type=float, default=0)
     parser.add_argument("--teacher-task-source", type=Path)
     parser.add_argument("--teacher-feedback", type=Path)
+    parser.add_argument("--teacher-failure-entry", type=Path)
     parser.add_argument("--monitor-code-file", type=Path)
     parser.add_argument("--perturbation-script", type=Path)
     args = parser.parse_args()
@@ -89,6 +149,8 @@ def main() -> int:
 
     phase("policy")
     os.environ["RPENT_RECOVERY_RECORD_DIR"] = str(records)
+    if args.replay_source_run:
+        os.environ["RPENT_TEACHER_DIAGNOSTICS"] = "1"
     os.environ["RPENT_PI05_INPUT_RECORD_DIR"] = str(output / "policy_inputs")
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s")
     events = Events()
@@ -100,7 +162,7 @@ def main() -> int:
         if args.replay_source_run:
             runtime.update(model=None, vla_backend="pi05")
         primitive = RoboTwinPrimitives(check_cancelled=lambda: None, **runtime)
-        capture(primitive, output, "initial")
+        initial = capture(primitive, output, "initial")
         if args.monitor_code_file:
             from agent_tools import GuidedStageTools
 
@@ -152,7 +214,11 @@ def main() -> int:
             if args.replay_prefix_steps > len(actions):
                 raise ValueError("requested replay prefix exceeds actually executed policy actions")
             phase("prefix_replay")
-            primitive.reset()
+            same_start = bool(args.replay_source_run) and replay_starts_at_reference(
+                output, args.replay_source_run, initial['episode_status'])
+            if not same_start:
+                primitive.reset()
+            write_json(output/'prefix-start.json', {'reused_first_reset':same_start})
             prefix = np.asarray(actions[:args.replay_prefix_steps])
             if len(prefix):
                 primitive.env.chunk_step(prefix, action_type="qpos")
@@ -188,6 +254,7 @@ def main() -> int:
                          '--snapshot-dir',str(output),'--task-source',str(args.teacher_task_source),
                          '--output',str(args.teacher_script),'--timeout-s',str(int(args.teacher_wait_seconds))]
                 if args.teacher_feedback:command+=['--feedback',str(args.teacher_feedback)]
+                if args.teacher_failure_entry:command+=['--failure-entry',str(args.teacher_failure_entry)]
                 with (output/'teacher-generation.log').open('w') as log:
                     subprocess.run(command,stdout=log,stderr=subprocess.STDOUT,check=True,
                                    timeout=args.teacher_wait_seconds+30)
@@ -211,7 +278,7 @@ def main() -> int:
                 "has_recovery_instruction": recovery_instruction is not None,
             })
             phase("teacher", instruction_override=recovery_instruction)
-            result = runpy.run_path(str(executed_program))["recover"](primitive)
+            result = run_teacher(executed_program, primitive)
             teacher_executed = True
             write_json(output / "teacher-program-result.json", {
                 "source_sha256": hashlib.sha256(program).hexdigest(), "return": result,
@@ -219,6 +286,12 @@ def main() -> int:
                 "original_instruction": instruction,
             })
         final = capture(primitive, output, "final")
+        if args.replay_source_run and args.task_name in ("stamp_seal", "handover_block") and teacher_executed:
+            try:
+                residual = primitive.env._client.call("recovery.goal_outcome", timeout_s=5)
+                write_json(output / "native-goal-diagnostic.json", residual)
+            except Exception as error:
+                logging.warning("Could not read the final task offsets: %s", error)
         finish = primitive.finish(status="completed", summary="Original policy and optional teacher continuation executed.")
         write_json(output / "finish.json", finish.data)
         write_json(output / "receipt.json", {

@@ -39,5 +39,15 @@ for key,path in [('scheduler_transition',B/'results/global-collection-transition
                  ('scheduler_runtime',D/'natural-rollouts/parallel-runtime/scheduler.json')]:
  if path.exists():out[key]=json.loads(path.read_text())
 out['collection']['deferred_recovery']=sum(r['status']=='natural_failure' and bool(r.get('recovery_deferred')) for r in done)
+capacity=D/'natural-rollouts/parallel-runtime/recovery-width12-trial.json'
+if capacity.is_file():
+ trial=json.loads(capacity.read_bytes())
+ try:
+  proc=Path(f"/proc/{trial['pid']}")
+  argv=[Path(os.fsdecode(a)) for a in (proc/'cmdline').read_bytes().split(b'\0') if a]
+  active=proc.stat().st_uid==os.getuid() and any(
+   (proc/'cwd'/arg).resolve()==(B/'ops/probe_recovery_capacity.py').resolve() for arg in argv if arg.name=='probe_recovery_capacity.py')
+ except OSError:active=False
+ out['recovery_capacity_trial']=dict(active=active,per_gpu=trial['capacity_per_gpu'],finished=len(trial['finished']),total=len(trial['cases']))
 out['collection']['completed_tasks']=sum(n==plan['episodes_per_task'] for n in collections.Counter(r['task'] for r in done).values())
 (B/'results/current-delivery-1205.json').write_text(json.dumps(out,indent=2));print(json.dumps(out))

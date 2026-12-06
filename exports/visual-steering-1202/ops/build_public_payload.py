@@ -14,6 +14,7 @@ paths += [base/'data'/n for n in ['annotation_frames.py','annotation_motion.py',
 paths.append(base/'data/point_semantics.py')
 paths.append(base/'ops/compare_official_clean_sizes.py')
 paths.append(base/'ops/label_ready_collected.py')
+paths += [base/'ops'/n for n in ('ranking_recovery_figure.py','profile_recovery_stages.py','probe_recovery_capacity.py','compare_replay_starts.py','audit_recovery_causes.py','validate_recovery_changes.py')]
 paths.append(base/'data/test_plate_review_routing.py')
 paths += [base/'data'/n for n in ('expert_release.py','read_expert_release.py','EXPERT_RELEASE.md')]
 paths += [base/'data'/n for n in ('expert_anchor_review.py','expert_anchor_evidence.json')]
@@ -82,7 +83,7 @@ paths += [base/'ops'/n for n in [
  'inspect_last_contact_examples_1204.py','inspect_cup_projection_1204.py','adjudicate_cup_projection_1204.py',
  'adjudicate_dump44_1204.py','review_native_diff_1204.py']]
 paths += [docs/'00_INDEX.md',docs/'01_USER_IDEAS.md']
-paths += [p for p in docs.glob('*.md') if p.name[:2] in [str(n) for n in range(21,38)]]
+paths += [p for p in docs.glob('*.md') if p.name[:2] in [str(n) for n in range(21,39)]]
 paths += [base/'ops'/n for n in ('profile_agent_calls.py','length_and_recovery_budget.py','weekly_cost_window.py',
     'prepare_public_dataset.py','modelscope_expert_release.py','verify_modelscope_expert_download.py','MODELSCOPE_DATASET_CARD.md')]
 paths += [base/'ops'/n for n in ('calibrate_collected_clock.py','refresh_collected_contact.py','measure_collected_scans.py','verify_collected_contact.py')]
@@ -119,7 +120,7 @@ paths += list((docs/'archive').glob('*before_visual_priority_20261204.md'))
 for n in ['02_EXISTING_STACK.md','03_LITERATURE_AND_CHOICES.md','04_BASELINE_AND_ENGINEERING_TREE.md','06_RECOVERY_SOURCES.md','07_RECOVERY_SANDBOX_PLAN.md','08_RECIPE_SOURCE_MATRIX.md','09_TRAINING_AND_MULTITASK.md','10_AGENT_TOOLS_AND_RECOVERY.md','11_INPUT_OUTPUT_EXAMPLES.md','12_ROBOTWIN50_DATA_AND_LABELS.md','13_OPERATION_AND_RECOVERY.md','14_REQUEST_AUDIT.md','15_REVIEW_DELIVERY_20261204.md','16_PARALLEL_COLLECTION.md','ROBOTWIN50_COVERAGE.json','RESEARCH_CAVEATS.md']:
  paths.append(docs/n)
 paths+=list((docs/'evidence').glob('robotwin50_*.json'))
-paths += [p for p in (base/'public').rglob('*') if p.is_file()] if (base/'public').exists() else []
+paths += [p for p in (base/'public').rglob('*') if p.is_file() and p.name!='failed-online-commands-1206.json']
 out=Path(os.environ.get('VISUAL_SOURCE_PAYLOAD',str(base/'source-payload.tar.gz')))
 out.parent.mkdir(parents=True,exist_ok=True)
 paths=list(dict.fromkeys(paths))

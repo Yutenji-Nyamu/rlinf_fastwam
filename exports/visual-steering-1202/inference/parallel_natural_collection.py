@@ -14,6 +14,21 @@ BASE=Path(__file__).resolve().parents[1]
 SCHEDULER_MODE='global_natural_then_recovery'
 
 
+def saved_natural_wave(root, items):
+    records = {}
+    for item in items:
+        key = item['task'], item['seed']
+        path = root/key[0]/f'seed-{key[1]}'/'done.json'
+        if not path.is_file():
+            return None
+        row = read(path)
+        if (row.get('task'), row.get('seed')) != key or row.get('status') not in (
+                'natural_success', 'recovered', 'natural_failure', 'infrastructure_skipped'):
+            return None
+        records[key] = row
+    return records
+
+
 def completed_trials(items,width,trial,recover=False):
     """Refill a freed GPU slot from the common queue; never exceed width/GPU.
 
@@ -89,7 +104,7 @@ def main():
                 return prior
         one=run/('recovery-plan.json' if recover else 'natural-plan.json')
         local={**plan,'partial':True,'episodes':[item],'execution_gpu':gpu,
-               'policy_endpoint':services[gpu]['endpoint'],'defer_recovery':not recover,
+               'policy_endpoint':None if recover else services[gpu]['endpoint'],'defer_recovery':not recover,
                'progress_path':str(run/('recovery-progress.json' if recover else 'natural-progress.json'))}
         write(one,local)
         with (run/('recovery-pipeline.log' if recover else 'natural-pipeline.log')).open('a') as log:
@@ -131,8 +146,20 @@ def main():
         with (runtime/'waves.jsonl').open('a') as log:log.write(json.dumps(result)+'\n')
         write(a.plan,plan)
         return rows
+    def release_policies():
+        for gpu in list(services):
+            service=services[gpu]
+            child=service['process']
+            if child.poll() is None:
+                try:HttpRpcClient(service['endpoint']).call('shutdown',timeout_s=5)
+                except Exception:pass
+                try:child.wait(timeout=20)
+                except subprocess.TimeoutExpired:child.terminate();child.wait(timeout=20)
+            del services[gpu]
     try:
-        for gpu in (5,6):
+        items=list(plan['episodes'])
+        saved=saved_natural_wave(root,items)
+        for gpu in ((5,6) if saved is None else ()):
             port=free_port();endpoint=f'http://127.0.0.1:{port}'
             log=(runtime/f'policy-g{gpu}.log').open('a');streams.append(log)
             command=[arg('--pi05-python'),'-uB',str(BASE/'inference/batched_pi05.py'),
@@ -152,7 +179,6 @@ def main():
                     if time.monotonic()>deadline:raise
                     time.sleep(1)
         baseline=gpu_rows();threading.Thread(target=monitor,daemon=True).start()
-        items=list(plan['episodes'])
         width=plan.get('envs_per_gpu')
         plan['scheduler_mode']=SCHEDULER_MODE
         plan['recover_after_each_task']=False
@@ -160,7 +186,11 @@ def main():
         write(runtime/'scheduler.json',dict(time=time.time(),pid=os.getpid(),mode=SCHEDULER_MODE,
             envs_per_gpu=width,recovery_envs_per_gpu=plan.get('recovery_envs_per_gpu'),
             task_count=len({i['task'] for i in items}),episodes=len(items)))
-        if width is None:
+        if saved is not None:
+            records_by_key.update(saved)
+            items=[]
+            width=width or plan.get('recovery_envs_per_gpu') or 1
+        elif width is None:
             # These are ordinary retained dataset trials, also measuring the
             # renderer's footprint alongside the resident policies.
             stamp=time.time();wave(items[:8],4)
@@ -175,11 +205,14 @@ def main():
                 source='8 real retained trials; 10 percent memory margin; cap at 32 environments per GPU'))
             items=items[8:]
         if items:wave(items,width)
+        release_policies()
         # Reuse already retained natural successes; only real failures enter this phase.
         failures=[item for item in plan['episodes'] if records_by_key[(item['task'],item['seed'])].get('status')=='natural_failure' and records_by_key[(item['task'],item['seed'])].get('recovery_deferred')]
         if failures:
             recovery_width=min(width,plan.get('recovery_envs_per_gpu',width))
             wave(failures,recovery_width,recover=True)
+        retained=saved_natural_wave(root,plan['episodes'])
+        if retained is not None:records_by_key.update(retained)
         records=[records_by_key[(item['task'],item['seed'])] for item in plan['episodes']]
         complete=all(r['status'] in ('natural_success','natural_failure','recovered','infrastructure_skipped') and
                      not r.get('recovery_deferred') for r in records)
@@ -188,12 +221,7 @@ def main():
         return 0 if complete else 1
     finally:
         stop.set()
-        for service in services.values():
-            try:HttpRpcClient(service['endpoint']).call('shutdown',timeout_s=5)
-            except Exception:pass
-            child=service['process']
-            try:child.wait(timeout=20)
-            except subprocess.TimeoutExpired:child.terminate();child.wait(timeout=20)
+        release_policies()
         for stream in streams:stream.close()
 
 

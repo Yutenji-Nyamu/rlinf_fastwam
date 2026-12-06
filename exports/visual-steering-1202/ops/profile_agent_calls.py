@@ -1,5 +1,5 @@
 """Count external API events in a reproducible project sample without saving image or message content."""
-import hashlib,json,random,re,time
+import argparse,hashlib,json,random,re,time
 from collections import Counter
 from pathlib import Path
 from usage_by_role import BASE, metadata_and_usage
@@ -38,12 +38,17 @@ def profile(paths):
     return dict(sessions=len(paths),calls=dict(calls),events=dict(counts),image_blocks=dict(image_events))
 
 if __name__=='__main__':
+    parser=argparse.ArgumentParser()
+    parser.add_argument('--role',default='online')
+    parser.add_argument('--hours',type=float,default=13)
+    parser.add_argument('--samples',type=int,default=24)
+    args=parser.parse_args()
     root=Path(json.loads((BASE/'inference-environment.json').read_bytes())['CODEX_HOME'])/'sessions'
-    cut=time.time()-13*3600
+    cut=time.time()-args.hours*3600
     recent=sorted(p for p in root.rglob('*.jsonl') if p.stat().st_mtime>=cut)
     random.Random(20261206).shuffle(recent);chosen=[]
     for p in recent:
         _,_,u,role=metadata_and_usage(p)
-        if role=='online' and u:chosen.append(p)
-        if len(chosen)==24:break
-    print(json.dumps(profile(chosen)))
+        if role==args.role and u:chosen.append(p)
+        if len(chosen)==args.samples:break
+    print(json.dumps(dict(role=args.role,**profile(chosen))))

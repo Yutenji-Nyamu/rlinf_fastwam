@@ -42,11 +42,17 @@ def main():
         assert src.stat().st_size==task['native_bytes'] and digest(src)==task['native_sha256']
         link(src,dest/'expert/cameras'/(task['task']+'.zip'))
     cols=['observation.images.cam_high','observation.images.cam_left_wrist','observation.images.cam_right_wrist','observation.state','action','frame_index','timestamp']
-    out=[]
+    out=[]; awaiting_training_rows=0
     sample_root=data/'collected-random-review-1206'
     for done in sorted(sample_root.glob('*/finished.json')):
-        r=read(done);root=done.parent;verified_case=read(root/'target-review-1205'/r['task']/'episode_000000.json')
-        assert verified_case['status']=='reviewed' and r['status'] in ('natural_success','recovered')
+        r=read(done);root=done.parent
+        if r['status'] not in ('natural_success','recovered'):
+            continue
+        if r.get('labels_only'):
+            awaiting_training_rows+=1
+            continue
+        verified_case=read(root/'target-review-1205'/r['task']/'episode_000000.json')
+        assert verified_case['status']=='reviewed'
         episode=read(root/'selected.json')['episodes'][0];assert episode['status']==r['status']
         rel=Path('collected')/r['status']/r['task']/str(r['seed']);dst=dest/rel;dst.mkdir(parents=True,exist_ok=True)
         config=read(root/'source_manifest.json')['sources'][0]
@@ -85,9 +91,11 @@ def main():
             row['prefix_frames']=sum(1 for _ in prefix.open()) if prefix.exists() else 0
             row['repair_frames']=len(rows)-row['prefix_frames']
         out.append(dict(**row,path=rel.as_posix(),trajectory_bytes=target.stat().st_size))
-    files=list(sorted((dest/'expert').rglob('*')))+list(sorted((dest/'collected').rglob('*')))
+    files=list(sorted((dest/'expert').rglob('*')))
+    files.extend(dest/row['path']/file for row in out for file in ('trajectory.parquet','frames.jsonl'))
     inventory=[{'path':f.relative_to(dest).as_posix(),'bytes':f.stat().st_size} for f in files if f.is_file()]
-    result=dict(expert_episodes=toc['reviewed'],expert_frames=toc['reviewed_frames'],expert_tasks=len(toc['tasks']),collected=out,files=inventory)
+    result=dict(expert_episodes=toc['reviewed'],expert_frames=toc['reviewed_frames'],expert_tasks=len(toc['tasks']),
+                collected=out,awaiting_training_rows=awaiting_training_rows,files=inventory)
     (dest/'index.json').write_text(json.dumps(result,ensure_ascii=False,indent=2)+'\n')
     doc=Path(__file__).with_name('MODELSCOPE_DATASET_CARD.md')
     shutil.copyfile(doc,dest/'README.md')

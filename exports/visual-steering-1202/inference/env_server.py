@@ -144,6 +144,29 @@ class RoboTwinEnvFacade(BaseEnvFacade):
     def _register_rpc(self) -> None:
         super()._register_rpc()
         self._rpc["env.plan_arm_path"] = self.plan_arm_path
+        if os.environ.get("RPENT_TEACHER_DIAGNOSTICS") == "1" and self._metadata.get("task_name") in ("stamp_seal", "handover_block"):
+            self._rpc["recovery.goal_outcome"] = self.recovery_goal_outcome
+
+    def recovery_goal_outcome(self) -> dict[str, Any]:
+        """Explain the evaluator's placement and release conditions after a repair."""
+        sub_env = self._env._sub_env(0)
+        with sub_env.lock:
+            task = sub_env.task
+            if self._metadata["task_name"] == "handover_block":
+                box = task.box.get_functional_point(0, "pose").p
+                pad = task.target_box.get_functional_point(1, "pose").p
+                return {
+                    "target_minus_block_xyz_mm": (1000 * (np.asarray(pad) - np.asarray(box))).tolist(),
+                    "xyz_tolerance_mm": [30, 30, 10],
+                    "right_gripper_open": bool(task.is_right_gripper_open()),
+                }
+            delta = np.asarray(task.target.get_pose().p)[:2] - np.asarray(task.seal.get_pose().p)[:2]
+            return {
+                "target_minus_seal_xy_mm": (1000 * delta).tolist(),
+                "xy_tolerance_mm_each": 10,
+                "left_gripper_open": bool(task.robot.is_left_gripper_open()),
+                "right_gripper_open": bool(task.robot.is_right_gripper_open()),
+            }
 
     def get_action_spec(self) -> dict[str, Any]:
         """Delegate the native action layouts to the active runtime."""

@@ -36,8 +36,12 @@ assert git('remote','get-url','publication').strip()==url
 prompts=[f for f in files if f.endswith('.txt')]
 git('add','--',*native,*[f for f in files if f not in prompts])
 git('add','-f','--',*prompts)  # Repository-wide *.txt ignore; reviewed source only.
+retired='exports/visual-steering-1202/public/failed-online-commands-1206.json'
+gallery='exports/visual-steering-1202/gallery/local-review.html'
+retire_failed_preview=gallery in files and retired not in files and 'data-source="failed"' not in (r/gallery).read_text()
+if retire_failed_preview:git('rm','--ignore-unmatch','--',retired)
 git('diff','--cached','--check')
-changed=git('diff','--cached','--name-only').splitlines();assert set(changed)<=set(native+files)
+changed=git('diff','--cached','--name-only').splitlines();assert set(changed)<=set(native+files+([retired] if retire_failed_preview else []))
 if changed:print(git('commit','-s','-m',sys.argv[2] if len(sys.argv)>2 else 'fix: align RoboTwin50 high-level goals and review rendered labels'),flush=True)
 head=git('rev-parse','HEAD').strip()
 print(git('push','publication','HEAD:refs/heads/'+branch),flush=True)

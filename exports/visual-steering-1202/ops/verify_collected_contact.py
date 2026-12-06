@@ -11,7 +11,8 @@ sys.path.insert(0,str(BASE/'data'))
 from build_visual_pair import HEAD, decode_image
 
 def main():
-    roots=[x for x in OUT.glob('*') if (x/'finished.json').is_file()]
+    reviewed_samples = read(BASE/'results/random-collected-1206/review.json')
+    roots = [OUT/row['name'] for row in reviewed_samples if row['status'] in ('natural_success','recovered')]
     rows=[]; visuals=[]; geometry=[]
     for p in sorted(roots):
         f=read(p/'finished.json');task=f['task']
@@ -56,10 +57,9 @@ def main():
             imgs.append((img,i))
         visuals.append((caption,f['seed'],imgs))
     dst=BASE/'results'
-    negatives=read(dst/'random-collected-1206/failure-review.json')
     classes={name:sum(read(p/'finished.json')['status']==name for p in roots) for name in ('natural_success','recovered')}
     result=dict(sample_counts=classes,sampled_positive_actions=sum(read(p/'finished.json')['frames'] for p in roots),
-                negative_examples=negatives,rows=rows)
+                rows=rows)
     (dst/'recorded-contact-audit-1206.json').write_text(json.dumps(result,indent=2))
     sheet=Image.new('RGB',(4*245,len(visuals)*207),'#17212b');draw=ImageDraw.Draw(sheet)
     for j,(caption,seed,imgs) in enumerate(visuals):
