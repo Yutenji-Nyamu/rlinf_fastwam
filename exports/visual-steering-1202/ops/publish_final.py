@@ -6,11 +6,15 @@ branch='codex/visual-steering-sft-20261202'
 url='git@github.com:Yutenji-Nyamu/rlinf_fastwam.git'
 native=['rlinf/data/datasets/openpi_rlinf/official_sft_data_loader.py','rlinf/hybrid_engines/fsdp/strategy/fsdp.py','rlinf/hybrid_engines/fsdp/utils.py','rlinf/models/embodiment/openpi/__init__.py','rlinf/models/embodiment/openpi/openpi_action_model.py','rlinf/workers/sft/fsdp_vla_sft_worker.py','rlinf/workers/sft/visual_sft_benchmark_worker.py']
 files=[]
+project_docs={'README.md','HANDOFF_VISUAL_STEERING_20261202.md','REUSE.md','DESIGN.md','EXECUTION.md',
+              'PLAN.md','RESULTS.md','RUN.md','GPU_HANDOFF.md','ISSUES.md','OPERATIONS.md'}
 payload=Path(sys.argv[1]) if len(sys.argv)>1 else b/'source-payload.tar.gz'
 assert payload.resolve().parent==b.resolve()
 with tarfile.open(payload) as tf:
  for item in tf:
-  assert item.isfile() and item.name.startswith(('exports/visual-steering-1202/','docs/rpent_robotwin_pi05/visual_steering_20261202/'))
+  rel=Path(item.name)
+  assert item.isfile() and (item.name.startswith(('exports/visual-steering-1202/','docs/rpent_robotwin_pi05/visual_steering_20261202/'))
+                            or rel.parent.as_posix()=='docs/rpent_robotwin_pi05' and rel.name in project_docs)
   path=r/item.name;assert path.resolve().is_relative_to(r.resolve())
   assert not set(Path(item.name).parts)&{'private','upstream','__pycache__'}
   data=tf.extractfile(item).read()

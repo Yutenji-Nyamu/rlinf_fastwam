@@ -45,6 +45,9 @@ for n in ['prepare_global_batch_slot_1203.py','arm_global_batch_slot_1203.py','b
  paths.append(base/'ops'/n)
 docs=root/'docs/rpent_robotwin_pi05/visual_steering_20261202'
 paths.append(docs/'evidence/reference_parallel_grpo_0906.md')
+paths += [docs.parent/n for n in ('README.md','HANDOFF_VISUAL_STEERING_20261202.md','REUSE.md',
+    'DESIGN.md','EXECUTION.md','PLAN.md','RESULTS.md','RUN.md','GPU_HANDOFF.md','ISSUES.md','OPERATIONS.md')]
+paths.append(base/'ops/retry_sft_precision.py')
 paths += [base/'ops'/n for n in ['launch_quality_review_1204.py','finish_missing_labels_1204.py',
  'finish_quality_review_1204.py','start_quality_finisher_1204.py','visual_priority_pipeline_1204.py',
  'check_collection_classification_1204.py','final_status_1204.py','start_natural_recovery_online_1204.py',
