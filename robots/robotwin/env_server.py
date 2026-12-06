@@ -144,10 +144,38 @@ class RoboTwinEnvFacade(BaseEnvFacade):
     def _register_rpc(self) -> None:
         super()._register_rpc()
         self._rpc["env.plan_arm_path"] = self.plan_arm_path
+        if os.environ.get("RPENT_TEACHER_DIAGNOSTICS") == "1":
+            self._rpc["recovery.expert_scene"] = self.expert_scene
+            self._rpc["recovery.expert_stage"] = self.expert_stage
+            self._rpc["recovery.constrained_path"] = self.expert_constrained_path
+            self._rpc["recovery.finger_contacts"] = self.expert_finger_contacts
         if os.environ.get("RPENT_TEACHER_DIAGNOSTICS") == "1" and self._metadata.get("task_name") in ("stamp_seal", "handover_block", "hanging_mug"):
             self._rpc["recovery.goal_outcome"] = self.recovery_goal_outcome
             if self._metadata["task_name"] == "hanging_mug":
                 self._rpc["recovery.mug_hang_poses"] = self.mug_hang_poses
+
+    def expert_scene(self):
+        from robots.robotwin.expert_stages import native_scene
+        env=self._env._sub_env(0)
+        with env.lock:return native_scene(env.task)
+
+    def expert_stage(self,arm,action,**kwargs):
+        from robots.robotwin.expert_stages import native_stage
+        env=self._env._sub_env(0)
+        with env.lock:return native_stage(env.task,arm,action,**kwargs)
+
+    def expert_finger_contacts(self,actor,arm):
+        from robots.robotwin.expert_stages import native_finger_contacts
+        env=self._env._sub_env(0)
+        with env.lock:return native_finger_contacts(env.task,actor,arm)
+
+    def expert_constrained_path(self,arm,pose,constraint):
+        if arm not in ('left','right'):raise ValueError('Expected left or right arm')
+        env=self._env._sub_env(0)
+        with env.lock:
+            planned=getattr(env.task.robot,f'{arm}_plan_path')(pose,constraint_pose=constraint)
+            steps=planned.get('position') if planned.get('status')=='Success' else None
+            return dict(status=planned.get('status','Unknown'),positions=np.asarray(steps).tolist() if steps is not None else [])
 
     def mug_hang_poses(self) -> dict[str, list]:
         """Compute the official expert's EEF waypoints for a mug held in the right hand."""
