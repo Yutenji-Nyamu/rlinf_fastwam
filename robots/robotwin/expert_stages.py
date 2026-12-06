@@ -1,5 +1,4 @@
 """Use the installed RoboTwin expert's object geometry and action constructors during offline recovery."""
-import json
 import numpy as np
 
 # RoboTwin 11702113, envs/stamp_seal.py. The installed release still uses 0.10 m.
@@ -57,34 +56,41 @@ def official_held_placement(task,task_name):
 
 
 def native_scene(task):
-    from robots.robotwin.scene_points import capture_scene_points
-    scene=json.loads(capture_scene_points(task).tobytes())
+    scene={}
     for name,actor in scene_actors(task):
-        if name not in scene:
-            pose=actor.get_pose()
-            scene[name]=dict(pose_wxyz=[*map(float,pose.p),*map(float,pose.q)],points={})
+        pose=actor.get_pose()
+        points={}
+        scene[name]=dict(pose_wxyz=[*map(float,pose.p),*map(float,pose.q)],points=points)
         config = getattr(actor, "config", {})
-        contacts = config.get("contact_points_pose") if isinstance(config, dict) else None
-        if contacts is None or not callable(getattr(actor, "get_contact_point", None)):
-            continue
-        for index, matrix in enumerate(contacts):
-            try:
-                point = actor.get_contact_point(index)
-            except (ValueError, TypeError):
-                # Some assets store integer matrices. Apply the native Actor transform in float.
-                local = np.array(matrix, dtype=float, copy=True)
-                if local.shape != (4, 4):
-                    continue
-                local[:3, 3] *= np.asarray(config["scale"], dtype=float)
-                point = (actor.get_pose().to_transformation_matrix() @ local)[:3, 3]
-            if point is not None and np.isfinite(point[:3]).all():
-                scene[name]["points"][f"contact:{index}"] = list(map(float,point[:3]))
+        if not isinstance(config,dict):continue
+        # Actor and ArticulationActor expose different native field names for the same roles.
+        roles=getattr(actor,'POINTS',{'contact':'contact_points_pose','target':'target_pose',
+                                      'functional':'functional_matrix','orientation':'orientation_point'})
+        for role,field in roles.items():
+            descriptions=config.get(field)
+            if descriptions is None:continue
+            for index,description in enumerate(descriptions):
+                try:
+                    point=(actor.get_contact_point(index) if role=='contact'
+                           else actor.get_point(role,index,'list'))
+                except (ValueError,TypeError):
+                    # Some assets store integer matrices. Articulated geometry uses the named link frame.
+                    reference=actor
+                    if isinstance(description,dict):
+                        reference=actor.link_dict[description['base']]
+                        description=description['matrix']
+                    local=np.array(description,dtype=float,copy=True)
+                    if local.shape!=(4,4):continue
+                    local[:3,3]*=np.asarray(config['scale'],dtype=float)
+                    point=(reference.get_pose().to_transformation_matrix()@local)[:3,3]
+                if point is not None and np.isfinite(point[:3]).all():
+                    points[f'{role}:{index}']=list(map(float,point[:3]))
     return scene
 
 
 def scene_actors(task):
     for attr,value in vars(task).items():
-        if attr.startswith('_') or attr in ('wall','table','scene','robot','camera','viewer'):continue
+        if attr.startswith('_') or attr in ('wall','table','scene','robot','camera','viewer','direction_light_lst','point_light_lst'):continue
         items=value.items() if isinstance(value,dict) else enumerate(value) if isinstance(value,(list,tuple)) else [(None,value)]
         for index,actor in items:
             key=attr if index is None else f'{attr}[{index}]'
@@ -101,12 +107,13 @@ def native_finger_contacts(task,name,arm):
     if arm not in ('left','right'):raise ValueError('Expected left or right arm')
     obj=native_actor(task,name)
     entity=getattr(obj,'actor',obj)
+    entities=([link.entity for link in entity.get_links()] if callable(getattr(entity,'get_links',None)) else [entity])
     fingers=[joint[0].child_link.entity for joint in getattr(task.robot,arm+'_gripper')]
     touched=set()
     for contact in task.scene.get_contacts():
         if not len(contact.points):continue
         a,b=(body.entity for body in contact.bodies)
-        other=b if a==entity else a if b==entity else None
+        other=b if a in entities else a if b in entities else None
         for i,finger in enumerate(fingers):
             if finger==other:touched.add(i)
     jaw_open = bool(getattr(task.robot, f"is_{arm}_gripper_open")())
