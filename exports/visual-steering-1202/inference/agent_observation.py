@@ -1,6 +1,4 @@
 """Compact only the agent's text view; keep recorded evidence and RGB unchanged."""
-from copy import deepcopy
-
 def compact_observation(data):
     state=data.get('state') if isinstance(data,dict) else None
     if not isinstance(state,dict) or 'task_name' not in state or 'step_idx' not in state:
@@ -20,8 +18,20 @@ def install_compact_mcp_results():
     from rpent.planner.utils import http_mcp_server
     from rpent.tools import ToolResult
     original=http_mcp_server.mcp_result
+    previous_images=()
+    previous_registration=False
     def compact(result):
+        nonlocal previous_images,previous_registration
         data=compact_observation(result.data)
+        current=tuple(result.images or ())
+        inner=data.get('last_tool_result',data) if isinstance(data,dict) else None
+        registration=isinstance(inner,dict) and inner.get('registered') is True and bool(inner.get('source_sha256'))
+        duplicate=bool(current) and not result.is_error and registration and not previous_registration and current==previous_images
+        previous_images=current
+        previous_registration=registration
+        if duplicate:
+            data={**data,'camera_update':'All camera images match the immediately preceding observation byte for byte.'}
+            return original(ToolResult(data=data,images=[]))
         if data is result.data:return original(result)
         return original(ToolResult(data=data,images=result.images))
     http_mcp_server.mcp_result=compact

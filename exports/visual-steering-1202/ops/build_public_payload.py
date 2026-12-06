@@ -77,7 +77,9 @@ paths += [base/'ops'/n for n in [
  'inspect_last_contact_examples_1204.py','inspect_cup_projection_1204.py','adjudicate_cup_projection_1204.py',
  'adjudicate_dump44_1204.py','review_native_diff_1204.py']]
 paths += [docs/'00_INDEX.md',docs/'01_USER_IDEAS.md']
-paths += [p for p in docs.glob('*.md') if p.name[:2] in [str(n) for n in range(21,35)]]
+paths += [p for p in docs.glob('*.md') if p.name[:2] in [str(n) for n in range(21,37)]]
+paths += [base/'ops'/n for n in ('profile_agent_calls.py','length_and_recovery_budget.py','weekly_cost_window.py',
+    'prepare_public_dataset.py','modelscope_expert_release.py','MODELSCOPE_DATASET_CARD.md')]
 paths += [base/'ops'/n for n in ('random_collected_review.py','compare_point_review_models.py','export_random_collected_review.py','install_random_collected_review.py','review_collected_stacks_1206.py')]
 paths.append(base/'data'/'reuse_collected_reviews.py')
 paths += list((docs/'audit_1205').glob('*.md'))

@@ -1,6 +1,8 @@
 # Agent＋VLA：当前入口
 
-12 月 6 日更新了[新采 18 条、旧实验库存及全量包体积](34_NEW_TRAJECTORIES_AND_LEGACY_DATA.md)、[专家包大小与取图方式](33_EXPERT_RELEASE_AND_QUEUE.md)及[模型与档位实测](24_CODEX_QUOTA_AND_MODEL_CHOICES.md)。
+12 月 6 日的入口是[本地轨迹页](http://127.0.0.1:9045/)。同一页可选专家、自然成功、恢复成功，再选任务。一条轨迹的关键帧直接并排展开，下方可看当帧的指令、动作与标点来源。
+
+数据从哪来、agent 思考时是否录帧、恢复怎样用代码和计费，见[35 采集与恢复实测](35_DATA_AND_AGENT_AUDIT.md)。GitHub 已有哪些、ModelScope 整包有多大、何时纳入新数据，见[36 发布清单](36_DATA_RELEASE_AND_CLOUD.md)。
 
 **一份视觉＋细语言数据，一次 π0.5 SFT，覆盖 RoboTwin50。** 2,500 条官方专家轨迹全部通过当前复核，549,787 帧可用。5/6 卡先采集和恢复，然后从头做终点奖励 GRPO。新增数据标注、交互复核及联合版发布完成后做正式 SFT。[下载专家数据](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/robotwin50-expert-visual-v0.1.1) · [数据和队列](33_EXPERT_RELEASE_AND_QUEUE.md)
 
@@ -8,7 +10,7 @@
 
 **当前先修数据语义：点表示 agent 要求的高层目标，抓取执行后清旧圆点，放置完成后清旧十字。** 锤子指方块、倒桶指大桶开口、面包指锅内中心；不把普通抬手轨迹画成任务目标。
 
-最新数量见[现场网页](http://127.0.0.1:9045/status.html)。专家另抽 54 条覆盖 50 任务，共性问题已改共享入口并重跑。新采在既有样例之外增抽自然成功和真实恢复各三条，共 3,336 帧。网页直接显示实际训练图和同帧细指令。[看新采六条](http://127.0.0.1:9045/new-samples/index.html) · [专家抽查](32_RANDOM_REVIEW_AND_CONTACT_FIXES.md)
+专家另外换样 54 条覆盖 50 任务，共性问题已改共享入口并重跑。新采两批共复核 18 条，其中 11 条自然成功、7 条真实恢复，共 7,461 帧。[新采样例的来源和抽法](34_NEW_TRAJECTORIES_AND_LEGACY_DATA.md) · [专家抽查](32_RANDOM_REVIEW_AND_CONTACT_FIXES.md)
 
 | 想了解什么 | 入口 |
 |---|---|

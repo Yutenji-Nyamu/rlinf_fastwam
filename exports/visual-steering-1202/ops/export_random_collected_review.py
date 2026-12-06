@@ -33,7 +33,7 @@ def make(row):
         run=Path(case['recovery_run']);prefix=sum(1 for _ in (run/'native_steps/prefix_replay/steps.jsonl').open()) if (run/'native_steps/prefix_replay/steps.jsonl').is_file() else 0
     stages=label['segments'];frames={0,marked.num_rows-1,*[(s['start_frame']+s['end_frame'])//2 for s in stages]}
     if prefix is not None:frames.update(i for i in (prefix-1,prefix) if 0<=i<marked.num_rows)
-    sub=DEST/row['name'];sub.mkdir(exist_ok=True);pics=[];tiles=[]
+    sub=DEST/row['name'];sub.mkdir(exist_ok=True);pics=[];tiles=[];samples=[]
     for f in sorted(frames):
         stage=next(s for s in stages if s['start_frame']<=f<=s['end_frame']); idx=stages.index(stage)+1
         for col,table,where in [('raw',raw,Path(cfg['canonical_root'])),('marked',marked,root/'joint')]:
@@ -42,6 +42,10 @@ def make(row):
                 im.thumbnail((180,135),Image.Resampling.LANCZOS);tiles.append((f,im.copy()))
         origin=(' · 原前缀' if f<prefix else ' · 恢复动作') if prefix is not None else ''
         assert labels[f]['frame_index']==f
+        samples.append(dict(frame=f,segment=idx-1,instruction=labels[f]['instruction'],
+                            guidance=labels[f]['guidance'],origin=origin.removeprefix(' · '),
+                            state14=raw['observation.state'][f].as_py(),action14=raw['action'][f].as_py(),
+                            images={view:f'new-samples/{row["name"]}/{f}-{view}.webp' for view in ('raw','marked')}))
         pics.append(f'<figure><img src="{f}-marked.webp" data-raw="{f}-raw.webp" data-marked="{f}-marked.webp" alt="第{f}帧"><figcaption><b>第 {f} 帧{origin}</b><br><small>第 {idx} 段 · {stage["start_frame"]}–{stage["end_frame"]}</small><br>{html.escape(labels[f]["instruction"])}</figcaption></figure>')
     contact=Image.new('RGB',(min(5,len(tiles))*180,((len(tiles)+4)//5)*154),'white');dc=ImageDraw.Draw(contact)
     for i,(f,im) in enumerate(tiles):
@@ -49,10 +53,14 @@ def make(row):
     contact.save(sub/'overview.jpg',quality=87)
     assert len(labels)==marked.num_rows
     info=dict(**row,frames=marked.num_rows,stages=len(stages),preview_frames=sorted(frames),prefix=prefix,teacher_frames=(marked.num_rows-prefix if prefix is not None else None),state_action_wrists_equal=True)
+    (sub/'trajectory.json').write_text(json.dumps(dict(**info,original_instruction=labels[0]['original_instruction'],
+        segments=[{k:s.get(k,'') for k in ('semantic_phase','instruction')} for s in stages],samples=samples),ensure_ascii=False))
     return info,pics
 
 def main():
-    rows=read(OUT/'draw.json')['draw']; done={r['name']:make(r) for r in rows if (OUT/r['name']/'finished.json').is_file()}
+    rows=[r for filename in ('draw.json','followup-draw.json') if (OUT/filename).is_file() for r in read(OUT/filename)['draw']]
+    TITLES.update({r['task']:TITLES.get(r['task'],r['task']) for r in rows})
+    done={r['name']:make(r) for r in rows if (OUT/r['name']/'finished.json').is_file()}
     names=list(done)
     for key,(info,pics) in done.items():
         nav=[]

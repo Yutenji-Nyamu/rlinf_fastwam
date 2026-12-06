@@ -21,12 +21,51 @@ def is_finished_failure(summary,returncode):
             (returncode==0 or summary.get('run_finished_normally') is True) and
             status.get('policy_actions')==summary['policy_actions'])
 
+def route_error(log):
+    if not log.is_file():return False
+    with log.open('rb') as stream:
+        stream.seek(max(0,log.stat().st_size-12000));tail=stream.read().lower()
+    return any(message in tail for message in (b'workspace routing discovery failed',
+        b'failed to connect to proxy', b'proxyconnect tcp', b'proxy error: tunnel connection failed'))
+
 def teacher_route_unavailable(attempt_dir):
     if any((attempt_dir/name).is_file() for name in ('teacher.py','teacher_program.executed.py','receipt.json')):
         return False
-    log=attempt_dir/'teacher-generation.log'
-    if not log.is_file():return False
-    return 'workspace routing discovery failed' in log.read_text(errors='replace').lower()
+    return route_error(attempt_dir/'teacher-generation.log')
+
+def backoff_on_route_error(root, seed, mark=False):
+    # Multiple episode workers share a single network route. After a confirmed
+    # outage, briefly stagger their next SDK requests without touching the sim.
+    marker=root/'parallel-runtime'/'sdk-route-unavailable'
+    if mark:
+        marker.parent.mkdir(parents=True,exist_ok=True);marker.touch()
+    elif marker.is_file():
+        remaining=marker.stat().st_mtime+25+(seed%11)-time.time()
+        if remaining>0:time.sleep(min(36,remaining))
+
+def recovery_feedback(dest,receipt):
+    info=dict(prior_program=(dest/'teacher.py').read_text() if (dest/'teacher.py').exists() else '',
+              receipt={k:receipt[k] for k in ('teacher_executed','replay_prefix_steps','final_status','successful_teacher_candidate') if k in receipt},
+              error=read(dest/'error.json') if (dest/'error.json').exists() else None)
+    path=dest/'teacher-program-result.json'
+    if path.is_file():
+        result=read(path).get('return')
+        # Exact native feedback for the next correction. Long motion traces remain on disk.
+        if len(json.dumps(result,ensure_ascii=False))<=3500:
+            info['execution_result']=result
+        else:
+            issues=[]
+            def collect(obj):
+                if len(issues)>=12:return
+                if isinstance(obj,dict):
+                    details={k:v for k,v in obj.items() if k in ('error','reason','step','stage','plan_failed','stop_reason','success') and isinstance(v,(str,int,float,bool))}
+                    if details and any(details.get(k) for k in ('error','reason','plan_failed','stop_reason')):issues.append({k:str(v)[:240] if isinstance(v,str) else v for k,v in details.items()})
+                    for v in obj.values():collect(v)
+                elif isinstance(obj,list):
+                    for v in obj:collect(v)
+            collect(result)
+            if issues:info['execution_issues']=issues
+    return info
 
 def rejected_initialization(summary,message,environment_log):
     if summary['policy_actions']:return None
@@ -54,6 +93,12 @@ def execute(argv,log,timeout):
 def main():
     p=argparse.ArgumentParser();p.add_argument('--plan',type=Path,required=True);p.add_argument('--tasks',nargs='*')
     a=p.parse_args();plan=read(a.plan);root=Path(plan['output']);root.mkdir(parents=True,exist_ok=True)
+    env_file=BASE/'inference-environment.json'
+    if env_file.is_file():
+        # A long-running coordinator may predate an approved project proxy change.
+        for key,value in read(env_file).items():
+            if key.lower() in ('http_proxy','https_proxy','all_proxy','no_proxy'):
+                os.environ[key]=value
     progress=Path(plan.get('progress_path',root/'progress.json'))
     assert plan['physical_gpus']==[5,6]
     template=read(BASE/'inference/agent_monitor_smoke_argv.json')
@@ -117,9 +162,11 @@ def main():
                 continue
             selection=run/'failure-entry.json'
             if not selection.exists():
+                backoff_on_route_error(root,seed)
                 rc=execute([sys.executable,'-uB',str(BASE/'inference/select_failure_entry.py'),
                     '--run',str(trial),'--task-source',str(source),'--output',str(selection)],run/'selection.log',280)
                 if rc or not selection.exists():
+                    if route_error(run/'selection.log'):backoff_on_route_error(root,seed,mark=True)
                     records.append({**row,'status':'failure_selection_error'});continue
             entry=read(selection);row.update(status='natural_failure',failure=entry,
                                             recovery_attempt_budget=plan['recovery_attempts'])
@@ -151,12 +198,12 @@ def main():
                         row.update(status='recovered',recovery_run=str(dest),
                             training_segments=[dict(run=str(dest),phases=['prefix_replay','teacher'])]);break
                     if teacher_route_unavailable(dest):
+                        backoff_on_route_error(root,seed,mark=True)
                         row.update(recovery_deferred=True,recovery_attempt_budget=attempt,
                                    recovery_outcome='teacher_route_unavailable')
                         break
                     feedback=run/f'feedback-{attempt+1:02d}.json'
-                    write(feedback,dict(prior_program=(dest/'teacher.py').read_text() if (dest/'teacher.py').exists() else '',
-                        receipt=receipt,error=read(dest/'error.json') if (dest/'error.json').exists() else None))
+                    write(feedback,recovery_feedback(dest,receipt))
                 if not executed_candidate and not row.get('recovery_deferred'):
                     # The configured repair budget is exhausted. Preserve the real
                     # failure and generation errors; do not spend again each restart.
