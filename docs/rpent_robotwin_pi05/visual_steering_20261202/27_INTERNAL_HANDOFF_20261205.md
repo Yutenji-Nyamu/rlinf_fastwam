@@ -1,5 +1,7 @@
 # 内部接续 · 2026-12-05
 
+用户明确授权后，优先复用现成的后台流程办完；只有确需本人操作时，才给一个已验证的入口和一句操作说明，避免重复确认、抢占桌面或让用户代办。
+
 12 月 6 日的续接入口为[新采标注](31_PIPELINE_REVIEW_LOOP.md)、[额度试验](24_CODEX_QUOTA_AND_MODEL_CHOICES.md)和[专家发布说明](33_EXPERT_RELEASE_AND_QUEUE.md)。训练侧新增的 `recorded_policy_commands` 来自真实执行时的指令与点，保留起止帧和头图尺寸。恢复轨迹使用前缀与实际执行的工具区间。在深圳 1 机，运行中的自然采集使用标准 5、6 卡队列，临时在线试验按 `online_effort_trial.json` 的精确任务和种子取档，结果可用 `ops/online_effort_results.py` 更新。
 
 ## 当前路由

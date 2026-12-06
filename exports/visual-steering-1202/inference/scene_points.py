@@ -24,5 +24,8 @@ def capture_scene_points(task):
                     local[:3,3]*=np.asarray(config['scale'],dtype=float)
                     point=(world_from_actor@local)[:3,3]
                     row['points'][f'{kind}:{idx}']=point.tolist()
+            if name == 'alarm' and config.get('contact_points_pose') is not None and len(config['contact_points_pose']):
+                # click_alarmclock.check_success uses this exact contact, even when the TCP is offscreen.
+                row['points']['contact:0'] = list(map(float, actor.get_contact_point(0)[:3]))
             actors[name if key is None else f'{name}[{key}]']=row
     return np.frombuffer(json.dumps(actors,separators=(',',':')).encode(),dtype=np.uint8).copy()

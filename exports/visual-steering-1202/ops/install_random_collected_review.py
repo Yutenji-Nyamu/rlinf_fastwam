@@ -17,7 +17,7 @@ with tarfile.open(base/'private/dec06-sampled-gallery.tar.gz') as archive:
 shutil.copy2(dest/'review.json',base/'public/random-collected-review-1206.json')
 catalog=json.loads((site/'catalog.json').read_bytes())
 titles={r['task']:r['title'] for r in catalog}
-groups={'expert':{},'natural':defaultdict(list),'recovered':defaultdict(list)}
+groups={'expert':{},'natural':defaultdict(list),'recovered':defaultdict(list),'failed':defaultdict(list)}
 web=site/'review-data';web.mkdir(exist_ok=True)
 def save(name,prefix,data):
     pending=web/(name+'.tmp')
@@ -25,9 +25,9 @@ def save(name,prefix,data):
     pending.replace(web/(name+'.js'))
 for row in catalog:
     task=row['task'];groups['expert'][task]=json.loads((site/'tasks'/(task+'.json')).read_bytes())
-for info in json.loads((dest/'review.json').read_bytes()):
+for info in json.loads((dest/'review.json').read_bytes())+json.loads((dest/'failure-review.json').read_bytes()):
     run=dest/info['name'];episode=json.loads((run/'trajectory.json').read_bytes())
-    source='natural' if episode['status']=='natural_success' else 'recovered'
+    source={'natural_success':'natural','recovered':'recovered','natural_failure':'failed'}[episode['status']]
     groups[source][episode['task']].append(episode)
     link='../../index.html?source='+source+'&amp;task='+episode['task']+'#seed-'+str(episode['seed'])
     (run/'index.html').write_text(f'<!doctype html><meta charset=utf-8><meta http-equiv=refresh content="0; url={link}"><a href="{link}">打开此轨迹</a>',encoding='utf8')

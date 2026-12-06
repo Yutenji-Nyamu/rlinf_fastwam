@@ -14,7 +14,7 @@ from robotwin50_language import validate_labels
 from task_goal_geometry import fixed_task_goal_candidates,fixed_task_goal_provenance
 from robotwin50_guidance import stage_grasp_frames
 
-from review_versions import VERSION,RENDER_REVIEW,expected_render_review,review_is_current
+from review_versions import VERSION,RENDER_REVIEW,CONTACT_SUFFIX,expected_render_review,review_is_current
 @lru_cache(maxsize=8)
 def archived_scenes(archive_path,prefix):
  with zipfile.ZipFile(archive_path) as archive:return json.loads(archive.read(prefix+'/scene_info.json'))
@@ -176,6 +176,7 @@ def review(config,ep,root,model=None,*,measurement=None):
  history=root/'revision-history/task-goal-v4'/config['name']/f'episode_{ep:06d}.before.json'
  if not history.exists():history.parent.mkdir(parents=True,exist_ok=True);history.write_text(json.dumps(old,ensure_ascii=False,indent=2))
  previous=json.loads(out.read_text()) if out.exists() else None
+ if previous and review_is_current(previous,label,config):return previous
  if previous and previous.get('response',{}).get('segments') and len(previous['response']['segments'])!=len(label['segments']):
   previous=None  # An upstream phase repair invalidates old per-segment frame requests.
  if previous and previous.get('status')=='reviewed' and label.get('visual_review_version')!=VERSION:previous=None
@@ -184,6 +185,22 @@ def review(config,ep,root,model=None,*,measurement=None):
   if measurement is None and previous['status']!='reviewed' and previous.get('attempt',1)>=2 and previous.get('render_review')==render_review:return previous
  if previous and previous.get('version')!=VERSION:previous=None
  source=prepare_source(config);_,table,_,action,native,prompts=episode_data(config,source,ep)
+ request=root/'requests'/config['name']/f'episode_{ep:06d}.json'
+ execution=json.loads(request.read_text()).get('execution_context') if request.is_file() else None
+ if (previous and previous.get('status')=='reviewed' and not label.get('target_review_pending')
+     and previous.get('render_review','')+CONTACT_SUFFIX==render_review and measurement is None):
+  from recorded_contact_review import apply_recorded_contact
+  shape=decode_image(table[HEAD][0].as_py(),source['root']).shape
+  evidence=apply_recorded_contact(config,label,native,shape,execution)
+  if evidence and (evidence['status']!='visual_review' or not evidence.get('reason')):
+   validate_labels(label,config['name'],ep,len(prompts))
+   label['execution_contact_version']=CONTACT_SUFFIX
+   before=out.with_suffix('.before-execution-contact.json')
+   if not before.exists():before.write_bytes(labelpath.read_bytes())
+   previous.update(render_review=render_review,recorded_contact=evidence)
+   for dest,data in ((labelpath,label),(out,previous)):
+    tmp=dest.with_suffix('.next');tmp.write_text(json.dumps(data,ensure_ascii=False,indent=2));tmp.replace(dest)
+   return previous
  receiver_refinement={}
  if config['name']=='place_bread_skillet' and config.get('native_format')!='recorded_npz':
   from refine_receiver_stage import refine_skillet_receiver_stage
@@ -265,10 +282,7 @@ def review(config,ep,root,model=None,*,measurement=None):
     rgb=decode_image(table['observation.images.'+camera][f].as_py(),source['root'])
     buf=io.BytesIO();Image.fromarray(rgb).save(buf,format='PNG');images.append(buf.getvalue());views.append([f,camera])
   if views:prompt+='\nAfter the raw head images AND generated overlays, these raw wrist images are supplied for object/contact verification: '+json.dumps(views)+'. Never return wrist coordinates as head uv. Use recorded geometry for a head-occluded goal when its contact/motion endpoint is verified.'
- request=root/'requests'/config['name']/f'episode_{ep:06d}.json'
- if request.exists():
-  execution=json.loads(request.read_text()).get('execution_context')
-  if execution:prompt+='\nACTUAL COLLECTED EXECUTION: follow recorded tool spans and observed frames. Program source can contain later planned calls that never ran after native success; never describe them as executed motion. '+json.dumps(execution)
+ if execution:prompt+='\nACTUAL COLLECTED EXECUTION: follow recorded tool spans and observed frames. Program source can contain later planned calls that never ran after native success; never describe them as executed motion. Defer a scanner target until the receiving box is presented. A still device can have an approaching hand; compare actual arm movement before marking idle. '+json.dumps(execution)
  if previous:prompt+='\nPrior unresolved observations: '+previous.get('response',{}).get('notes',previous.get('error',''))
  if previous and previous.get('human_review_feedback'):prompt+='\nHuman visual review of the generated marked frames: '+previous['human_review_feedback']
  start=time.time()
@@ -373,6 +387,11 @@ def review(config,ep,root,model=None,*,measurement=None):
    for d in response['segments']:
     if is_shake_phase(segments[d['segment']]['semantic_phase']):
      d['unresolved']=True;d['note']+=' Recorded shake endpoints need geometric review.'
+ recorded_contact=None
+ if render_review.endswith(CONTACT_SUFFIX):
+  from recorded_contact_review import apply_recorded_contact
+  recorded_contact=apply_recorded_contact(config,label,native,rgb.shape,execution)
+  label['execution_contact_version']=CONTACT_SUFFIX
  validate_labels(label,config['name'],ep,len(prompts))
  out.parent.mkdir(parents=True,exist_ok=True)
  backup=out.with_suffix('.before.json')
@@ -382,6 +401,7 @@ def review(config,ep,root,model=None,*,measurement=None):
   evidence_frames=frames,wrist_evidence=views,grasp_candidates=grasp_candidates,source_sha256=hashlib.sha256(codepath.read_bytes()).hexdigest(),
   fixed_geometry=fixed_task_goal_provenance(config['name']),changed=label!=old)
  if measurement is not None:record['calibrated_target_review']=measurement
+ if recorded_contact:record['recorded_contact']=recorded_contact
  if record['status']=='reviewed':
   tmp=labelpath.with_suffix('.next');tmp.write_text(json.dumps(label,ensure_ascii=False,indent=2));tmp.replace(labelpath)
  else:

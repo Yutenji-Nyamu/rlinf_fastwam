@@ -12,6 +12,7 @@ from random_collected_review import BASE, OUT, read
 sys.path.insert(0,str(BASE/'data'))
 from build_visual_pair import HEAD, decode_image
 from review_versions import review_is_current
+from recovery_execution import terminal_attempt
 
 DEST=BASE/'results'/'random-collected-1206';DEST.mkdir(exist_ok=True)
 TITLES={'put_bottles_dustbin':'三瓶入桶','click_alarmclock':'按闹钟','stamp_seal':'盖章',
@@ -21,22 +22,53 @@ STYLE='''body{margin:0 auto;padding:18px;max-width:1380px;background:#17212b;col
 def encode(img,path):
     img.save(path,format='WEBP',quality=89)
 
+def export_failure(task,seed):
+    import numpy as np
+    root=OUT.parent/'natural-rollouts'/task/('seed-'+str(seed))
+    case=read(root/'done.json');failure=case['failure']
+    if case['status']!='natural_failure' or case.get('training_segments') or failure['source']!='actual_policy_failure':
+        return None
+    steps=Path(case['policy_run'])/'native_steps/policy'
+    records,_=terminal_attempt([json.loads(v) for v in (steps/'steps.jsonl').read_text().splitlines()])
+    assert records[-1]['episode_status']['eval_success'] is False and len(records)==case['policy_actions']
+    onset=min(failure['prefix_steps'],len(records)-1)
+    frames=sorted({0,onset//2,onset,len(records)-1})
+    name=f'natural_failure-{task}-{seed}';folder=DEST/name;folder.mkdir(exist_ok=True)
+    samples=[]
+    for f in frames:
+        record=records[f]
+        image=f'{f}-raw.webp'
+        with np.load(steps/record['arrays'],allow_pickle=False) as data:
+            encode(Image.fromarray(data['head']),folder/image)
+            samples.append(dict(frame=f,segment=0,instruction=record['instruction'],
+                origin='原始策略动作',state14=data['qpos_target14'].tolist(),action14=data['action14'].tolist(),
+                images=dict(raw=f'new-samples/{name}/{image}'),guidance=dict(event_points=[]),
+                boundary_note='原生失败' if f==len(records)-1 else '录像选定的介入帧' if f==onset else ''))
+    result=dict(task=task,seed=seed,status='natural_failure',name=name,frames=len(records),preview_frames=frames)
+    (folder/'trajectory.json').write_text(json.dumps(dict(**result,original_instruction=records[0].get('original_instruction',''),
+        reason=failure['failure_mode'],segments=[dict(semantic_phase='原始策略执行')],samples=samples),ensure_ascii=False))
+    return result
+
 def make(row):
     root=OUT/row['name'];cfg=read(root/'source_manifest.json')['sources'][0];name=row['task'];label=read(root/'annotations'/name/'episode_000000.json');review=read(root/'target-review-1205'/name/'episode_000000.json')
     assert review_is_current(review,label,cfg)
-    rel=Path('data/chunk-000/episode_000000.parquet'); raw=pq.read_table(Path(cfg['canonical_root'])/rel);marked=pq.read_table(root/'joint'/rel)
+    joint=root/read(root/'finished.json').get('joint_directory','joint')
+    rel=Path('data/chunk-000/episode_000000.parquet'); raw=pq.read_table(Path(cfg['canonical_root'])/rel);marked=pq.read_table(joint/rel)
     for field in ('observation.state','action','observation.images.cam_left_wrist','observation.images.cam_right_wrist'):
         assert raw.column(field).equals(marked.column(field))
-    labels=[json.loads(line) for line in (root/'joint/labels/episode_000000.jsonl').read_text().splitlines()]
+    labels=[json.loads(line) for line in (joint/'labels/episode_000000.jsonl').read_text().splitlines()]
     case=read(root/'selected.json')['episodes'][0];prefix=None
     if row['status']=='recovered':
         run=Path(case['recovery_run']);prefix=sum(1 for _ in (run/'native_steps/prefix_replay/steps.jsonl').open()) if (run/'native_steps/prefix_replay/steps.jsonl').is_file() else 0
     stages=label['segments'];frames={0,marked.num_rows-1,*[(s['start_frame']+s['end_frame'])//2 for s in stages]}
+    # Expose each actual change of acting hand or repaired action at its boundary.
+    if review.get('recorded_contact',{}).get('status')=='measured':
+        frames.update(s['start_frame'] for s in stages)
     if prefix is not None:frames.update(i for i in (prefix-1,prefix) if 0<=i<marked.num_rows)
     sub=DEST/row['name'];sub.mkdir(exist_ok=True);pics=[];tiles=[];samples=[]
     for f in sorted(frames):
         stage=next(s for s in stages if s['start_frame']<=f<=s['end_frame']); idx=stages.index(stage)+1
-        for col,table,where in [('raw',raw,Path(cfg['canonical_root'])),('marked',marked,root/'joint')]:
+        for col,table,where in [('raw',raw,Path(cfg['canonical_root'])),('marked',marked,joint)]:
             im=Image.fromarray(decode_image(table[HEAD][f].as_py(),where));im.thumbnail((512,384),Image.Resampling.LANCZOS);encode(im,sub/f'{f}-{col}.webp')
             if col=='marked':
                 im.thumbnail((180,135),Image.Resampling.LANCZOS);tiles.append((f,im.copy()))
@@ -58,7 +90,7 @@ def make(row):
     return info,pics
 
 def main():
-    rows=[r for filename in ('draw.json','followup-draw.json') if (OUT/filename).is_file() for r in read(OUT/filename)['draw']]
+    rows=[r for filename in ('draw.json','followup-draw.json','contact-audit-draw.json') if (OUT/filename).is_file() for r in read(OUT/filename)['draw']]
     TITLES.update({r['task']:TITLES.get(r['task'],r['task']) for r in rows})
     done={r['name']:make(r) for r in rows if (OUT/r['name']/'finished.json').is_file()}
     names=list(done)
@@ -77,6 +109,9 @@ def main():
     if not names:raise RuntimeError('no reviewed samples')
     (DEST/'index.html').write_text('<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url='+names[0]+'/index.html"><a href="'+names[0]+'/index.html">查看随机样例</a>')
     (DEST/'review.json').write_text(json.dumps([item[0] for item in done.values()],ensure_ascii=False,indent=2))
+    failed=[row for task,seed in [('beat_block_hammer',100001),('handover_mic',100003)]
+            if (row:=export_failure(task,seed))]
+    (DEST/'failure-review.json').write_text(json.dumps(failed,ensure_ascii=False,indent=2))
     archive=BASE/'results/random-collected-1206.tar.gz'
     with tarfile.open(archive,'w:gz') as tar:
         for f in sorted(DEST.rglob('*')):

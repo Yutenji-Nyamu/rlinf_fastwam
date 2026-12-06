@@ -51,7 +51,9 @@ def main():
         rel=Path('collected')/r['status']/r['task']/str(r['seed']);dst=dest/rel;dst.mkdir(parents=True,exist_ok=True)
         config=read(root/'source_manifest.json')['sources'][0]
         rawh=Path(config['canonical_root'])/'data/chunk-000/episode_000000.parquet'
-        labels=root/'joint/labels/episode_000000.jsonl'
+        labels=root/r.get('joint_directory','joint')/'labels/episode_000000.jsonl'
+        if 'label_sha256' in r and digest(root/'annotations'/r['task']/'episode_000000.json')!=r['label_sha256']:
+            raise ValueError('Rebuild this collected trajectory from its reviewed label.')
         raw_labels=labels.read_bytes()
         if any(v in raw_labels for v in (b'/home/',b'/data/',b'/data2/',b'Bearer ',b'C:\\Users')):raise ValueError('private path in frame metadata')
         rows=[json.loads(line) for line in raw_labels.splitlines()]
@@ -70,7 +72,13 @@ def main():
         saved=pq.ParquetFile(target);assert saved.metadata.num_rows==len(rows)
         for col in cols:
             if not saved.read(columns=[col])[col].equals(table[col]):raise ValueError(f'{rel} {col}')
-        link(labels,dst/'frames.jsonl')
+        metadata=dst/'frames.jsonl'
+        if metadata.exists() and digest(metadata)!=digest(labels):
+            staged=metadata.with_suffix('.jsonl.pending')
+            link(labels,staged)
+            staged.replace(metadata)
+        else:
+            link(labels,metadata)
         row={k:r[k] for k in ('task','seed','status','frames')}
         if r['status']=='recovered':
             prefix=Path(episode['recovery_run'])/'native_steps/prefix_replay/steps.jsonl'

@@ -12,6 +12,7 @@ for n in ['build_visual_pair.py','inspect_schema.py','recover_sources.py','relab
 paths+=list((base/'data').glob('robotwin50_*.py'))+[base/'data/export_joint_samples.py']
 paths += [base/'data'/n for n in ['annotation_frames.py','annotation_motion.py','annotation_review_frames.py','prepare_collected_successes.py','merge_joint_roots.py']]
 paths.append(base/'data/point_semantics.py')
+paths.append(base/'ops/compare_official_clean_sizes.py')
 paths.append(base/'data/test_plate_review_routing.py')
 paths += [base/'data'/n for n in ('expert_release.py','read_expert_release.py','EXPERT_RELEASE.md')]
 paths += [base/'data'/n for n in ('expert_anchor_review.py','expert_anchor_evidence.json')]
@@ -80,9 +81,11 @@ paths += [base/'ops'/n for n in [
  'inspect_last_contact_examples_1204.py','inspect_cup_projection_1204.py','adjudicate_cup_projection_1204.py',
  'adjudicate_dump44_1204.py','review_native_diff_1204.py']]
 paths += [docs/'00_INDEX.md',docs/'01_USER_IDEAS.md']
-paths += [p for p in docs.glob('*.md') if p.name[:2] in [str(n) for n in range(21,37)]]
+paths += [p for p in docs.glob('*.md') if p.name[:2] in [str(n) for n in range(21,38)]]
 paths += [base/'ops'/n for n in ('profile_agent_calls.py','length_and_recovery_budget.py','weekly_cost_window.py',
-    'prepare_public_dataset.py','modelscope_expert_release.py','MODELSCOPE_DATASET_CARD.md')]
+    'prepare_public_dataset.py','modelscope_expert_release.py','verify_modelscope_expert_download.py','MODELSCOPE_DATASET_CARD.md')]
+paths += [base/'ops'/n for n in ('calibrate_collected_clock.py','refresh_collected_contact.py','measure_collected_scans.py','verify_collected_contact.py')]
+paths.append(base/'data/recorded_contact_review.py')
 paths += [base/'ops'/n for n in ('random_collected_review.py','compare_point_review_models.py','export_random_collected_review.py','install_random_collected_review.py','review_collected_stacks_1206.py')]
 paths.append(base/'data'/'reuse_collected_reviews.py')
 paths += list((docs/'audit_1205').glob('*.md'))

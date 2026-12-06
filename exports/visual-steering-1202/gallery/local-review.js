@@ -2,7 +2,7 @@ const id = key => document.getElementById(key);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c =>
   ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 const params = new URLSearchParams(location.search);
-const titles = {expert:'专家示教', natural:'新采成功', recovered:'失败后恢复'};
+const titles = {expert:'专家示教', natural:'新采成功', recovered:'失败后恢复', failed:'原始失败'};
 let source = '', imageMode = 'marked', current, tasks = [], loadId = 0;
 
 function pointSummary(points) {
@@ -20,7 +20,7 @@ function render() {
     const figures = e.samples.map(f => {
       const stage = e.segments[f.segment];
       const points = f.guidance?.event_points || [];
-      const path = (source==='expert'?'images/':'')+f.images[imageMode];
+      const path = (source==='expert'?'images/':'')+f.images[source==='failed'?'raw':imageMode];
       return '<figure><img loading="lazy" decoding="async" width="640" height="480" src="'+esc(path)+'" alt="'+esc(current.title)+' 第 '+f.frame+' 帧"><figcaption><b>第 '+f.frame+' 帧</b> · '+esc(stage.semantic_phase)+(f.origin?' · '+esc(f.origin):'')+(f.boundary_note?' · '+esc(f.boundary_note):'')+'</figcaption><div>'+esc(f.instruction||stage.instruction)+'</div><details><summary>查看点、状态和动作</summary>'+pointSummary(points)+'<pre>'+esc(JSON.stringify({points,state14:f.state14,action14:f.action14},null,2))+'</pre></details></figure>';
     }).join('');
     return '<section class="episode" id="seed-'+esc(e.seed??e.episode)+'"><h2>'+esc(name)+' <span class="muted">'+e.frames+' 帧'+proof+(e.reason?' · '+esc(e.reason):'')+'</span></h2><p class="task-goal">'+esc(e.original_instruction)+'</p><div class="frames">'+figures+'</div></section>';
@@ -40,7 +40,8 @@ function loadTask(task) {
   script.onload=()=>{
     script.remove();if(seq!==loadId)return;
     current=window.robotTrajectories[source+'/'+selected.task];
-    id('status').textContent=titles[source]+' · '+current.title+' · '+current.episodes.length+' 条'+(source==='expert'?' · 首条、执行差异与固定随机抽样':' · 从已完成回合按任务随机抽样');
+    const note=source==='expert'?'首条、执行差异与固定随机抽样':source==='failed'?'实际策略画面 · 只用于诊断':'从已完成回合按任务抽样';
+    id('status').textContent=titles[source]+' · '+current.title+' · '+current.episodes.length+' 条 · '+note;
     render();const newUrl=new URL(location.href);newUrl.searchParams.set('source',source);newUrl.searchParams.set('task',selected.task);
     history.replaceState(null,'',newUrl.href);
     if(location.hash.startsWith('#seed-'))document.getElementById(location.hash.slice(1))?.scrollIntoView();
@@ -50,6 +51,7 @@ function loadTask(task) {
 }
 function setSource(key, requested) {
   const preferred=requested || id('tasks').value;source=key;tasks=window.robotCatalog[key];
+  for(const k of ['marked','raw'])id(k).hidden=(source==='failed');
   document.querySelectorAll('[data-source]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.source===source)));
   id('tasks').innerHTML=tasks.map(t=>'<option value="'+esc(t.task)+'">'+esc(t.title)+' · '+esc(t.task)+'</option>').join('');
   loadTask(preferred);
