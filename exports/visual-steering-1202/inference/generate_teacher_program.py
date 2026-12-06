@@ -65,8 +65,10 @@ ORIGINAL TASK SOURCE:
 '''
     if args.feedback:
         prompt += '\nPREVIOUS REAL EXECUTION FEEDBACK (repair that program):\n' + args.feedback.read_text()
-    from model_budget import probe_config
+    from model_budget import probe_config,recovery_trial_effort
     role=os.environ.get('RPENT_TEACHER_MODEL_ROLE','recovery')
+    if role=='recovery_retry' and args.model is None and args.effort is None:
+        args.effort=recovery_trial_effort(args.snapshot_dir)
     config,selected=probe_config(role,model=args.model,effort=args.effort)
     answer = run_probe_turn(
         config, prompt=prompt, model=selected['model'], timeout_s=args.timeout_s,

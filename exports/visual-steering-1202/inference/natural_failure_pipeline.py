@@ -21,6 +21,13 @@ def is_finished_failure(summary,returncode):
             (returncode==0 or summary.get('run_finished_normally') is True) and
             status.get('policy_actions')==summary['policy_actions'])
 
+def teacher_route_unavailable(attempt_dir):
+    if any((attempt_dir/name).is_file() for name in ('teacher.py','teacher_program.executed.py','receipt.json')):
+        return False
+    log=attempt_dir/'teacher-generation.log'
+    if not log.is_file():return False
+    return 'workspace routing discovery failed' in log.read_text(errors='replace').lower()
+
 def rejected_initialization(summary,message,environment_log):
     if summary['policy_actions']:return None
     mismatch=re.search(r'RoboTwin exact seed mismatch: requested (\d+), initialized (\d+)',message)
@@ -143,10 +150,14 @@ def main():
                     if receipt.get('successful_teacher_candidate'):
                         row.update(status='recovered',recovery_run=str(dest),
                             training_segments=[dict(run=str(dest),phases=['prefix_replay','teacher'])]);break
+                    if teacher_route_unavailable(dest):
+                        row.update(recovery_deferred=True,recovery_attempt_budget=attempt,
+                                   recovery_outcome='teacher_route_unavailable')
+                        break
                     feedback=run/f'feedback-{attempt+1:02d}.json'
                     write(feedback,dict(prior_program=(dest/'teacher.py').read_text() if (dest/'teacher.py').exists() else '',
                         receipt=receipt,error=read(dest/'error.json') if (dest/'error.json').exists() else None))
-                if not executed_candidate:
+                if not executed_candidate and not row.get('recovery_deferred'):
                     # The configured repair budget is exhausted. Preserve the real
                     # failure and generation errors; do not spend again each restart.
                     row.update(status='natural_failure',recovery_deferred=False,

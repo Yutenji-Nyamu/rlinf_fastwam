@@ -10,6 +10,9 @@ task_rows=''.join('<tr><td>'+html.escape(titles.get(t['task'],t['task']))+'</td>
 shutil.copy2(B/'public/grpo-current-1204.png',R/'grpo-current.png')
 shutil.copy2(B/'public/natural-plate-1206.jpg',R/'natural-plate.jpg')
 shutil.copy2(B/'public/natural-plate-left-1206.jpg',R/'natural-plate-left.jpg')
+for task in ('bowls','blocks'):
+    image=f'collected-three-{task}-1206.jpg'
+    if (B/'public'/image).is_file():shutil.copy2(B/'public'/image,R/image)
 cards=''.join(f'<div><strong>{value}</strong><span>{label}</span></div>' for label,value in [
  ('自然成功',c.get('natural_success',0)),('真实失败后恢复成功',c.get('recovered',0)),('当前列为真实失败',c.get('natural_failure',0)),('基础设施跳过',c.get('infrastructure_skipped',0))])
 gpus='；'.join(f"{g['index']}卡 {g['used_mib']/1024:.1f} GiB，活跃率{g['utilization']}%" for g in s['gpus'])
@@ -30,6 +33,9 @@ page=f'''<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewpo
 <details><summary>各任务采集进度（快照 {html.escape(p['local_time'])}）</summary><table style="width:100%;font-size:14px;text-align:left"><thead><tr><th>任务</th><th>记录数</th><th>自然成功</th><th>恢复成功</th><th>真实失败</th><th>设施跳过</th></tr></thead><tbody>{task_rows}</tbody></table></details></section>
 <section><h2>GRPO：完整 CP47 已暂停</h2><p>固定独评从起点18/32降到CP40的11/32，退步集中在后两瓶。FP32解决小更新被舍入，但没有解决任务退步；目前重点怀疑阶段/用时奖励的归因和更新强度。</p>
 <img src="grpo-current.png" alt="GRPO训练与固定独立评估曲线"><p>下一项已排队：原始权重重新开始，终点成功1/失败0，保留FP32、256/G8和原学习率；先不同时改512。</p></section>
+<section id="stack-review"><h2>新采复看 · 连续叠三件</h2>
+<p>叠碗这一条，实际是右手、右手、左手依次抓碗。圆点随抓稳消失，十字从桌心切换到接收碗内，放妥后清空。</p>
+<p><a href="collected-three-bowls-1206.jpg">叠三碗 · 19 帧并排</a>　<a href="collected-three-blocks-1206.jpg">叠三块 · 19 帧并排</a></p></section>
 <section id="new-annotations"><h2>新采样本 · 白杯放绿盘</h2>
 <p>种子 100028，共 140 帧。上排是原图，下排是训练输入。第 0–62 帧右手抓杯，第 63–136 帧搬到盘心，第 137–139 帧退手。</p>
 <img src="natural-plate.jpg" alt="第0、63、137、139帧的原图和标记图，抓稳后只留盘心十字，放妥后清空">

@@ -32,7 +32,7 @@ paths+=list((base/'ops/native-wait').glob('*.py'))+list((base/'ops/native-wait')
 for n in ['prepare_slot6_1203.py','arm_slot6_1203.py','add_marker_follow_check_1203.py','prepare_recovery_retry_1203.py','route_formal50_1203.py','verify_grpo_return_1203.py','current_status_1203.py','collect_result_bundle_1203.py','export_recovery_dataset_1203.py','collect_recovery_reading_1203.py','render_reading_results_1203.py','render_recovery_reading_1203.py','resume_sources_1203.py','finish_source_transfer_1203.py','record_source_ready_1203.py','build_points_samples_1203.py','normalize_recovery_points_1203.py','update_points_prompts_1203.py']:
  paths.append(base/'ops'/n)
 paths.append(base/'README.md')
-paths.append(base/'ops/server_delivery_1203.py')
+paths.extend([base/'ops/server_delivery_1203.py',base/'ops/requeue_teacher_route.py'])
 paths += [base/'ops'/n for n in ['before_sft_data.py','prepare_collection_queue_1203.py',
  'build_runtime_queue_payload.py','deploy_queue_source.py','check_collected_conversion.py','check_operation_joint.py',
  'render_operation_examples_1203.py','prepare_natural_pilot_1203.py','arm_natural_pilot_1203.py',
@@ -78,7 +78,7 @@ paths += [base/'ops'/n for n in [
  'adjudicate_dump44_1204.py','review_native_diff_1204.py']]
 paths += [docs/'00_INDEX.md',docs/'01_USER_IDEAS.md']
 paths += [p for p in docs.glob('*.md') if p.name[:2] in [str(n) for n in range(21,35)]]
-paths += [base/'ops'/n for n in ('random_collected_review.py','compare_point_review_models.py','export_random_collected_review.py','install_random_collected_review.py')]
+paths += [base/'ops'/n for n in ('random_collected_review.py','compare_point_review_models.py','export_random_collected_review.py','install_random_collected_review.py','review_collected_stacks_1206.py')]
 paths.append(base/'data'/'reuse_collected_reviews.py')
 paths += list((docs/'audit_1205').glob('*.md'))
 paths += [base/'data'/n for n in ['task_goal_geometry.py','test_task_goal_geometry.py','test_stage_point_lifetime.py','test_shake_targets.py']]

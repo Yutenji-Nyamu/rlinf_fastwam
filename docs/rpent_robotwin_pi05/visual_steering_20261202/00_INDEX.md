@@ -1,6 +1,6 @@
 # Agent＋VLA：当前入口
 
-12 月 6 日更新了[新采六条、旧实验库存及全量包体积](34_NEW_TRAJECTORIES_AND_LEGACY_DATA.md)、[专家包大小与取图方式](33_EXPERT_RELEASE_AND_QUEUE.md)及[模型与档位实测](24_CODEX_QUOTA_AND_MODEL_CHOICES.md)。
+12 月 6 日更新了[新采 18 条、旧实验库存及全量包体积](34_NEW_TRAJECTORIES_AND_LEGACY_DATA.md)、[专家包大小与取图方式](33_EXPERT_RELEASE_AND_QUEUE.md)及[模型与档位实测](24_CODEX_QUOTA_AND_MODEL_CHOICES.md)。
 
 **一份视觉＋细语言数据，一次 π0.5 SFT，覆盖 RoboTwin50。** 2,500 条官方专家轨迹全部通过当前复核，549,787 帧可用。5/6 卡先采集和恢复，然后从头做终点奖励 GRPO。新增数据标注、交互复核及联合版发布完成后做正式 SFT。[下载专家数据](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/robotwin50-expert-visual-v0.1.1) · [数据和队列](33_EXPERT_RELEASE_AND_QUEUE.md)
 

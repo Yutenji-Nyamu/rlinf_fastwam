@@ -69,7 +69,15 @@ def process(row):
             call([PY,'-Bu',str(op/'prepare_collected_successes.py'),'--collection',str(root/'selected.json'),'--expert-manifest',str(DATA/'source_manifest.json'),'--output',str(root)],log)
         label_path=root/'annotations'/task/'episode_000000.json'
         if not label_path.exists():
-            call([SDK+'/bin/python','-Bu',str(op/'robotwin50_annotate.py'),'--root',str(root),'--source-cache',str(BASE/'robotwin-source-cache'),'--tasks',task,'--workers','1'],log)
+            command=[SDK+'/bin/python','-Bu',str(op/'robotwin50_annotate.py'),'--root',str(root),'--source-cache',str(BASE/'robotwin-source-cache'),'--tasks',task,'--workers','1']
+            history=root/'annotation-job.jsonl'
+            if history.exists():
+                previous=[json.loads(v) for v in history.read_text().splitlines() if v.strip()]
+                if previous and previous[-1].get('status')=='error':
+                    feedback=root/'retry-case.json'
+                    dump(feedback,[dict(task=task,episode=0,error=previous[-1]['error'])])
+                    command+=['--resume-evidence','--request-list',str(feedback)]
+            call(command,log)
         if not label_path.exists():
             raise ValueError('missing phase annotation')
         entry = 'import sys,runpy;sys.path.append('+repr(SDK+'/lib/python3.11/site-packages')+');runpy.run_path('+repr(str(op/'review_destination_points.py'))+",run_name='__main__')"

@@ -4,6 +4,32 @@ import json
 from pathlib import Path
 
 
+def terminal_attempt(records):
+    """Select the completed run after a same-seed policy restart in an append-only manifest."""
+    if not records:
+        raise ValueError('No recorded actions')
+    start=0
+    for i in range(1,len(records)):
+        previous,current=records[i-1],records[i]
+        count=current['before_action_count']
+        if count==previous['before_action_count']+1:continue
+        if (count!=0 or previous['phase']!='policy' or current['phase']!='policy'
+                or current['episode_status'].get('take_action_cnt')!=1):
+            raise ValueError(f'Unexpected action discontinuity at row {i}')
+        start=i
+    if start:
+        final=records[start:]
+        seed=final[0]['episode_status'].get('actual_seed')
+        if seed is None or any(r['phase']!='policy' or r['episode_status'].get('actual_seed')!=seed
+                               or r['episode_status'].get('take_action_cnt')!=r['before_action_count']+1
+                               for r in records):
+            raise ValueError('Restart does not match the native episode and action counters')
+        if final[-1]['episode_status']['take_action_cnt']!=len(final):
+            raise ValueError('Terminal action counter does not match the final run')
+        return final,start
+    return records,0
+
+
 def executed_tool_spans(result, prefix_actions):
     returned=result.get('return',{})
     calls=returned.get('results',[]) if isinstance(returned,dict) else []

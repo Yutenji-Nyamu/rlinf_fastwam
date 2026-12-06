@@ -23,3 +23,15 @@ def test_actual_policy_commands_split_on_point_changes_and_exclude_replayed_requ
     assert [(s['start_frame'],s['end_frame']) for s in spans]==[(0,1),(2,2)]
     assert all(s['instruction']=='grasp cup' for s in spans)
     assert spans[1]['requested_guidance']==second['requested_policy_guidance']
+def test_terminal_attempt_uses_the_successful_same_seed_rerun():
+    import pytest
+    from recovery_execution import terminal_attempt
+    def frame(i,success=False):
+        return dict(phase='policy',before_action_count=i,episode_status=dict(actual_seed=100051,take_action_cnt=i+1,eval_success=success))
+    rows=[frame(i) for i in range(150)]+[frame(i,i==432) for i in range(433)]
+    final,removed=terminal_attempt(rows)
+    assert removed==150 and len(final)==433 and final[-1]['episode_status']['eval_success']
+    assert terminal_attempt(final)==(final,0)
+    with pytest.raises(ValueError):terminal_attempt([frame(0),frame(2,True)])
+    rows[150]['episode_status']['actual_seed']=123
+    with pytest.raises(ValueError):terminal_attempt(rows)

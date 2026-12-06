@@ -9,7 +9,7 @@ from PIL import Image
 from build_visual_pair import prepare_source,ImageStats,encoded_png,numeric_stats,write_json,write_jsonl
 from robotwin50_pipeline import emit_request
 from robotwin50_native import load_native
-from recovery_execution import recorded_execution_evidence
+from recovery_execution import recorded_execution_evidence,terminal_attempt
 
 def prepare(collection,expert_manifest,output):
     gathered=json.loads(collection.read_text());assert gathered['complete']
@@ -35,8 +35,7 @@ def prepare(collection,expert_manifest,output):
                     record=json.loads(line);record['array_path']=str(records_dir/record['arrays']);records.append(record)
             assert records and records[-1]['episode_status'].get('eval_success') is True
             assert all(r['phase'] in phases and r['action_type']=='qpos' for r in records)
-            indices=[r['before_action_count'] for r in records]
-            assert indices==list(range(indices[0],indices[0]+len(records)))
+            records,discarded=terminal_attempt(records)
             columns={name:[] for name in schema.names};native=defaultdict(list)
             image_stats={cam:ImageStats() for cam in ('cam_high','cam_left_wrist','cam_right_wrist')}
             prompts=[]
@@ -83,6 +82,7 @@ def prepare(collection,expert_manifest,output):
                 instructions=list(dict.fromkeys(r['instruction'] for r in records)),
                 executed_program=(run/'teacher_program.executed.py').read_text() if 'teacher' in phases else None,
                 **recorded_execution_evidence(run,records))
+            if discarded:request['execution_context']['superseded_policy_rows']=discarded
             write_json(request_path,request);lineage.append(dict(task=task,episode_index=number,**request['execution_context']))
         info.update(total_episodes=len(episode_meta),total_frames=global_index,total_tasks=len(tasks),total_videos=0,
                     total_chunks=1,chunks_size=1000,splits={'train':f'0:{len(episode_meta)}'},

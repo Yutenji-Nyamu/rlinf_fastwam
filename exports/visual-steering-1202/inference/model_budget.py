@@ -16,6 +16,14 @@ def online_config(task, seed, collection_root=None):
             return {**config, 'effort': 'low'}
     return config
 
+def recovery_trial_effort(snapshot):
+    trial=Path(__file__).with_name('recovery_effort_trial.json')
+    if not trial.exists():return None
+    setting=json.loads(trial.read_text())
+    task_root=Path(setting['collection_root'])/setting['task']
+    paths={task_root/f'seed-{seed}'/f"recovery-{setting['attempt']:02d}" for seed in setting['seeds']}
+    return setting['effort'] if Path(snapshot).resolve() in paths else None
+
 def probe_config(role,*,model=None,effort=None):
     from rpent.planner.codex import build_probe_config
     selected=dict(role_config(role))
