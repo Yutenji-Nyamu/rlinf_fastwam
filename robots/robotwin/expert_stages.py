@@ -41,7 +41,7 @@ def official_held_placement(task,task_name):
         type(task).play_once(_PlacementView(task))
     except _PlacementReached as stage:
         actor=next((name for name,obj in scene_actors(task) if obj is stage.actor),None)
-        if actor is None or not native_finger_contacts(task,actor,stage.arm)['bilateral']:return None
+        if actor is None or not native_finger_contacts(task,actor,stage.arm)['holding_contact']:return None
         pose=stage.target_pose
         if hasattr(pose,'p') and hasattr(pose,'q'):pose=[*pose.p,*pose.q]
         pose=np.asarray(pose,dtype=float)
@@ -58,6 +58,22 @@ def native_scene(task):
         if name not in scene:
             pose=actor.get_pose()
             scene[name]=dict(pose_wxyz=[*map(float,pose.p),*map(float,pose.q)],points={})
+        config = getattr(actor, "config", {})
+        contacts = config.get("contact_points_pose") if isinstance(config, dict) else None
+        if contacts is None or not callable(getattr(actor, "get_contact_point", None)):
+            continue
+        for index, matrix in enumerate(contacts):
+            try:
+                point = actor.get_contact_point(index)
+            except (ValueError, TypeError):
+                # Some assets store integer matrices. Apply the native Actor transform in float.
+                local = np.array(matrix, dtype=float, copy=True)
+                if local.shape != (4, 4):
+                    continue
+                local[:3, 3] *= np.asarray(config["scale"], dtype=float)
+                point = (actor.get_pose().to_transformation_matrix() @ local)[:3, 3]
+            if point is not None and np.isfinite(point[:3]).all():
+                scene[name]["points"][f"contact:{index}"] = list(map(float,point[:3]))
     return scene
 
 
@@ -88,7 +104,9 @@ def native_finger_contacts(task,name,arm):
         other=b if a==entity else a if b==entity else None
         for i,finger in enumerate(fingers):
             if finger==other:touched.add(i)
-    return dict(contacting_fingers=len(touched),bilateral=len(touched)>=2)
+    jaw_open = bool(getattr(task.robot, f"is_{arm}_gripper_open")())
+    return dict(contacting_fingers=len(touched), bilateral=len(touched)>=2,
+                holding_contact=len(touched)>=2 and not jaw_open)
 
 
 def native_stage(task,arm,action,actor=None,target_actor=None,target_point=None,target_pose=None,options=None):
