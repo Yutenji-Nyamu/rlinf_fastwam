@@ -266,7 +266,10 @@ def collect(plan,tasks):
                             '--max-episode-steps',str(plan['teacher_collection_step_limit'])]
                         if feedback:argv+=['--teacher-feedback',str(feedback)]
                         os.environ['RPENT_TEACHER_MODEL_ROLE']='recovery_retry' if attempt==plan['recovery_attempts']-1 else 'recovery'
-                        rc=execute(argv,run/f'recovery-{attempt+1:02d}.log',plan['recovery_timeout_seconds'],corrective_run=dest)
+                        timeout=plan['recovery_timeout_seconds']
+                        # Stamp 100049 took 28.8 minutes to record the successful official regrasp and placement.
+                        budget=max(timeout,40*60) if task=='stamp_seal' and entry.get('restart_official_grasp') else None
+                        rc=execute(argv,run/f'recovery-{attempt+1:02d}.log',timeout,corrective_run=dest,corrective_budget=budget)
                     receipt=read(dest/'receipt.json') if (dest/'receipt.json').exists() else {}
                     executed_candidate|=(dest/'teacher_program.executed.py').exists()
                     if receipt.get('successful_teacher_candidate'):

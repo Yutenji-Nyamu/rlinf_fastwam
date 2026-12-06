@@ -22,9 +22,15 @@
 
 直接在仿真中从同一第 64 步运行官方 `play_once`，只将安装版的接近距离改为上游 3 厘米，规划与终局均成功。右手松开，印章与目标的横纵误差分别为 5.63、1.13 毫米。这次对照只记录终局。正式流程如遇官方持章放置当场被规划器拒绝、零动作执行，下一次现有重试便改从真实合爪前的可抓位置接手，调用官方抓、抬、放。原失败和每次介入点分别保存。[官方程序终局回执](../../../exports/visual-steering-1202/public/stamp-upstream-native-control-100049-1206.json) · [接手条件](../../../exports/visual-steering-1202/inference/official_entries.py)
 
+逐动作录制也完成了同一条恢复。第 64 步接手后执行 971 个纠正动作，合计 1,035 帧。末帧双爪张开，横纵误差为 2.90、1.50 毫米，官方判定成功。写程序调用为零。该段录制用时 28.8 分钟，超过原来的 25 分钟。盖章的这类重抓现有 40 分钟录制时间。1,035 帧已通过专家标注、目标点复核和训练读取。并排实图中，青色圆点指右手抓章的位置，十字指灰块中心，完成、松爪后清除标记。[看盖章实图](http://127.0.0.1:9045/?source=recovered&task=stamp_seal#seed-100049) · [录制回执](../../../exports/visual-steering-1202/public/stamp-upstream-pregrasp-40m-100049-1206.json) · [录制末帧的真实误差](../../../exports/visual-steering-1202/public/stamp-recorded-final-100049-1206.json)
+
 双耳锅暴露了另一处共性错误。最初 41 份正式现场记录都有锅的位置，却都漏了两个把手。刚体与关节物体的坐标字段不同，关节物体还需要指定部件的坐标系。教师现在沿对象自带的字段表与部件位姿读点，夹持判定也比较实际接触的部件。修订后，种子 100033、100052 的现场均取得左右把手的三维坐标。写程序时 Codex 看到对象和点名，执行时程序通过 `expert_scene()` 读取当下坐标。新版在程序结束时另外记录实际调用次数。[现场与坐标](../../../exports/visual-steering-1202/public/active-official-teacher-1206.json)
 
+双耳锅 100052 实测了两种接法。第 53 步的锅位姿与关节状态和原实录一致，两手各只有一根手指接触锅，左右夹爪距各自把手约 61、15 毫米。直接跑原专家时，锅高 800 毫米，未达到官方 820 毫米下限。第二次先用原有开爪、退回动作解除错误接触，两步均完成，接下来的双臂抓把手仍规划失败，抬升没有执行。两次均未计入训练数据。[直接接手](../../../exports/visual-steering-1202/public/pot-native-control-100052-1206.json) · [松爪再抓的逐段结果](../../../exports/visual-steering-1202/public/pot-clear-wrong-grasp-control-100052-1206.json) · [官方双臂抓取与成功判定](https://github.com/RoboTwin-Platform/RoboTwin/blob/11702113eb0ef07d57222e2de88770d020b925c5/envs/lift_pot.py)
+
 正式队列也用到了共用的持物阶段。把罐子放在锅旁的 100010 号场景中，教师从第 133 步的持罐状态接手，自动调用该任务官方放置阶段。执行 319 个真实纠正动作后，第 452 步原生成功。修复程序没有调用模型生成。452 帧已通过专家标注流程和训练读取，原前缀与纠正段在网页中连续展示。[实看罐子轨迹](http://127.0.0.1:9045/?source=recovered&task=move_can_pot#seed-100010) · [正式队列的程序与终局](../../../exports/visual-steering-1202/public/active-official-teacher-1206.json)
+
+截至 22:39，正式队列自动选用该阶段 6 次，3 次已有原生终局。100010 和 100016 均成功，后者从第 106 步续跑 508 个纠正动作。100012 走了 502 个纠正动作，原生判定失败。定向挂杯和盖章复测在上述 6 次之外。
 
 12 月 6 日 18:46–19:46，恢复队列完成了 32 次有结果的尝试，全部是挂杯，成功 0 次。两卡分别有约 90% 和 92% 的平均活跃率。按环境实际占用时间，初始化和重放原动作占 56.5%，生成程序占 6.7%，执行程序占 36.7%。同窗恢复调用按标准费率折算约 39.72 credits，其中末次 Sol 中档约 29.12。[执行与资源](../../../exports/visual-steering-1202/public/recovery-stage-iteration-1206.json) · [恢复结果](../../../exports/visual-steering-1202/public/recovery-causes-iteration-1206.json)
 
@@ -40,6 +46,6 @@
 
 **选介入点也做了两轮实测。** 100035 原先选第 239 步，杯体参考点仅高 60 毫米。给 Luna 中档同一段实录的高度信息后，它选到第 59 步，杯子在桌面，左爪刚压偏。100022 在原来两张抽帧之间掉落，第一轮仍找不到可纠正的状态。程序用 8 张掉落前后的真图替换重复地面图，总数仍是 16 帧。用同一模型再看，找到第 26 步的杯沿接触，高度从原入口的 29 毫米变为 740 毫米。这两项结果验证的是介入位置。[第一轮](../../../exports/visual-steering-1202/public/mug-fall-entry-1206.json) · [补密抽帧后的同场景结果](../../../exports/visual-steering-1202/public/mug-fall-refined-1206.json)
 
-挂杯样例也保留了可直接查看的轻量图片。[同一条轨迹的九张标注图](../../../exports/visual-steering-1202/public/mug-100038-recovery-stages.jpg)
+大仓保留两组可直接查看的实图。[盖章从接手到松爪](../../../exports/visual-steering-1202/public/stamp-100049-recovery-stages.jpg) · [挂杯的九张标注图](../../../exports/visual-steering-1202/public/mug-100038-recovery-stages.jpg)
 
 按模型分项的用量来自最近一小时各独立会话的累计计数，包括缓存输入。它反映相对开销，实际账户扣量取决于订阅结算。[对应时段用量](../../../exports/visual-steering-1202/public/recovery-and-annotation-usage-1946.json)
