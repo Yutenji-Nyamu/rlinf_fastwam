@@ -149,6 +149,7 @@ class RoboTwinEnvFacade(BaseEnvFacade):
             self._rpc["recovery.expert_stage"] = self.expert_stage
             self._rpc["recovery.constrained_path"] = self.expert_constrained_path
             self._rpc["recovery.finger_contacts"] = self.expert_finger_contacts
+            self._rpc["recovery.held_placement"] = self.official_held_placement
         if os.environ.get("RPENT_TEACHER_DIAGNOSTICS") == "1" and self._metadata.get("task_name") in ("stamp_seal", "handover_block", "hanging_mug"):
             self._rpc["recovery.goal_outcome"] = self.recovery_goal_outcome
             if self._metadata["task_name"] == "hanging_mug":
@@ -168,6 +169,11 @@ class RoboTwinEnvFacade(BaseEnvFacade):
         from robots.robotwin.expert_stages import native_finger_contacts
         env=self._env._sub_env(0)
         with env.lock:return native_finger_contacts(env.task,actor,arm)
+
+    def official_held_placement(self):
+        from robots.robotwin.expert_stages import official_held_placement
+        env=self._env._sub_env(0)
+        with env.lock:return official_held_placement(env.task,self._metadata['task_name'])
 
     def expert_constrained_path(self,arm,pose,constraint):
         if arm not in ('left','right'):raise ValueError('Expected left or right arm')

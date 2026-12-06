@@ -3,6 +3,54 @@ import json
 import numpy as np
 
 
+# These installed play_once methods each grasp one object and call place_actor once.
+# Their target may be a functional point, a constrained strike, or a relative position.
+SINGLE_OBJECT_PLACEMENT=frozenset("""
+adjust_bottle beat_block_hammer move_can_pot move_pillbottle_pad move_stapler_pad
+place_a2b_left place_a2b_right place_container_plate place_empty_cup place_fan
+place_mouse_pad place_object_scale place_object_stand place_phone_stand place_shoe
+rotate_qrcode stamp_seal
+""".split())
+
+
+class _PlacementReached(Exception):
+    def __init__(self,actor,arm,target_pose,options):
+        self.actor,self.arm,self.target_pose,self.options=actor,str(arm),target_pose,options
+
+
+class _PlacementView:
+    """Evaluate the installed task's target calculation with motion disabled."""
+    def __init__(self,task):
+        self.__dict__.update(vars(task))
+
+    @staticmethod
+    def move(*args,**kwargs):pass
+    grasp_actor=move
+    move_by_displacement=move
+    close_gripper=move
+    open_gripper=move
+
+    @staticmethod
+    def place_actor(actor,arm_tag,target_pose,**options):
+        raise _PlacementReached(actor,arm_tag,target_pose,options)
+
+
+def official_held_placement(task,task_name):
+    if task_name not in SINGLE_OBJECT_PLACEMENT:return None
+    try:
+        type(task).play_once(_PlacementView(task))
+    except _PlacementReached as stage:
+        actor=next((name for name,obj in scene_actors(task) if obj is stage.actor),None)
+        if actor is None or not native_finger_contacts(task,actor,stage.arm)['bilateral']:return None
+        pose=stage.target_pose
+        if hasattr(pose,'p') and hasattr(pose,'q'):pose=[*pose.p,*pose.q]
+        pose=np.asarray(pose,dtype=float)
+        if pose.shape not in ((3,),(7,)) or not np.isfinite(pose).all():
+            raise ValueError(f'Unexpected target pose in {task_name}.play_once')
+        return dict(arm=stage.arm,action='place_actor',actor=actor,target_pose=pose.tolist(),options=stage.options)
+    return None
+
+
 def native_scene(task):
     from robots.robotwin.scene_points import capture_scene_points
     scene=json.loads(capture_scene_points(task).tobytes())
