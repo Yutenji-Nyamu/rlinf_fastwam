@@ -7,7 +7,7 @@
 | 项目文档、推理和恢复、数据转换、训练配置、网页源码、轻量证据 | 大仓按实验分支发布；核对发布清单及七个 RLinf 原生文件，另核 RPent 两个原生分支 | [实验分支](https://github.com/Yutenji-Nyamu/rlinf_fastwam/tree/codex/visual-steering-sft-20261202) · [原 RPent 适配](https://github.com/Yutenji-Nyamu/rlinf_fastwam/tree/codex/rpent-visual-steering-20261202) · [新 RPent 适配](https://github.com/Yutenji-Nyamu/rlinf_fastwam/tree/codex/rpent-latest-visual-steering-20261202) |
 | 专家标注 v0.1.1 | 已公开。50 任务各 50 条，549,787 帧，主包 18.09 MiB，另附一条完整三相机示例。其余图像由读取器按任务取固定版本 | [GitHub Release](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/robotwin50-expert-visual-v0.1.1) |
 | 自包含专家版 | 已公开。通过未登录连接核对全部 55 个文件的路径和大小，并从公开下载端读出三相机、标点和动作 | [公开文件回执](../../../exports/visual-steering-1202/public/modelscope-expert-publication-1206.json) · [公开下载实测](../../../exports/visual-steering-1202/public/modelscope-expert-download-1206.json) |
-| 新采自然成功、恢复成功 | 成功轨迹先标细指令和点，通过逐帧对齐与审图再入联合包。展示批 16 条自然成功、9 条恢复成功，共 10,113 步 | [积木恢复 16 帧](http://127.0.0.1:9045/blocks-ranking-size-100062-4x4.png) · [新采修订与网页](37_COLLECTED_CONTACT_REVIEW.md) |
+| 新采自然成功、恢复成功 | 成功轨迹标细指令和点，通过逐帧对齐与审图再入联合包。展示批有 16 条自然成功、10 条恢复成功，共 10,448 步 | [积木恢复 16 帧](http://127.0.0.1:9045/blocks-ranking-size-100062-4x4.png) · [新采修订与网页](37_COLLECTED_CONTACT_REVIEW.md) |
 
 从公开仓库实际下载标注和按铃任务的相机包，读出第 0 条轨迹第 40 帧。头图、双腕图、带标记头图都与服务器训练源逐像素相同，状态和动作也完全一致。新采数据完成阶段标注、训练读取和换样抽查，再进入联合版。[下载复核代码](../../../exports/visual-steering-1202/ops/verify_modelscope_expert_download.py)
 

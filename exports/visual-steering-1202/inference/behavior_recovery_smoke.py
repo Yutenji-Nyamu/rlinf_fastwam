@@ -286,6 +286,11 @@ def main() -> int:
                 "original_instruction": instruction,
             })
         final = capture(primitive, output, "final")
+        teacher_steps = records / "teacher" / "steps.jsonl"
+        has_corrective_action = teacher_steps.is_file() and teacher_steps.stat().st_size > 0
+        recovered = (teacher_executed and has_corrective_action
+                     and replay_status["episode_status"].get("eval_success") is False
+                     and final["episode_status"].get("eval_success") is True)
         if args.replay_source_run and args.task_name in ("stamp_seal", "handover_block") and teacher_executed:
             try:
                 residual = primitive.env._client.call("recovery.goal_outcome", timeout_s=5)
@@ -304,7 +309,8 @@ def main() -> int:
             "controlled_perturbation": args.perturbation_script is not None,
             "replay_prefix_steps": args.replay_prefix_steps if teacher_executed else None,
             "final_status": final["episode_status"],
-            "successful_teacher_candidate": teacher_executed and final["episode_status"].get("eval_success") is True,
+            "has_corrective_action": has_corrective_action,
+            "successful_teacher_candidate": recovered,
             "native_steps": str(records),
         })
         return 0

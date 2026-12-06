@@ -22,6 +22,16 @@ def test_next_attempt_receives_the_actual_primitive_failure(tmp_path):
     (tmp_path/'teacher-program-result.json').write_text(json.dumps({'return':{'steps':[evidence],'trace':[0]*3000}}))
     assert recovery_feedback(tmp_path,{})['execution_issues']==[evidence]
 
+def test_long_missed_grasp_result_keeps_reason_and_object_motion(tmp_path):
+    readings=[{'action_count':t,'measurement':{'target_minus_block_xyz_mm':v}}
+              for t,v in [(266,[236,82,-21]),(779,[263.4,59.8,-24]),(903,[263.6,59.7,-24])]]
+    (tmp_path/'teacher-goal-readings.json').write_text(json.dumps(readings))
+    (tmp_path/'teacher-program-result.json').write_text(json.dumps({'return':{
+        'stopped':'Block did not follow the right gripper','trace':[0]*3000}}))
+    feedback=recovery_feedback(tmp_path,{})
+    assert feedback['program_stop_reason']=='Block did not follow the right gripper'
+    assert feedback['last_object_measurements']==readings[-2:]
+
 def test_next_program_receives_native_stamp_distances(tmp_path):
     from contextlib import nullcontext
     from types import SimpleNamespace

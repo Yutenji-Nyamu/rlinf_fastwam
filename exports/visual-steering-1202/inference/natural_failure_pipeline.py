@@ -62,6 +62,11 @@ def recovery_feedback(dest,receipt):
     if rejected.is_file():info['last_rejected_motion']=read(rejected)
     diagnostic=dest/'native-goal-diagnostic.json'
     if diagnostic.is_file():info['previous_final_goal_measurement']=read(diagnostic)
+    readings=dest/'teacher-goal-readings.json'
+    if readings.is_file():
+        # Two consecutive object measurements distinguish a completed arm motion from a missed grasp.
+        recent=read(readings)[-2:]
+        if recent:info['last_object_measurements']=recent
     path=dest/'teacher-program-result.json'
     if path.is_file():
         result=read(path).get('return')
@@ -69,6 +74,11 @@ def recovery_feedback(dest,receipt):
         if len(json.dumps(result,ensure_ascii=False))<=3500:
             info['execution_result']=result
         else:
+            if isinstance(result,dict):
+                for key in ('stopped','reason','error'):
+                    if isinstance(result.get(key),str) and result[key]:
+                        info['program_stop_reason']=result[key][:300]
+                        break
             issues=[]
             def collect(obj):
                 if len(issues)>=12:return
@@ -195,7 +205,11 @@ def collect(plan,tasks):
                 rc=execute([sys.executable,'-uB',str(BASE/'inference/select_failure_entry.py'),
                     '--run',str(trial),'--task-source',str(source),'--output',str(selection)],run/'selection.log',280)
                 if rc or not selection.exists():
-                    if route_error(run/'selection.log'):backoff_on_route_error(root,seed,mark=True)
+                    if route_error(run/'selection.log'):
+                        backoff_on_route_error(root,seed,mark=True)
+                        row.update(status='natural_failure',recovery_deferred=True,recovery_attempt_budget=0,
+                                   recovery_outcome='selection_route_unavailable',time=time.time())
+                        write(run/'done.json',row)
                     records.append({**row,'status':'failure_selection_error'});continue
             entry=read(selection);row.update(status='natural_failure',failure=entry,
                                             recovery_attempt_budget=plan['recovery_attempts'])

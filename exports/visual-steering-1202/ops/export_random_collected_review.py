@@ -63,7 +63,7 @@ def make(row):
     return info,pics
 
 def main():
-    rows=[r for filename in ('draw.json','followup-draw.json','contact-audit-draw.json','repeated-scan-review.json') if (OUT/filename).is_file() for r in read(OUT/filename)['draw']]
+    rows=[r for filename in ('draw.json','followup-draw.json','contact-audit-draw.json','repeated-scan-review.json','recovery-fix-sample.json') if (OUT/filename).is_file() for r in read(OUT/filename)['draw']]
     TITLES.update({r['task']:TITLES.get(r['task'],r['task']) for r in rows})
     done={r['name']:make(r) for r in rows if r['status'] in NAMES and (OUT/r['name']/'finished.json').is_file()}
     names=list(done)

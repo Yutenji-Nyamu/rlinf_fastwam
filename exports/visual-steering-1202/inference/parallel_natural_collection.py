@@ -7,6 +7,7 @@ phases, so one task's slow tail does not hold back the next task.
 from __future__ import annotations
 import argparse,csv,json,os,socket,subprocess,sys,threading,time
 from concurrent.futures import FIRST_COMPLETED,ThreadPoolExecutor,wait
+from collections import deque
 from pathlib import Path
 from natural_failure_pipeline import read,write
 
@@ -36,12 +37,13 @@ def completed_trials(items,width,trial,recover=False):
     preassigned backlog, and different task names need no scheduling barrier.
     """
     if width<1:raise ValueError('envs_per_gpu must be positive')
-    remaining=iter(items)
+    remaining=deque(items)
+    retried=set()
     with ThreadPoolExecutor(max_workers=2*width) as executor:
         pending={}
         def submit(gpu):
-            try:item=next(remaining)
-            except StopIteration:return
+            if not remaining:return
+            item=remaining.popleft()
             pending[executor.submit(trial,item,gpu,recover)]=(item,gpu)
         for _ in range(width):
             for gpu in (5,6):submit(gpu)
@@ -52,6 +54,15 @@ def completed_trials(items,width,trial,recover=False):
                 try:row=future.result()
                 except Exception as error:
                     row=dict(task=item['task'],seed=item['seed'],status='collection_error',error=str(error))
+                # A network/setup failure consumed no candidate. Retry at the
+                # back of this wave, so a slow unrelated seed cannot strand idle slots.
+                key=(item['task'],item['seed'])
+                if (recover and row.get('recovery_deferred') and key not in retried
+                        and row.get('recovery_outcome') in ('selection_route_unavailable','teacher_route_unavailable','env_reset_timeout')):
+                    retried.add(key)
+                    remaining.append(item)
+                    submit(gpu)
+                    continue
                 # The completed subprocess has released its environment before
                 # its same-GPU slot starts the next trial.
                 submit(gpu)

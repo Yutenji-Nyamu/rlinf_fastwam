@@ -1,35 +1,82 @@
 {
-  "snapshot": "2026-12-06 18:03:08 +0800",
+  "snapshot": "2026-12-06 18:35:36 +0800",
   "new_programs": {
-    "generated": 28,
-    "selected_failure": 28,
-    "previous_end_image": 16,
+    "generated": 41,
+    "selected_failure": 41,
+    "previous_end_image": 28,
     "last_rejected_motion": 0,
-    "started": 28,
-    "finished": 20,
-    "native_success": 1,
+    "started": 41,
+    "finished": 36,
+    "native_success": 3,
     "native_goal_diagnostics": 0,
     "used_alternate_poses": 1
   },
   "tasks": {
-    "turn_switch": 25,
-    "stack_blocks_three": 1,
+    "turn_switch": 37,
+    "stack_blocks_three": 2,
     "shake_bottle_horizontally": 2
   },
+  "pool": {
+    "owner_pid": 1345710,
+    "recovery_workers_per_gpu": 10,
+    "processes": {
+      "natural_failure_pipeline.py": 20,
+      "behavior_recovery_smoke.py": 20,
+      "env_server.py": 20
+    },
+    "real_prefix_replays": 0
+  },
+  "saved": [
+    {
+      "task": "turn_switch",
+      "seed": 100053,
+      "attempt": "recovery-03",
+      "model": {
+        "model": "gpt-6.1-sol",
+        "effort": "medium"
+      },
+      "prefix": 133,
+      "corrective_actions": 280
+    },
+    {
+      "task": "turn_switch",
+      "seed": 100056,
+      "attempt": "recovery-01",
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "prefix": 266,
+      "corrective_actions": 69
+    },
+    {
+      "task": "turn_switch",
+      "seed": 100060,
+      "attempt": "recovery-03",
+      "model": {
+        "model": "gpt-6.1-sol",
+        "effort": "medium"
+      },
+      "prefix": 399,
+      "corrective_actions": 937
+    }
+  ],
   "matched": [
     {
       "task": "stamp_seal",
       "seed": 100017,
+      "variant": "recheck-context-1206",
       "selected_prefix": 399,
       "replayed": 399,
-      "actions": 375,
-      "end_image": false,
-      "finished": false,
+      "actions": 437,
+      "end_image": true,
+      "finished": true,
       "native_success": false
     },
     {
       "task": "stamp_seal",
       "seed": 100049,
+      "variant": "recheck-context-1206",
       "selected_prefix": 399,
       "replayed": 399,
       "actions": 180,
@@ -47,12 +94,103 @@
     {
       "task": "handover_block",
       "seed": 100006,
+      "variant": "recheck-context-1206",
       "selected_prefix": 266,
-      "replayed": 0,
-      "actions": 0,
-      "end_image": false,
-      "finished": false,
-      "native_success": false
+      "replayed": 266,
+      "actions": 637,
+      "end_image": true,
+      "finished": true,
+      "native_success": false,
+      "evidence": {
+        "version": "replay-and-outcome-v1",
+        "selected_failure": true,
+        "previous_end_image": false,
+        "teacher_placement_readout_available": true
+      },
+      "teacher_placement_reads": 4,
+      "last_object_measurements": [
+        {
+          "action_count": 779,
+          "measurement": {
+            "target_minus_block_xyz_mm": [
+              263.43536376953125,
+              59.84868240356445,
+              -24.03062629699707
+            ],
+            "xyz_tolerance_mm": [
+              30,
+              30,
+              10
+            ],
+            "right_gripper_open": false
+          }
+        },
+        {
+          "action_count": 903,
+          "measurement": {
+            "target_minus_block_xyz_mm": [
+              263.5752868652344,
+              59.71187973022461,
+              -24.000526428222656
+            ],
+            "xyz_tolerance_mm": [
+              30,
+              30,
+              10
+            ],
+            "right_gripper_open": false
+          }
+        }
+      ],
+      "program_stop_reason": "Block did not follow the right gripper",
+      "final_measurement": {
+        "target_minus_block_xyz_mm": [
+          263.5752868652344,
+          59.71187973022461,
+          -24.000526428222656
+        ],
+        "xyz_tolerance_mm": [
+          30,
+          30,
+          10
+        ],
+        "right_gripper_open": false
+      }
+    },
+    {
+      "task": "stamp_seal",
+      "seed": 100017,
+      "variant": "recheck-object-target-1206",
+      "selected_prefix": 399,
+      "replayed": 399,
+      "actions": 479,
+      "end_image": true,
+      "finished": true,
+      "native_success": false,
+      "teacher_placement_reads": 1,
+      "last_object_measurements": [
+        {
+          "action_count": 559,
+          "measurement": {
+            "target_minus_seal_xy_mm": [
+              10.943561553955078,
+              -36.531829833984375
+            ],
+            "xy_tolerance_mm_each": 10,
+            "left_gripper_open": true,
+            "right_gripper_open": false
+          }
+        }
+      ],
+      "final_measurement": {
+        "target_minus_seal_xy_mm": [
+          10.942951202392578,
+          -36.53266906738281
+        ],
+        "xy_tolerance_mm_each": 10,
+        "left_gripper_open": true,
+        "right_gripper_open": true
+      }
     }
   ]
 }

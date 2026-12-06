@@ -46,6 +46,8 @@ def prepare(collection,expert_manifest,output):
             assert records and records[-1]['episode_status'].get('eval_success') is True
             assert all(r['phase'] in phases and r['action_type']=='qpos' for r in records)
             records,discarded=terminal_attempt(records)
+            if 'teacher' in phases:
+                assert any(r['phase']=='teacher' for r in records), f'No executed correction in {run}'
             columns={name:[] for name in schema.names};native=defaultdict(list)
             image_stats={cam:ImageStats() for cam in ('cam_high','cam_left_wrist','cam_right_wrist')}
             prompts=[]

@@ -73,6 +73,31 @@ def test_failed_trial_does_not_stop_refilling():
     assert error['error']=='one simulator failed'
 
 
+def test_deferred_infrastructure_refills_without_waiting_for_a_slow_repair():
+    release=threading.Event()
+    retried=threading.Event()
+    calls=Counter()
+    rows=[]
+    def trial(item,gpu,recover):
+        seed=item['seed']
+        calls[seed]+=1
+        if seed==0:assert release.wait(5)
+        if seed==1:
+            if calls[seed]==2:retried.set()
+            return {**item,'status':'natural_failure','recovery_deferred':True,
+                    'recovery_outcome':'selection_route_unavailable','recovery_attempt_budget':0}
+        return {**item,'status':'natural_failure','recovery_deferred':False}
+    thread=threading.Thread(target=lambda:rows.extend(completed_trials(items(3),1,trial,recover=True)))
+    thread.start()
+    try:
+        assert retried.wait(3)
+    finally:
+        release.set();thread.join(5)
+    assert calls=={0:1,1:2,2:1}
+    assert sorted(r['seed'] for r in rows)==[0,1,2]
+    assert next(r for r in rows if r['seed']==1)['recovery_attempt_budget']==0
+
+
 def test_native_reset_seed_change_is_returned_for_progress():
     queue=items(1)
     def trial(item,gpu,recover):

@@ -76,9 +76,6 @@ def main() -> None:
     Image.fromarray(rgb).save(image, format="PNG")
     task=(request.get('original_instruction') or request['instruction']).removeprefix('Task goal: ').split('\nCurrent instruction:',1)[0].strip()
     prompt = f'''Write one executable recovery/continuation candidate for the shown CURRENT replay state.
-Task: {task}
-Current robot state: {json.dumps(state)}
-Image: {rgb.shape[1]} columns x {rgb.shape[0]} rows, original pixels.
 Use the original expert implementation below to understand the task, grasp/place geometry and success condition.
 Return JSON with python_code, rationale, and recovery_instruction. Do not claim success before execution.
 recovery_instruction is the current corrective instruction grounded in the shown image:
@@ -107,8 +104,10 @@ ORIGINAL TASK SOURCE:
     detail,previous_photo,evidence=outcome_context(args.snapshot_dir,args.feedback,rgb,args.failure_entry)
     if args.task_source.stem in ('stamp_seal','handover_block'):
         field='target_minus_seal_xy_mm' if args.task_source.stem=='stamp_seal' else 'target_minus_block_xyz_mm'
-        prompt+=f"\nIn this simulator teacher only, primitives.measure_placement() returns a read-only dict with {field} (signed target minus object displacement in world axes, millimetres), the native tolerances and required gripper states. Read it after the grasp or approach and before release. If the object is secured, use the measured displacement to correct its placement, accounting for the grasp offset, clearance and the required release. Check whether the actual object responded after moving. Keep the task's handover and grasp sequence. Measurements execute no actions; only native task success qualifies."
+        prompt+=f"\nSimulation teacher: primitives.measure_placement() returns {field}, signed target minus object displacement in world axes (mm), plus native tolerances and gripper states. Compare readings before and after the first intended transport motion. If the hand moves but the object stays put, reacquire its graspable part before carrying on. Once it follows, correct the measured object offset and verify alignment before release. Keep the task's handover and grasp sequence."
         evidence['teacher_placement_readout_available']=True
+    # Keep shared tools and task source ahead of seed-specific text.
+    prompt+=f"\nTask: {task}\nCurrent robot state: {json.dumps(state,separators=(',',':'))}\nImage: {rgb.shape[1]} columns x {rgb.shape[0]} rows, original pixels."
     if detail:prompt+='\n'+detail
     photos=[image.getvalue()]
     if previous_photo:photos.append(previous_photo)
