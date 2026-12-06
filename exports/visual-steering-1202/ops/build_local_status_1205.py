@@ -22,7 +22,9 @@ scheduler='跨任务共同队列已运行，空闲槽自动补下一回合。' i
 batch=B/'public/random-collected-review-1206.json'
 sample_rows=json.loads(batch.read_text(encoding='utf8')) if batch.is_file() else []
 phase_text=(f'自然采集已完成 {s["collection"]["total"]}/3200，当前处理真实失败恢复。' if not remaining else f'已记录 {s["collection"]["total"]}/3200 回合。按最近两小时的速度，剩余自然采集约 {eta:.1f} 小时。')
-review_count=f'本轮随机展示 {sum(r["status"]=="natural_success" for r in sample_rows)} 条自然成功、{sum(r["status"]=="recovered" for r in sample_rows)} 条成功恢复'
+failed_file=B/'public/failed-online-commands-1206.json'
+failed_count=len(json.loads(failed_file.read_bytes())) if failed_file.exists() else 0
+review_count=f'已复核展示 {sum(r["status"]=="natural_success" for r in sample_rows)} 条自然成功、{sum(r["status"]=="recovered" for r in sample_rows)} 条成功恢复，另有 {failed_count} 条原始失败可对照当时的指令点。CPU 两路继续处理已完成的成功轨迹'
 page=f'''<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>采集与GRPO</title>
 <style>body{{font:17px/1.65 system-ui,"Microsoft Yahei";margin:0;background:#f4f6f8;color:#17232f}}main{{max-width:1150px;margin:auto;padding:24px}}h1{{font-size:27px}}h2{{font-size:21px}}a{{color:#185fa5}}.cards{{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}}.cards div,section{{padding:18px;background:white;border-radius:8px;margin:12px 0}}strong{{display:block;font-size:30px}}span{{font-size:15px}}img{{width:100%;height:auto}}.muted{{color:#536271}}@media(max-width:650px){{.cards{{grid-template-columns:1fr 1fr}}main{{padding:14px}}}}</style>
 <main><a href="index.html">← 回到轨迹与标注</a><h1>采集状态与 GRPO 曲线</h1><p class="muted">现场快照 {html.escape(s['local_time'])}</p>

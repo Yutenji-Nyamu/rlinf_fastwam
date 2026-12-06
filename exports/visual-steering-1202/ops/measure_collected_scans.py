@@ -9,8 +9,8 @@ import numpy as np
 
 from random_collected_review import BASE, DATA, read, dump
 sys.path[:0]=[str(BASE/'data'),str(BASE/'inference')]
-from recorded_contact_review import measure_scan
-from recovery_execution import terminal_attempt
+from recorded_contact_review import measure_scan, scanned_policy_chunk_starts
+from recovery_execution import recorded_execution_evidence, terminal_attempt
 
 
 def scan_case(done):
@@ -46,7 +46,9 @@ def scan_case(done):
                       for i in np.flatnonzero(closed[1:]!=closed[:-1])+1)
     native=dict(indices=np.arange(len(records)),scene_points=scenes,intrinsic=np.asarray(intrinsic),
                 extrinsic=np.asarray(extrinsic),arms=arms,events=events)
-    return dict(seed=case['seed'],frames=len(records),**measure_scan(native,(480,640,3)))
+    commands=recorded_execution_evidence(run,records).get('recorded_policy_commands',[])
+    chunks=scanned_policy_chunk_starts(run,len(records))
+    return dict(seed=case['seed'],frames=len(records),**measure_scan(native,(480,640,3),commands,chunks))
 
 
 def main():

@@ -14,7 +14,7 @@ from robotwin50_language import validate_labels
 from task_goal_geometry import fixed_task_goal_candidates,fixed_task_goal_provenance
 from robotwin50_guidance import stage_grasp_frames
 
-from review_versions import VERSION,RENDER_REVIEW,CONTACT_SUFFIX,expected_render_review,review_is_current
+from review_versions import VERSION,RENDER_REVIEW,CONTACT_SUFFIX,expected_render_review,review_is_current,outdated_scan_alignment,unresolved_recorded_scan
 @lru_cache(maxsize=8)
 def archived_scenes(archive_path,prefix):
  with zipfile.ZipFile(archive_path) as archive:return json.loads(archive.read(prefix+'/scene_info.json'))
@@ -177,7 +177,8 @@ def review(config,ep,root,model=None,*,measurement=None):
  if not history.exists():history.parent.mkdir(parents=True,exist_ok=True);history.write_text(json.dumps(old,ensure_ascii=False,indent=2))
  previous=json.loads(out.read_text()) if out.exists() else None
  if previous and review_is_current(previous,label,config):return previous
- if previous and previous.get('response',{}).get('segments') and len(previous['response']['segments'])!=len(label['segments']):
+ geometry_upgrade=previous and (outdated_scan_alignment(previous,config) or unresolved_recorded_scan(previous,config))
+ if previous and not geometry_upgrade and previous.get('response',{}).get('segments') and len(previous['response']['segments'])!=len(label['segments']):
   previous=None  # An upstream phase repair invalidates old per-segment frame requests.
  if previous and previous.get('status')=='reviewed' and label.get('visual_review_version')!=VERSION:previous=None
  if previous and previous.get('version')==VERSION:
@@ -188,7 +189,7 @@ def review(config,ep,root,model=None,*,measurement=None):
  request=root/'requests'/config['name']/f'episode_{ep:06d}.json'
  execution=json.loads(request.read_text()).get('execution_context') if request.is_file() else None
  if (previous and previous.get('status')=='reviewed' and not label.get('target_review_pending')
-     and previous.get('render_review','')+CONTACT_SUFFIX==render_review and measurement is None):
+     and (previous.get('render_review','')+CONTACT_SUFFIX==render_review or geometry_upgrade) and measurement is None):
   from recorded_contact_review import apply_recorded_contact
   shape=decode_image(table[HEAD][0].as_py(),source['root']).shape
   evidence=apply_recorded_contact(config,label,native,shape,execution)
@@ -402,6 +403,9 @@ def review(config,ep,root,model=None,*,measurement=None):
   fixed_geometry=fixed_task_goal_provenance(config['name']),changed=label!=old)
  if measurement is not None:record['calibrated_target_review']=measurement
  if recorded_contact:record['recorded_contact']=recorded_contact
+ if unresolved_recorded_scan(record,config):
+  record['status']='needs_frames'
+  record['geometry_review_reason']=recorded_contact['reason']
  if record['status']=='reviewed':
   tmp=labelpath.with_suffix('.next');tmp.write_text(json.dumps(label,ensure_ascii=False,indent=2));tmp.replace(labelpath)
  else:
@@ -433,7 +437,12 @@ def main():
    print(json.dumps(dict(deferred_to_existing_contact_worker=len(deferred))),flush=True)
  rows=[];dest=a.root/'target-review-1205';dest.mkdir(exist_ok=True)
  def one(job):
-  try:return review(*job,a.root,a.model)
+  try:
+   result=review(*job,a.root,a.model)
+   if (job[0].get('native_format')=='recorded_npz' and (a.root/'selected.json').is_file()
+       and result.get('status')=='needs_frames' and result.get('attempt')==1):
+    return review(*job,a.root,a.model)
+   return result
   except Exception as e:
    path=dest/job[0]['name']/f'episode_{job[1]:06d}.json';old=json.loads(path.read_text()) if path.exists() else {}
    row=dict(task=job[0]['name'],episode=job[1],version=VERSION,status='error',error=repr(e),traceback=traceback.format_exc(limit=4),attempt=old.get('attempt',0)+1)

@@ -17,13 +17,14 @@ function render() {
   id('content').innerHTML = current.episodes.map(e => {
     const name = source==='expert' ? '轨迹 '+(e.episode+1) : 'Seed '+e.seed;
     const proof = e.prefix==null ? '' : ' · 原前缀 '+e.prefix+' 帧，恢复动作 '+e.teacher_frames+' 帧';
+    const issued = e.commands_with_target==null ? '' : '<p>实际下达 '+e.commands+' 段指令，'+e.commands_with_source+' 段含操作圆点，'+e.commands_with_target+' 段含目的十字。</p>';
     const figures = e.samples.map(f => {
       const stage = e.segments[f.segment];
       const points = f.guidance?.event_points || [];
-      const path = (source==='expert'?'images/':'')+f.images[source==='failed'?'raw':imageMode];
+      const path = (source==='expert'?'images/':'')+(f.images[imageMode] || f.images.raw);
       return '<figure><img loading="lazy" decoding="async" width="640" height="480" src="'+esc(path)+'" alt="'+esc(current.title)+' 第 '+f.frame+' 帧"><figcaption><b>第 '+f.frame+' 帧</b> · '+esc(stage.semantic_phase)+(f.origin?' · '+esc(f.origin):'')+(f.boundary_note?' · '+esc(f.boundary_note):'')+'</figcaption><div>'+esc(f.instruction||stage.instruction)+'</div><details><summary>查看点、状态和动作</summary>'+pointSummary(points)+'<pre>'+esc(JSON.stringify({points,state14:f.state14,action14:f.action14},null,2))+'</pre></details></figure>';
     }).join('');
-    return '<section class="episode" id="seed-'+esc(e.seed??e.episode)+'"><h2>'+esc(name)+' <span class="muted">'+e.frames+' 帧'+proof+(e.reason?' · '+esc(e.reason):'')+'</span></h2><p class="task-goal">'+esc(e.original_instruction)+'</p><div class="frames">'+figures+'</div></section>';
+    return '<section class="episode" id="seed-'+esc(e.seed??e.episode)+'"><h2>'+esc(name)+' <span class="muted">'+e.frames+' 帧'+proof+(e.reason?' · '+esc(e.reason):'')+'</span></h2><p class="task-goal">'+esc(e.original_instruction)+'</p>'+issued+'<div class="frames">'+figures+'</div></section>';
   }).join('');
   ['raw','marked'].forEach(name=>id(name).setAttribute('aria-pressed',String(name===imageMode)));
 }
@@ -40,7 +41,7 @@ function loadTask(task) {
   script.onload=()=>{
     script.remove();if(seq!==loadId)return;
     current=window.robotTrajectories[source+'/'+selected.task];
-    const note=source==='expert'?'首条、执行差异与固定随机抽样':source==='failed'?'实际策略画面 · 只用于诊断':'从已完成回合按任务抽样';
+    const note=source==='expert'?'首条、执行差异与固定随机抽样':source==='failed'?'真实执行，按当时的在线指令叠点，保留失败原因与介入帧':'从已完成回合按任务抽样';
     id('status').textContent=titles[source]+' · '+current.title+' · '+current.episodes.length+' 条 · '+note;
     render();const newUrl=new URL(location.href);newUrl.searchParams.set('source',source);newUrl.searchParams.set('task',selected.task);
     history.replaceState(null,'',newUrl.href);
@@ -51,7 +52,7 @@ function loadTask(task) {
 }
 function setSource(key, requested) {
   const preferred=requested || id('tasks').value;source=key;tasks=window.robotCatalog[key];
-  for(const k of ['marked','raw'])id(k).hidden=(source==='failed');
+  id('marked').textContent=source==='failed'?'当时的指令点':'标记图';
   document.querySelectorAll('[data-source]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.source===source)));
   id('tasks').innerHTML=tasks.map(t=>'<option value="'+esc(t.task)+'">'+esc(t.title)+' · '+esc(t.task)+'</option>').join('');
   loadTask(preferred);

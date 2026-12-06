@@ -57,7 +57,7 @@ def select(followup=False):
     return result
 
 
-def process(row):
+def process(row, *, build_joint=True):
     root = OUT / row['name']; task = row['task']; op = BASE / 'data'
     label_path=root/'annotations'/task/'episode_000000.json'
     receipt=root/'target-review-1205'/task/'episode_000000.json'
@@ -68,9 +68,8 @@ def process(row):
         config=read(root/'source_manifest.json')['sources'][0]
         label=read(label_path);label_hash=hashlib.sha256(label_path.read_bytes()).hexdigest()
         previous_hash=prior.get('label_sha256') if label.get('execution_contact_version') else prior.get('label_sha256',label_hash)
-        if (review_is_current(read(receipt),label,config)
-                and previous_hash==label_hash
-                and (root/prior.get('joint_directory','joint')/'meta/info.json').exists()):
+        joint_ready = not build_joint or (root/prior.get('joint_directory','joint')/'meta/info.json').exists()
+        if review_is_current(read(receipt),label,config) and previous_hash==label_hash and joint_ready:
             return prior
     env = {**os.environ, **read(BASE / 'inference-environment.json'), 'CUDA_VISIBLE_DEVICES': '', 'OMP_NUM_THREADS': '1', 'OPENBLAS_NUM_THREADS': '1'}
     env.pop('CODEX_SERVICE_TIER', None)
@@ -79,6 +78,8 @@ def process(row):
     with (root/'batch.log').open('a') as log:
         if not (root/'source_manifest.json').exists():
             call([PY,'-Bu',str(op/'prepare_collected_successes.py'),'--collection',str(root/'selected.json'),'--expert-manifest',str(DATA/'source_manifest.json'),'--output',str(root)],log)
+        if not label_path.is_file() or not receipt.is_file() or read(receipt).get('status')!='reviewed':
+            call([PY,'-Bu',str(op/'reuse_collected_reviews.py'),str(root),str(OUT),'--showcases-only'],log)
         if not label_path.exists():
             command=[SDK+'/bin/python','-Bu',str(op/'robotwin50_annotate.py'),'--root',str(root),'--source-cache',str(BASE/'robotwin-source-cache'),'--tasks',task,'--workers','1']
             history=root/'annotation-job.jsonl'
@@ -97,6 +98,11 @@ def process(row):
         if rc['status']!='reviewed':
             raise ValueError('review '+str(rc.get('status')))
         label_hash=hashlib.sha256(label_path.read_bytes()).hexdigest()
+        if not build_joint:
+            request=read(root/'requests'/task/'episode_000000.json')
+            result=dict(**row,frames=request['frame_count'],review=rc['status'],label_sha256=label_hash,labels_only=True)
+            dump(root/'finished.json',result)
+            return result
         joint_name='joint-'+label_hash[:16] if (root/'joint').exists() else 'joint'
         call([PY,'-Bu',str(op/'robotwin50_pipeline.py'),'build','--manifest',str(root/'source_manifest.json'),'--annotations',str(root/'annotations'),'--output',str(root/joint_name),'--resume'],log)
     result = dict(**row, frames=read(root/joint_name/'meta/info.json')['total_frames'], review=rc['status'],

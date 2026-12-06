@@ -34,6 +34,18 @@ def main():
     validate_labels(candidate,'adjust_bottle',0,req['frame_count'])
     bounds=lambda label:[(s['start_frame'],s['end_frame']) for s in label['segments']]
     assert bounds(candidate)==bounds(reviewed)
+    current=DATA/'collected-random-review-1206/natural_success-adjust_bottle-100001'
+    current_request=current/'requests'/rel
+    if current_request.is_file():
+        from reuse_collected_reviews import same_inputs
+        fresh=read(current_request)
+        assert same_inputs(req,fresh)
+        different=copy.deepcopy(fresh)
+        different['execution_context']['recorded_policy_commands'][0]['instruction']+=' changed'
+        assert not same_inputs(req,different)
+        different=copy.deepcopy(fresh)
+        different['frame_count']-=1
+        assert not same_inputs(req,different)
     expert_case=copy.deepcopy(original)
     align_recorded_bottle_grasp(expert_case,{k:v for k,v in req.items() if k!='execution_context'})
     assert expert_case==original

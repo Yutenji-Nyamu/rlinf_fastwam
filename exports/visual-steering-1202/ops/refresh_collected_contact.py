@@ -9,7 +9,7 @@ def main():
     parser=argparse.ArgumentParser()
     parser.add_argument('--tasks',nargs='*')
     flags=parser.parse_args()
-    rows=[r for name in ('draw.json','followup-draw.json','contact-audit-draw.json') if (OUT/name).exists()
+    rows=[r for name in ('draw.json','followup-draw.json','contact-audit-draw.json','repeated-scan-review.json') if (OUT/name).exists()
           for r in read(OUT/name)['draw'] if not flags.tasks or r['task'] in flags.tasks]
     with concurrent.futures.ThreadPoolExecutor(max_workers=3) as pool:
         jobs={pool.submit(process,r):r for r in rows}

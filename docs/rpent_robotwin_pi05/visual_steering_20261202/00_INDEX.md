@@ -2,7 +2,7 @@
 
 50 个任务的完整专家数据已公开，共 2,500 条、549,787 帧、22.17 GiB，含全部三相机原图。[ModelScope 完整专家数据](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin50-Visual-Language-Steering) · [发布与下载验证](36_DATA_RELEASE_AND_CLOUD.md)
 
-本地轨迹页可选专家、自然成功、恢复成功和原始失败，再选任务。一条轨迹的关键帧直接并排展开，下方可看当帧的指令、动作与标点来源。[本地轨迹页](http://127.0.0.1:9045/)
+本地轨迹页可选专家、自然成功、恢复成功和原始失败，每条轨迹的关键帧直接并排。25 条新采正样本已走完训练读取与看图，共 10,113 帧。4 条原始失败可对照在线指令、点与真实结果。三个长扫码回合能看到茶盒举起后重新瞄准的位置。[看扫码](http://127.0.0.1:9045/?source=natural&task=scan_object#seed-100004) · [看失败敲块](http://127.0.0.1:9045/?source=failed&task=beat_block_hammer) · [新采修订及对应代码](37_COLLECTED_CONTACT_REVIEW.md)
 
 数据从哪来、agent 思考时是否录帧、恢复怎样用代码和计费，见[35 采集与恢复实测](35_DATA_AND_AGENT_AUDIT.md)。GitHub 已有哪些、ModelScope 整包有多大、何时纳入新数据，见[36 发布清单](36_DATA_RELEASE_AND_CLOUD.md)。
 

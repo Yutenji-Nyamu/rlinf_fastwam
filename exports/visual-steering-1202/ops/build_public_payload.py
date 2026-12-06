@@ -13,6 +13,7 @@ paths+=list((base/'data').glob('robotwin50_*.py'))+[base/'data/export_joint_samp
 paths += [base/'data'/n for n in ['annotation_frames.py','annotation_motion.py','annotation_review_frames.py','prepare_collected_successes.py','merge_joint_roots.py']]
 paths.append(base/'data/point_semantics.py')
 paths.append(base/'ops/compare_official_clean_sizes.py')
+paths.append(base/'ops/label_ready_collected.py')
 paths.append(base/'data/test_plate_review_routing.py')
 paths += [base/'data'/n for n in ('expert_release.py','read_expert_release.py','EXPERT_RELEASE.md')]
 paths += [base/'data'/n for n in ('expert_anchor_review.py','expert_anchor_evidence.json')]

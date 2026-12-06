@@ -8,7 +8,7 @@ import numpy as np
 
 from build_visual_pair import calibration_at
 from robotwin50_native import project_path
-from review_versions import CONTACT_TASKS
+from review_versions import CONTACT_TASKS, REPLANNED_SCAN_VERSION
 from visual_guidance import _marker_dimensions
 
 ARMS = ('left', 'right')
@@ -33,7 +33,88 @@ def _clear(phase):
     phase['point_visibility'] = {arm: {'source': False, 'target': False} for arm in phase['arms']}
 
 
-def measure_scan(native, shape):
+def scanned_policy_chunk_starts(run, count):
+    boundaries = {0}
+    for f in Path(run).glob('chunk-*-after.json'):
+        state = json.loads(f.read_bytes()).get('episode_status',{})
+        end = state.get('policy_actions')
+        if isinstance(end,int) and 0 < end < count:
+            boundaries.add(end)
+    return sorted(boundaries)
+
+
+def _replanned_scan(commands, xyz, uv, scanner, grasped, scanner_arm, tolerance, chunk_starts):
+    # Replan time comes from the live agent. A visible scan aim is pinned to one
+    # actual box-face pose only after the receiving surface is sufficiently steady.
+    replans = [c for c in commands if c['start_frame'] >= grasped]
+    if not replans or replans[-1]['end_frame'] != len(xyz)-1:
+        return None
+    if any(a['end_frame']+1 != b['start_frame'] for a,b in zip(replans,replans[1:])):
+        return None
+    if not all(any(p.get('kind')=='target' and p.get('arm')==scanner_arm
+                   for p in (c.get('requested_guidance') or {}).get('event_points',[])) for c in replans):
+        return None
+    distance = np.linalg.norm(scanner-xyz,axis=1)
+    if distance[grasped]-distance[-1] <= .025:
+        return None
+    phases = []
+    def add(kind, start, end, anchor, command, **metrics):
+        if start<=end:
+            phases.append(dict(kind=kind,start=start,end=end,anchor=anchor,anchor_xyz=xyz[anchor].tolist(),
+                               command_start=command,**metrics))
+    def stable_suffix(lo,hi):
+        pixels=np.linalg.norm(uv[lo:hi+1,None]-uv[None,lo:hi+1],axis=-1)
+        metres=np.max(np.abs(xyz[lo:hi+1,None]-xyz[None,lo:hi+1]),axis=-1)
+        for offset in range(hi-lo+1):
+            # Pick an observed point that covers the whole scan interval. The
+            # camera footprint and 2.5 cm native task tolerance both apply.
+            pd=pixels[offset:,offset:].max(axis=1)
+            md=metres[offset:,offset:].max(axis=1)
+            cover=np.maximum(pd/tolerance,md/.025)
+            nearest=int(cover.argmin())
+            if cover[nearest] <= 1:
+                start=lo+offset
+                return start,start+nearest,float(pd[nearest]),float(md[nearest])
+    for command in replans:
+        lo,hi=command['start_frame'],command['end_frame']
+        whole=stable_suffix(lo,hi)
+        cuts=[lo,hi+1]
+        if phases and whole[0]>lo:
+            # A new action chunk presents a fresh observation even when the
+            # high-level command continues. Split only when one cross cannot
+            # represent the physical box face throughout that command.
+            cuts[1:1]=[f for f in chunk_starts if lo<f<=hi]
+        for begin,stop in zip(cuts,cuts[1:]):
+            end=stop-1
+            start,anchor,pixel_error,metric_error=whole if (begin,end)==(lo,hi) else stable_suffix(begin,end)
+            if start==end and begin!=end:
+                return None
+            if not phases:
+                initial_command=next((c['start_frame'] for c in commands if c['start_frame']<=grasped<=c['end_frame']),0)
+                add('present',grasped,lo-1,anchor,initial_command)
+            if start>begin and phases and phases[-1]['kind']=='scan':
+                # The first pre-action image of a new chunk may still show
+                # the previous pose. Keep its true scan goal while it fits.
+                previous=phases[-1];prior=previous['anchor']
+                pd=np.linalg.norm(uv[begin:start]-uv[prior],axis=1)
+                md=np.max(np.abs(xyz[begin:start]-xyz[prior]),axis=1)
+                too_far=np.flatnonzero((pd>tolerance)|(md>.025))
+                held=int(too_far[0]) if len(too_far) else len(pd)
+                if held:
+                    if previous['command_start']==lo:
+                        previous['end']+=held
+                        previous['face_max_error_px']=max(previous['face_max_error_px'],float(pd[:held].max()))
+                        previous['face_max_axis_metres']=max(previous['face_max_axis_metres'],float(md[:held].max()))
+                    else:
+                        add('scan',begin,begin+held-1,prior,lo,
+                            face_max_error_px=float(pd[:held].max()),face_max_axis_metres=float(md[:held].max()))
+                    begin+=held
+            add('present',begin,start-1,anchor,lo)
+            add('scan',start,end,anchor,lo,face_max_error_px=pixel_error,face_max_axis_metres=metric_error)
+    return phases
+
+
+def measure_scan(native, shape, commands=(), chunk_starts=()):
     # Native play_once directs the scanner's functional:0 at the box's functional:1.
     scenes = native.get('scene_points', [])
     if not scenes or not all('functional:1' in s.get('object', {}).get('points', {}) and 'scanner' in s for s in scenes):
@@ -72,12 +153,19 @@ def measure_scan(native, shape):
         return (np.max(np.abs(xyz[f:] - xyz[f])) <= .025
                 and np.linalg.norm(uv[f:] - uv[f], axis=1).max() <= tolerance)
     ready = next(f for f in range(grasped, len(uv)) if still_present(f))
-    if ready >= len(uv)-1:
-        return {'status': 'visual_review', 'reason': 'no resolved scan interval before terminal contact'}
-    tip = [s['scanner'].get('points',{}).get('functional:0') for s in (scenes[ready],scenes[-1])]
-    if (any(p is None for p in tip) or
-            np.linalg.norm(tip[0]-xyz[ready])-np.linalg.norm(tip[1]-xyz[-1]) <= .025):
-        return {'status':'visual_review','reason':'final approach is driven by the box or both actors'}
+    tip = [s['scanner'].get('points',{}).get('functional:0') for s in scenes]
+    if any(p is None for p in tip):
+        return {'status':'visual_review','reason':'recorded optical point missing on the scanner'}
+    tip=np.asarray(tip)
+    if ready>=len(uv)-1 or np.linalg.norm(tip[ready]-xyz[ready])-np.linalg.norm(tip[-1]-xyz[-1]) <= .025:
+        phases=_replanned_scan(commands,xyz,uv,tip,grasped,scanner_arm,tolerance,chunk_starts)
+        if not phases:
+            return {'status':'visual_review','reason':'separate scan attempts could not be grounded in recorded commands and receiving-face geometry'}
+        scans=[p for p in phases if p['kind']=='scan']
+        return dict(status='measured',mode='recorded_replans',scan_plan_version=REPLANNED_SCAN_VERSION,box_arm=box_arm,scanner_arm=scanner_arm,grasp_frames=at,
+                    present_start=grasped,scan_start=scans[0]['start'],phases=phases,
+                    command_frames=[c['start_frame'] for c in commands],policy_chunk_starts=list(chunk_starts),
+                    scan_anchor_max_error_px=max(p['face_max_error_px'] for p in scans),cross_half_length_px=tolerance)
     return dict(status='measured', box_arm=box_arm, scanner_arm=scanner_arm, grasp_frames=at,
                 present_start=grasped, scan_start=ready, anchor_xyz=xyz[ready].tolist(),
                 scan_anchor_uv=uv[ready].tolist(), final_scan_face_uv=uv[-1].tolist(),
@@ -85,8 +173,18 @@ def measure_scan(native, shape):
                 cross_half_length_px=tolerance)
 
 
-def _scan(label, native, shape):
-    plan=measure_scan(native,shape)
+def _scan(label, native, shape, context):
+    commands=context.get('recorded_policy_commands')
+    if commands is None:
+        from recovery_execution import recorded_execution_evidence, terminal_attempt
+        run=Path(context['source_run'])
+        records=run/'native_steps/policy/steps.jsonl'
+        commands=[]
+        if records.is_file():
+            logs,_=terminal_attempt([json.loads(l) for l in records.read_text().splitlines()])
+            if len(logs)==len(native['indices']):
+                commands=recorded_execution_evidence(run,logs).get('recorded_policy_commands',[])
+    plan=measure_scan(native,shape,commands,scanned_policy_chunk_starts(context['source_run'],len(native['indices'])))
     if plan['status']!='measured': return plan
     grasped,ready=plan['present_start'],plan['scan_start']
     at,box_arm,scanner_arm=plan['grasp_frames'],plan['box_arm'],plan['scanner_arm']
@@ -103,18 +201,31 @@ def _scan(label, native, shape):
             pending = [a for a in ARMS if at[a] >= part['start_frame']]
             part['instruction'] = ' '.join(f'Grasp the {"tea box" if a==box_arm else "scanner handle"} with the {a} hand.' for a in pending)
         rows.append(part)
-    for start, end, phase, arm, f, desc, instruction in (
-        (grasped, ready-1, 'present_tea_box', box_arm, ready, 'Airborne presentation goal for the held tea box.',
-         f'Lift and present the tea box with the {box_arm} hand at the indicated position. Keep the scanner held in the {scanner_arm} hand.'),
-        (ready, len(native['indices'])-1, 'align_scanner_to_presented_face', scanner_arm, ready, 'Receiving face of the box in its presented pose.',
-         f'Hold the presented tea box steady with the {box_arm} hand and aim the {scanner_arm}-hand scanner at its indicated face to scan it.')):
+    stages=plan.get('phases') or [dict(kind='present',start=grasped,end=ready-1,anchor=ready,anchor_xyz=plan['anchor_xyz']),
+                                dict(kind='scan',start=ready,end=len(native['indices'])-1,anchor=ready,anchor_xyz=plan['anchor_xyz'])]
+    command_text={c['start_frame']:c['instruction'] for c in commands}
+    for stage in stages:
+        start,end,f=stage['start'],stage['end'],stage['anchor']
         if start > end:
             continue
+        if stage['kind']=='present':
+            phase,arm='present_tea_box',box_arm
+            desc='Airborne presentation goal for the held tea box.'
+            instruction=f'Bring the tea box with the {box_arm} hand to the indicated presentation position. Keep the scanner held in the {scanner_arm} hand.'
+        else:
+            phase,arm='align_scanner_to_presented_face',scanner_arm
+            desc='Receiving face of the box in its presented pose.'
+            instruction=command_text.get(stage.get('command_start'),
+                       f'Keep the tea box presented with the {box_arm} hand. Aim the {scanner_arm}-hand scanner at the indicated face and adjust its alignment to scan the box.')
+        if 'phases' not in plan:
+            instruction=(f'Lift and present the tea box with the {box_arm} hand at the indicated position. Keep the scanner held in the {scanner_arm} hand.'
+                         if stage['kind']=='present' else
+                         f'Hold the presented tea box steady with the {box_arm} hand and aim the {scanner_arm}-hand scanner at its indicated face to scan it.')
         part = _interval(label['segments'][-1], start, end)
         part.update(arms=list(ARMS), subtask_id=phase, semantic_phase=phase, instruction=instruction)
         _clear(part)
         part['point_visibility'][arm]['target'] = True
-        part['spatial_targets'] = [dict(arm=arm, native_frame=f, world_xyz=plan['anchor_xyz'], point_id='object/functional:1',
+        part['spatial_targets'] = [dict(arm=arm, native_frame=f, world_xyz=stage['anchor_xyz'], point_id='object/functional:1',
                 coordinate_source='recorded_box_presentation' if arm==box_arm else 'recorded_presented_scan_face', description=desc)]
         rows.append(part)
     label['segments'] = rows
@@ -182,6 +293,8 @@ def _regrasp(label, native, context):
         return {'status':'reviewed_actions'}
     arm=next((a for a in ARMS if a in opening['action']),None)
     rows=label['segments']
+    if len(rows)<2 or opening['start_frame']<=rows[0]['start_frame']:
+        return {'status':'visual_review','reason':'missing strike or grip interval before the terminal approach'}
     last=rows[-1]
     if (arm is None or last['end_frame']!=align['end_frame'] or not last.get('point_visibility',{}).get(arm,{}).get('source')
             or not any(e['arm']==arm and e['kind']=='open' and opening['start_frame']<=e['native_frame']<=opening['end_frame'] for e in native['events'])):
@@ -208,6 +321,6 @@ def apply_recorded_contact(config, label, native, shape, execution):
     if config.get('native_format')!='recorded_npz' or config['name'] not in CONTACT_TASKS:
         return None
     if not execution: raise ValueError('Recorded contact review requires actual execution context')
-    if config['name']=='scan_object': return _scan(label,native,shape)
+    if config['name']=='scan_object': return _scan(label,native,shape,execution)
     if config['name']=='beat_block_hammer': return _regrasp(label,native,execution)
     return _press(label,native,shape,execution)

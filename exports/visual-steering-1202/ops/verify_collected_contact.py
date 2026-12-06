@@ -30,10 +30,16 @@ def main():
         if task=='scan_object':
             present=evidence['present_start'];scan=evidence['scan_start']
             phases=(present-1,present,scan,n-1);caption='scan'
-            for frame in (present,scan,n-1):
+            trace=evidence.get('phases') or [dict(kind='present',start=present,end=scan-1),dict(kind='scan',start=scan,end=n-1)]
+            if evidence.get('mode')=='recorded_replans':
+                assert [p['start'] for p in trace[1:]]==[p['end']+1 for p in trace[:-1]]
+                assert all(p['face_max_error_px']<=evidence['cross_half_length_px'] for p in trace if p['kind']=='scan')
+                phases=(present-1,scan,next(p['start'] for p in trace if p['start']>=200 and p['kind']=='scan'),n-1)
+            for step in trace:
+              for frame in range(step['start'],step['end']+1):
                 pts=lines[frame]['guidance']['event_points']
                 assert len(pts)==1 and pts[0]['kind']=='target'
-                assert pts[0]['arm']==evidence['box_arm' if frame<scan else 'scanner_arm']
+                assert pts[0]['arm']==evidence['box_arm' if step['kind']=='present' else 'scanner_arm']
         elif f['seed']==100007:
             phases=(132,133,142,143);caption='hammer'
             assert not lines[142]['guidance']['event_points'] and lines[143]['guidance']['event_points'][0]['kind']=='source'

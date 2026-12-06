@@ -54,7 +54,11 @@ def prepare_joint(status,plan,completion,env):
     manifest=json.loads((added/'source_manifest.json').read_text())
     extra=added/'joint'
     if manifest['sources'] and not (extra/'SAMPLE_COMPLETE.json').exists():
-        call([PYTHON,'-uB',str(BASE/'data/reuse_collected_reviews.py'),str(added),str(DATA/'collected-random-review-1206')],'reuse-collected-reviews')
+        cache=DATA/'collected-random-review-1206'
+        cache.mkdir(exist_ok=True)
+        with (cache/'ready-labels.lock').open('a') as early_labels:
+            fcntl.flock(early_labels,fcntl.LOCK_EX)
+            call([PYTHON,'-uB',str(BASE/'data/reuse_collected_reviews.py'),str(added),str(cache)],'reuse-collected-reviews')
         label(added,'label-collected-successes')
         entry="import sys,runpy;sys.path.append('/data/chenyiteng/projects/rpent_robotwin_lingbotvla/.venv-robotwin/lib/python3.11/site-packages');runpy.run_path("+repr(str(BASE/'data/review_destination_points.py'))+",run_name='__main__')"
         for attempt in range(2):
