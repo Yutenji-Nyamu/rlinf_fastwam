@@ -144,6 +144,21 @@ class RoboTwinEnvFacade(BaseEnvFacade):
     def _register_rpc(self) -> None:
         super()._register_rpc()
         self._rpc["env.plan_arm_path"] = self.plan_arm_path
+        if os.environ.get("RPENT_TEACHER_DIAGNOSTICS") == "1" and self._metadata.get("task_name") == "stamp_seal":
+            self._rpc["recovery.stamp_outcome"] = self.stamp_outcome
+
+    def stamp_outcome(self) -> dict[str, Any]:
+        """Explain the evaluator's placement and release conditions after a repair."""
+        sub_env = self._env._sub_env(0)
+        with sub_env.lock:
+            task = sub_env.task
+            delta = np.asarray(task.target.get_pose().p)[:2] - np.asarray(task.seal.get_pose().p)[:2]
+            return {
+                "target_minus_seal_xy_mm": (1000 * delta).tolist(),
+                "xy_tolerance_mm_each": 10,
+                "left_gripper_open": bool(task.robot.is_left_gripper_open()),
+                "right_gripper_open": bool(task.robot.is_right_gripper_open()),
+            }
 
     def get_action_spec(self) -> dict[str, Any]:
         """Delegate the native action layouts to the active runtime."""
