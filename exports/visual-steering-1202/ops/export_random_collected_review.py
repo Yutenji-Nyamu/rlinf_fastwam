@@ -1,0 +1,77 @@
+"""Publish sampled trajectories from the actual marked training parquet to the local gallery."""
+import html
+import json
+from pathlib import Path
+import sys
+import tarfile
+
+import pyarrow.parquet as pq
+from PIL import Image, ImageDraw
+from random_collected_review import BASE, OUT, read
+
+sys.path.insert(0,str(BASE/'data'))
+from build_visual_pair import HEAD, decode_image
+from review_versions import review_is_current
+
+DEST=BASE/'results'/'random-collected-1206';DEST.mkdir(exist_ok=True)
+TITLES={'put_bottles_dustbin':'三瓶入桶','click_alarmclock':'按闹钟','stamp_seal':'盖章',
+        'handover_mic':'交接麦克风','blocks_ranking_size':'按大小排列积木'}
+NAMES={'natural_success':'自然成功','recovered':'真实失败后恢复成功'}
+STYLE='''body{margin:0 auto;padding:18px;max-width:1380px;background:#17212b;color:#f4f7fa;font:16px/1.5 system-ui,sans-serif} a{color:#9fdaff}nav{display:flex;flex-wrap:wrap;align-items:center;gap:10px}nav a,button{border:1px solid #607b90;border-radius:5px;padding:4px 9px;color:#def;background:#253947;text-decoration:none}nav a[aria-current]{background:#165990;color:white}h1{font-size:24px}figure{margin:0;background:#22313e;border-radius:5px;overflow:hidden}figure img{width:100%;display:block}figcaption{padding:7px 10px}figcaption small{color:#c6d4de} .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px}p{margin:6px 0 12px}header{margin-bottom:14px}'''
+def encode(img,path):
+    img.save(path,format='WEBP',quality=89)
+
+def make(row):
+    root=OUT/row['name'];cfg=read(root/'source_manifest.json')['sources'][0];name=row['task'];label=read(root/'annotations'/name/'episode_000000.json');review=read(root/'target-review-1205'/name/'episode_000000.json')
+    assert review_is_current(review,label,cfg)
+    rel=Path('data/chunk-000/episode_000000.parquet'); raw=pq.read_table(Path(cfg['canonical_root'])/rel);marked=pq.read_table(root/'joint'/rel)
+    for field in ('observation.state','action','observation.images.cam_left_wrist','observation.images.cam_right_wrist'):
+        assert raw.column(field).equals(marked.column(field))
+    labels=[json.loads(line) for line in (root/'joint/labels/episode_000000.jsonl').read_text().splitlines()]
+    case=read(root/'selected.json')['episodes'][0];prefix=None
+    if row['status']=='recovered':
+        run=Path(case['recovery_run']);prefix=sum(1 for _ in (run/'native_steps/prefix_replay/steps.jsonl').open()) if (run/'native_steps/prefix_replay/steps.jsonl').is_file() else 0
+    stages=label['segments'];frames={0,marked.num_rows-1,*[(s['start_frame']+s['end_frame'])//2 for s in stages]}
+    if prefix is not None:frames.update(i for i in (prefix-1,prefix) if 0<=i<marked.num_rows)
+    sub=DEST/row['name'];sub.mkdir(exist_ok=True);pics=[];tiles=[]
+    for f in sorted(frames):
+        stage=next(s for s in stages if s['start_frame']<=f<=s['end_frame']); idx=stages.index(stage)+1
+        for col,table,where in [('raw',raw,Path(cfg['canonical_root'])),('marked',marked,root/'joint')]:
+            im=Image.fromarray(decode_image(table[HEAD][f].as_py(),where));im.thumbnail((512,384),Image.Resampling.LANCZOS);encode(im,sub/f'{f}-{col}.webp')
+            if col=='marked':
+                im.thumbnail((180,135),Image.Resampling.LANCZOS);tiles.append((f,im.copy()))
+        origin=(' · 原前缀' if f<prefix else ' · 恢复动作') if prefix is not None else ''
+        assert labels[f]['frame_index']==f
+        pics.append(f'<figure><img src="{f}-marked.webp" data-raw="{f}-raw.webp" data-marked="{f}-marked.webp" alt="第{f}帧"><figcaption><b>第 {f} 帧{origin}</b><br><small>第 {idx} 段 · {stage["start_frame"]}–{stage["end_frame"]}</small><br>{html.escape(labels[f]["instruction"])}</figcaption></figure>')
+    contact=Image.new('RGB',(min(5,len(tiles))*180,((len(tiles)+4)//5)*154),'white');dc=ImageDraw.Draw(contact)
+    for i,(f,im) in enumerate(tiles):
+        x=i%5*180;y=i//5*154;contact.paste(im,(x,y));dc.text((x+4,y+135),str(f),fill='black')
+    contact.save(sub/'overview.jpg',quality=87)
+    assert len(labels)==marked.num_rows
+    info=dict(**row,frames=marked.num_rows,stages=len(stages),preview_frames=sorted(frames),prefix=prefix,teacher_frames=(marked.num_rows-prefix if prefix is not None else None),state_action_wrists_equal=True)
+    return info,pics
+
+def main():
+    rows=read(OUT/'draw.json')['draw']; done={r['name']:make(r) for r in rows if (OUT/r['name']/'finished.json').is_file()}
+    names=list(done)
+    for key,(info,pics) in done.items():
+        nav=[]
+        for status in NAMES:
+            nav.append('<b>'+NAMES[status]+'</b>')
+            for r in rows:
+                if r['status']!=status or r['name'] not in done:continue
+                current=' aria-current="page"' if r['name']==key else ''
+                nav.append(f'<a href="../{r["name"]}/index.html"{current}>{TITLES.get(r["task"],r["task"])}</a>')
+        summary=f'{info["frames"]} 个实际动作 · {info["stages"]} 个阶段 · seed {info["seed"]}'
+        if info['prefix'] is not None:summary+=f' · 原前缀 {info["prefix"]} 帧＋成功修复 {info["teacher_frames"]} 帧'
+        data=f'<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>{TITLES[info["task"]]} · 新采标注</title><style>{STYLE}</style><header><a href="../../status.html">采集状态与 GRPO 曲线</a> · <a href="../../index.html">专家数据</a><h1>{NAMES[info["status"]]} · {TITLES[info["task"]]}</h1><nav>{" ".join(nav)}</nav><p>{summary}</p><p>● 抓取或接触部位　＋ 当前到达或作用目标　左手洋红 · 右手青色　<button type="button" onclick="let on=this.dataset.raw!==\'1\';document.querySelectorAll(\'figure img\').forEach(x=>x.src=on?x.dataset.raw:x.dataset.marked);this.dataset.raw=on?\'1\':\'0\';this.textContent=on?\'看标记图\':\'看原图\'">看原图</button></p></header><main class="grid">{"".join(pics)}</main></html>'
+        (DEST/key/'index.html').write_text(data,encoding='utf8')
+    if not names:raise RuntimeError('no reviewed samples')
+    (DEST/'index.html').write_text('<!doctype html><meta charset="utf-8"><meta http-equiv="refresh" content="0; url='+names[0]+'/index.html"><a href="'+names[0]+'/index.html">查看随机样例</a>')
+    (DEST/'review.json').write_text(json.dumps([item[0] for item in done.values()],ensure_ascii=False,indent=2))
+    archive=BASE/'results/random-collected-1206.tar.gz'
+    with tarfile.open(archive,'w:gz') as tar:
+        for f in sorted(DEST.rglob('*')):
+            if f.is_file():tar.add(f,arcname=str(f.relative_to(DEST)))
+    print(json.dumps(dict(samples=len(names),frames=sum(item[0]['frames'] for item in done.values()),bytes=archive.stat().st_size)))
+if __name__=='__main__':main()

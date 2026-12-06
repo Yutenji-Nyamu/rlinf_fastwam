@@ -277,12 +277,20 @@ def review(config,ep,root,model=None,*,measurement=None):
  if measurement is None:
   from rpent.planner.codex import run_probe_turn
   plate_arm=simple_plate_arm(config,segments,native['indices'],candidates,grasp_candidates,rgb.shape) if not previous and not model else None
-  cfg,selected=probe_config('review' if previous else 'point_review',model=model,effort='low' if plate_arm else None)
+  role='simple_plate_review' if plate_arm else ('review' if previous else 'point_review')
+  cfg,selected=probe_config(role,model=model)
   response=json.loads(run_probe_turn(cfg,prompt=prompt,model=selected['model'],timeout_s=300,image_bytes=images,output_schema=SCHEMA))
   if plate_arm and not matches_plate_evidence(response,plate_arm,len(segments)):
-   out.with_suffix('.low-plate-candidate.json').write_text(json.dumps(dict(model=selected,response=response),ensure_ascii=False))
+   out.with_suffix('.plate-candidate.json').write_text(json.dumps(dict(model=selected,response=response),ensure_ascii=False))
    cfg,selected=probe_config('point_review',model=model)
    response=json.loads(run_probe_turn(cfg,prompt=prompt,model=selected['model'],timeout_s=300,image_bytes=images,output_schema=SCHEMA))
+  elif plate_arm:
+   # This route verifies only the recorded grasp and plate geometry.
+   for part in response['segments']:
+    stage=segments[part['segment']]
+    part['instruction']=stage['instruction']
+    for arm_spec in part['arms']:
+     if arm_spec['target_mode']=='sim_point':arm_spec['target_frame']=stage['start_frame']
   out.with_suffix(f'.attempt-{attempt}.json').write_text(json.dumps(dict(model=selected,response=response,evidence_frames=frames),ensure_ascii=False,indent=2))
  else:
   prior=json.loads(out.with_suffix('.attempt-2.json').read_bytes())

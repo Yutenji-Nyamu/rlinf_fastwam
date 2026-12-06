@@ -77,7 +77,9 @@ paths += [base/'ops'/n for n in [
  'inspect_last_contact_examples_1204.py','inspect_cup_projection_1204.py','adjudicate_cup_projection_1204.py',
  'adjudicate_dump44_1204.py','review_native_diff_1204.py']]
 paths += [docs/'00_INDEX.md',docs/'01_USER_IDEAS.md']
-paths += [p for p in docs.glob('*.md') if p.name[:2] in [str(n) for n in range(21,34)]]
+paths += [p for p in docs.glob('*.md') if p.name[:2] in [str(n) for n in range(21,35)]]
+paths += [base/'ops'/n for n in ('random_collected_review.py','compare_point_review_models.py','export_random_collected_review.py','install_random_collected_review.py')]
+paths.append(base/'data'/'reuse_collected_reviews.py')
 paths += list((docs/'audit_1205').glob('*.md'))
 paths += [base/'data'/n for n in ['task_goal_geometry.py','test_task_goal_geometry.py','test_stage_point_lifetime.py','test_shake_targets.py']]
 paths += [base/'data'/n for n in ['refine_receiver_stage.py','test_refine_receiver_stage.py']]

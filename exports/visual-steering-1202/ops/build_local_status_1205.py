@@ -16,13 +16,17 @@ gpus='；'.join(f"{g['index']}卡 {g['used_mib']/1024:.1f} GiB，活跃率{g['ut
 server=s.get('server',{});disk=s['disks']
 runtime=s.get('scheduler_runtime',{})
 scheduler='跨任务共同队列已运行，空闲槽自动补下一回合。' if runtime.get('mode')=='global_natural_then_recovery' else '跨任务调度正在交接。'
+batch=B/'public/random-collected-review-1206.json'
+sample_rows=json.loads(batch.read_text(encoding='utf8')) if batch.is_file() else []
+phase_text=(f'自然采集已完成 {s["collection"]["total"]}/3200，当前处理真实失败恢复。' if not remaining else f'已记录 {s["collection"]["total"]}/3200 回合。按最近两小时的速度，剩余自然采集约 {eta:.1f} 小时。')
+review_count=f'本轮随机展示 {sum(r["status"]=="natural_success" for r in sample_rows)} 条自然成功、{sum(r["status"]=="recovered" for r in sample_rows)} 条成功恢复'
 page=f'''<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>采集与GRPO</title>
 <style>body{{font:17px/1.65 system-ui,"Microsoft Yahei";margin:0;background:#f4f6f8;color:#17232f}}main{{max-width:1150px;margin:auto;padding:24px}}h1{{font-size:27px}}h2{{font-size:21px}}a{{color:#185fa5}}.cards{{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}}.cards div,section{{padding:18px;background:white;border-radius:8px;margin:12px 0}}strong{{display:block;font-size:30px}}span{{font-size:15px}}img{{width:100%;height:auto}}.muted{{color:#536271}}@media(max-width:650px){{.cards{{grid-template-columns:1fr 1fr}}main{{padding:14px}}}}</style>
 <main><a href="./?task=adjust_bottle">← 50任务轨迹与标注</a> · <a href="recovery/">两条真实失败恢复</a> · <a href="success/">三条新增自然成功</a><h1>采集状态与 GRPO 曲线</h1><p class="muted">现场快照：{html.escape(s['local_time'])}；页面不自动连接服务器。</p>
 <div class="cards">{cards}</div><section><h2>当前执行</h2><p>50任务各64次自然推理，真实失败尝试恢复，成功也保留。自然16环境/卡，恢复最多10环境/卡。{scheduler}{gpus}。</p>
-<p>已记录{s['collection']['total']}/3200回合；最近2小时{speed:.1f}回合/小时，剩余自然采集约{eta:.1f}小时，真实失败恢复另计。64指预定初始场景次数，成功、真实失败、基础设施错误分开统计。</p>
+<p>{phase_text} 64 指每任务预定的初始场景次数。</p>
 <p>/home余{disk['/home']['free_gib']:.0f} GiB；/data余{disk['/data']['free_gib']:.0f} GiB；/data2余{disk['/data2']['free_gib']/1024:.2f} TiB。整机可用内存{server.get('ram_available_gib','—')} GiB。新轨迹、joint和训练输出留Data2，网页图片留E盘，Home保留运行环境。</p>
-<p>官方 2,500 条专家示教已复核 {s['review'].get('current_render_reviewed',0)} 条。<a href="https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/robotwin50-expert-visual-v0.1.1">下载专家标注</a>。新采轨迹已有 5 条自然成功、2 条恢复成功完成样例标注。当前真实失败中有 {s['collection'].get('deferred_recovery',0)} 条排队恢复。</p><p>5、6 卡先采集与恢复，随后从头训练终点奖励 GRPO。数据完成标注、交互复核和联合版发布后做一次 B32 视觉语言 SFT，再评估 50 个任务。</p>
+<p>官方 2,500 条专家示教已复核 {s['review'].get('current_render_reviewed',0)} 条。<a href="https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/robotwin50-expert-visual-v0.1.1">下载专家标注</a>。{review_count}，每条轨迹的关键帧同页并排。<a href="new-samples/index.html">查看六条标注</a>。当前真实失败中有 {s['collection'].get('deferred_recovery',0)} 条等待恢复结算。</p><p>5、6 卡先采集与恢复，随后从头训练终点奖励 GRPO。数据完成标注、交互复核和联合版发布后做一次 B32 视觉语言 SFT，再评估 50 个任务。</p>
 <details><summary>各任务采集进度（快照 {html.escape(p['local_time'])}）</summary><table style="width:100%;font-size:14px;text-align:left"><thead><tr><th>任务</th><th>记录数</th><th>自然成功</th><th>恢复成功</th><th>真实失败</th><th>设施跳过</th></tr></thead><tbody>{task_rows}</tbody></table></details></section>
 <section><h2>GRPO：完整 CP47 已暂停</h2><p>固定独评从起点18/32降到CP40的11/32，退步集中在后两瓶。FP32解决小更新被舍入，但没有解决任务退步；目前重点怀疑阶段/用时奖励的归因和更新强度。</p>
 <img src="grpo-current.png" alt="GRPO训练与固定独立评估曲线"><p>下一项已排队：原始权重重新开始，终点成功1/失败0，保留FP32、256/G8和原学习率；先不同时改512。</p></section>
@@ -32,6 +36,6 @@ page=f'''<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewpo
 <p>同任务换左手，种子 100005，共 127 帧。夹爪投影靠近左侧画面边缘，复核结合真实图像确定碗沿。两条轨迹共用盘心几何和画点程序。</p>
 <img loading="lazy" src="natural-plate-left.jpg" alt="左手持蓝碗放上盘，四帧原图和训练输入">
 <p>程序复用专家版的任务语义、坐标投影与绘图。新轨迹使用自己发出的指令和点作为候选，再看真实图像和夹爪事件确定每一段。原动作和左右腕图逐行一致。</p></section>
-<section><h2>空杯任务的在线用量</h2><p>正常队列的八局中，Terra 低档与中档均成功 3/4。低档调用 VLA 26 次，中档 19 次。计入失败局，每采得一条成功轨迹分别折合 2.09 和 1.95 标准 credits，在线指挥继续用中档。单臂放盘有完整抓取圆点和仿真盘心时，离线验点可用低档。</p></section></main></html>'''
+<section><h2>模型档位实测</h2><p>八局空杯任务中，Terra 低档与中档各成功 3/4。计入失败局，每条成功轨迹分别折合 2.09 和 1.95 标准 credits。在线指挥继续用中档。单臂放盘且有完整抓取事件及仿真盘心时，图像验点用 Luna 中档，和几何证据不符就交给 Terra。麦克风换手与盖章继续用 Terra 中档。</p></section></main></html>'''
 (R/'status.html').write_text(page,encoding='utf8')
 print(json.dumps(dict(status_url='http://127.0.0.1:9045/status.html',snapshot=s['local_time'])))

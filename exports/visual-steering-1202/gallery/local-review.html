@@ -6,7 +6,7 @@
 .arm-chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;margin:0 10px 4px 0}.arm-swatch{font-size:23px;font-weight:900;line-height:1;-webkit-text-stroke:1px #000;text-shadow:0 0 1px #000}.left-arm{color:#ff00ff}.right-arm{color:#00ffff}.point-labels{margin:2px 0 6px}.legend .arm-chip{font-size:16px}.legend .arm-swatch{font-size:30px}
 </style></head><body><main>
 <h1>RoboTwin · 轨迹与标注</h1>
-<p class="muted"><a href="status.html">采集状态与 GRPO 曲线</a> · <a href="recovery/">真实失败恢复样例</a> · <a href="success/">新增自然成功样例</a></p>
+<p class="muted"><a href="new-samples/index.html">新采随机样例 · 自然成功与失败恢复</a> · <a href="status.html">采集状态与 GRPO 曲线</a> · <a href="recovery/">恢复程序样例</a> · <a href="success/">首批自然成功</a></p>
 <div class="controls"><button id="prev">上一任务</button><label for="tasks">任务</label><select id="tasks"></select><button id="next">下一任务</button><span id="page" class="number muted"></span><button id="marked" aria-pressed="true">标记图</button><button id="raw" aria-pressed="false">原图</button></div>
 <div class="legend"><span class="arm-chip"><span class="arm-swatch left-arm">● ＋</span>机器人左臂 · 洋红</span><span class="arm-chip"><span class="arm-swatch right-arm">● ＋</span>机器人右臂 · 青色</span><br>● 待抓／接触部位　＋ 到达／放置／作用目标<br><span class="muted">沿用 <a href="https://research.nvidia.com/labs/gear/gr00t-2/assets/gr00t2_whitepaper.pdf#page=102">GR00T2 的左右臂配色</a>；按机器人本体左右，非画面左右。十字不代表必须松手；画外点用边缘符号＋方向文字。每次新抓取的起始帧也直接展开。</span></div>
 <div id="status" role="status" class="muted"></div><div id="content"></div>
