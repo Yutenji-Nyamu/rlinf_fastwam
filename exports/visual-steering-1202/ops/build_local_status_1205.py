@@ -54,12 +54,24 @@ stamp_receipt=B/'public/stamp-official-pregrasp-100049-1206.json'
 if stamp_receipt.is_file():
     stamp=json.loads(stamp_receipt.read_bytes())
     result='仿真判定成功' if stamp['native_success'] else '仿真判定尚未达标'
-    upstream_receipt=B/'public/stamp-upstream-pregrasp-100049-1206.json'
+    upstream_receipt=B/'public/stamp-upstream-pregrasp-40m-100049-1206.json'
+    if not upstream_receipt.is_file():upstream_receipt=B/'public/stamp-upstream-pregrasp-100049-1206.json'
     upstream_text=''
     if upstream_receipt.is_file():
         latest=json.loads(upstream_receipt.read_bytes())
-        outcome='原生判定成功' if latest['native_success'] else '原生判定尚未达标'
+        if latest['native_success']:
+            outcome='原生判定成功'
+        elif latest.get('final_status') is None:
+            outcome='录制结束时尚无终局判定'
+        else:
+            outcome='原生判定尚未达标'
         upstream_text=f' 同一介入点沿用上游 3 厘米设置后，记录了 {latest["corrective_actions"]} 个纠正动作，{outcome}。'
+    native_path=B/'public/stamp-upstream-native-control-100049-1206.json'
+    if native_path.is_file():
+        tested=json.loads(native_path.read_bytes())['controls'][0]
+        if tested.get('success'):
+            dx,dy=tested['target_minus_seal_xy_mm']
+            upstream_text+=f' 独立运行官方程序也从第 {tested["prefix"]} 步接手，3 厘米设置通过了仿真终局判定，印章与目标的横纵误差为 {dx:.1f}、{dy:.1f} 毫米。'
     recovery_note+=(f'<section><h2>同一条盖章失败，从哪里接手</h2><p>种子 100049 在第 399 步仍握着印章，但规划器无法从当时的握姿到达目标。'
         f'改从原轨迹第 {stamp["prefix"]} 步接手，使用安装版 10 厘米设置，记录 {stamp["corrective_actions"]} 个纠正动作，{result}。{upstream_text}以上复测均未调用模型写程序。</p></section>')
 page=f'''<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>采集与GRPO</title>

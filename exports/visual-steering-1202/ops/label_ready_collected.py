@@ -12,7 +12,8 @@ from random_collected_review import DATA, OUT, dump, process, read
 
 def ready_cases():
     reserved = set()
-    for name in ('draw.json', 'followup-draw.json', 'contact-audit-draw.json', 'repeated-scan-review.json', 'recovery-fix-sample.json'):
+    for name in ('draw.json', 'followup-draw.json', 'contact-audit-draw.json', 'repeated-scan-review.json',
+                 'recovery-fix-sample.json', 'mug-recovery-sample.json', 'official-recovery-samples.json'):
         if (OUT / name).is_file():
             reserved.update(row['name'] for row in read(OUT / name)['draw'])
     groups = defaultdict(deque)

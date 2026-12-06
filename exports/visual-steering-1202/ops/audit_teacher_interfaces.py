@@ -38,6 +38,7 @@ def main():
     live=Counter()
     tasks_with_state=Counter()
     handle_examples=[]
+    direct_cases=[]
     for path in root.glob('*/seed-*/recovery-[0-9][0-9]/expert-scene.json'):
         task=path.parents[2].name
         scene=json.loads(path.read_bytes())
@@ -58,13 +59,23 @@ def main():
                                                     left_handle_xyz_m=pot_points['contact:0'],right_handle_xyz_m=pot_points['contact:1']))
             if candidate.get('model_configuration',{}).get('model')=='official-task-code':
                 live['direct_official_teacher']+=1
+                final_path=path.parent/'receipt.json'
+                final=json.loads(final_path.read_bytes()) if final_path.is_file() else {}
+                passed=final.get('successful_teacher_candidate')
+                live['direct_finished_native']+=passed is not None
+                live['direct_native_success']+=passed is True
+                direct_cases.append(dict(task=task,seed=path.parents[1].name,attempt=path.parent.name,
+                                         native_success=passed,corrective_action=final.get('has_corrective_action'),
+                                         prefix=final.get('replayed_policy_actions'),
+                                         recorded_actions=final.get('final_status',{}).get('native_actions')))
         call_receipt=path.parent/'native-teacher-calls.json'
         if call_receipt.is_file():
             actual=json.loads(call_receipt.read_bytes())
             live['programs_with_finished_call_record']+=1
             live['programs_using_native_geometry_or_stage']+=bool(actual)
     report=dict(snapshot=datetime.now().astimezone().isoformat(timespec='seconds'),
-                regular_queue_snapshots=dict(tasks_with_state),counts=dict(live),handle_examples=handle_examples)
+                regular_queue_snapshots=dict(tasks_with_state),counts=dict(live),handle_examples=handle_examples,
+                direct_cases=sorted(direct_cases,key=lambda row:(row['task'],row['seed'],row['attempt'])))
     (BASE/'results/active-official-teacher-1206.json').write_text(json.dumps(report,indent=2))
 
 if __name__=='__main__':main()

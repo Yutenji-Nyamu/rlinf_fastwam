@@ -118,7 +118,7 @@ def run_teacher(program: Path, primitive):
         if task:write_json(program.parent/'native-teacher-calls.json',dict(native_calls))
 
 
-def install_official_teacher(args,filename,instruction,contacts,stage=None):
+def install_official_teacher(args,filename,instruction,contacts,stage=None,*,restart_grasp=False):
     """Try a matching official stage once at this state, preserving actual feedback on retry."""
     program=Path(__file__).with_name(filename).read_bytes()
     if args.teacher_feedback:
@@ -132,7 +132,8 @@ def install_official_teacher(args,filename,instruction,contacts,stage=None):
                 if executed.is_file() and executed.read_bytes()==program:return
     write_json(args.teacher_script.with_suffix('.json'),dict(
         recovery_instruction=instruction,source=f'RoboTwin {args.task_name}.play_once',
-        observed_contacts=contacts,official_stage=stage,model_configuration={'model':'official-task-code','effort':None}))
+        observed_contacts=contacts,official_stage=stage,restart_official_grasp=restart_grasp,
+        model_configuration={'model':'official-task-code','effort':None}))
     args.teacher_script.write_bytes(program)
 
 
@@ -293,7 +294,11 @@ def main() -> int:
                 try:
                     scene=primitive.env._client.call('recovery.expert_scene',timeout_s=15)
                     write_json(output/'expert-scene.json',scene)
-                    if args.task_name=='hanging_mug':
+                    if (args.task_name=='stamp_seal' and args.teacher_failure_entry
+                            and json.loads(args.teacher_failure_entry.read_bytes()).get('restart_official_grasp')):
+                        install_official_teacher(args,'stamp_official_stage.py',
+                            'Regrasp the stamp, lift it and place it on the colored target.',{},restart_grasp=True)
+                    elif args.task_name=='hanging_mug':
                         fingers=primitive.env._client.call('recovery.finger_contacts',kwargs={'actor':'mug','arm':'right'},timeout_s=10)
                         if fingers['holding_contact']:
                             install_official_teacher(args,'mug_official_stage.py',

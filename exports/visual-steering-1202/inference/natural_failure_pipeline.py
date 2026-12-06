@@ -111,16 +111,17 @@ def corrective_time_remaining(directory,budget,now):
         return 0
     return max(0,min(budget,budget-(now-started.stat().st_mtime)))
 
-def execute(argv,log,timeout,*,cwd=None,env=None,corrective_run=None):
+def execute(argv,log,timeout,*,cwd=None,env=None,corrective_run=None,corrective_budget=None):
     with log.open('w') as stream:
         result=subprocess.Popen(argv,stdout=stream,stderr=subprocess.STDOUT,start_new_session=True,cwd=cwd,env=env)
         try:return result.wait(timeout)
         except subprocess.TimeoutExpired:
             if corrective_run is not None:
-                extra=corrective_time_remaining(corrective_run,timeout,time.time())
+                budget=timeout if corrective_budget is None else corrective_budget
+                extra=corrective_time_remaining(corrective_run,budget,time.time())
                 if extra>0:
                     write(corrective_run/'corrective-budget.json',dict(
-                        initial_budget_s=timeout,independent_correction_budget_s=timeout,
+                        initial_budget_s=timeout,independent_correction_budget_s=budget,
                         remaining_correction_s=round(extra,2)))
                     try:return result.wait(extra)
                     except subprocess.TimeoutExpired:pass
@@ -131,7 +132,8 @@ def execute(argv,log,timeout,*,cwd=None,env=None,corrective_run=None):
                 write(corrective_run/'process-timeout.json',dict(
                     phase='correction' if (corrective_run/'teacher_program.executed.json').is_file() else 'setup_replay_or_generation',
                     native_correction_actions=count,
-                    reason='wall_clock_budget_expired',budget_s=timeout))
+                    reason='wall_clock_budget_expired',budget_s=timeout,
+                    independent_correction_budget_s=budget))
             try:os.killpg(result.pid,signal.SIGTERM)
             except ProcessLookupError:return result.wait()
             try:result.wait(30)
@@ -258,6 +260,7 @@ def collect(plan,tasks):
                         argv+=['--task-name',task,'--seed',str(seed),'--output-dir',str(dest),
                             '--request-json',str(trial/'request.json'),'--replay-source-run',str(trial),
                             '--replay-prefix-steps',str(entry['prefix_steps']),'--teacher-script',str(dest/'teacher.py'),
+                            '--teacher-failure-entry',str(selection),
                             '--teacher-task-source',str(source),'--teacher-wait-seconds',
                             str(plan.get('teacher_generation_timeout_seconds',600)),
                             '--max-episode-steps',str(plan['teacher_collection_step_limit'])]
@@ -277,6 +280,14 @@ def collect(plan,tasks):
                         break
                     feedback=run/f'feedback-{attempt+1:02d}.json'
                     write(feedback,recovery_feedback(dest,receipt))
+                    if task=='stamp_seal' and attempt+1<plan['recovery_attempts'] and not entry.get('restart_official_grasp'):
+                        from official_entries import held_stamp_placement_rejected,stamp_pregrasp_entry
+                        if held_stamp_placement_rejected(dest,receipt):
+                            earlier=stamp_pregrasp_entry(trial,entry)
+                            if earlier:
+                                entry={**entry,**earlier}
+                                selection=run/'official-pregrasp-retry.json'
+                                write(selection,entry)
                 if not executed_candidate and not row.get('recovery_deferred'):
                     # The configured repair budget is exhausted. Preserve the real
                     # failure and generation errors; do not spend again each restart.

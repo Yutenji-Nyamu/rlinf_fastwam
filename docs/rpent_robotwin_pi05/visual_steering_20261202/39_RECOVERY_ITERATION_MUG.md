@@ -1,4 +1,4 @@
-# 挂杯为什么救不回来
+# 从真实失败现场复用 RoboTwin 官方专家
 
 **恢复教师可以直接用仿真真值。** 旧接口把官方任务源码、头图、深度和机械臂位姿交给 Codex，再让它用移动和开合指令重写动作。它能读出某个像素的表面坐标，却难以从那里推算杯柄如何套进挂钩。这是教师接口的设计问题。50 份已安装的任务源文件都有 `play_once` 和原生成功判定，其中 49 份用官方抓取，39 份用官方放置。[50 任务源码清点](../../../exports/visual-steering-1202/public/official-task-recovery-map-1206.json)
 
@@ -18,7 +18,13 @@
 
 将 50 个任务的专家函数与同一上游版本逐个比对，5 个任务的 `play_once` 有变化，分别是挂杯、开微波炉、瓶子进垃圾桶、物体进柜子和盖章。50 个任务的 `check_success` 均一致。当前在盖章教师中复现 3 厘米设置。其余差异登记在清单里，保留原版结果和同场景复测的可比性。[逐任务差异](../../../exports/visual-steering-1202/public/upstream-official-task-comparison-1206.json) · [安装版与任务源码缓存核对](../../../exports/visual-steering-1202/public/official-task-recovery-map-1206.json)
 
+第 64 步的同场景比较保留了两份独立回执。两个版本接手时的头图、关节状态和双腕位姿一致。第 1、268、535 个动作及对应印章位姿逐项相同。3 厘米版本继续走到了第 794 个纠正动作，随后用完这次 25 分钟的录制时间。该次没有终局，未计为成功。[同场景动作对照](../../../exports/visual-steering-1202/public/stamp-matched-approach-1206.json) · [25 分钟录制回执](../../../exports/visual-steering-1202/public/stamp-upstream-pregrasp-100049-1206.json)
+
+直接在仿真中从同一第 64 步运行官方 `play_once`，只将安装版的接近距离改为上游 3 厘米，规划与终局均成功。右手松开，印章与目标的横纵误差分别为 5.63、1.13 毫米。这次对照只记录终局。正式流程如遇官方持章放置当场被规划器拒绝、零动作执行，下一次现有重试便改从真实合爪前的可抓位置接手，调用官方抓、抬、放。原失败和每次介入点分别保存。[官方程序终局回执](../../../exports/visual-steering-1202/public/stamp-upstream-native-control-100049-1206.json) · [接手条件](../../../exports/visual-steering-1202/inference/official_entries.py)
+
 双耳锅暴露了另一处共性错误。最初 41 份正式现场记录都有锅的位置，却都漏了两个把手。刚体与关节物体的坐标字段不同，关节物体还需要指定部件的坐标系。教师现在沿对象自带的字段表与部件位姿读点，夹持判定也比较实际接触的部件。修订后，种子 100033、100052 的现场均取得左右把手的三维坐标。写程序时 Codex 看到对象和点名，执行时程序通过 `expert_scene()` 读取当下坐标。新版在程序结束时另外记录实际调用次数。[现场与坐标](../../../exports/visual-steering-1202/public/active-official-teacher-1206.json)
+
+正式队列也用到了共用的持物阶段。把罐子放在锅旁的 100010 号场景中，教师从第 133 步的持罐状态接手，自动调用该任务官方放置阶段。执行 319 个真实纠正动作后，第 452 步原生成功。修复程序没有调用模型生成。452 帧已通过专家标注流程和训练读取，原前缀与纠正段在网页中连续展示。[实看罐子轨迹](http://127.0.0.1:9045/?source=recovered&task=move_can_pot#seed-100010) · [正式队列的程序与终局](../../../exports/visual-steering-1202/public/active-official-teacher-1206.json)
 
 12 月 6 日 18:46–19:46，恢复队列完成了 32 次有结果的尝试，全部是挂杯，成功 0 次。两卡分别有约 90% 和 92% 的平均活跃率。按环境实际占用时间，初始化和重放原动作占 56.5%，生成程序占 6.7%，执行程序占 36.7%。同窗恢复调用按标准费率折算约 39.72 credits，其中末次 Sol 中档约 29.12。[执行与资源](../../../exports/visual-steering-1202/public/recovery-stage-iteration-1206.json) · [恢复结果](../../../exports/visual-steering-1202/public/recovery-causes-iteration-1206.json)
 

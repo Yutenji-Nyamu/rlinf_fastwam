@@ -60,5 +60,28 @@ def live():
     print(json.dumps(receipt))
 
 
+def compare_stamp_approach():
+    case=ROOT/'stamp_seal/seed-100049'
+    old,new=(case/f'recheck-{kind}-1206' for kind in ('official-pregrasp','upstream-pregrasp'))
+    a,b=(run/'replay-entry-geometry.npz' for run in (old,new))
+    with np.load(a,allow_pickle=False) as left,np.load(b,allow_pickle=False) as right:
+        entry_equal={k:np.array_equal(left[k],right[k]) for k in ('head','qpos_target14','left_tcp_pose','right_tcp_pose')}
+    old_steps,new_steps=(run/'native_steps/teacher' for run in (old,new))
+    old_rows,new_rows=([json.loads(line) for line in (folder/'steps.jsonl').read_text().splitlines()] for folder in (old_steps,new_steps))
+    sampled=[]
+    for index in sorted({0,len(old_rows)//2,len(old_rows)-1}):
+        if not 0<=index<len(new_rows):continue
+        with np.load(old_steps/old_rows[index]['arrays'],allow_pickle=False) as left,np.load(new_steps/new_rows[index]['arrays'],allow_pickle=False) as right:
+            pose=lambda sample:json.loads(sample['scene_points_json'].tobytes())['seal']['pose_wxyz']
+            sampled.append(dict(action_index=index,action_equal=np.array_equal(left['action14'],right['action14']),
+                                state_equal=np.array_equal(left['qpos_target14'],right['qpos_target14']),
+                                seal_pose_equal=np.array_equal(pose(left),pose(right))))
+    result=dict(task='stamp_seal',seed=100049,prefix=64,entry_equal=entry_equal,sampled_before_first_rejected_motion=sampled)
+    (BASE/'results/stamp-matched-approach-1206.json').write_text(json.dumps(result,indent=2))
+    print(json.dumps(result))
+
+
 if __name__=='__main__':
-    live() if sys.argv[1:]==['--live'] else main()
+    if sys.argv[1:]==['--live']:live()
+    elif sys.argv[1:]==['--compare-stamp']:compare_stamp_approach()
+    else:main()

@@ -14,7 +14,7 @@ paths += [base/'data'/n for n in ['annotation_frames.py','annotation_motion.py',
 paths.append(base/'data/point_semantics.py')
 paths.append(base/'ops/compare_official_clean_sizes.py')
 paths.append(base/'ops/label_ready_collected.py')
-paths += [base/'ops'/n for n in ('inspect_recovery_iteration.py','recheck_mug_recovery.py','check_native_stamp_control.py','read_upstream_stamp.py','inventory_official_recovery.py','audit_teacher_interfaces.py')]
+paths += [base/'ops'/n for n in ('inspect_recovery_iteration.py','recheck_mug_recovery.py','check_native_stamp_control.py','recheck_native_pot.py','read_upstream_stamp.py','inventory_official_recovery.py','audit_teacher_interfaces.py')]
 paths += [base/'ops'/n for n in ('ranking_recovery_figure.py','profile_recovery_stages.py','probe_recovery_capacity.py','compare_replay_starts.py','audit_recovery_causes.py','validate_recovery_changes.py')]
 paths.append(base/'data/test_plate_review_routing.py')
 paths += [base/'data'/n for n in ('expert_release.py','read_expert_release.py','EXPERT_RELEASE.md')]

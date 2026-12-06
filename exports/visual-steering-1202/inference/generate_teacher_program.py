@@ -39,7 +39,9 @@ def outcome_context(snapshot, feedback_path, rgb, entry_path=None):
             evidence['selected_failure']=True
     if feedback_path:
         previous=json.loads(feedback_path.read_bytes())
-        text.append('Previous actual execution at this same entry:\n'+format_retry_feedback(previous))
+        previous_prefix=previous.get('receipt',{}).get('replay_prefix_steps')
+        location=f' after {previous_prefix} original policy actions' if previous_prefix is not None else ''
+        text.append(f'Previous actual execution{location}:\n'+format_retry_feedback(previous))
         evidence['last_rejected_motion']='last_rejected_motion' in previous
         suffix=feedback_path.stem.removeprefix('feedback-')
         if feedback_path.parent.resolve()==case.resolve() and suffix.isdigit():

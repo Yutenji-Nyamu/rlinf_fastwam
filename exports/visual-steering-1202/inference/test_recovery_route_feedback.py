@@ -194,6 +194,17 @@ def test_pregrasp_entry_uses_real_supported_grasp_before_the_unreachable_pose(tm
     assert entry['restart_official_grasp']
 
 
+def test_only_rejected_zero_motion_official_stamp_placement_changes_entry(tmp_path):
+    from official_entries import held_stamp_placement_rejected
+    receipt=dict(successful_teacher_candidate=False,has_corrective_action=False)
+    assert not held_stamp_placement_rejected(tmp_path,receipt)
+    (tmp_path/'teacher_program.executed.json').write_text(json.dumps(dict(
+        model_configuration={'model':'official-task-code'},official_stage={'action':'place_actor','actor':'seal'})))
+    (tmp_path/'teacher-program-result.json').write_text(json.dumps({'return':{'reason':'plan_failed'}}))
+    assert held_stamp_placement_rejected(tmp_path,receipt)
+    assert not held_stamp_placement_rejected(tmp_path,{**receipt,'has_corrective_action':True})
+
+
 def test_offline_teacher_sees_native_hand_contact_points_without_changing_recorded_schema():
     import numpy as np
     from types import SimpleNamespace

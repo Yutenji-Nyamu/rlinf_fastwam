@@ -12,13 +12,16 @@ sys.path.insert(0,str(BASE/'inference'))
 from natural_failure_pipeline import execute,read,write
 
 
-def run(seed,gpu,attempt,variant):
+def run(seed,gpu,attempt,variant,correction_minutes=None):
     plan=read(BASE/'collection-queue.json')
     assert plan['physical_gpus']==[5,6] and gpu in plan['physical_gpus']
     pregrasp=variant in ('official-pregrasp','upstream-pregrasp')
     task='stamp_seal' if pregrasp or variant=='official-stamp' else 'hanging_mug'
     case=Path(plan['output'])/task/f'seed-{seed}'
-    output=case/f'recheck-{variant}-1206'
+    if correction_minutes is not None and correction_minutes <= 0:
+        raise ValueError('correction minutes must be positive')
+    run_name=f'{variant}-{correction_minutes}m' if correction_minutes is not None else variant
+    output=case/f'recheck-{run_name}-1206'
     with (case/'recovery-worker.lock').open('a') as lock:
         fcntl.flock(lock,fcntl.LOCK_EX)
         record=read(case/'done.json')
@@ -38,7 +41,7 @@ def run(seed,gpu,attempt,variant):
             assert earlier['source_run']==str(policy) and 0<earlier['prefix_steps']<entry
             entry=earlier['prefix_steps']
         if not output.exists():
-            teacher=previous/'teacher.py' if variant=='split-budget' else case/f'{variant}-teacher-1206/teacher.py'
+            teacher=previous/'teacher.py' if variant=='split-budget' else case/f'{run_name}-teacher-1206/teacher.py'
             if variant=='split-budget':
                 assert not (previous/'receipt.json').exists() and previous_program.read_bytes()==teacher.read_bytes()
             else:
@@ -64,7 +67,8 @@ def run(seed,gpu,attempt,variant):
                  'RPENT_VISUAL_STAGE_TOOLS':'1','RPENT_SHARED_POLICY':'1','RPENT_CAPTURE_TIMING':'1',
                  'RPENT_CAPTURE_CAMERAS':plan.get('capture_cameras','policy3'),'RPENT_RAY_SPP':str(plan.get('ray_spp',32)),
                  'OMP_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1','PYTHONPATH':str(BASE/'rpent')}
-            execute(argv,case/f'{variant}-1206.log',plan['recovery_timeout_seconds'],cwd=BASE/'rpent',env=env,corrective_run=output)
+            execute(argv,case/f'{run_name}-1206.log',plan['recovery_timeout_seconds'],cwd=BASE/'rpent',env=env,corrective_run=output,
+                    corrective_budget=60*correction_minutes if correction_minutes is not None else None)
         receipt=read(output/'receipt.json') if (output/'receipt.json').exists() else {}
         actions=output/'native_steps/teacher/steps.jsonl'
         n=sum(1 for _ in actions.open()) if actions.is_file() else 0
@@ -72,21 +76,38 @@ def run(seed,gpu,attempt,variant):
         if passed:
             record.update(status='recovered',recovery_deferred=False,recovery_run=str(output),
                           training_segments=[dict(run=str(output),phases=['prefix_replay','teacher'])],
-                          pipeline_recheck=dict(method=variant,source_attempt=attempt,entry_prefix=entry),time=time.time())
+                          pipeline_recheck=dict(method=run_name,source_attempt=attempt,entry_prefix=entry),time=time.time())
             write(case/'done.json',record)
         program=output/'teacher_program.executed.py'
         result=dict(task=task,seed=seed,variant=variant,prefix=entry,corrective_actions=n,
                     identical_code=program.is_file() and previous_program.is_file() and program.read_bytes()==previous_program.read_bytes(),
-                    native_success=passed,final_status=receipt.get('final_status'),model_calls=0,
+                    native_success=passed,final_status=receipt.get('final_status'),model_calls=0,correction_minutes=correction_minutes,
+                    process_timeout=read(output/'process-timeout.json') if (output/'process-timeout.json').exists() else None,
                     allotted_extra=read(output/'corrective-budget.json') if (output/'corrective-budget.json').exists() else None,
                     error=read(output/'error.json') if (output/'error.json').exists() else None)
         name='stamp' if task=='stamp_seal' else 'mug'
-        write(BASE/'results'/f'{name}-{variant}-{seed}-1206.json',result)
+        write(BASE/'results'/f'{name}-{run_name}-{seed}-1206.json',result)
         return result
 
 
-def review_confirmed_case():
+def review_recorded_case(row,manifest,description):
     from random_collected_review import OUT, dump, process
+    run=Path(row['recovery_run'])
+    if row['status']!='recovered' or not read(run/'receipt.json').get('successful_teacher_candidate'):
+        raise ValueError('Only a recorded native recovery can enter the gallery')
+    task,seed=row['task'],row['seed']
+    entry=dict(task=task,seed=seed,status='recovered',name=f'recovered-{task}-{seed}')
+    folder=OUT/entry['name'];folder.mkdir(exist_ok=True)
+    dump(folder/'selected.json',dict(complete=True,episodes=[row]))
+    result=process(entry)
+    draw=read(manifest)['draw'] if manifest.is_file() else []
+    if not any(prior['name']==entry['name'] for prior in draw):draw.append(entry)
+    dump(manifest,dict(draw=draw,method=description))
+    return result
+
+
+def review_confirmed_case():
+    from random_collected_review import OUT
     plan=read(BASE/'collection-queue.json')
     manifest=OUT/'mug-recovery-sample.json'
     if manifest.is_file() and read(manifest).get('draw'):return read(manifest)
@@ -96,21 +117,25 @@ def review_confirmed_case():
         matched=case/f'recheck-{variant}-1206'
         if row['status']!='recovered' or Path(row['recovery_run'])!=matched:continue
         if not read(matched/'receipt.json').get('successful_teacher_candidate'):continue
-        entry=dict(task='hanging_mug',seed=seed,status='recovered',name=f'recovered-hanging_mug-{seed}')
-        folder=OUT/entry['name'];folder.mkdir(exist_ok=True)
-        dump(folder/'selected.json',dict(complete=True,episodes=[row]))
-        result=process(entry)
-        dump(manifest,dict(draw=[entry],method='First native-success matched mug recheck sent through the existing annotation and joint reader.'))
-        return result
+        return review_recorded_case(row,manifest,'First native-success matched mug recheck sent through the existing annotation and joint reader.')
     return {'draw':[]}
 
 
 if __name__=='__main__':
     if sys.argv[1:]==['--review-success']:
         print(json.dumps(review_confirmed_case()));sys.exit()
+    if len(sys.argv)==4 and sys.argv[1]=='--review-recorded':
+        from random_collected_review import OUT
+        plan=read(BASE/'collection-queue.json')
+        task,seed=sys.argv[2],int(sys.argv[3])
+        if not any(item['task']==task for item in plan['episodes']):raise ValueError('Unknown task')
+        row=read(Path(plan['output'])/task/f'seed-{seed}'/'done.json')
+        print(json.dumps(review_recorded_case(row,OUT/'official-recovery-samples.json',
+            'Genuine policy failures repaired using native task geometry and checked in the training reader.')));sys.exit()
     parser=argparse.ArgumentParser()
     parser.add_argument('--seed',required=True,type=int)
     parser.add_argument('--gpu',required=True,type=int)
     parser.add_argument('--attempt',type=int,required=True)
+    parser.add_argument('--correction-minutes',type=int,help='Real-time allowance for this isolated diagnostic after motion begins')
     parser.add_argument('--variant',choices=['split-budget','expert-pose','official-stamp','official-pregrasp','upstream-pregrasp'],required=True)
     print(json.dumps(run(**vars(parser.parse_args()))))

@@ -1,4 +1,4 @@
-"""Check the installed, unmodified stamp expert on the same scene and replay prefix."""
+"""Compare installed and upstream stamp approach distances on matched replay states."""
 import json
 import os
 from pathlib import Path
@@ -8,7 +8,7 @@ BASE = Path(__file__).resolve().parents[1]
 SEED = 100049
 
 
-def main():
+def main(current_upstream):
     import numpy as np
     from robots.robotwin.env_server import make_env
 
@@ -20,9 +20,14 @@ def main():
     config = template[template.index('--task-config') + 1]
     env = make_env('stamp_seal', config, SEED, os.environ['ROBOTWIN_ASSETS_PATH'], 10000)
     result = dict(task='stamp_seal', seed=SEED, config=config, training_example=False, model_calls=0, controls=[])
-    receipt = BASE / 'results/stamp-native-control-100049-1206.json'
+    if current_upstream:
+        sys.path.insert(0, str(BASE/'inference'))
+        from expert_stages import STAMP_PLACEMENT_PRE_DIS
+        result['placement_pre_dis_m'] = STAMP_PLACEMENT_PRE_DIS
+    name = 'stamp-upstream-native-control' if current_upstream else 'stamp-native-control'
+    receipt = BASE / 'results' / f'{name}-100049-1206.json'
     try:
-        for prefix in (0, 64):
+        for prefix in ((64,) if current_upstream else (0, 64)):
             _, info = env.reset(env_idx=[0], env_seeds=[SEED])
             if info['episode_status']['actual_seed'] != SEED:
                 raise RuntimeError('Exact replay seed changed')
@@ -40,7 +45,16 @@ def main():
                 row = dict(prefix=prefix, initial_seal_xyz_difference_mm=1000*xyz_delta,
                            initial_seal_quaternion_difference=quat_delta)
                 if xyz_delta < .001 and quat_delta < .01:
-                    task.play_once()
+                    if current_upstream:
+                        from unittest.mock import patch
+                        native_place = task.place_actor
+                        def upstream_place(*args, **kwargs):
+                            kwargs['pre_dis'] = STAMP_PLACEMENT_PRE_DIS
+                            return native_place(*args, **kwargs)
+                        with patch.object(task, 'place_actor', upstream_place):
+                            task.play_once()
+                    else:
+                        task.play_once()
                     row.update(plan_success=bool(task.plan_success), success=bool(task.check_success()),
                                target_minus_seal_xy_mm=((task.target.get_pose().p[:2]-task.seal.get_pose().p[:2])*1000).tolist(),
                                right_gripper_open=bool(task.robot.is_right_gripper_open()))
@@ -52,11 +66,11 @@ def main():
 
 
 if __name__=='__main__':
-    if sys.argv[1:] == ['--run']:
-        main()
+    if '--run' in sys.argv[1:]:
+        main('--current-upstream' in sys.argv[1:])
     else:
         runtime=json.loads((BASE/'inference-environment.json').read_bytes())
         assert runtime['CUDA_VISIBLE_DEVICES']=='5'
         process_env={**os.environ,**runtime,'OMP_NUM_THREADS':'1','OPENBLAS_NUM_THREADS':'1'}
         os.chdir(BASE/'rpent')
-        os.execve(sys.executable,[sys.executable,'-Bu',str(BASE/'ops/check_native_stamp_control.py'),'--run'],process_env)
+        os.execve(sys.executable,[sys.executable,'-Bu',str(BASE/'ops/check_native_stamp_control.py'),'--run',*sys.argv[1:]],process_env)
