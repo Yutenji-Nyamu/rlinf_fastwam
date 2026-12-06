@@ -1,0 +1,134 @@
+{
+  "snapshot": "2026-12-06T20:52:14+08:00",
+  "task": "hanging_mug",
+  "categories": {
+    "ended_without_receipt": 58,
+    "native_result": 68,
+    "exception": 1
+  },
+  "finished_moving_candidates": {
+    "measured": 51,
+    "off_peg_xy": 51,
+    "handle_too_low": 48,
+    "mug_moved_under_5mm": 23
+  },
+  "closed_cases": 37,
+  "normalized_goal": "Each horizontal axis within 20 mm of the rack midpoint, mug functional point above 860 mm, right jaw open.",
+  "measurement": "Actual native pre-action observations. The final success flag is read from the environment after the action.",
+  "stopped_without_receipt_seconds": {
+    "count": 58,
+    "minimum": 1497.1,
+    "maximum": 1499.5
+  },
+  "old_time_limit_across_tasks": {
+    "old_budget_seconds": 1500,
+    "measurement_tolerance_s": 10,
+    "counts": {
+      "issued_without_result": 246,
+      "with_motion": 246,
+      "with_motion_near_old_wall_limit": 243
+    },
+    "affected_scenes": 145,
+    "by_task": {
+      "handover_mic": 22,
+      "turn_switch": 8,
+      "handover_block": 26,
+      "blocks_ranking_rgb": 1,
+      "hanging_mug": 58,
+      "stack_blocks_three": 28,
+      "stack_bowls_three": 19,
+      "shake_bottle_horizontally": 2,
+      "stack_blocks_two": 27,
+      "stack_bowls_two": 10,
+      "stamp_seal": 42
+    }
+  },
+  "matched": [
+    {
+      "seed": 100024,
+      "variant": "split-budget",
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      },
+      "prefix_replay_steps": 239,
+      "teacher_steps": 880,
+      "budget": {
+        "initial_budget_s": 1500,
+        "independent_correction_budget_s": 1500,
+        "remaining_correction_s": 468.04
+      },
+      "program_result": {
+        "stopped": "Release failed"
+      },
+      "native_success": true,
+      "duration_seconds": 1543.8
+    },
+    {
+      "seed": 100038,
+      "variant": "expert-pose",
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      },
+      "prefix_replay_steps": 239,
+      "teacher_steps": 504,
+      "native_goal": {
+        "target_minus_handle_xy_mm": [
+          3.0405775339559793,
+          -4.995232838784752
+        ],
+        "mug_center_xyz_mm": [
+          39.09225845336914,
+          176.3206329345703,
+          818.2351684570312
+        ],
+        "handle_height_mm": 875.1962099759513,
+        "xy_tolerance_mm_each": 20,
+        "minimum_height_mm": 860,
+        "right_gripper_open": true
+      },
+      "program_result": {
+        "stage": "release"
+      },
+      "native_success": true,
+      "duration_seconds": 1000.2
+    },
+    {
+      "seed": 100047,
+      "variant": "expert-pose",
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      },
+      "prefix_replay_steps": 239,
+      "teacher_steps": 497,
+      "native_goal": {
+        "target_minus_handle_xy_mm": [
+          -1.8168297949721772,
+          -0.8663198669729699
+        ],
+        "mug_center_xyz_mm": [
+          72.64271545410156,
+          153.85694885253906,
+          852.7469482421875
+        ],
+        "handle_height_mm": 883.5168130306137,
+        "xy_tolerance_mm_each": 20,
+        "minimum_height_mm": 860,
+        "right_gripper_open": true
+      },
+      "program_result": {
+        "stage": "release"
+      },
+      "native_success": true,
+      "duration_seconds": 1425.0
+    }
+  ]
+}

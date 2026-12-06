@@ -4,6 +4,7 @@
 """Ask the existing Codex client for one program grounded in a replay snapshot."""
 
 import argparse
+from collections import deque
 import io
 import json
 import os
@@ -44,13 +45,37 @@ def outcome_context(snapshot, feedback_path, rgb, entry_path=None):
         if feedback_path.parent.resolve()==case.resolve() and suffix.isdigit():
             prior=case/f'recovery-{int(suffix):02d}'
             final=prior/'final-head.png'
-            if (prior/'teacher_program.executed.json').is_file() and final.is_file():
+            executed=(prior/'teacher_program.executed.json').is_file()
+            last_rgb=None
+            image_origin=None
+            if executed and final.is_file():
                 with Image.open(final) as im:
-                    different=not np.array_equal(np.asarray(im.convert('RGB')),rgb)
-                if different:
+                    last_rgb=np.array(im.convert('RGB'))
+                image_origin='previous_final'
+            elif executed:
+                steps=prior/'native_steps/teacher/steps.jsonl'
+                if steps.is_file():
+                    with steps.open() as stream:last=deque(stream,maxlen=1)
+                    if last:
+                        row=json.loads(last[0])
+                        filename=Path(row['arrays']).name
+                        frame=steps.parent/filename
+                        if frame.is_file():
+                            with np.load(frame,allow_pickle=False) as arrays:last_rgb=arrays['head']
+                            image_origin='last_saved_pre_action'
+                            evidence['previous_last_observed_action']=row.get('before_action_count')
+            if last_rgb is not None and not np.array_equal(last_rgb,rgb):
+                if image_origin=='previous_final':
                     previous_photo=final.read_bytes()
-                    evidence['previous_end_image']=True
-                    text.append('Image 2 is where the previous candidate ended. Use it to identify a missed or unfinished action. Only image 1 has the current replay geometry and valid pixel coordinates for this program.')
+                    text.append('Image 2 shows the end of the previous candidate.')
+                else:
+                    buffer=io.BytesIO()
+                    Image.fromarray(last_rgb).save(buffer,format='PNG')
+                    previous_photo=buffer.getvalue()
+                    text.append('Image 2 is the last recorded view before an action of the interrupted candidate. Its final outcome was not recorded.')
+                evidence['previous_end_image']=image_origin=='previous_final'
+                evidence['previous_outcome_image_source']=image_origin
+                text.append('Use image 2 to identify missed or unfinished actions. Only image 1 has the current replay geometry and valid pixel coordinates for this program.')
     return '\n'.join(text),previous_photo,evidence
 
 
@@ -91,10 +116,9 @@ Use substeps=0 for move_to. For a reachability issue, move_to_candidates can try
 Read current state from primitives.env.last_info["robot_state"]; task success is primitives.status()["eval_success"].
 Use numpy and pathlib if needed. No shell, networking, package installation, scene edits, success overrides or dummy actions.
 The executed program is beside replay-entry-geometry.npz. It contains world_xyz[ROW,COLUMN] in metres,
-all current left/right EEF/TCP poses and qpos_target14, and head RGB. Choose visible pixels in this image
-and read their actual world coordinates from that array. Check finite geometry before moving.
+all current left/right EEF/TCP poses and qpos_target14, and head RGB. When visual localization is needed,
+read world coordinates from that array and check finite geometry before moving.
 move_to consumes EEF xyz, not TCP: use the stored EEF/TCP offset for the retained orientation.
-Do not invent actor access, grasp_actor, inverse kinematics or unavailable API methods.
 Use the native check_success function below to identify the remaining task conditions. A successful move_to only confirms a motion. Inspect the actual task outcome after release or contact.
 Return a concise record of tool results. This is one candidate; actual native success labels it afterward.
 
@@ -102,10 +126,23 @@ ORIGINAL TASK SOURCE:
 {args.task_source.read_text(encoding="utf-8")}
 '''
     detail,previous_photo,evidence=outcome_context(args.snapshot_dir,args.feedback,rgb,args.failure_entry)
+    native_inventory=args.snapshot_dir/'expert-scene.json'
+    if native_inventory.is_file():
+        scene=json.loads(native_inventory.read_bytes())
+        actors={name:dict(xyz_m=[round(v,4) for v in obj['pose_wxyz'][:3]],points=list(obj['points']))
+                for name,obj in scene.items()}
+        prompt+="""\nThis offline teacher can use true simulator state. Start at the remaining stage in ORIGINAL TASK SOURCE.
+Use primitives.expert_scene() for current named object poses (position and wxyz quaternion) and functional points, and primitives.finger_contacts(actor,arm) for actual finger contacts. Reuse the official grasp_actor, place_actor, move_by_displacement, back_to_origin, open_gripper or close_gripper through primitives.run_expert_stage(arm,action,**kwargs). Pass actor='name', target_actor='name' with an optional target_point index, or target_pose=[x,y,z,qw,qx,qy,qz]. Put original task arguments (e.g. functional_point_id, constrain, pre_dis) in the options dictionary. One call executes one arm and returns completed and recorded motion results. Stop on native_success or a failed motion. Use the real actor geometry for known objects."""
+        prompt+='\nNative actors at this intervention: '+json.dumps(actors,separators=(',',':'))
+        evidence['native_expert_scene_and_stages']=True
     if args.task_source.stem in ('stamp_seal','handover_block'):
         field='target_minus_seal_xy_mm' if args.task_source.stem=='stamp_seal' else 'target_minus_block_xyz_mm'
         prompt+=f"\nSimulation teacher: primitives.measure_placement() returns {field}, signed target minus object displacement in world axes (mm), plus native tolerances and gripper states. Compare readings before and after the first intended transport motion. If the hand moves but the object stays put, reacquire its graspable part before carrying on. Once it follows, correct the measured object offset and verify alignment before release. Keep the task's handover and grasp sequence."
         evidence['teacher_placement_readout_available']=True
+    if args.task_source.stem=='hanging_mug':
+        prompt+="\nThe simulation teacher can call primitives.measure_placement() for the actual mug center, handle height and target-minus-handle XY in mm. Confirm that the mug follows the right gripper before hanging. Once it is held, primitives.mug_hang_poses() returns the official expert's approach and seat right-EEF poses [x,y,z,qw,qx,qy,qz] for this grasp. Use both in sequence with move_to, then open the right gripper and check the native outcome. During regrasp, use the current image and the measurements."
+        evidence['teacher_placement_readout_available']=True
+        evidence['expert_mug_geometry_available']=True
     # Keep shared tools and task source ahead of seed-specific text.
     prompt+=f"\nTask: {task}\nCurrent robot state: {json.dumps(state,separators=(',',':'))}\nImage: {rgb.shape[1]} columns x {rgb.shape[0]} rows, original pixels."
     if detail:prompt+='\n'+detail

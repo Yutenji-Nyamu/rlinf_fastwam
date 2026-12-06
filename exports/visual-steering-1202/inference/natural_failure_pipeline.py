@@ -62,6 +62,8 @@ def recovery_feedback(dest,receipt):
     if rejected.is_file():info['last_rejected_motion']=read(rejected)
     diagnostic=dest/'native-goal-diagnostic.json'
     if diagnostic.is_file():info['previous_final_goal_measurement']=read(diagnostic)
+    timeout_receipt=dest/'process-timeout.json'
+    if timeout_receipt.is_file():info['previous_process_timeout']=read(timeout_receipt)
     readings=dest/'teacher-goal-readings.json'
     if readings.is_file():
         # Two consecutive object measurements distinguish a completed arm motion from a missed grasp.
@@ -102,14 +104,41 @@ def rejected_initialization(summary,message,environment_log):
     if 'SubEnv 0 reset error' in message and 'Objects is unstable in seed(' in environment_log:
         return dict(reason='native object-stability reset failed before any policy action')
     return None
-def execute(argv,log,timeout,*,cwd=None,env=None):
+def corrective_time_remaining(directory,budget,now):
+    started=directory/'teacher_program.executed.json'
+    actions=directory/'native_steps/teacher/steps.jsonl'
+    if not started.is_file() or not actions.is_file() or not actions.stat().st_size:
+        return 0
+    return max(0,min(budget,budget-(now-started.stat().st_mtime)))
+
+def execute(argv,log,timeout,*,cwd=None,env=None,corrective_run=None):
     with log.open('w') as stream:
         result=subprocess.Popen(argv,stdout=stream,stderr=subprocess.STDOUT,start_new_session=True,cwd=cwd,env=env)
         try:return result.wait(timeout)
         except subprocess.TimeoutExpired:
-            os.killpg(result.pid,signal.SIGTERM)
+            if corrective_run is not None:
+                extra=corrective_time_remaining(corrective_run,timeout,time.time())
+                if extra>0:
+                    write(corrective_run/'corrective-budget.json',dict(
+                        initial_budget_s=timeout,independent_correction_budget_s=timeout,
+                        remaining_correction_s=round(extra,2)))
+                    try:return result.wait(extra)
+                    except subprocess.TimeoutExpired:pass
+                actions=corrective_run/'native_steps/teacher/steps.jsonl'
+                count=0
+                if actions.is_file():
+                    with actions.open() as records:count=sum(1 for _ in records)
+                write(corrective_run/'process-timeout.json',dict(
+                    phase='correction' if (corrective_run/'teacher_program.executed.json').is_file() else 'setup_replay_or_generation',
+                    native_correction_actions=count,
+                    reason='wall_clock_budget_expired',budget_s=timeout))
+            try:os.killpg(result.pid,signal.SIGTERM)
+            except ProcessLookupError:return result.wait()
             try:result.wait(30)
-            except subprocess.TimeoutExpired:os.killpg(result.pid,signal.SIGKILL);result.wait()
+            except subprocess.TimeoutExpired:
+                try:os.killpg(result.pid,signal.SIGKILL)
+                except ProcessLookupError:pass
+                result.wait()
             return 124
         finally:
             # Only this episode's new session: never leave a failed simulator behind.
@@ -234,7 +263,7 @@ def collect(plan,tasks):
                             '--max-episode-steps',str(plan['teacher_collection_step_limit'])]
                         if feedback:argv+=['--teacher-feedback',str(feedback)]
                         os.environ['RPENT_TEACHER_MODEL_ROLE']='recovery_retry' if attempt==plan['recovery_attempts']-1 else 'recovery'
-                        rc=execute(argv,run/f'recovery-{attempt+1:02d}.log',plan['recovery_timeout_seconds'])
+                        rc=execute(argv,run/f'recovery-{attempt+1:02d}.log',plan['recovery_timeout_seconds'],corrective_run=dest)
                     receipt=read(dest/'receipt.json') if (dest/'receipt.json').exists() else {}
                     executed_candidate|=(dest/'teacher_program.executed.py').exists()
                     if receipt.get('successful_teacher_candidate'):

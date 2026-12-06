@@ -84,16 +84,44 @@ def run_teacher(program: Path, primitive):
         return result
     primitive.move_to=record_motion
     primitive.move_to_candidates=move_to_candidates
-    if task in ('stamp_seal','handover_block'):primitive.measure_placement=measure_placement
+    if task:
+        from expert_stages import run_expert_stage
+        primitive.expert_scene=lambda:primitive.env._client.call('recovery.expert_scene',timeout_s=10)
+        primitive.run_expert_stage=lambda arm,action,**kwargs:run_expert_stage(primitive,arm,action,**kwargs)
+        primitive.finger_contacts=lambda actor,arm:primitive.env._client.call('recovery.finger_contacts',kwargs=dict(actor=actor,arm=arm),timeout_s=10)
+    supports_measurement=task in ('stamp_seal','handover_block','hanging_mug')
+    if supports_measurement:primitive.measure_placement=measure_placement
+    if task=='hanging_mug':
+        primitive.mug_hang_poses=lambda:primitive.env._client.call('recovery.mug_hang_poses',timeout_s=5)
     try:
         with chdir(program.parent):
             return runpy.run_path(str(program))['recover'](primitive)
     finally:
         primitive.move_to=original
         del primitive.move_to_candidates
-        if task in ('stamp_seal','handover_block'):del primitive.measure_placement
+        if task:del primitive.run_expert_stage,primitive.expert_scene,primitive.finger_contacts
+        if supports_measurement:del primitive.measure_placement
+        if task=='hanging_mug':del primitive.mug_hang_poses
         if measurements:write_json(program.parent/'teacher-goal-readings.json',measurements)
         if options:write_json(program.parent/'motion-options.json',options)
+
+
+def install_official_teacher(args,filename,instruction,contacts,stage=None):
+    """Try a matching official stage once at this state, preserving actual feedback on retry."""
+    program=Path(__file__).with_name(filename).read_bytes()
+    if args.teacher_feedback:
+        prior=json.loads(args.teacher_feedback.read_bytes()).get('prior_program','')
+        if prior.strip()==program.decode().strip():return
+        case=args.teacher_feedback.parent
+        previous_id=args.teacher_feedback.stem.removeprefix('feedback-')
+        if previous_id.isdigit():
+            for n in range(1,int(previous_id)+1):
+                executed=case/f'recovery-{n:02d}/teacher_program.executed.py'
+                if executed.is_file() and executed.read_bytes()==program:return
+    write_json(args.teacher_script.with_suffix('.json'),dict(
+        recovery_instruction=instruction,source=f'RoboTwin {args.task_name}.play_once',
+        observed_contacts=contacts,official_stage=stage,model_configuration={'model':'official-task-code','effort':None}))
+    args.teacher_script.write_bytes(program)
 
 
 def main() -> int:
@@ -249,6 +277,33 @@ def main() -> int:
             if primitive.env.terminated or primitive.env.truncated:
                 raise RuntimeError("selected replay prefix is terminal; choose an earlier intervention frame")
             write_json(output / "ready-for-teacher.json", replay_status)
+            if args.replay_source_run and args.teacher_task_source and not args.teacher_script.exists():
+                try:
+                    scene=primitive.env._client.call('recovery.expert_scene',timeout_s=15)
+                    write_json(output/'expert-scene.json',scene)
+                    if args.task_name=='hanging_mug':
+                        fingers=primitive.env._client.call('recovery.finger_contacts',kwargs={'actor':'mug','arm':'right'},timeout_s=10)
+                        if fingers['bilateral']:
+                            install_official_teacher(args,'mug_official_stage.py',
+                                'Seat the held mug handle on the rack with the right arm and release it.',fingers)
+                    else:
+                        from expert_stages import SINGLE_OBJECT_PLACEMENT
+                        if args.task_name in SINGLE_OBJECT_PLACEMENT:
+                            stage=primitive.env._client.call('recovery.held_placement',timeout_s=10)
+                            if stage:
+                                if args.task_name=='beat_block_hammer':
+                                    action_text='Strike the block with the held hammer.'
+                                elif args.task_name=='adjust_bottle':
+                                    action_text='Lift and orient the held bottle into its target pose.'
+                                else:
+                                    action_text='Align the held object with its target and release it.'
+                                stage_instruction=f"With the {stage['arm']} hand, continue the {stage['actor']} manipulation. {action_text} Overall goal: {instruction}"
+                                install_official_teacher(args,'held_official_stage.py',stage_instruction,{'bilateral':True},stage)
+                            elif args.task_name=='stamp_seal' and {'seal','target'}<=scene.keys():
+                                install_official_teacher(args,'stamp_official_stage.py',
+                                    'Grasp the stamp, place it on the colored target and release it.',{})
+                except (RuntimeError,KeyError,ValueError,AttributeError,TimeoutError) as error:
+                    logging.warning("Official expert state unavailable at this intervention: %s",error)
             if args.teacher_task_source and not args.teacher_script.exists():
                 command=[sys.executable,'-uB',str(Path(__file__).with_name('generate_teacher_program.py')),
                          '--snapshot-dir',str(output),'--task-source',str(args.teacher_task_source),
@@ -291,7 +346,7 @@ def main() -> int:
         recovered = (teacher_executed and has_corrective_action
                      and replay_status["episode_status"].get("eval_success") is False
                      and final["episode_status"].get("eval_success") is True)
-        if args.replay_source_run and args.task_name in ("stamp_seal", "handover_block") and teacher_executed:
+        if args.replay_source_run and args.task_name in ("stamp_seal", "handover_block", "hanging_mug") and teacher_executed:
             try:
                 residual = primitive.env._client.call("recovery.goal_outcome", timeout_s=5)
                 write_json(output / "native-goal-diagnostic.json", residual)

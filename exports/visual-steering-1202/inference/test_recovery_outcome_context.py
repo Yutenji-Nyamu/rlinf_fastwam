@@ -8,6 +8,17 @@ from PIL import Image
 
 from behavior_recovery_smoke import run_teacher
 from generate_teacher_program import outcome_context
+from select_failure_entry import focus_on_observed_fall
+
+
+def test_observed_fall_refines_time_without_adding_images():
+    frames=list(range(0,900,60))
+    focused=focus_on_observed_fall(frames,lambda t:740 if t<37 else 30)
+    assert len(set(focused))==len(frames) and focused==sorted(focused)
+    assert focused[0]==0 and 60 in focused and focused[-1]==frames[-1]
+    assert len([x for x in focused if 0<x<60])==8
+    assert focus_on_observed_fall(frames,lambda t:750)==frames
+    assert focus_on_observed_fall(frames,lambda t:None)==frames
 
 
 def test_teacher_gets_the_matching_failure_and_two_distinct_views(tmp_path):
@@ -41,6 +52,21 @@ def test_teacher_runs_next_to_its_geometry_and_records_rejected_eef(tmp_path):
     receipt=json.loads((tmp_path/'last-rejected-motion.json').read_bytes())
     assert receipt['requested_eef_xyz']==[.2,.3,.8] and receipt['executed_steps']==0
     assert Path.cwd()==cwd and primitive.move_to is original
+
+
+def test_timeout_supplies_last_real_observation_identified_as_pre_action(tmp_path):
+    prior=tmp_path/'recovery-01';current=tmp_path/'recovery-02'
+    steps=prior/'native_steps/teacher'
+    steps.mkdir(parents=True);current.mkdir()
+    (prior/'teacher_program.executed.json').write_text('{}')
+    rgb=np.zeros((3,4,3),dtype=np.uint8)
+    np.savez(steps/'step-000078.npz',head=rgb+20)
+    (steps/'steps.jsonl').write_text(json.dumps({'arrays':'step-000078.npz','before_action_count':78})+'\n')
+    feedback=tmp_path/'feedback-01.json';feedback.write_text('{}')
+    prompt,img,proof=outcome_context(current,feedback,rgb)
+    assert img and proof['previous_outcome_image_source']=='last_saved_pre_action'
+    assert not proof['previous_end_image'] and proof['previous_last_observed_action']==78
+    assert 'interrupted candidate' in prompt and 'Only image 1' in prompt
 
 
 @pytest.mark.parametrize('first_steps,expected_calls',[(0,2),(3,1)])

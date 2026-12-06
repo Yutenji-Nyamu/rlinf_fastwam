@@ -144,14 +144,73 @@ class RoboTwinEnvFacade(BaseEnvFacade):
     def _register_rpc(self) -> None:
         super()._register_rpc()
         self._rpc["env.plan_arm_path"] = self.plan_arm_path
-        if os.environ.get("RPENT_TEACHER_DIAGNOSTICS") == "1" and self._metadata.get("task_name") in ("stamp_seal", "handover_block"):
+        if os.environ.get("RPENT_TEACHER_DIAGNOSTICS") == "1":
+            self._rpc["recovery.expert_scene"] = self.expert_scene
+            self._rpc["recovery.expert_stage"] = self.expert_stage
+            self._rpc["recovery.constrained_path"] = self.expert_constrained_path
+            self._rpc["recovery.finger_contacts"] = self.expert_finger_contacts
+            self._rpc["recovery.held_placement"] = self.official_held_placement
+        if os.environ.get("RPENT_TEACHER_DIAGNOSTICS") == "1" and self._metadata.get("task_name") in ("stamp_seal", "handover_block", "hanging_mug"):
             self._rpc["recovery.goal_outcome"] = self.recovery_goal_outcome
+            if self._metadata["task_name"] == "hanging_mug":
+                self._rpc["recovery.mug_hang_poses"] = self.mug_hang_poses
+
+    def expert_scene(self):
+        from robots.robotwin.expert_stages import native_scene
+        env=self._env._sub_env(0)
+        with env.lock:return native_scene(env.task)
+
+    def expert_stage(self,arm,action,**kwargs):
+        from robots.robotwin.expert_stages import native_stage
+        env=self._env._sub_env(0)
+        with env.lock:return native_stage(env.task,arm,action,**kwargs)
+
+    def expert_finger_contacts(self,actor,arm):
+        from robots.robotwin.expert_stages import native_finger_contacts
+        env=self._env._sub_env(0)
+        with env.lock:return native_finger_contacts(env.task,actor,arm)
+
+    def official_held_placement(self):
+        from robots.robotwin.expert_stages import official_held_placement
+        env=self._env._sub_env(0)
+        with env.lock:return official_held_placement(env.task,self._metadata['task_name'])
+
+    def expert_constrained_path(self,arm,pose,constraint):
+        if arm not in ('left','right'):raise ValueError('Expected left or right arm')
+        env=self._env._sub_env(0)
+        with env.lock:
+            planned=getattr(env.task.robot,f'{arm}_plan_path')(pose,constraint_pose=constraint)
+            steps=planned.get('position') if planned.get('status')=='Success' else None
+            return dict(status=planned.get('status','Unknown'),positions=np.asarray(steps).tolist() if steps is not None else [])
+
+    def mug_hang_poses(self) -> dict[str, list]:
+        """Compute the official expert's EEF waypoints for a mug held in the right hand."""
+        sub_env = self._env._sub_env(0)
+        with sub_env.lock:
+            task = sub_env.task
+            if not task.plan_success:
+                raise RuntimeError("RoboTwin placement geometry is unavailable after planning failure")
+            options = dict(arm_tag="right", target_pose=task.rack.get_functional_point(0),
+                           functional_point_id=0, constrain="align", pre_dis_axis="fp")
+            return {key: np.asarray(task.get_place_pose(task.mug, pre_dis=dist, **options)).tolist()
+                    for key, dist in (("approach", 0.05), ("seat", -0.05))}
 
     def recovery_goal_outcome(self) -> dict[str, Any]:
         """Explain the evaluator's placement and release conditions after a repair."""
         sub_env = self._env._sub_env(0)
         with sub_env.lock:
             task = sub_env.task
+            if self._metadata["task_name"] == "hanging_mug":
+                handle = np.asarray(task.mug.get_functional_point(0))[:3]
+                tip = np.asarray(task.rack.get_functional_point(0))[:3]
+                middle = (np.asarray(task.rack.get_pose().p) + tip) / 2
+                return {
+                    "target_minus_handle_xy_mm": (1000 * (middle[:2] - handle[:2])).tolist(),
+                    "mug_center_xyz_mm": (1000 * np.asarray(task.mug.get_pose().p)).tolist(),
+                    "handle_height_mm": float(1000 * handle[2]),
+                    "xy_tolerance_mm_each": 20, "minimum_height_mm": 860,
+                    "right_gripper_open": bool(task.is_right_gripper_open()),
+                }
             if self._metadata["task_name"] == "handover_block":
                 box = task.box.get_functional_point(0, "pose").p
                 pad = task.target_box.get_functional_point(1, "pose").p

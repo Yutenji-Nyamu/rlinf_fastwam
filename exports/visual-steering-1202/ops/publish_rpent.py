@@ -9,7 +9,7 @@ cases=[('rpent','codex/rpent-visual-steering-20261202',common+['rpent/planner/co
 receipts=[]
 for name,branch,files in cases:
  files += ['robots/robotwin/lazy_curobo.py','robots/robotwin/release_monitor_example.py']
- if name=='rpent':files=files+['robots/robotwin/collection_rendering.py','robots/robotwin/env_server.py','robots/robotwin/scene_points.py','tests/test_scene_points.py','tests/test_lazy_curobo.py']
+ if name=='rpent':files=files+['robots/robotwin/collection_rendering.py','robots/robotwin/env_server.py','robots/robotwin/scene_points.py','robots/robotwin/expert_stages.py','tests/test_scene_points.py','tests/test_lazy_curobo.py']
  else:files+=['components/sim/robotwin/env_server.py','robots/robotwin/collection_rendering.py']
  r=b/name
  def git(*args):return subprocess.check_output(['git',*args],cwd=r,text=True,stderr=subprocess.STDOUT)

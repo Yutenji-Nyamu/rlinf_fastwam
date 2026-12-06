@@ -14,6 +14,7 @@ paths += [base/'data'/n for n in ['annotation_frames.py','annotation_motion.py',
 paths.append(base/'data/point_semantics.py')
 paths.append(base/'ops/compare_official_clean_sizes.py')
 paths.append(base/'ops/label_ready_collected.py')
+paths += [base/'ops'/n for n in ('inspect_recovery_iteration.py','recheck_mug_recovery.py','inventory_official_recovery.py','audit_teacher_interfaces.py')]
 paths += [base/'ops'/n for n in ('ranking_recovery_figure.py','profile_recovery_stages.py','probe_recovery_capacity.py','compare_replay_starts.py','audit_recovery_causes.py','validate_recovery_changes.py')]
 paths.append(base/'data/test_plate_review_routing.py')
 paths += [base/'data'/n for n in ('expert_release.py','read_expert_release.py','EXPERT_RELEASE.md')]
@@ -83,7 +84,7 @@ paths += [base/'ops'/n for n in [
  'inspect_last_contact_examples_1204.py','inspect_cup_projection_1204.py','adjudicate_cup_projection_1204.py',
  'adjudicate_dump44_1204.py','review_native_diff_1204.py']]
 paths += [docs/'00_INDEX.md',docs/'01_USER_IDEAS.md']
-paths += [p for p in docs.glob('*.md') if p.name[:2] in [str(n) for n in range(21,39)]]
+paths += [p for p in docs.glob('*.md') if p.name[:2] in [str(n) for n in range(21,40)]]
 paths += [base/'ops'/n for n in ('profile_agent_calls.py','length_and_recovery_budget.py','weekly_cost_window.py',
     'prepare_public_dataset.py','modelscope_expert_release.py','verify_modelscope_expert_download.py','MODELSCOPE_DATASET_CARD.md')]
 paths += [base/'ops'/n for n in ('calibrate_collected_clock.py','refresh_collected_contact.py','measure_collected_scans.py','verify_collected_contact.py')]

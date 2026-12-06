@@ -14,7 +14,7 @@ for task in ('bowls','blocks'):
     image=f'collected-three-{task}-1206.jpg'
     if (B/'public'/image).is_file():shutil.copy2(B/'public'/image,R/image)
 cards=''.join(f'<div><strong>{value}</strong><span>{label}</span></div>' for label,value in [
- ('自然成功',c.get('natural_success',0)),('真实失败后恢复成功',c.get('recovered',0)),('当前列为真实失败',c.get('natural_failure',0)),('基础设施跳过',c.get('infrastructure_skipped',0))])
+ ('自然成功',c.get('natural_success',0)),('真实失败后恢复成功',c.get('recovered',0)),('初次失败，仍未救回',c.get('natural_failure',0)),('基础设施跳过',c.get('infrastructure_skipped',0))])
 gpus='；'.join(f"{g['index']}卡 {g['used_mib']/1024:.1f} GiB，活跃率{g['utilization']}%" for g in s['gpus'])
 server=s.get('server',{});disk=s['disks']
 runtime=s.get('scheduler_runtime',{})
@@ -25,11 +25,31 @@ scheduler='跨任务共同队列已运行，空闲槽自动补下一回合。' i
 batch=B/'public/random-collected-review-1206.json'
 sample_rows=json.loads(batch.read_text(encoding='utf8')) if batch.is_file() else []
 phase_text=(f'自然采集已完成 {s["collection"]["total"]}/3200，当前处理真实失败恢复。' if not remaining else f'已记录 {s["collection"]["total"]}/3200 回合。按最近两小时的速度，剩余自然采集约 {eta:.1f} 小时。')
+two_hour=next((row for row in windows if row['hours']==2),{})
+if not remaining and two_hour.get('recovery_cases_closed'):
+    closed=two_hour['recovery_cases_closed']
+    pending=s['collection'].get('deferred_recovery',0)
+    phase_text+=(f" 最近两小时有 {closed} 个场景结束恢复，其中 {two_hour['recovery_cases_saved']} 个成功。"
+                 f"按本时段速度，余下场景约需 {2*pending/closed:.0f} 小时，后续任务难度会影响时间。")
 review_count=f'已复核展示 {sum(r["status"]=="natural_success" for r in sample_rows)} 条自然成功、{sum(r["status"]=="recovered" for r in sample_rows)} 条成功恢复。CPU 两路继续标注已完成的成功轨迹'
 early=B/'public/ready-collected-labels-1206.json'
 if early.is_file():
     proof=json.loads(early.read_bytes());ready=proof['labels_ready']
     review_count+=f'。展示批以外，{ready.get("natural_success",0)} 条自然成功和 {ready.get("recovered",0)} 条成功恢复已审完阶段与点，等待全量组包'
+incident=B/'public/recovery-iteration-progress-1206.json'
+recovery_note=''
+if incident.is_file():
+    update=json.loads(incident.read_bytes())
+    limits=update['old_time_limit_across_tasks']
+    checks=[]
+    for row in update['matched']:
+        stage='执行中' if row.get('native_success') is None else '原生成功' if row['native_success'] else '完成，原生未成功'
+        method='重用原程序' if row['variant']=='split-budget' else '官方挂杯动作'
+        checks.append(f"{row['seed']}（{method}）{stage}，已执行 {row.get('teacher_steps',0)} 个纠正动作")
+    recovery_note=(f'<section><h2>挂杯恢复</h2><p>旧流程把重放、写代码和机器人动作共用 25 分钟。'
+        f"有 {limits['affected_scenes']} 个场景、{limits['counts'].get('with_motion_near_old_wall_limit',0)} 次修复在机器人仍有动作时碰到旧时限。"
+        f'现在执行中的程序有独立时间预算，挂杯教师可使用官方杯柄与挂钩的对齐姿态。</p><p>{"。".join(checks)}。</p>'
+        '<a href="index.html?source=recovered&amp;task=hanging_mug#seed-100038">看挂杯的原前缀与成功恢复</a></section>')
 page=f'''<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>采集与GRPO</title>
 <style>body{{font:17px/1.65 system-ui,"Microsoft Yahei";margin:0;background:#f4f6f8;color:#17232f}}main{{max-width:1150px;margin:auto;padding:24px}}h1{{font-size:27px}}h2{{font-size:21px}}a{{color:#185fa5}}.cards{{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}}.cards div,section{{padding:18px;background:white;border-radius:8px;margin:12px 0}}strong{{display:block;font-size:30px}}span{{font-size:15px}}img{{width:100%;height:auto}}.muted{{color:#536271}}@media(max-width:650px){{.cards{{grid-template-columns:1fr 1fr}}main{{padding:14px}}}}</style>
 <main><a href="index.html">← 回到轨迹与标注</a><h1>采集状态与 GRPO 曲线</h1><p class="muted">现场快照 {html.escape(s['local_time'])}</p>
@@ -38,7 +58,7 @@ page=f'''<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewpo
 <p>/home余{disk['/home']['free_gib']:.0f} GiB；/data余{disk['/data']['free_gib']:.0f} GiB；/data2余{disk['/data2']['free_gib']/1024:.2f} TiB。整机可用内存{server.get('ram_available_gib','—')} GiB。新轨迹、joint和训练输出留Data2，网页图片留E盘，Home保留运行环境。</p>
 <p>官方专家示教 {s['review'].get('current_render_reviewed',0)} 条全部公开，含三相机原图，共 22.17 GiB。<a href="https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin50-Visual-Language-Steering">下载完整专家集</a>。{review_count}。<a href="index.html?source=natural&amp;task=scan_object">看自然成功</a> · <a href="index.html?source=recovered&amp;task=blocks_ranking_size#seed-100062">看恢复成功</a> · <a href="blocks-ranking-size-100062-4x4.png">积木恢复 16 帧全图</a>。当前有 {s['collection'].get('deferred_recovery',0)} 条等待恢复或正在处理。</p><p>5、6 卡先采集与恢复，随后从头训练终点奖励 GRPO。专家示教和新增成功轨迹完成标注、复核与联合版发布后，用同一份数据做一次 B32 视觉语言 SFT，再评估 50 个任务。</p>
 <details><summary>各任务采集进度（快照 {html.escape(p['local_time'])}）</summary><table style="width:100%;font-size:14px;text-align:left"><thead><tr><th>任务</th><th>记录数</th><th>自然成功</th><th>恢复成功</th><th>真实失败</th><th>设施跳过</th></tr></thead><tbody>{task_rows}</tbody></table></details></section>
-<section><h2>GRPO：完整 CP47 已暂停</h2><p>固定独评从起点18/32降到CP40的11/32，退步集中在后两瓶。FP32解决小更新被舍入，但没有解决任务退步；目前重点怀疑阶段/用时奖励的归因和更新强度。</p>
+{recovery_note}<section><h2>GRPO：完整 CP47 已暂停</h2><p>固定独评从起点18/32降到CP40的11/32，退步集中在后两瓶。FP32解决小更新被舍入，但没有解决任务退步；目前重点怀疑阶段/用时奖励的归因和更新强度。</p>
 <img src="grpo-current.png" alt="GRPO训练与固定独立评估曲线"><p>下一项已排队：原始权重重新开始，终点成功1/失败0，保留FP32、256/G8和原学习率；先不同时改512。</p></section>
 <section id="stack-review"><h2>新采复看 · 连续叠三件</h2>
 <p>叠碗这一条，实际是右手、右手、左手依次抓碗。圆点随抓稳消失，十字从桌心切换到接收碗内，放妥后清空。</p>

@@ -16,7 +16,10 @@ for t in tasks:
 windows=[]
 for hours in [1,2,3]:
  r=[r for r in rows if now-r.get('time',r['_mtime'])<hours*3600]
- windows.append(dict(hours=hours,records=len(r),per_hour=round(len(r)/hours,1),statuses=dict(collections.Counter(r['status'] for r in r))))
+ finished=[row for row in r if row['status']=='recovered' or
+           (row['status']=='natural_failure' and 'failure' in row and not row.get('recovery_deferred'))]
+ windows.append(dict(hours=hours,records=len(r),per_hour=round(len(r)/hours,1),statuses=dict(collections.Counter(r['status'] for r in r)),
+                     recovery_cases_closed=len(finished),recovery_cases_saved=sum(row['status']=='recovered' for row in finished)))
 roots={}
 plate_checks=sorted(p.name for p in D.glob('natural-plate-check-1206*') if p.is_dir())
 for name in ['annotations','collected','natural-recovery-examples-1205','natural-success-examples-1205','expert-joint','joint',*plate_checks]:
