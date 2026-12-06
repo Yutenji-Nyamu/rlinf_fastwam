@@ -50,6 +50,18 @@ if incident.is_file():
         f"有 {limits['affected_scenes']} 个场景、{limits['counts'].get('with_motion_near_old_wall_limit',0)} 次修复在机器人仍有动作时碰到旧时限。"
         f'现在执行中的程序有独立时间预算，挂杯教师可使用官方杯柄与挂钩的对齐姿态。</p><p>{"。".join(checks)}。</p>'
         '<a href="index.html?source=recovered&amp;task=hanging_mug#seed-100038">看挂杯的原前缀与成功恢复</a></section>')
+stamp_receipt=B/'public/stamp-official-pregrasp-100049-1206.json'
+if stamp_receipt.is_file():
+    stamp=json.loads(stamp_receipt.read_bytes())
+    result='仿真判定成功' if stamp['native_success'] else '仿真判定尚未达标'
+    upstream_receipt=B/'public/stamp-upstream-pregrasp-100049-1206.json'
+    upstream_text=''
+    if upstream_receipt.is_file():
+        latest=json.loads(upstream_receipt.read_bytes())
+        outcome='原生判定成功' if latest['native_success'] else '原生判定尚未达标'
+        upstream_text=f' 同一介入点沿用上游 3 厘米设置后，记录了 {latest["corrective_actions"]} 个纠正动作，{outcome}。'
+    recovery_note+=(f'<section><h2>同一条盖章失败，从哪里接手</h2><p>种子 100049 在第 399 步仍握着印章，但规划器无法从当时的握姿到达目标。'
+        f'改从原轨迹第 {stamp["prefix"]} 步接手，使用安装版 10 厘米设置，记录 {stamp["corrective_actions"]} 个纠正动作，{result}。{upstream_text}以上复测均未调用模型写程序。</p></section>')
 page=f'''<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>采集与GRPO</title>
 <style>body{{font:17px/1.65 system-ui,"Microsoft Yahei";margin:0;background:#f4f6f8;color:#17232f}}main{{max-width:1150px;margin:auto;padding:24px}}h1{{font-size:27px}}h2{{font-size:21px}}a{{color:#185fa5}}.cards{{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}}.cards div,section{{padding:18px;background:white;border-radius:8px;margin:12px 0}}strong{{display:block;font-size:30px}}span{{font-size:15px}}img{{width:100%;height:auto}}.muted{{color:#536271}}@media(max-width:650px){{.cards{{grid-template-columns:1fr 1fr}}main{{padding:14px}}}}</style>
 <main><a href="index.html">← 回到轨迹与标注</a><h1>采集状态与 GRPO 曲线</h1><p class="muted">现场快照 {html.escape(s['local_time'])}</p>

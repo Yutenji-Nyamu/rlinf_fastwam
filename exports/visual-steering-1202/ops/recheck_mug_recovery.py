@@ -1,4 +1,4 @@
-"""Evaluate one retained, naturally failed mug scene with its original intervention."""
+"""Compare recorded failure recoveries of the mug and stamp at known intervention states."""
 import argparse
 import fcntl
 import json
@@ -15,7 +15,8 @@ from natural_failure_pipeline import execute,read,write
 def run(seed,gpu,attempt,variant):
     plan=read(BASE/'collection-queue.json')
     assert plan['physical_gpus']==[5,6] and gpu in plan['physical_gpus']
-    task='stamp_seal' if variant in ('official-stamp','official-pregrasp') else 'hanging_mug'
+    pregrasp=variant in ('official-pregrasp','upstream-pregrasp')
+    task='stamp_seal' if pregrasp or variant=='official-stamp' else 'hanging_mug'
     case=Path(plan['output'])/task/f'seed-{seed}'
     output=case/f'recheck-{variant}-1206'
     with (case/'recovery-worker.lock').open('a') as lock:
@@ -27,7 +28,7 @@ def run(seed,gpu,attempt,variant):
         previous_program=previous/'teacher_program.executed.py'
         entry=read(case/'failure-entry.json')['prefix_steps']
         policy=case/'policy'
-        if variant=='official-pregrasp':
+        if pregrasp:
             from official_entries import stamp_pregrasp_entry
             earlier=stamp_pregrasp_entry(policy,read(case/'failure-entry.json'))
             if earlier is None:return dict(seed=seed,skipped='no earlier supported grasp')
@@ -43,12 +44,14 @@ def run(seed,gpu,attempt,variant):
             else:
                 teacher.parent.mkdir(exist_ok=True)
                 filename='stamp_official_stage.py' if task=='stamp_seal' else 'mug_geometry_teacher.py'
-                if variant=='official-pregrasp':
-                    teacher.write_text("from stamp_official_stage import run_from_state\n\ndef recover(primitives):\n    return run_from_state(primitives,before_grasp=True)\n")
-                else:teacher.write_bytes((BASE/'inference'/filename).read_bytes())
+                teacher.write_bytes((BASE/'inference'/filename).read_bytes())
                 instruction=('Place the stamp on the colored target and release it.' if task=='stamp_seal'
                              else 'Use the right hand to seat the held mug handle on the rack and release it.')
-                write(teacher.with_suffix('.json'),dict(recovery_instruction=instruction,source=filename))
+                metadata=dict(recovery_instruction=instruction,source=filename,restart_official_grasp=pregrasp)
+                if task=='stamp_seal':
+                    from expert_stages import STAMP_PLACEMENT_PRE_DIS
+                    metadata['placement_pre_dis_m']=STAMP_PLACEMENT_PRE_DIS if variant=='upstream-pregrasp' else .1
+                write(teacher.with_suffix('.json'),metadata)
             template=read(BASE/'inference/agent_monitor_smoke_argv.json')
             argv=[sys.executable,'-Bu',str(BASE/'inference/behavior_recovery_smoke.py')]
             for key in ('--vla-backend','--pi05-python','--pi05-rlinf-repo','--vla-model-path','--task-config'):
@@ -109,5 +112,5 @@ if __name__=='__main__':
     parser.add_argument('--seed',required=True,type=int)
     parser.add_argument('--gpu',required=True,type=int)
     parser.add_argument('--attempt',type=int,required=True)
-    parser.add_argument('--variant',choices=['split-budget','expert-pose','official-stamp','official-pregrasp'],required=True)
+    parser.add_argument('--variant',choices=['split-budget','expert-pose','official-stamp','official-pregrasp','upstream-pregrasp'],required=True)
     print(json.dumps(run(**vars(parser.parse_args()))))

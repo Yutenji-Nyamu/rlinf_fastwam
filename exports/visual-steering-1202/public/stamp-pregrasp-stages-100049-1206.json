@@ -1,0 +1,69 @@
+{
+  "source_sha256": "5eb17eacc51118ce1ef90abe9dec2cd1fa884760d9747d94ca313cb9af1b09a3",
+  "return": {
+    "arm": "right",
+    "held_at_entry": true,
+    "stages": [
+      {
+        "action": "open_gripper",
+        "completed": true,
+        "native_success": false,
+        "executed": [
+          {
+            "kind": "grip",
+            "stop_reason": "completed",
+            "steps": 10
+          }
+        ]
+      },
+      {
+        "action": "grasp_actor",
+        "completed": true,
+        "native_success": false,
+        "executed": [
+          {
+            "kind": "move",
+            "stop_reason": "completed",
+            "steps": 187
+          },
+          {
+            "kind": "move",
+            "stop_reason": "completed",
+            "steps": 197
+          },
+          {
+            "kind": "grip",
+            "stop_reason": "completed",
+            "steps": 10
+          }
+        ]
+      },
+      {
+        "action": "move_by_displacement",
+        "completed": true,
+        "native_success": false,
+        "executed": [
+          {
+            "kind": "move",
+            "stop_reason": "completed",
+            "steps": 131
+          }
+        ]
+      },
+      {
+        "action": "place_actor",
+        "completed": false,
+        "reason": "plan_failed",
+        "executed": [
+          {
+            "kind": "move",
+            "stop_reason": "plan_failed",
+            "steps": 0
+          }
+        ]
+      }
+    ]
+  },
+  "recovery_instruction": "Place the stamp on the colored target and release it.",
+  "original_instruction": "Task goal: With the right arm, take the palm-sized stamping seal and mark Gray.\nCurrent instruction: With the right arm, grasp the palm-sized stamping seal, lift it, and press its face squarely onto the gray target to mark Gray."
+}

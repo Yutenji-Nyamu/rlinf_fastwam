@@ -6,6 +6,7 @@
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from contextlib import chdir
 import hashlib
 import json
@@ -57,6 +58,7 @@ def run_teacher(program: Path, primitive):
     original = primitive.move_to
     options=[]
     measurements=[]
+    native_calls=Counter()
     run_info=program.parent/'run.json'
     task=json.loads(run_info.read_bytes()).get('task_name') if run_info.is_file() else None
     def measure_placement():
@@ -86,9 +88,18 @@ def run_teacher(program: Path, primitive):
     primitive.move_to_candidates=move_to_candidates
     if task:
         from expert_stages import run_expert_stage
-        primitive.expert_scene=lambda:primitive.env._client.call('recovery.expert_scene',timeout_s=10)
-        primitive.run_expert_stage=lambda arm,action,**kwargs:run_expert_stage(primitive,arm,action,**kwargs)
-        primitive.finger_contacts=lambda actor,arm:primitive.env._client.call('recovery.finger_contacts',kwargs=dict(actor=actor,arm=arm),timeout_s=10)
+        def expert_scene():
+            native_calls['expert_scene']+=1
+            return primitive.env._client.call('recovery.expert_scene',timeout_s=10)
+        def expert_stage(arm,action,**kwargs):
+            native_calls[action]+=1
+            return run_expert_stage(primitive,arm,action,**kwargs)
+        def finger_contacts(actor,arm):
+            native_calls['finger_contacts']+=1
+            return primitive.env._client.call('recovery.finger_contacts',kwargs=dict(actor=actor,arm=arm),timeout_s=10)
+        primitive.expert_scene=expert_scene
+        primitive.run_expert_stage=expert_stage
+        primitive.finger_contacts=finger_contacts
     supports_measurement=task in ('stamp_seal','handover_block','hanging_mug')
     if supports_measurement:primitive.measure_placement=measure_placement
     if task=='hanging_mug':
@@ -104,6 +115,7 @@ def run_teacher(program: Path, primitive):
         if task=='hanging_mug':del primitive.mug_hang_poses
         if measurements:write_json(program.parent/'teacher-goal-readings.json',measurements)
         if options:write_json(program.parent/'motion-options.json',options)
+        if task:write_json(program.parent/'native-teacher-calls.json',dict(native_calls))
 
 
 def install_official_teacher(args,filename,instruction,contacts,stage=None):
@@ -283,7 +295,7 @@ def main() -> int:
                     write_json(output/'expert-scene.json',scene)
                     if args.task_name=='hanging_mug':
                         fingers=primitive.env._client.call('recovery.finger_contacts',kwargs={'actor':'mug','arm':'right'},timeout_s=10)
-                        if fingers['bilateral']:
+                        if fingers['holding_contact']:
                             install_official_teacher(args,'mug_official_stage.py',
                                 'Seat the held mug handle on the rack with the right arm and release it.',fingers)
                     else:

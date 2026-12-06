@@ -12,6 +12,14 @@
 
 第二个真实挂杯场景 100047 同样从原第 239 步接手，沿用与 100038 相同的代码，497 个纠正动作后原生成功。盖章 100049 在第 399 步确有右手双指接触，但从当时的握姿到官方盖章姿态没有可执行路径，零纠正动作。原轨迹第 65 步有一次真实合爪，当时印章还在桌面。第 64 步可作为重新执行官方抓、抬、盖三步的入口。[第二条挂杯回执](../../../exports/visual-steering-1202/public/mug-expert-pose-100047-1206.json) · [盖章第 399 步](../../../exports/visual-steering-1202/public/stamp-official-stage-100049-1206.json) · [第 64 步的来源](../../../exports/visual-steering-1202/public/stamp-pregrasp-entry-1206.json) · [官方盖章源码](https://github.com/RoboTwin-Platform/RoboTwin/blob/main/envs/stamp_seal.py)
 
+从第 64 步重新抓取的复测执行了 535 个纠正动作。印章随右爪从 740.7 毫米升到 790.6 毫米。在向色块上方接近时，规划器返回 `Fail`，印章还距目标 138.6 和 121.1 毫米，官方容差为每个水平方向 10 毫米。这次没有模型调用，轨迹保留为诊断，不进入训练包。[逐段执行结果](../../../exports/visual-steering-1202/public/stamp-pregrasp-stages-100049-1206.json) · [官方判定和末端误差](../../../exports/visual-steering-1202/public/stamp-pregrasp-residual-100049-1206.json)
+
+同一种子再直接运行服务器安装版原封不动的 `play_once`，分别从初始状态和原轨迹第 64 步开始，两次都规划失败。两次接手的印章位置和朝向都和原录像完全一致。安装版预放置距离为 10 厘米。RoboTwin 官方 `11702113` 的同一函数已改用 3 厘米，源码说明夹爪朝下时，较远目标上方 10 厘米的接近姿态可能超出可达范围。[安装版原样运行的两次对照](../../../exports/visual-steering-1202/public/stamp-native-control-100049-1206.json) · [上游固定版本](https://github.com/RoboTwin-Platform/RoboTwin/blob/11702113eb0ef07d57222e2de88770d020b925c5/envs/stamp_seal.py#L116)
+
+将 50 个任务的专家函数与同一上游版本逐个比对，5 个任务的 `play_once` 有变化，分别是挂杯、开微波炉、瓶子进垃圾桶、物体进柜子和盖章。50 个任务的 `check_success` 均一致。当前在盖章教师中复现 3 厘米设置。其余差异登记在清单里，保留原版结果和同场景复测的可比性。[逐任务差异](../../../exports/visual-steering-1202/public/upstream-official-task-comparison-1206.json) · [安装版与任务源码缓存核对](../../../exports/visual-steering-1202/public/official-task-recovery-map-1206.json)
+
+双耳锅暴露了另一处共性错误。最初 41 份正式现场记录都有锅的位置，却都漏了两个把手。刚体与关节物体的坐标字段不同，关节物体还需要指定部件的坐标系。教师现在沿对象自带的字段表与部件位姿读点，夹持判定也比较实际接触的部件。修订后，种子 100033、100052 的现场均取得左右把手的三维坐标。写程序时 Codex 看到对象和点名，执行时程序通过 `expert_scene()` 读取当下坐标。新版在程序结束时另外记录实际调用次数。[现场与坐标](../../../exports/visual-steering-1202/public/active-official-teacher-1206.json)
+
 12 月 6 日 18:46–19:46，恢复队列完成了 32 次有结果的尝试，全部是挂杯，成功 0 次。两卡分别有约 90% 和 92% 的平均活跃率。按环境实际占用时间，初始化和重放原动作占 56.5%，生成程序占 6.7%，执行程序占 36.7%。同窗恢复调用按标准费率折算约 39.72 credits，其中末次 Sol 中档约 29.12。[执行与资源](../../../exports/visual-steering-1202/public/recovery-stage-iteration-1206.json) · [恢复结果](../../../exports/visual-steering-1202/public/recovery-causes-iteration-1206.json)
 
 | 从实录发现的问题 | 对应改动 |

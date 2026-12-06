@@ -35,5 +35,36 @@ def main():
                 tasks=len(tasks),scenes=len(cases),distinct_programs=len(revisions),counts=dict(counts))
     (BASE/'results/teacher-interface-audit-1206.json').write_text(json.dumps(result,indent=2))
     print(json.dumps(result))
+    live=Counter()
+    tasks_with_state=Counter()
+    handle_examples=[]
+    for path in root.glob('*/seed-*/recovery-[0-9][0-9]/expert-scene.json'):
+        task=path.parents[2].name
+        scene=json.loads(path.read_bytes())
+        tasks_with_state[task]+=1
+        pot_points=scene.get('pot',{}).get('points',{})
+        has_handles=task=='lift_pot' and {'contact:0','contact:1'}<=pot_points.keys()
+        if has_handles:
+            live['pot_with_both_native_handle_points']+=1
+        metadata=path.parent/'teacher.json'
+        if metadata.is_file():
+            candidate=json.loads(metadata.read_bytes())
+            if candidate.get('execution_evidence',{}).get('native_expert_scene_and_stages'):
+                live['model_received_native_inventory']+=1
+                if has_handles:
+                    live['pot_both_handle_names_in_prompt_and_xyz_in_teacher_api']+=1
+                    if len(handle_examples)<3:
+                        handle_examples.append(dict(seed=path.parents[1].name,attempt=path.parent.name,
+                                                    left_handle_xyz_m=pot_points['contact:0'],right_handle_xyz_m=pot_points['contact:1']))
+            if candidate.get('model_configuration',{}).get('model')=='official-task-code':
+                live['direct_official_teacher']+=1
+        call_receipt=path.parent/'native-teacher-calls.json'
+        if call_receipt.is_file():
+            actual=json.loads(call_receipt.read_bytes())
+            live['programs_with_finished_call_record']+=1
+            live['programs_using_native_geometry_or_stage']+=bool(actual)
+    report=dict(snapshot=datetime.now().astimezone().isoformat(timespec='seconds'),
+                regular_queue_snapshots=dict(tasks_with_state),counts=dict(live),handle_examples=handle_examples)
+    (BASE/'results/active-official-teacher-1206.json').write_text(json.dumps(report,indent=2))
 
 if __name__=='__main__':main()

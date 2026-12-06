@@ -113,10 +113,13 @@ def test_finger_contacts_belong_to_selected_actor_and_arm():
     obj,left1,left2,right=[object() for _ in range(4)]
     joints=lambda entities:[(S(child_link=S(entity=e)),1,0) for e in entities]
     touch=lambda a,b:S(points=[1],bodies=[S(entity=a),S(entity=b)])
-    task=S(seal=S(actor=obj,get_pose=lambda:None),robot=S(left_gripper=joints([left1,left2]),right_gripper=joints([right])),
+    task=S(seal=S(actor=obj,get_pose=lambda:None),robot=S(left_gripper=joints([left1,left2]),right_gripper=joints([right]),
+           is_left_gripper_open=lambda:False,is_right_gripper_open=lambda:True),
            scene=S(get_contacts=lambda:[touch(obj,left1),touch(left2,obj),touch(obj,left1),touch(right,left2)]))
-    assert native_finger_contacts(task,'seal','left')==dict(contacting_fingers=2,bilateral=True)
-    assert native_finger_contacts(task,'seal','right')==dict(contacting_fingers=0,bilateral=False)
+    assert native_finger_contacts(task,'seal','left')==dict(contacting_fingers=2,bilateral=True,holding_contact=True)
+    assert native_finger_contacts(task,'seal','right')==dict(contacting_fingers=0,bilateral=False,holding_contact=False)
+    task.robot.is_left_gripper_open=lambda:True
+    assert not native_finger_contacts(task,'seal','left')['holding_contact']
 
 
 def test_stamp_in_holding_hand_skips_regrasp_and_reuses_official_target():
@@ -127,9 +130,9 @@ def test_stamp_in_holding_hand_skips_regrasp_and_reuses_official_target():
         calls.append((arm,action,options))
         return dict(completed=True,native_success=True)
     p=S(expert_scene=lambda:{'seal':{'pose_wxyz':[-.2,0,.8,1,0,0,0]}},
-        finger_contacts=lambda _,arm:dict(bilateral=arm=='right'),run_expert_stage=execute)
+        finger_contacts=lambda _,arm:dict(holding_contact=arm=='right'),run_expert_stage=execute)
     assert recover(p)['held_at_entry']
-    assert calls==[('right','place_actor',dict(actor='seal',target_actor='target',options=dict(pre_dis=.1,constrain='auto')))]
+    assert calls==[('right','place_actor',dict(actor='seal',target_actor='target',options=dict(pre_dis=.03,constrain='auto')))]
 
 
 def test_actual_installed_task_sources_supply_single_object_targets(monkeypatch):
@@ -146,7 +149,7 @@ def test_actual_installed_task_sources_supply_single_object_targets(monkeypatch)
             return SimpleNamespace(p=xyz,q=np.array([1.,0,0,0])) if ret=='pose' else [*xyz,1.,0,0,0]
     actors=('bottle hammer block can pillbottle pad stapler object target_object container plate cup coaster fan mouse '
             'scale displaystand phone stand shoe target_block qrcode seal target').split()
-    monkeypatch.setattr(expert_stages,'native_finger_contacts',lambda *_:dict(bilateral=True))
+    monkeypatch.setattr(expert_stages,'native_finger_contacts',lambda *_:dict(holding_contact=True))
     found={}
     for name in sorted(expert_stages.SINGLE_OBJECT_PLACEMENT):
         task_class=getattr(importlib.import_module('robotwin.envs.'+name),name)
@@ -165,7 +168,8 @@ def test_actual_installed_task_sources_supply_single_object_targets(monkeypatch)
     assert found['beat_block_hammer']['options']['is_open'] is False
     assert np.isclose(found['place_a2b_right']['target_pose'][0]-found['place_a2b_left']['target_pose'][0],.26)
     assert found['place_empty_cup']['options']['functional_point_id']==0
-    monkeypatch.setattr(expert_stages,'native_finger_contacts',lambda *_:dict(bilateral=False))
+    assert found['stamp_seal']['options']['pre_dis']==.03
+    monkeypatch.setattr(expert_stages,'native_finger_contacts',lambda *_:dict(holding_contact=False))
     assert expert_stages.official_held_placement(task,'stamp_seal') is None
 
 
@@ -188,3 +192,43 @@ def test_pregrasp_entry_uses_real_supported_grasp_before_the_unreachable_pose(tm
     entry=stamp_pregrasp_entry(tmp_path,dict(prefix_steps=7))
     assert entry['prefix_steps']==1 and entry['native_arm']=='right'
     assert entry['restart_official_grasp']
+
+
+def test_offline_teacher_sees_native_hand_contact_points_without_changing_recorded_schema():
+    import numpy as np
+    from types import SimpleNamespace
+    from robots.robotwin.scene_points import capture_scene_points
+    from expert_stages import native_scene
+    pose=SimpleNamespace(p=np.array([0.,0.,0.]),q=np.array([1.,0.,0.,0.]),to_transformation_matrix=lambda:np.eye(4))
+    actor=SimpleNamespace(get_pose=lambda:pose,get_point=lambda *args:None,
+        config=dict(scale=[1,1,1],contact_points_pose=[np.eye(4),np.eye(4)]),
+        get_contact_point=lambda i:[.1*i,.2,.75,1.,0.,0.,0.])
+    task=SimpleNamespace(pot=actor)
+    assert json.loads(capture_scene_points(task).tobytes())['pot']['points']=={}
+    assert native_scene(task)['pot']['points']=={'contact:0':[0.,.2,.75],'contact:1':[.1,.2,.75]}
+
+
+def test_articulated_handle_uses_its_native_fields_and_link_pose():
+    from types import SimpleNamespace as S
+    import numpy as np
+    from robotwin.envs.utils.actor_utils import ArticulationActor
+    from expert_stages import native_finger_contacts, native_scene
+    shape=object.__new__(ArticulationActor)
+    link_matrix=np.eye(4)
+    link_matrix[:3,3]=[.1,.2,.75]
+    link_pose=S(to_transformation_matrix=lambda:link_matrix)
+    handle=S(entity=object(),get_pose=lambda:link_pose)
+    base_pose=S(p=[0,0,.7],q=[1,0,0,0])
+    shape.actor=S(get_links=lambda:[handle],get_root_pose=lambda:base_pose)
+    shape.get_pose=lambda:base_pose
+    shape.link_dict={'body':handle}
+    left=np.eye(4,dtype=int);left[0,3]=-1
+    right=np.eye(4,dtype=int);right[0,3]=1
+    shape.config=dict(scale=.05,contact_points=[{'base':'body','matrix':m} for m in (left,right)])
+    fingers=[object(),object()]
+    task=S(pot=shape,robot=S(left_gripper=[(S(child_link=S(entity=f)),1,0) for f in fingers],
+                              is_left_gripper_open=lambda:False),
+           scene=S(get_contacts=lambda:[S(points=[1],bodies=[S(entity=f),S(entity=handle.entity)]) for f in fingers]))
+    points=native_scene(task)['pot']['points']
+    assert np.allclose([points['contact:0'],points['contact:1']],[[.05,.2,.75],[.15,.2,.75]])
+    assert native_finger_contacts(task,'pot','left')['holding_contact']
