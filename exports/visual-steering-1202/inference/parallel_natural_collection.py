@@ -58,7 +58,7 @@ def completed_trials(items,width,trial,recover=False):
                 # back of this wave, so a slow unrelated seed cannot strand idle slots.
                 key=(item['task'],item['seed'])
                 if (recover and row.get('recovery_deferred') and key not in retried
-                        and row.get('recovery_outcome') in ('selection_route_unavailable','teacher_route_unavailable','env_reset_timeout')):
+                        and row.get('recovery_outcome') in ('selection_route_unavailable','teacher_route_unavailable','env_reset_timeout','env_identity_mismatch')):
                     retried.add(key)
                     remaining.append(item)
                     submit(gpu)

@@ -156,8 +156,17 @@ def native_stage(task,arm,action,actor=None,target_actor=None,target_point=None,
 
 
 def run_expert_stage(primitive,arm,action,**kwargs):
+    from rpent.utils.rpc.rpc_client import RpcError
+
     call=primitive.env._client.call
-    moves=call('recovery.expert_stage',kwargs=dict(arm=arm,action=action,**kwargs),timeout_s=120)
+    try:
+        moves=call('recovery.expert_stage',kwargs=dict(arm=arm,action=action,**kwargs),timeout_s=120)
+    except RpcError as error:
+        # The official grasp constructor can return an empty pose before it issues the first move.
+        if action != 'grasp_actor' or str(error) != 'recovery.expert_stage: target_pose cannot be None for move action.':
+            raise
+        return dict(completed=False, reason='grasp_pose_unavailable', arm=arm, actor=kwargs.get('actor'),
+                    contact_point_id=(kwargs.get('options') or {}).get('contact_point_id'), executed=[], executed_steps=0)
     log=[]
     for move in moves:
         if move['kind']=='grip':

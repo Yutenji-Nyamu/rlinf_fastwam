@@ -1,0 +1,49 @@
+{
+  "time": "2026-12-07T00:35:54+08:00",
+  "counts": {
+    "executing": 12,
+    "native_unsuccessful": 12,
+    "zero_motion": 1,
+    "program_error": 3,
+    "native_success": 1,
+    "wall_timeout": 1
+  },
+  "errors": {
+    "RpcError: recovery.expert_stage: HTTP request failed: timed out": 2,
+    "RpcError: recovery.expert_stage: target_pose cannot be None for move action.": 1
+  },
+  "examples": [
+    {
+      "task": "move_pillbottle_pad",
+      "seed": 100053,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 724,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "official-task-code",
+        "effort": null
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "move_pillbottle_pad",
+      "seed": 100001,
+      "run": "recheck-interface-v1-recovery-01",
+      "status": "wall_timeout",
+      "actions": 1442,
+      "last_recorded_goal": false,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    }
+  ]
+}

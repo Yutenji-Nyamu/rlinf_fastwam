@@ -74,6 +74,19 @@ if stamp_receipt.is_file():
             upstream_text+=f' 独立运行官方程序也从第 {tested["prefix"]} 步接手，3 厘米设置通过了仿真终局判定，印章与目标的横纵误差为 {dx:.1f}、{dy:.1f} 毫米。'
     recovery_note+=(f'<section><h2>同一条盖章失败，从哪里接手</h2><p>种子 100049 在第 399 步仍握着印章，但规划器无法从当时的握姿到达目标。'
         f'改从原轨迹第 {stamp["prefix"]} 步接手，使用安装版 10 厘米设置，记录 {stamp["corrective_actions"]} 个纠正动作，{result}。{upstream_text}以上复测均未调用模型写程序。</p></section>')
+layer_path = B/'public/recovery-layer-audit-before.json'
+pot_path = B/'public/lift-pot-100015-recorded-terminal.json'
+if layer_path.is_file() and pot_path.is_file():
+    audit = json.loads(layer_path.read_bytes())
+    pot = json.loads(pot_path.read_bytes())
+    route_text = []
+    for key, label in [('official-task-code/code', '官方动作'), ('gpt-6.1-terra/medium', 'Terra 中档'), ('gpt-6.1-sol/medium', 'Sol 中档')]:
+        outcomes = audit['by_route'][key]
+        route_text.append(f'{label}救回 {outcomes.get("native_success", 0)}/{sum(outcomes.values())} 次')
+    recovery_note = ('<section id="recovery-layers"><h2>这批失败是怎样救回的</h2>'
+        f'<p>12 月 6 日 21:53–23:53，{"，".join(route_text)}。Sol 接手前两次处理后仍然失败的场景。分母是修复尝试次数，同一场景可尝试多次。</p>'
+        f'<p>双耳锅在第 {pot["replayed_policy_actions"]} 步由右手补抓，执行 {pot["observed_corrections"]} 步后仿真判定成功。旧程序读取返回值时出错，漏记了这条轨迹。现已按原始动作还原，295 帧通过训练读取。</p>'
+        '<a href="index.html?source=recovered&amp;task=lift_pot#seed-100015">看双耳锅从单手托住到双手抬起</a></section>') + recovery_note
 page=f'''<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>采集与GRPO</title>
 <style>body{{font:17px/1.65 system-ui,"Microsoft Yahei";margin:0;background:#f4f6f8;color:#17232f}}main{{max-width:1150px;margin:auto;padding:24px}}h1{{font-size:27px}}h2{{font-size:21px}}a{{color:#185fa5}}.cards{{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}}.cards div,section{{padding:18px;background:white;border-radius:8px;margin:12px 0}}strong{{display:block;font-size:30px}}span{{font-size:15px}}img{{width:100%;height:auto}}.muted{{color:#536271}}@media(max-width:650px){{.cards{{grid-template-columns:1fr 1fr}}main{{padding:14px}}}}</style>
 <main><a href="index.html">← 回到轨迹与标注</a><h1>采集状态与 GRPO 曲线</h1><p class="muted">现场快照 {html.escape(s['local_time'])}</p>

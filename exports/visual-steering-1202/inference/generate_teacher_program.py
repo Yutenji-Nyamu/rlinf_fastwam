@@ -109,12 +109,12 @@ recovery_instruction is the current corrective instruction grounded in the shown
 describe the visible issue to correct, acting arm, current object, corrective action and target.
 Write the instruction for the recovery actions this program will execute, rather than copying
 the original task sentence unchanged. Base any description of an error on the current observation.
-The code must define recover(primitives). Call only existing native robot methods:
+The code must define recover(primitives). Use the named native scene and official stages described below when available. The low-level motion methods are:
   primitives.move_to(arm="left"|"right", xyz=[x,y,z], quat=[qw,qx,qy,qz] or None, gripper=0..1 or None, substeps=0)
   primitives.set_gripper(arm=..., val=0..1, steps=10)
   primitives.release(arm=..., steps=10)
   primitives.move_to_candidates(arm=..., poses=[{{"xyz":[x,y,z],"quat":[qw,qx,qy,qz]}}, ...], gripper=...)
-Use substeps=0 for move_to. For a reachability issue, move_to_candidates can try geometrically equivalent approach poses you specify; it advances to the next pose only if the planner executed zero steps. Preserve the task's final target and required orientation. Check the returned ToolResult.data and stop on a runtime failure.
+Use substeps=0 for move_to. For a reachability issue, move_to_candidates can try geometrically equivalent approach poses you specify; it advances to the next pose only if the planner executed zero steps. Preserve the task's final target and required orientation. These four low-level motion methods return ToolResult: read result.data to check the actual outcome.
 Read current state from primitives.env.last_info["robot_state"]; task success is primitives.status()["eval_success"].
 Use numpy and pathlib if needed. No shell, networking, package installation, scene edits, success overrides or dummy actions.
 The executed program is beside replay-entry-geometry.npz. It contains world_xyz[ROW,COLUMN] in metres,
@@ -131,11 +131,24 @@ ORIGINAL TASK SOURCE:
     native_inventory=args.snapshot_dir/'expert-scene.json'
     if native_inventory.is_file():
         scene=json.loads(native_inventory.read_bytes())
-        actors={name:dict(xyz_m=[round(v,4) for v in obj['pose_wxyz'][:3]],points=list(obj['points']))
+        actors={name:dict(pose_wxyz=[round(v,4) for v in obj['pose_wxyz']],point_names=list(obj['points']))
                 for name,obj in scene.items()}
         prompt+="""\nThis offline teacher can use true simulator state. Start at the remaining stage in ORIGINAL TASK SOURCE.
 Use primitives.expert_scene() for current named object poses (position and wxyz quaternion) and functional points, and primitives.finger_contacts(actor,arm) for actual finger contacts. Reuse the official grasp_actor, place_actor, move_by_displacement, back_to_origin, open_gripper or close_gripper through primitives.run_expert_stage(arm,action,**kwargs). Pass actor='name', target_actor='name' with an optional target_point index, or target_pose=[x,y,z,qw,qx,qy,qz]. Put original task arguments (e.g. functional_point_id, constrain, pre_dis) in the options dictionary. One call executes one arm and returns completed and recorded motion results. Stop on native_success or a failed motion. Use the real actor geometry for known objects."""
-        prompt+='\nNative actors at this intervention: '+json.dumps(actors,separators=(',',':'))
+        prompt+="""
+The following native helpers return mappings. Use these exact fields:
+  scene = primitives.expert_scene()                         # keyed directly by actor name
+  x,y,z,qw,qx,qy,qz = scene[actor_name]['pose_wxyz']       # world metres and quaternion
+  points = scene[actor_name]['points']                      # named world xyz, e.g. 'functional:0' when available
+  held = primitives.finger_contacts(actor_name, arm)['holding_contact']
+  stage = primitives.run_expert_stage(arm, action, **kwargs)
+  if not stage['completed']: return stage                   # failed action or budget captured
+  success = primitives.status()['eval_success']
+Check individual action argument names against the official source, in particular grasp_actor and place_actor take different options.
+After grasp_actor, completed describes the arm motion. Read stage['grasp_contact'] when available. If it shows no contact, verify the object is held before transporting it; otherwise correct the approach and regrasp.
+If the previous grasp planner timed out or returned no pose, inspect the reported arm and contact point. Use a different named contact from the official grasp, or a different task-compatible approach, when supported by the scene.
+"""
+        prompt+='\nNative actors and available point names at this intervention: '+json.dumps(actors,separators=(',',':'))
         evidence['native_expert_scene_and_stages']=True
     if args.task_source.stem in ('stamp_seal','handover_block'):
         field='target_minus_seal_xy_mm' if args.task_source.stem=='stamp_seal' else 'target_minus_block_xyz_mm'

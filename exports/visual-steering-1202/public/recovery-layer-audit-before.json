@@ -1,0 +1,386 @@
+{
+  "window": [
+    "2026-12-06T21:53:30+08:00",
+    "2026-12-06T23:53:30+08:00"
+  ],
+  "basis": "Terminal file time for numbered queue attempts. Counts each attempt once. Targeted replays are separate.",
+  "by_route": {
+    "official-task-code/code": {
+      "native_success": 7,
+      "native_unsuccessful": 8,
+      "wall_timeout": 1
+    },
+    "gpt-6.1-terra/medium": {
+      "zero_motion": 15,
+      "wall_timeout": 12,
+      "native_unsuccessful": 23,
+      "program_error": 31,
+      "native_success": 2
+    },
+    "gpt-6.1-sol/medium": {
+      "native_unsuccessful": 15,
+      "wall_timeout": 14,
+      "zero_motion": 7,
+      "program_error": 2,
+      "native_success": 2
+    },
+    "before_program": {
+      "pre_execution_failure": 6
+    }
+  },
+  "by_task": {
+    "move_can_pot": {
+      "native_success": 9,
+      "zero_motion": 20,
+      "wall_timeout": 6,
+      "native_unsuccessful": 23,
+      "program_error": 13,
+      "pre_execution_failure": 4
+    },
+    "lift_pot": {
+      "wall_timeout": 20,
+      "native_unsuccessful": 13,
+      "program_error": 6,
+      "pre_execution_failure": 1
+    },
+    "move_pillbottle_pad": {
+      "native_unsuccessful": 10,
+      "native_success": 2,
+      "program_error": 14,
+      "wall_timeout": 1,
+      "pre_execution_failure": 1,
+      "zero_motion": 2
+    }
+  },
+  "unique_executed_scenes": 71,
+  "unique_saved_scenes": 11,
+  "errors": {
+    "AttributeError: 'dict' object has no attribute 'data'": 30,
+    "RpcError: recovery.expert_stage: HTTP request failed: timed out": 1,
+    "CalledProcessError: Command '['/data/chenyiteng/projects/rpent_robotwin_lingbotvla/.venv-robotwin/bin/python', '-uB', '/data/chenyiteng/deployment-20261202/visual-steering56/inference/generate_teacher_program.py', '--snapshot-dir', '/data2/chenyiteng": 3,
+    "RuntimeError: [env] wait / client connect failed: env.reset: HTTP request failed: timed out": 2,
+    "RpcError: recovery.expert_stage: Base_Task.grasp_actor() got an unexpected keyword argument 'functional_point_id'": 1,
+    "RuntimeError: [env] wait / client connect failed: env_meta mismatch: expected={'runtime': 'rlinf_robotwin_env', 'task_name': 'move_pillbottle_pad', 'task_config': 'demo_clean', 'seed': 100012, 'seed_mode': 'exact', 'action_layouts': ['qpos14', 'eef16": 1,
+    "RpcError: recovery.expert_stage: target_pose cannot be None for move action.": 1
+  },
+  "data_interface_affected": {
+    "move_can_pot/100012": [
+      "recovery-02"
+    ],
+    "move_can_pot/100029": [
+      "recovery-01"
+    ],
+    "move_can_pot/100055": [
+      "recovery-01"
+    ],
+    "move_can_pot/100004": [
+      "recovery-01"
+    ],
+    "move_can_pot/100008": [
+      "recovery-01"
+    ],
+    "move_can_pot/100047": [
+      "recovery-02"
+    ],
+    "move_can_pot/100017": [
+      "recovery-01"
+    ],
+    "move_can_pot/100043": [
+      "recovery-02"
+    ],
+    "move_can_pot/100044": [
+      "recovery-01"
+    ],
+    "move_can_pot/100013": [
+      "recovery-01"
+    ],
+    "move_can_pot/100030": [
+      "recovery-01"
+    ],
+    "lift_pot/100059": [
+      "recovery-02"
+    ],
+    "lift_pot/100063": [
+      "recovery-02"
+    ],
+    "lift_pot/100056": [
+      "recovery-01"
+    ],
+    "lift_pot/100052": [
+      "recovery-01"
+    ],
+    "lift_pot/100040": [
+      "recovery-02"
+    ],
+    "lift_pot/100037": [
+      "recovery-03"
+    ],
+    "move_pillbottle_pad/100001": [
+      "recovery-01"
+    ],
+    "move_pillbottle_pad/100020": [
+      "recovery-01"
+    ],
+    "move_pillbottle_pad/100009": [
+      "recovery-02"
+    ],
+    "move_pillbottle_pad/100004": [
+      "recovery-01"
+    ],
+    "move_pillbottle_pad/100033": [
+      "recovery-01"
+    ],
+    "move_pillbottle_pad/100023": [
+      "recovery-01"
+    ],
+    "move_pillbottle_pad/100008": [
+      "recovery-01"
+    ],
+    "move_pillbottle_pad/100022": [
+      "recovery-01"
+    ],
+    "move_pillbottle_pad/100018": [
+      "recovery-01"
+    ],
+    "move_pillbottle_pad/100038": [
+      "recovery-01"
+    ],
+    "move_pillbottle_pad/100031": [
+      "recovery-01"
+    ],
+    "move_pillbottle_pad/100034": [
+      "recovery-01"
+    ],
+    "move_pillbottle_pad/100037": [
+      "recovery-01"
+    ]
+  },
+  "examples": {
+    "move_can_pot": [
+      {
+        "seed": 100057,
+        "attempt": "recovery-01",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100026,
+        "attempt": "recovery-01",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100020,
+        "attempt": "recovery-01",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100012,
+        "attempt": "recovery-03",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100012,
+        "attempt": "recovery-02",
+        "result": "program_error",
+        "error": "AttributeError: 'dict' object has no attribute 'data'",
+        "calls": {
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100029,
+        "attempt": "recovery-01",
+        "result": "program_error",
+        "error": "AttributeError: 'dict' object has no attribute 'data'",
+        "calls": {
+          "expert_scene": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100029,
+        "attempt": "recovery-03",
+        "result": "program_error",
+        "error": "RpcError: recovery.expert_stage: HTTP request failed: timed out",
+        "calls": {
+          "expert_scene": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100029,
+        "attempt": "recovery-02",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 1
+        },
+        "issued_program": true
+      }
+    ],
+    "lift_pot": [
+      {
+        "seed": 100059,
+        "attempt": "recovery-02",
+        "result": "program_error",
+        "error": "AttributeError: 'dict' object has no attribute 'data'",
+        "calls": {
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100063,
+        "attempt": "recovery-02",
+        "result": "program_error",
+        "error": "AttributeError: 'dict' object has no attribute 'data'",
+        "calls": {
+          "expert_scene": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100056,
+        "attempt": "recovery-01",
+        "result": "program_error",
+        "error": "AttributeError: 'dict' object has no attribute 'data'",
+        "calls": {},
+        "issued_program": true
+      },
+      {
+        "seed": 100052,
+        "attempt": "recovery-01",
+        "result": "program_error",
+        "error": "AttributeError: 'dict' object has no attribute 'data'",
+        "calls": {},
+        "issued_program": true
+      },
+      {
+        "seed": 100040,
+        "attempt": "recovery-02",
+        "result": "program_error",
+        "error": "AttributeError: 'dict' object has no attribute 'data'",
+        "calls": {
+          "open_gripper": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100037,
+        "attempt": "recovery-03",
+        "result": "program_error",
+        "error": "AttributeError: 'dict' object has no attribute 'data'",
+        "calls": {
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      }
+    ],
+    "move_pillbottle_pad": [
+      {
+        "seed": 100001,
+        "attempt": "recovery-01",
+        "result": "program_error",
+        "error": "AttributeError: 'dict' object has no attribute 'data'",
+        "calls": {
+          "expert_scene": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100020,
+        "attempt": "recovery-01",
+        "result": "program_error",
+        "error": "AttributeError: 'dict' object has no attribute 'data'",
+        "calls": {
+          "expert_scene": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100009,
+        "attempt": "recovery-02",
+        "result": "program_error",
+        "error": "AttributeError: 'dict' object has no attribute 'data'",
+        "calls": {
+          "open_gripper": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100004,
+        "attempt": "recovery-01",
+        "result": "program_error",
+        "error": "AttributeError: 'dict' object has no attribute 'data'",
+        "calls": {
+          "expert_scene": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100004,
+        "attempt": "recovery-03",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100004,
+        "attempt": "recovery-02",
+        "result": "program_error",
+        "error": "RpcError: recovery.expert_stage: target_pose cannot be None for move action.",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100036,
+        "attempt": "recovery-01",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100033,
+        "attempt": "recovery-01",
+        "result": "program_error",
+        "error": "AttributeError: 'dict' object has no attribute 'data'",
+        "calls": {
+          "expert_scene": 1
+        },
+        "issued_program": true
+      }
+    ]
+  }
+}

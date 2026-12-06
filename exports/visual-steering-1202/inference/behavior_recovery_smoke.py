@@ -6,7 +6,7 @@
 from __future__ import annotations
 
 import argparse
-from collections import Counter
+from collections import Counter, deque
 from contextlib import chdir
 import hashlib
 import json
@@ -54,6 +54,28 @@ def replay_starts_at_reference(output: Path, source: Path, status: dict) -> bool
         return False
 
 
+class TeacherResult(dict):
+    """Native observations are mappings, also readable like RPent motion ToolResult.data."""
+    @property
+    def data(self):
+        return self
+
+
+def teacher_scene_view(scene):
+    # Older issued programs read "pose"; it denotes the same seven world coordinates.
+    return TeacherResult({name: {**obj, 'pose': obj['pose_wxyz']} for name, obj in scene.items()})
+
+
+def teacher_goal_recorded(output):
+    """The simulator writes the post-action native goal alongside each actual teacher action."""
+    records = output/'native_steps/teacher/steps.jsonl'
+    if not records.is_file() or not records.stat().st_size:
+        return False
+    with records.open('rb') as stream:
+        last = json.loads(deque(stream, maxlen=1)[0])
+    return last['episode_status'].get('eval_success') is True
+
+
 def run_teacher(program: Path, primitive):
     original = primitive.move_to
     options=[]
@@ -64,7 +86,7 @@ def run_teacher(program: Path, primitive):
     def measure_placement():
         result=primitive.env._client.call("recovery.goal_outcome",timeout_s=5)
         measurements.append(dict(action_count=primitive.status().get('take_action_cnt'),measurement=result))
-        return result
+        return TeacherResult(result)
     def record_motion(**kwargs):
         arm=kwargs['arm']
         before=list(primitive.env.last_info['robot_state'][arm+'_eef_pose'])
@@ -87,30 +109,68 @@ def run_teacher(program: Path, primitive):
     primitive.move_to=record_motion
     primitive.move_to_candidates=move_to_candidates
     if task:
+        original_status = primitive.status
+        primitive.status=lambda:TeacherResult(original_status())
         from expert_stages import run_expert_stage
+        from rpent.utils.rpc.rpc_client import RpcError
+        last_grasp_contacts = {}
         def expert_scene():
             native_calls['expert_scene']+=1
-            return primitive.env._client.call('recovery.expert_scene',timeout_s=10)
+            return teacher_scene_view(primitive.env._client.call('recovery.expert_scene',timeout_s=10))
+        def measured_contact(actor, arm):
+            try:
+                return finger_contacts(actor, arm)
+            except RpcError as error:
+                logging.warning('Could not measure %s grasp contact for %s: %s', arm, actor, error)
+                return None
         def expert_stage(arm,action,**kwargs):
             native_calls[action]+=1
-            return run_expert_stage(primitive,arm,action,**kwargs)
+            actor = kwargs.get('actor')
+            key = (arm, actor)
+            if action == 'grasp_actor':
+                last_grasp_contacts.pop(key, None)
+            if action == 'place_actor' and last_grasp_contacts.get(key, {}).get('contacting_fingers') == 0:
+                contact = measured_contact(actor, arm)
+                if contact and contact.get('contacting_fingers') == 0:
+                    rejected = TeacherResult(completed=False, reason='object_not_held', arm=arm, actor=actor,
+                                             target_actor=kwargs.get('target_actor'), executed=[], executed_steps=0)
+                    write_json(program.parent/'last-rejected-motion.json', rejected)
+                    return rejected
+            try:
+                result = TeacherResult(run_expert_stage(primitive,arm,action,**kwargs))
+            except RpcError as error:
+                if action == 'grasp_actor' and str(error) == 'recovery.expert_stage: HTTP request failed: timed out':
+                    write_json(program.parent/'last-rejected-motion.json', dict(reason='grasp_planning_timeout',
+                               arm=arm, actor=kwargs.get('actor'), contact_point_id=(kwargs.get('options') or {}).get('contact_point_id')))
+                raise
+            if result.get('reason') == 'grasp_pose_unavailable':
+                write_json(program.parent/'last-rejected-motion.json', result)
+            if action == 'grasp_actor' and result.get('completed') and not result.get('native_success'):
+                contact = measured_contact(actor, arm)
+                if contact is not None:
+                    last_grasp_contacts[key] = contact
+                    result['grasp_contact'] = dict(arm=arm, actor=actor, **contact)
+                    write_json(program.parent/'last-grasp-contact.json', result['grasp_contact'])
+            return result
         def finger_contacts(actor,arm):
             native_calls['finger_contacts']+=1
-            return primitive.env._client.call('recovery.finger_contacts',kwargs=dict(actor=actor,arm=arm),timeout_s=10)
+            return TeacherResult(primitive.env._client.call('recovery.finger_contacts',kwargs=dict(actor=actor,arm=arm),timeout_s=10))
         primitive.expert_scene=expert_scene
         primitive.run_expert_stage=expert_stage
         primitive.finger_contacts=finger_contacts
     supports_measurement=task in ('stamp_seal','handover_block','hanging_mug')
     if supports_measurement:primitive.measure_placement=measure_placement
     if task=='hanging_mug':
-        primitive.mug_hang_poses=lambda:primitive.env._client.call('recovery.mug_hang_poses',timeout_s=5)
+        primitive.mug_hang_poses=lambda:TeacherResult(primitive.env._client.call('recovery.mug_hang_poses',timeout_s=5))
     try:
         with chdir(program.parent):
             return runpy.run_path(str(program))['recover'](primitive)
     finally:
         primitive.move_to=original
         del primitive.move_to_candidates
-        if task:del primitive.run_expert_stage,primitive.expert_scene,primitive.finger_contacts
+        if task:
+            primitive.status=original_status
+            del primitive.run_expert_stage,primitive.expert_scene,primitive.finger_contacts
         if supports_measurement:del primitive.measure_placement
         if task=='hanging_mug':del primitive.mug_hang_poses
         if measurements:write_json(program.parent/'teacher-goal-readings.json',measurements)
@@ -348,9 +408,17 @@ def main() -> int:
             write_json(output / "teacher_program.executed.json", {
                 **teacher_metadata, "original_instruction": instruction,
                 "has_recovery_instruction": recovery_instruction is not None,
+                "native_teacher_interface": "mapping-data-v1",
             })
             phase("teacher", instruction_override=recovery_instruction)
-            result = run_teacher(executed_program, primitive)
+            try:
+                result = run_teacher(executed_program, primitive)
+            except Exception as error:
+                if not (args.replay_source_run and replay_status['episode_status'].get('eval_success') is False
+                        and teacher_goal_recorded(output) and primitive.status().get('eval_success') is True):
+                    raise
+                result = {'post_success_program_error': f'{type(error).__name__}: {error}'}
+                write_json(output/'post-success-program-error.json',result)
             teacher_executed = True
             write_json(output / "teacher-program-result.json", {
                 "source_sha256": hashlib.sha256(program).hexdigest(), "return": result,

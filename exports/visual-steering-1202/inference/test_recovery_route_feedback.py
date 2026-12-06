@@ -1,6 +1,114 @@
 import json
 from natural_failure_pipeline import recovery_feedback,recovery_infrastructure_error,teacher_route_unavailable
 
+
+def test_recorded_teacher_can_read_native_helpers_as_motion_data(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from behavior_recovery_smoke import run_teacher
+    pose = [0.1, 0.2, 0.75, 1, 0, 0, 0]
+    scene = {'pillbottle': {'pose_wxyz': pose, 'points': {'functional:0': pose[:3]}}}
+    def rpc(method, **kwargs):
+        return scene if method == 'recovery.expert_scene' else {'holding_contact': True}
+    primitive = SimpleNamespace(env=SimpleNamespace(_client=SimpleNamespace(call=rpc)),
+                                status=lambda: {'eval_success': False}, move_to=lambda **kwargs: None)
+    (tmp_path/'run.json').write_text(json.dumps({'task_name': 'move_pillbottle_pad'}))
+    program = tmp_path/'teacher.py'
+    program.write_text("def recover(p):\n"
+                       "    scene = p.expert_scene().data\n"
+                       "    assert scene['pillbottle']['pose'] == scene['pillbottle']['pose_wxyz']\n"
+                       "    assert p.finger_contacts('pillbottle', 'right').data['holding_contact']\n"
+                       "    assert not p.status().data['eval_success']\n"
+                       "    return p.run_expert_stage('right', 'grasp_actor', actor='pillbottle').data\n")
+    monkeypatch.setattr('expert_stages.run_expert_stage', lambda *args, **kwargs: {'completed': True, 'executed': []})
+    result=json.loads(json.dumps(run_teacher(program, primitive)))
+    assert result == {'completed': True, 'executed': [], 'grasp_contact': {'arm':'right','actor':'pillbottle','holding_contact':True}}
+    assert recovery_feedback(tmp_path, {})['last_completed_grasp_contact'] == result['grasp_contact']
+    assert 'pose' not in scene['pillbottle']
+    assert type(primitive.status()) is dict
+
+
+def test_place_stops_only_after_two_zero_contact_readings(tmp_path, monkeypatch):
+    from types import SimpleNamespace
+    from behavior_recovery_smoke import run_teacher
+
+    (tmp_path/'run.json').write_text('{"task_name":"move_pillbottle_pad"}')
+    script = tmp_path/'teacher.py'
+    script.write_text("def recover(p):\n    p.run_expert_stage('right','grasp_actor',actor='pillbottle')\n"
+                      "    return p.run_expert_stage('right','place_actor',actor='pillbottle',target_actor='pad')\n")
+    for readings, expect_place in [([0, 0], False), ([0, 1], True), ([1], True)]:
+        counts = iter(readings)
+        stages = []
+        def stage(primitive, arm, action, **kwargs):
+            stages.append(action)
+            return {'completed': True}
+        def contact(method, **kwargs):
+            return {'contacting_fingers': next(counts)}
+        monkeypatch.setattr('expert_stages.run_expert_stage', stage)
+        primitive = SimpleNamespace(status=lambda: {'eval_success': False}, move_to=lambda **kwargs: None,
+                                    env=SimpleNamespace(_client=SimpleNamespace(call=contact)))
+        result = run_teacher(script, primitive)
+        assert ('place_actor' in stages) is expect_place
+        assert result['completed'] is expect_place
+        if not expect_place:
+            assert recovery_feedback(tmp_path, {})['last_rejected_motion']['reason'] == 'object_not_held'
+
+
+def test_official_grasp_without_a_pose_reaches_the_next_teacher(tmp_path):
+    from types import SimpleNamespace
+    import pytest
+    from behavior_recovery_smoke import run_teacher
+    from rpent.utils.rpc.rpc_client import RpcError
+
+    error = 'target_pose cannot be None for move action.'
+    def failed_plan(method, **kwargs):
+        raise RpcError(method, error)
+    primitive = SimpleNamespace(env=SimpleNamespace(_client=SimpleNamespace(call=failed_plan)),
+                                status=lambda: {'eval_success': False}, move_to=lambda **kwargs: None)
+    program = tmp_path/'teacher.py'
+    (tmp_path/'run.json').write_text('{"task_name": "move_pillbottle_pad"}')
+    program.write_text("def recover(p):\n    return p.run_expert_stage('left', 'grasp_actor', actor='pillbottle')\n")
+    result = run_teacher(program, primitive)
+    assert not result['completed'] and result['executed_steps'] == 0
+    feedback = recovery_feedback(tmp_path, {})['last_rejected_motion']
+    assert (feedback['reason'], feedback['arm'], feedback['actor']) == ('grasp_pose_unavailable', 'left', 'pillbottle')
+    error = 'HTTP request failed: timed out'
+    with pytest.raises(RpcError, match='timed out'):
+        run_teacher(program, primitive)
+    assert recovery_feedback(tmp_path, {})['last_rejected_motion']['reason'] == 'grasp_planning_timeout'
+
+
+def test_recorded_terminal_requires_replayed_prefix_and_real_successful_teacher_action(tmp_path, monkeypatch):
+    from pathlib import Path
+    import pytest
+    from behavior_recovery_smoke import teacher_goal_recorded
+    monkeypatch.syspath_prepend(str(Path(__file__).resolve().parents[1]/'ops'))
+    from reconcile_teacher_contract import retained_from_raw
+    run=tmp_path/'recovery-02'
+    policy=tmp_path/'policy'
+    policy.mkdir()
+    (policy/'collection.json').write_text(json.dumps({'policy_actions':5,'policy_status':{'eval_success':False}}))
+    run.mkdir()
+    (run/'ready-for-teacher.json').write_text(json.dumps({'episode_status':{'eval_success':False,'actual_seed':12,'take_action_cnt':1}}))
+    (run/'error.json').write_text(json.dumps({'error':"AttributeError: 'dict' object has no attribute 'data'"}))
+    paths=[]
+    for count,phase in enumerate(('prefix_replay','teacher')):
+        folder=run/'native_steps'/phase
+        folder.mkdir(parents=True)
+        (folder/'frame.npz').touch()
+        record=dict(before_action_count=count,phase=phase,arrays='frame.npz',
+                    episode_status=dict(actual_seed=12,take_action_cnt=count+1,eval_success=False))
+        paths.append(folder/'steps.jsonl')
+        paths[-1].write_text(json.dumps(record)+'\n')
+    assert not teacher_goal_recorded(run)
+    assert retained_from_raw(tmp_path,run,{'seed':12}) is None
+    record['episode_status']['eval_success']=True
+    paths[-1].write_text(json.dumps(record)+'\n')
+    assert teacher_goal_recorded(run)
+    assert retained_from_raw(tmp_path,run,{'seed':12})['observed_corrections']==1
+    paths[0].write_text('')
+    with pytest.raises(ValueError, match='Inconsistent physical step'):
+        retained_from_raw(tmp_path,run,{'seed':12})
+
 def test_separate_budget_starts_with_issued_code_and_real_corrective_actions(tmp_path):
     import os
     from natural_failure_pipeline import corrective_time_remaining
@@ -42,6 +150,19 @@ def test_env_reset_timeout_before_first_robot_action_is_infrastructure(tmp_path)
     assert recovery_infrastructure_error(tmp_path)=='env_reset_timeout'
     (tmp_path/'teacher_program.executed.py').write_text('pass')
     assert recovery_infrastructure_error(tmp_path) is None
+
+
+def test_wrong_env_seed_is_setup_failure_before_program_only(tmp_path):
+    (tmp_path/'error.json').write_text(json.dumps({'error':'RuntimeError: [env] wait / client connect failed: env_meta mismatch: expected=12 actual=35'}))
+    assert recovery_infrastructure_error(tmp_path)=='env_identity_mismatch'
+    (tmp_path/'teacher_program.executed.py').write_text('pass')
+    assert recovery_infrastructure_error(tmp_path) is None
+
+
+def test_zero_action_scene_lookup_gives_the_next_teacher_concrete_feedback(tmp_path):
+    (tmp_path/'native-teacher-calls.json').write_text('{"expert_scene":1}')
+    proof=recovery_feedback(tmp_path,{'has_corrective_action':False})
+    assert proof['read_state_without_motion']=={'calls':{'expert_scene':1},'executed_actions':0}
 
 def test_route_outage_can_be_deferred_only_before_a_candidate(tmp_path):
     (tmp_path/'teacher-generation.log').write_text('workspace routing discovery failed')

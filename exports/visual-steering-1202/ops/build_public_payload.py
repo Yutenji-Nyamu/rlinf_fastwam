@@ -37,6 +37,7 @@ for n in ['prepare_slot6_1203.py','arm_slot6_1203.py','add_marker_follow_check_1
  paths.append(base/'ops'/n)
 paths.append(base/'README.md')
 paths.extend([base/'ops/server_delivery_1203.py',base/'ops/requeue_teacher_route.py'])
+paths += [base/'ops'/n for n in ('audit_recovery_layers.py','inspect_teacher_contract.py','reconcile_teacher_contract.py')]
 paths += [base/'ops'/n for n in ['before_sft_data.py','prepare_collection_queue_1203.py',
  'build_runtime_queue_payload.py','deploy_queue_source.py','check_collected_conversion.py','check_operation_joint.py',
  'render_operation_examples_1203.py','prepare_natural_pilot_1203.py','arm_natural_pilot_1203.py',
@@ -84,7 +85,7 @@ paths += [base/'ops'/n for n in [
  'inspect_last_contact_examples_1204.py','inspect_cup_projection_1204.py','adjudicate_cup_projection_1204.py',
  'adjudicate_dump44_1204.py','review_native_diff_1204.py']]
 paths += [docs/'00_INDEX.md',docs/'01_USER_IDEAS.md']
-paths += [p for p in docs.glob('*.md') if p.name[:2] in [str(n) for n in range(21,40)]]
+paths += [p for p in docs.glob('*.md') if p.name[:2] in [str(n) for n in range(21,41)]]
 paths += [base/'ops'/n for n in ('profile_agent_calls.py','length_and_recovery_budget.py','weekly_cost_window.py',
     'prepare_public_dataset.py','modelscope_expert_release.py','verify_modelscope_expert_download.py','MODELSCOPE_DATASET_CARD.md')]
 paths += [base/'ops'/n for n in ('calibrate_collected_clock.py','refresh_collected_contact.py','measure_collected_scans.py','verify_collected_contact.py')]

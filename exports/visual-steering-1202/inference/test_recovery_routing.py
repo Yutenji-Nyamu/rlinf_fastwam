@@ -14,6 +14,7 @@ def test_discovery_only_failure_can_be_retried(tmp_path):
     assert not route_only_attempts(tmp_path,dict(row,recovery_deferred=True))
     (runs[0]/'teacher_program.executed.py').write_text('pass')
     assert not route_only_attempts(tmp_path,row)
+    assert route_only_attempts(tmp_path,row,include_env_resets=True)==runs[1:]
 
 
 def test_normal_timeout_generated_program_and_receipt_are_distinct(tmp_path):

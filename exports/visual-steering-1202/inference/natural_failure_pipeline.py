@@ -40,8 +40,12 @@ def recovery_infrastructure_error(attempt_dir):
            ('ready-for-teacher.json','teacher.py','teacher_program.executed.py','receipt.json')):
         return None
     error=attempt_dir/'error.json'
-    if error.is_file() and 'env.reset: HTTP request failed: timed out' in read(error).get('error',''):
-        return 'env_reset_timeout'
+    if error.is_file():
+        message=read(error).get('error','')
+        if 'env.reset: HTTP request failed: timed out' in message:
+            return 'env_reset_timeout'
+        if 'client connect failed: env_meta mismatch:' in message:
+            return 'env_identity_mismatch'
     return None
 
 def backoff_on_route_error(root, seed, mark=False):
@@ -60,8 +64,15 @@ def recovery_feedback(dest,receipt):
               error=read(dest/'error.json') if (dest/'error.json').exists() else None)
     rejected=dest/'last-rejected-motion.json'
     if rejected.is_file():info['last_rejected_motion']=read(rejected)
+    contact=dest/'last-grasp-contact.json'
+    if contact.is_file():info['last_completed_grasp_contact']=read(contact)
     diagnostic=dest/'native-goal-diagnostic.json'
     if diagnostic.is_file():info['previous_final_goal_measurement']=read(diagnostic)
+    call_log=dest/'native-teacher-calls.json'
+    if receipt.get('has_corrective_action') is False and call_log.is_file():
+        calls=read(call_log)
+        if calls and set(calls)<= {'expert_scene','finger_contacts'}:
+            info['read_state_without_motion']=dict(calls=calls,executed_actions=0)
     timeout_receipt=dest/'process-timeout.json'
     if timeout_receipt.is_file():info['previous_process_timeout']=read(timeout_receipt)
     readings=dest/'teacher-goal-readings.json'
@@ -304,6 +315,17 @@ def collect(plan,tasks):
             if rejected:
                 row.update(status='initialization_rejected',**rejected)
                 write(run/'initialization_rejected.json',row)
+        if (row['status']=='natural_failure' and not plan.get('defer_recovery') and not row.get('recovery_deferred')
+                and plan.get('execution_gpu') in (5,6) and not plan.get('evaluation_only')):
+            from teacher_interface_replay import replay, saved_attempt
+            if saved_attempt(run) is not None:
+                retried=replay(run,plan,plan['execution_gpu'])
+                if retried is not None:
+                    if retried.get('native_success'):
+                        row=read(run/'done.json')
+                    elif retried.get('setup_error'):
+                        row.update(recovery_deferred=True,recovery_outcome=retried['setup_error'])
+                    row['interface_replay']=retried
         row['time']=time.time()
         if row['status'] in ('natural_success','natural_failure','recovered'):write(run/'done.json',row)
         records.append(row)
