@@ -1,6 +1,7 @@
 """Extend the existing Sidney / RLinf FSDP worker only for the new data and prompts."""
 import json
 import os
+import time
 from pathlib import Path
 from types import MethodType
 
@@ -61,6 +62,7 @@ class SizeWorker(FSDPVlaSftWorker):
         return super().get_max_steps_per_epoch()
 
     def save_checkpoint(self, save_path, step=0):
+        started=time.monotonic()
         folder = Path(save_path).parent
         if not self.cfg.actor.get("prompt_length", 0):
             super().save_checkpoint(save_path, step)
@@ -83,7 +85,8 @@ class SizeWorker(FSDPVlaSftWorker):
         if self._rank == 0:
             marker = Path(save_path).parent / "size_complete.json"
             tmp = marker.with_suffix(".partial")
-            tmp.write_text(json.dumps({"step":step, "stage":self.cfg.runner.logger.experiment_name}))
+            tmp.write_text(json.dumps({"step":step,"stage":self.cfg.runner.logger.experiment_name,
+                                      "save_seconds":time.monotonic()-started}))
             tmp.replace(marker)
         torch.distributed.barrier()
 

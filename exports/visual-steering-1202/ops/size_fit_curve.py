@@ -137,10 +137,11 @@ def collect(folder):
               windows=[dict(first=v[0][0],last=v[-1][0],n=len(v),mean_loss=mean(x[1] for x in v))
                        for v in by_window.values()],
               dev_success=[{k:s[k] for k in ("step","n","success")} for s in scores])
-    if folder.name=="raw" and points:
+    if len(points)>4:
         data["step_losses"]=sorted(points.items())
-        data["sampling"]=raw_sampling(folder,max(points))
         data["loss_checkpoints"]=loss_selection(folder,data["windows"])
+    if folder.name=="raw" and points:
+        data["sampling"]=raw_sampling(folder,max(points))
     if len(points)<=4:
         data["individual_losses"]=sorted(points.items())
     tmp=folder/"fit-curve.partial"

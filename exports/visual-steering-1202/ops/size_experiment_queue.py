@@ -10,14 +10,14 @@ import subprocess
 import sys
 import time
 
-from size_runtime import B, OUT, EVALUATION, setting
+from size_runtime import B, OUT, EVALUATION, FULL_SAVE_INTERVAL, PROMPT_SAVE_INTERVAL, SFT_STEPS, setting
 
 OPS = B / "ops"
 BASE = Path("/data/chenyiteng/models/rlinf-native/sidney-pi05-robotwin-e49e2ab")
 PY = "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/bin/python"
 STATE = B / "size-ranking-1207"
 CARDS = (5, 6)
-STEPS = 2000
+STEPS = SFT_STEPS
 FORMAL_SCENES = 96
 
 
@@ -314,7 +314,8 @@ def train(stage, length=16, source=None, first_prompt=None, steps=STEPS, feedbac
     folder.mkdir(parents=True, exist_ok=True)
     status("training", job=name, directory=str(folder))
     cmd = [PY, "-uB", str(B/"training/size_train.py"), stage, "--length", str(length),
-           "--steps", str(steps), "--save-every", "500", "--output", str(folder)]
+           "--steps", str(steps), "--save-every", str(PROMPT_SAVE_INTERVAL if stage.startswith("prompt") else FULL_SAVE_INTERVAL),
+           "--output", str(folder)]
     if stage=="raw":
         cmd.append("--extend-raw")
     if source:
@@ -330,28 +331,12 @@ def train(stage, length=16, source=None, first_prompt=None, steps=STEPS, feedbac
     return folder
 
 
-def select(folder, condition):
-    name = folder.name
-    path = folder/"selected.json"
-    if path.exists():
-        return Path(read(path)["checkpoint"])
-    candidates = []
-    for step in range(500, STEPS+1, 500):
-        ckpt = folder/"checkpoints"/f"global_step_{step}"
-        score = evaluate(f"{name}-step-{step}", ckpt, condition, "dev")
-        candidates.append(dict(step=step, checkpoint=str(ckpt), **{k:score[k] for k in ("n","success")}))
-    best = max(candidates, key=lambda x:(x["success"],-x["step"]))
-    save(path, dict(**best, candidates=candidates))
-    subprocess.run([PY,"-uB",str(OPS/"size_fit_curve.py"),str(folder)],cwd=B,check=True)
-    return Path(best["checkpoint"])
-
-
-def select_raw_loss(folder):
+def select_by_loss(folder):
     subprocess.run([PY,"-uB",str(OPS/"size_fit_curve.py"),str(folder)],cwd=B,check=True)
     curve=read(folder/"fit-curve.json")
     candidates=curve["loss_checkpoints"]
     if not candidates or candidates[-1]["step"]!=curve["last_update"]:
-        raise RuntimeError("Missing loss for the final complete raw checkpoint")
+        raise RuntimeError("Missing loss for the final complete checkpoint")
     best=min(candidates,key=lambda row:(row["mean_loss_500"],row["step"]))
     save(folder/"selected-by-loss.json",dict(**best,candidates=candidates,
                                              metric="mean train/loss over preceding 500 updates"))
@@ -390,26 +375,28 @@ def run():
         time.sleep(15)
     both("base", BASE)
     feedback("base","A","B")
-    raw = select_raw_loss(train("raw",steps=3000))
+    raw = select_by_loss(train("raw"))
     # Keep the earlier eight-scene-selected checkpoint's trials separately attributable.
     raw_label = f"single-task-fit-{raw.name.removeprefix('global_step_')}"
     both(raw_label, raw)
     feedback(raw_label,"A","B")
     rounds=("base",raw_label)
-    guide = select(train("guide", source=raw, feedback_labels=rounds), "B")
+    guide = select_by_loss(train("guide", source=raw, feedback_labels=rounds))
     evaluate("guided", guide, "B", "formal")
     feedback("guided","B")
     finalists = []
     for length in (8,16,32):
         task_folder = train("prompt-task", length)
-        first = select(task_folder, "A")
+        first = select_by_loss(task_folder)
         evaluate(task_folder.name, first, "A", "formal")
         feedback(task_folder.name,"A")
         guide_folder = train("prompt-guide", length, first_prompt=first, feedback_labels=rounds)
-        guided = select(guide_folder, "B")
+        guided = select_by_loss(guide_folder)
         evaluate(guide_folder.name, guided, "B", "formal")
         feedback(guide_folder.name,"B")
-        finalists.append((length, guided, read(guide_folder/"selected.json")["success"]))
+        # Compare prompt lengths once each on the same development scenes.
+        dev=evaluate(f"{guide_folder.name}-length-choice",guided,"B","dev")
+        finalists.append((length,guided,dev["success"]))
     length, guided, _ = max(finalists, key=lambda x:(x[2],-x[0]))
     save(OUT/"selected-prompts.json", {"candidates":[[a,str(b),c] for a,b,c in finalists], "length":length})
     save(STATE/"complete.json", {"complete":True,"time":time.time(),"output":str(OUT)})

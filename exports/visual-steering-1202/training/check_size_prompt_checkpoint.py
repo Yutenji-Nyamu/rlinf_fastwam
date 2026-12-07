@@ -40,6 +40,7 @@ def same_tables(left, right):
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("directory", type=Path)
+    p.add_argument("--output",type=Path,help="Separate directory for measured save and reload receipts")
     a = p.parse_args()
     torch.distributed.init_process_group("gloo")
     rank = torch.distributed.get_rank()
@@ -58,7 +59,7 @@ def main():
         scheduler.step()
         stage = saved["order"][0]
         rows = saved[stage]["vision"].shape[0]
-        folder = a.directory / "accept-prompt-shard" / f"{stage}-{rows}"
+        folder = (a.output or a.directory / "accept-prompt-shard") / f"{stage}-{rows}"
         (folder / "actor").mkdir(parents=True, exist_ok=True)
         cfg = OmegaConf.create(dict(actor=dict(prompt_length=rows, frozen_prompt=stage == "guide",
             model=dict(model_path="/data/chenyiteng/models/rlinf-native/sidney-pi05-robotwin-e49e2ab")),
@@ -78,10 +79,11 @@ def main():
         _, weights = resolve_policy(folder)
         load_policy_prompts(replica, weights)
         assert same_tables(target, portable_weights(replica))
+        marker=json.loads((folder/"size_complete.json").read_bytes())
         results.append(dict(stage=stage, rows=rows, ranks=2, tables=len(saved["order"]) * 2,
-                            resume_exact=True, serving_tables_exact=True))
+                            save_seconds=marker.get("save_seconds"),resume_exact=True,serving_tables_exact=True))
     if rank == 0:
-        (a.directory / "prompt-shard-check.json").write_text(json.dumps(results, indent=2))
+        ((a.output or a.directory) / "prompt-shard-check.json").write_text(json.dumps(results, indent=2))
         print(json.dumps(results), flush=True)
     torch.distributed.destroy_process_group()
 

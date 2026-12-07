@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 
-from size_runtime import B, OUT, EVALUATION
+from size_runtime import B, OUT, EVALUATION, SFT_STEPS, FULL_SAVE_INTERVAL, PROMPT_SAVE_INTERVAL
 
 
 def read(path):
@@ -47,6 +47,13 @@ def main():
                 cards=[dict(zip(("physical","used_mib","total_mib","active_percent"),row)) for row in samples],
                 available_gib={p:round(shutil.disk_usage(p).free/2**30) for p in ("/home","/data","/data2")},
                 runs=runs)
+    jobs=["raw","guide",*(f"prompt-{kind}-{length}" for length in (8,16,32) for kind in ("task","guide"))]
+    report["training"]=[]
+    for job in jobs:
+        job_dir=OUT/"training"/job
+        saved=[int(m.parent.name.removeprefix("global_step_")) for m in (job_dir/"checkpoints").glob("global_step_*/size_complete.json")]
+        report["training"].append(dict(job=job,target=SFT_STEPS,last_complete=max(saved,default=0),
+                                  save_every=PROMPT_SAVE_INTERVAL if job.startswith("prompt-") else FULL_SAVE_INTERVAL))
     for c in ("A","B"):
         path=OUT/f"capacity-{c}.json"
         if path.exists():

@@ -147,8 +147,10 @@ def status_panel(path, failure_summary=None):
                     condition="裸跑" if run["run"].endswith("/A") else "RPent"
                     lines.append(f'<p>普通专家{condition}已建立 {run["initialized"]}/{run["target"]} 个初景，'
                                  f'已结算 {run["completed"]} 局，其中 {run["native_success"]} 局排对。</p>')
-        else:
-            lines.append('<p>普通专家保留第 2,000 步，将沿同一优化器续训至第 3,000 步，再比较最近 500 步的平均 loss。</p>')
+        elif snapshot.get("training"):
+            job=next(row for row in snapshot["training"] if row["job"]=="raw")
+            lines.append(f'<p>普通专家已完整保存第 {job["last_complete"]:,} 步，沿同一优化器续训至第 {job["target"]:,} 步。'
+                         '全参存档每 500 步一次，软提示每 100 步一次。各组根据存档前 500 步的平均 loss 选权重。</p>')
         with Image.open(raw_fit / "fit-curve.png") as plot:
             lines.append('<div style="max-width:680px">' + figure("实际动作损失按每 100 次更新取平均；末段按已记录的更新计算。",plot) + '</div>')
     pool_path=path.parent/"pool-inventory.json"

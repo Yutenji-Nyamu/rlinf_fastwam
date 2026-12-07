@@ -37,7 +37,7 @@
 
 RoboTwin 上的另一份单任务配方是 StereoViT 的 Diffusion Policy，六个任务各自训练，补充表 S6 用 B128、600 个 epoch。一个 epoch 遍历一遍数据，换算成多少次优化还要看窗口总数和 batch。对已有多任务能力的 π0.5，直接用当前模型的动作损失和独立闭环验证拟合程度。[作者补充表 S6](https://kristen-z.github.io/projects/stereovit/static/StereoViT.pdf#page=20)
 
-训练每 100 步汇报平均动作损失。500、1,000、1,500、2,000 步各在同样的 8 个开发种子上试跑；选排对最多的检查点，同分取较早的。最终正式评测另用 96 局。两步双卡短测损失为 0.02395、0.01608，用于打通训练和精确重载。正式训练结束选模时，损失和开发成功率分别绘在同一张 `fit-curve.png` 的两个面板，并保存原数。[曲线读取](../../../exports/visual-steering-1202/ops/size_fit_curve.py) · [双卡两步原值](../../../exports/visual-steering-1202/public/size-raw-smoke-curve.json) · [两步验收图](../../../exports/visual-steering-1202/public/size-raw-smoke-curve.png)
+历史上首批四个存档各试跑过 8 个开发种子。目前八项排序训练都以 5,000 步为目标，记录每一步动作损失，按存档前 500 步平均 loss 选权重。最终正式评测另用 96 局。两步双卡短测损失为 0.02395、0.01608，用于打通训练和精确重载。`fit-curve.png` 左侧是全程逐步 loss，右侧放大最后 500 步，同时保存原数。[曲线读取](../../../exports/visual-steering-1202/ops/size_fit_curve.py) · [双卡两步原值](../../../exports/visual-steering-1202/public/size-raw-smoke-curve.json) · [两步验收图](../../../exports/visual-steering-1202/public/size-raw-smoke-curve.png)
 
 软提示另走冻结基座的路线。机器人少样本原实验冻结 π0.5，为图文端和动作端各学 16 个向量，用 10 条 RoboCasa 示教做动作流匹配。开抽屉在第 750 步达 45%，第 2,000 步为 21.7%。这里试 8、16、32 行；排序提示先学，训练指导提示时保留并冻结排序提示。[原实验 §7、附录 B](https://arxiv.org/html/2609.11310v1#S7) · [实现与 CSPD 对照](50_SIZE_SOFT_PROMPTS.md)
 

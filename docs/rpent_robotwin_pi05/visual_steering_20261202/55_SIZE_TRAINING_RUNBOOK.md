@@ -9,7 +9,7 @@
 | 排序软提示 | 原始 50 条。冻结多任务 π0.5，仅训练选定长度的两张排序表。 | `size_train.py prompt-task --length 16` |
 | 指导软提示 | 冻结多任务 π0.5及选中的排序表。三池等权，更新新的指导表。 | `size_train.py prompt-guide --length 16 --task-prompt <排序提示检查点>` |
 
-所有入口均接受 `--output <目录>`、`--steps`、`--save-every`。普通专家用 `raw --steps 3000 --save-every 500 --extend-raw` 在同一目录从完整第 2,000 步恢复优化器和采样位置，按 500 步均值最低的存档做 96 局正式对照。指导与软提示各保留原 2,000 步配方和独立开发初景。训练损失写入 `fit-curve.json`，普通专家的选择写入 `selected-by-loss.json`。[普通专家设置](58_RAW_LOSS_AND_BASE_FEEDBACK.md) · [软提示依据](50_SIZE_SOFT_PROMPTS.md)
+所有入口均接受 `--output <目录>`、`--steps`、`--save-every`。普通专家用 `raw --steps 5000 --save-every 500 --extend-raw` 在同一目录从完整第 2,000 步恢复优化器和采样位置，按 500 步均值最低的存档做 96 局正式对照。指导全参、双端 8／16／32 行的排序与指导提示也各训练 5,000 步。全参每 500 步存，软提示每 100 步存。逐步 loss 写入 `fit-curve.json`，各次训练用存档前 500 步的平均 loss 选权重并写入 `selected-by-loss.json`。三种提示长度再用同一组开发初景各比较一次。[普通专家设置](58_RAW_LOSS_AND_BASE_FEEDBACK.md) · [软提示依据](50_SIZE_SOFT_PROMPTS.md)
 
 ## 数据实际进来了多少
 

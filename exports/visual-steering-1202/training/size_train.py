@@ -14,6 +14,8 @@ from size_pools import OUTPUT, build_manifest, raw_manifest
 BASE = Path("/data/chenyiteng/models/rlinf-native/sidney-pi05-robotwin-e49e2ab")
 TRAINING = Path(__file__).resolve().parent
 RUNTIME = TRAINING.parent / "rlinf"
+sys.path.insert(0,str(TRAINING.parent/"ops"))
+from size_runtime import FULL_SAVE_INTERVAL, PROMPT_SAVE_INTERVAL, SFT_STEPS
 
 
 def main():
@@ -28,15 +30,17 @@ def main():
                    help="Completed evaluation feedback round to include in the guidance pools")
     p.add_argument("--extra-review", type=Path, action="append", default=[],
                    help="Append a reviewed round with native-success trajectories and fresh seeds")
-    p.add_argument("--steps", type=int, default=2000)
+    p.add_argument("--steps", type=int, default=SFT_STEPS)
     p.add_argument("--extend-raw", action="store_true",
                    help="Continue the same ordinary expert and optimizer from its complete checkpoint")
-    p.add_argument("--save-every", type=int, default=500)
+    p.add_argument("--save-every", type=int)
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--prepare-only", action="store_true")
     a = p.parse_args()
     guided = a.stage in ("guide", "prompt-guide")
     prompts = a.stage.startswith("prompt-")
+    if a.save_every is None:
+        a.save_every = PROMPT_SAVE_INTERVAL if prompts else FULL_SAVE_INTERVAL
     if a.steps < 1 or a.save_every < 1 or a.workers < 0:
         p.error("steps and save-every must be positive")
     if a.stage == "guide" and (not a.model_path or not (a.model_path / "actor/model_state_dict/full_weights.pt").is_file()):
@@ -100,8 +104,9 @@ def main():
     if previous and previous != signature:
         prior_steps = previous["steps"]
         same_recipe = dict(previous, steps=a.steps) == signature
-        complete = output / "checkpoints" / f"global_step_{prior_steps}" / "size_complete.json"
-        if not (a.extend_raw and a.stage=="raw" and same_recipe and prior_steps<a.steps and complete.is_file()):
+        saved = [m for m in (output/"checkpoints").glob("global_step_*/size_complete.json")
+                 if 0 < int(m.parent.name.removeprefix("global_step_")) <= prior_steps]
+        if not (a.extend_raw and a.stage=="raw" and same_recipe and prior_steps<a.steps and saved):
             p.error("Output is already assigned to a different recipe; choose a fresh --output")
     pending = sig.with_suffix(".partial")
     pending.write_text(json.dumps(signature,indent=2))
@@ -123,7 +128,6 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.path.insert(0,str(TRAINING.parent/"ops"))
     from size_queue_handoff import retiring_parent
     if retiring_parent():
         raise SystemExit(75)
