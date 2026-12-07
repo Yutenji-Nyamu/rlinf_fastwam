@@ -45,6 +45,8 @@ def label_one(item):
 
 
 def main():
+    if (Path(__file__).resolve().parents[1]/'DATA_CREATION_PAUSED.json').is_file():
+        return
     OUT.mkdir(exist_ok=True)
     with (OUT / 'ready-labels.lock').open('a') as lock:
         try:

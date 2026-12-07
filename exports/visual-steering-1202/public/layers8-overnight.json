@@ -1,0 +1,871 @@
+{
+  "window": [
+    "2026-12-07T00:36:21+08:00",
+    "2026-12-07T10:41:45+08:00"
+  ],
+  "basis": "Terminal file time for numbered queue attempts. Counts each attempt once. Targeted replays are separate.",
+  "by_route": {
+    "gpt-6.1-terra/medium": {
+      "wall_timeout": 142,
+      "zero_motion": 67,
+      "native_success": 13,
+      "native_unsuccessful": 113,
+      "program_error": 37
+    },
+    "gpt-6.1-sol/medium": {
+      "wall_timeout": 41,
+      "native_unsuccessful": 74,
+      "program_error": 20,
+      "native_success": 7,
+      "zero_motion": 46
+    },
+    "official-task-code/code": {
+      "native_unsuccessful": 7,
+      "zero_motion": 2,
+      "native_success": 13
+    },
+    "before_program": {
+      "pre_execution_failure": 99
+    }
+  },
+  "by_task": {
+    "place_bread_basket": {
+      "wall_timeout": 19,
+      "zero_motion": 13,
+      "native_unsuccessful": 22,
+      "native_success": 4,
+      "program_error": 3
+    },
+    "place_bread_skillet": {
+      "native_unsuccessful": 8,
+      "zero_motion": 18,
+      "wall_timeout": 3,
+      "native_success": 3,
+      "program_error": 6
+    },
+    "place_a2b_left": {
+      "native_success": 2,
+      "zero_motion": 6,
+      "native_unsuccessful": 18,
+      "wall_timeout": 8
+    },
+    "move_can_pot": {
+      "pre_execution_failure": 4
+    },
+    "move_playingcard_away": {
+      "program_error": 2,
+      "native_success": 2,
+      "wall_timeout": 1,
+      "native_unsuccessful": 4
+    },
+    "handover_mic": {
+      "pre_execution_failure": 4
+    },
+    "lift_pot": {
+      "program_error": 8,
+      "wall_timeout": 1,
+      "native_unsuccessful": 1,
+      "pre_execution_failure": 7
+    },
+    "beat_block_hammer": {
+      "pre_execution_failure": 1,
+      "zero_motion": 1
+    },
+    "pick_diverse_bottles": {
+      "wall_timeout": 20,
+      "zero_motion": 43,
+      "pre_execution_failure": 8,
+      "program_error": 16,
+      "native_unsuccessful": 20
+    },
+    "hanging_mug": {
+      "pre_execution_failure": 22,
+      "zero_motion": 1
+    },
+    "open_microwave": {
+      "native_unsuccessful": 37,
+      "wall_timeout": 28,
+      "pre_execution_failure": 53,
+      "program_error": 4,
+      "zero_motion": 1
+    },
+    "place_a2b_right": {
+      "native_success": 2,
+      "wall_timeout": 26,
+      "native_unsuccessful": 19,
+      "zero_motion": 3
+    },
+    "move_pillbottle_pad": {
+      "native_unsuccessful": 19,
+      "program_error": 2,
+      "zero_motion": 1,
+      "native_success": 1,
+      "wall_timeout": 3
+    },
+    "move_stapler_pad": {
+      "native_unsuccessful": 29,
+      "native_success": 18,
+      "zero_motion": 3,
+      "wall_timeout": 40
+    },
+    "open_laptop": {
+      "wall_timeout": 7,
+      "native_unsuccessful": 3,
+      "program_error": 1,
+      "native_success": 1
+    },
+    "pick_dual_bottles": {
+      "native_unsuccessful": 14,
+      "wall_timeout": 27,
+      "zero_motion": 25,
+      "program_error": 15
+    }
+  },
+  "unique_executed_scenes": 232,
+  "unique_saved_scenes": 33,
+  "errors": {
+    "RpcError: recovery.expert_stage: HTTP request failed: timed out": 11,
+    "RpcError: recovery.expert_stage: Base_Task.grasp_actor() got an unexpected keyword argument 'functional_point_id'": 1,
+    "RpcError: recovery.expert_stage: Unsupported official stage 'move_to_pose'": 1,
+    "RpcError: recovery.expert_stage: native_stage() got an unexpected keyword argument 'z'": 1,
+    "RpcError: env.plan_arm_path: HTTP request failed: timed out": 4,
+    "RpcError: recovery.expert_stage: The following operation failed in the TorchScript interpreter.\nTraceback of TorchScript (most recent call last):\n  File \"/data/chenyiteng/projects/rpent_robotwin_lingbotvla/.venv-robotwin/lib/python3.11/site-packages/": 2,
+    "RuntimeError: [env] wait / client connect failed: env.reset: HTTP request failed: timed out": 8,
+    "RpcError: recovery.expert_stage: native_stage() got an unexpected keyword argument 'x'": 2,
+    "RpcError: env.chunk_step: HTTP request failed: timed out": 80,
+    "RuntimeError: [env] wait / client connect failed: env.reset: CUDA error: out of memory\nCUDA kernel errors might be asynchronously reported at some other API call, so the stacktrace below might be incorrect.\nFor debugging consider passing CUDA_LAUNCH_": 2,
+    "CalledProcessError: Command '['/data/chenyiteng/projects/rpent_robotwin_lingbotvla/.venv-robotwin/bin/python', '-uB', '/data/chenyiteng/deployment-20261202/visual-steering56/inference/generate_teacher_program.py', '--snapshot-dir', '/data2/chenyiteng": 9,
+    "AttributeError: module 'robots.robotwin.env_client' has no attribute 'ArmTag'": 4,
+    "RpcError: env.render_camera: HTTP request failed: timed out": 2,
+    "RpcError: recovery.expert_scene: too many indices for array: array is 1-dimensional, but 2 were indexed": 12,
+    "RuntimeError: Native scene actor unavailable: bottle1": 1,
+    "RpcError: recovery.expert_stage: target_pose cannot be None for move action.": 5,
+    "AttributeError: 'RoboTwinEnvClient' object has no attribute 'play_once'": 1,
+    "AttributeError: 'RoboTwinEnvClient' object has no attribute 'bottle1'": 4,
+    "AttributeError: 'RoboTwinEnvClient' object has no attribute 'microwave'": 4,
+    "AttributeError: 'RoboTwinEnvClient' object has no attribute 'bottle2'": 1,
+    "AttributeError: 'RoboTwinEnvClient' object has no attribute 'grasp_actor'": 1
+  },
+  "data_interface_affected": {},
+  "examples": {
+    "place_bread_basket": [
+      {
+        "seed": 100026,
+        "attempt": "recovery-01",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 2,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100026,
+        "attempt": "recovery-02",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 2,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100054,
+        "attempt": "recovery-03",
+        "result": "program_error",
+        "error": "RpcError: recovery.expert_stage: HTTP request failed: timed out",
+        "calls": {
+          "expert_scene": 2,
+          "finger_contacts": 2,
+          "open_gripper": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100058,
+        "attempt": "recovery-01",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 2,
+          "finger_contacts": 5,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100058,
+        "attempt": "recovery-03",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 2,
+          "finger_contacts": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100058,
+        "attempt": "recovery-02",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100012,
+        "attempt": "recovery-01",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100012,
+        "attempt": "recovery-03",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 4
+        },
+        "issued_program": true
+      }
+    ],
+    "place_bread_skillet": [
+      {
+        "seed": 100028,
+        "attempt": "recovery-01",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 2
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100028,
+        "attempt": "recovery-03",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100028,
+        "attempt": "recovery-02",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 2
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100026,
+        "attempt": "recovery-01",
+        "result": "program_error",
+        "error": "RpcError: recovery.expert_stage: Unsupported official stage 'move_to_pose'",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 4,
+          "grasp_actor": 1,
+          "move_by_displacement": 2,
+          "move_to_pose": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100001,
+        "attempt": "recovery-03",
+        "result": "program_error",
+        "error": "RpcError: recovery.expert_stage: HTTP request failed: timed out",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100021,
+        "attempt": "recovery-01",
+        "result": "program_error",
+        "error": "RpcError: recovery.expert_stage: native_stage() got an unexpected keyword argument 'z'",
+        "calls": {
+          "expert_scene": 2,
+          "finger_contacts": 2,
+          "move_by_displacement": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100021,
+        "attempt": "recovery-03",
+        "result": "program_error",
+        "error": "RpcError: env.plan_arm_path: HTTP request failed: timed out",
+        "calls": {
+          "finger_contacts": 3,
+          "move_by_displacement": 2
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100029,
+        "attempt": "recovery-01",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      }
+    ],
+    "place_a2b_left": [
+      {
+        "seed": 100055,
+        "attempt": "recovery-01",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100032,
+        "attempt": "recovery-01",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 1,
+          "move_by_displacement": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100042,
+        "attempt": "recovery-01",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100038,
+        "attempt": "recovery-01",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "place_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100011,
+        "attempt": "recovery-01",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100006,
+        "attempt": "recovery-01",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      }
+    ],
+    "move_playingcard_away": [
+      {
+        "seed": 100024,
+        "attempt": "recovery-01",
+        "result": "program_error",
+        "error": "RpcError: recovery.expert_stage: native_stage() got an unexpected keyword argument 'x'",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 2,
+          "open_gripper": 1,
+          "grasp_actor": 1,
+          "move_by_displacement": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100053,
+        "attempt": "recovery-01",
+        "result": "program_error",
+        "error": "RpcError: recovery.expert_stage: native_stage() got an unexpected keyword argument 'x'",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 1,
+          "move_by_displacement": 1
+        },
+        "issued_program": true
+      }
+    ],
+    "lift_pot": [
+      {
+        "seed": 100010,
+        "attempt": "recovery-03",
+        "result": "program_error",
+        "error": "RpcError: env.plan_arm_path: HTTP request failed: timed out",
+        "calls": {
+          "finger_contacts": 1,
+          "expert_scene": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100010,
+        "attempt": "recovery-02",
+        "result": "program_error",
+        "error": "RpcError: recovery.expert_stage: HTTP request failed: timed out",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100057,
+        "attempt": "recovery-01",
+        "result": "program_error",
+        "error": "RpcError: recovery.expert_stage: HTTP request failed: timed out",
+        "calls": {
+          "close_gripper": 2,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100057,
+        "attempt": "recovery-03",
+        "result": "program_error",
+        "error": "RpcError: env.plan_arm_path: HTTP request failed: timed out",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 2,
+          "back_to_origin": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100057,
+        "attempt": "recovery-02",
+        "result": "program_error",
+        "error": "RpcError: recovery.expert_stage: HTTP request failed: timed out",
+        "calls": {
+          "finger_contacts": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100017,
+        "attempt": "recovery-03",
+        "result": "program_error",
+        "error": "RpcError: recovery.expert_stage: HTTP request failed: timed out",
+        "calls": {
+          "finger_contacts": 1,
+          "close_gripper": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100043,
+        "attempt": "recovery-03",
+        "result": "program_error",
+        "error": "RpcError: recovery.expert_stage: HTTP request failed: timed out",
+        "calls": {
+          "expert_scene": 1,
+          "close_gripper": 2,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100007,
+        "attempt": "recovery-03",
+        "result": "program_error",
+        "error": "RpcError: recovery.expert_stage: The following operation failed in the TorchScript interpreter.\nTraceback of TorchScript (most recent call last):\n  File \"/data/chenyiteng",
+        "calls": {
+          "finger_contacts": 2,
+          "open_gripper": 1,
+          "close_gripper": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      }
+    ],
+    "beat_block_hammer": [
+      {
+        "seed": 100043,
+        "attempt": "recovery-03",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {},
+        "issued_program": true
+      }
+    ],
+    "pick_diverse_bottles": [
+      {
+        "seed": 100049,
+        "attempt": "recovery-03",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {},
+        "issued_program": true
+      },
+      {
+        "seed": 100049,
+        "attempt": "recovery-02",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {},
+        "issued_program": true
+      },
+      {
+        "seed": 100016,
+        "attempt": "recovery-01",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {},
+        "issued_program": true
+      },
+      {
+        "seed": 100016,
+        "attempt": "recovery-03",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {},
+        "issued_program": true
+      },
+      {
+        "seed": 100016,
+        "attempt": "recovery-02",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {},
+        "issued_program": true
+      },
+      {
+        "seed": 100227,
+        "attempt": "recovery-02",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {},
+        "issued_program": true
+      },
+      {
+        "seed": 100184,
+        "attempt": "recovery-01",
+        "result": "program_error",
+        "error": "AttributeError: module 'robots.robotwin.env_client' has no attribute 'ArmTag'",
+        "calls": {},
+        "issued_program": true
+      },
+      {
+        "seed": 100184,
+        "attempt": "recovery-03",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {},
+        "issued_program": true
+      }
+    ],
+    "hanging_mug": [
+      {
+        "seed": 100015,
+        "attempt": "recovery-03",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {},
+        "issued_program": true
+      }
+    ],
+    "open_microwave": [
+      {
+        "seed": 100016,
+        "attempt": "recovery-02",
+        "result": "program_error",
+        "error": "AttributeError: 'RoboTwinEnvClient' object has no attribute 'microwave'",
+        "calls": {
+          "expert_scene": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100004,
+        "attempt": "recovery-02",
+        "result": "program_error",
+        "error": "AttributeError: 'RoboTwinEnvClient' object has no attribute 'microwave'",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100022,
+        "attempt": "recovery-02",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "finger_contacts": 1,
+          "expert_scene": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100013,
+        "attempt": "recovery-02",
+        "result": "program_error",
+        "error": "AttributeError: 'RoboTwinEnvClient' object has no attribute 'microwave'",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100015,
+        "attempt": "recovery-02",
+        "result": "program_error",
+        "error": "AttributeError: 'RoboTwinEnvClient' object has no attribute 'microwave'",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 3,
+          "open_gripper": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      }
+    ],
+    "place_a2b_right": [
+      {
+        "seed": 100012,
+        "attempt": "recovery-01",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100044,
+        "attempt": "recovery-01",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "finger_contacts": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100006,
+        "attempt": "recovery-01",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "place_actor": 1
+        },
+        "issued_program": true
+      }
+    ],
+    "move_pillbottle_pad": [
+      {
+        "seed": 100054,
+        "attempt": "recovery-03",
+        "result": "program_error",
+        "error": "RpcError: recovery.expert_stage: HTTP request failed: timed out",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 1,
+          "open_gripper": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100012,
+        "attempt": "recovery-02",
+        "result": "program_error",
+        "error": "RpcError: env.plan_arm_path: HTTP request failed: timed out",
+        "calls": {
+          "expert_scene": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100063,
+        "attempt": "recovery-02",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      }
+    ],
+    "move_stapler_pad": [
+      {
+        "seed": 100025,
+        "attempt": "recovery-03",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "finger_contacts": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100007,
+        "attempt": "recovery-01",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      },
+      {
+        "seed": 100007,
+        "attempt": "recovery-02",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      }
+    ],
+    "open_laptop": [
+      {
+        "seed": 100023,
+        "attempt": "recovery-02",
+        "result": "program_error",
+        "error": "RpcError: recovery.expert_stage: HTTP request failed: timed out",
+        "calls": {
+          "expert_scene": 1,
+          "finger_contacts": 1,
+          "grasp_actor": 1
+        },
+        "issued_program": true
+      }
+    ],
+    "pick_dual_bottles": [
+      {
+        "seed": 100049,
+        "attempt": "recovery-03",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {},
+        "issued_program": true
+      },
+      {
+        "seed": 100016,
+        "attempt": "recovery-01",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {},
+        "issued_program": true
+      },
+      {
+        "seed": 100016,
+        "attempt": "recovery-03",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {},
+        "issued_program": true
+      },
+      {
+        "seed": 100059,
+        "attempt": "recovery-03",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {},
+        "issued_program": true
+      },
+      {
+        "seed": 100054,
+        "attempt": "recovery-01",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {},
+        "issued_program": true
+      },
+      {
+        "seed": 100054,
+        "attempt": "recovery-03",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {},
+        "issued_program": true
+      },
+      {
+        "seed": 100020,
+        "attempt": "recovery-01",
+        "result": "program_error",
+        "error": "AttributeError: module 'robots.robotwin.env_client' has no attribute 'ArmTag'",
+        "calls": {},
+        "issued_program": true
+      },
+      {
+        "seed": 100020,
+        "attempt": "recovery-03",
+        "result": "zero_motion",
+        "error": "",
+        "calls": {},
+        "issued_program": true
+      }
+    ]
+  }
+}

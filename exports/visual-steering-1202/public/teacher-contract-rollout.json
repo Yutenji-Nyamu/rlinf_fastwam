@@ -1,18 +1,216 @@
 {
-  "time": "2026-12-07T00:35:54+08:00",
+  "time": "2026-12-07T10:41:46+08:00",
   "counts": {
-    "executing": 12,
-    "native_unsuccessful": 12,
-    "zero_motion": 1,
-    "program_error": 3,
-    "native_success": 1,
-    "wall_timeout": 1
+    "wall_timeout": 184,
+    "executing": 16,
+    "zero_motion": 117,
+    "native_unsuccessful": 206,
+    "native_success": 34,
+    "program_error": 84
   },
   "errors": {
-    "RpcError: recovery.expert_stage: HTTP request failed: timed out": 2,
-    "RpcError: recovery.expert_stage: target_pose cannot be None for move action.": 1
+    "RpcError: recovery.expert_stage: HTTP request failed: timed out": 36,
+    "RpcError: recovery.expert_stage: Base_Task.grasp_actor() got an unexpected keyword argument 'functional_point_id'": 1,
+    "RpcError: recovery.expert_stage: Unsupported official stage 'move_to_pose'": 1,
+    "RpcError: recovery.expert_stage: native_stage() got an unexpected keyword argument 'z'": 1,
+    "RpcError: env.plan_arm_path: HTTP request failed: timed out": 4,
+    "RpcError: recovery.expert_stage: The following operation failed in the TorchScript interpreter.\nTraceback of TorchScript (most recent call last):\n  File \"/data/chenyiteng/projects/rpent_robotwin_lingbotvla/.venv-robotwin/lib/pytho": 2,
+    "RpcError: recovery.expert_stage: native_stage() got an unexpected keyword argument 'x'": 2,
+    "AttributeError: module 'robots.robotwin.env_client' has no attribute 'ArmTag'": 4,
+    "RpcError: env.render_camera: HTTP request failed: timed out": 2,
+    "RpcError: recovery.expert_scene: too many indices for array: array is 1-dimensional, but 2 were indexed": 12,
+    "RuntimeError: Native scene actor unavailable: bottle1": 1,
+    "RpcError: recovery.expert_stage: target_pose cannot be None for move action.": 6,
+    "AttributeError: 'RoboTwinEnvClient' object has no attribute 'play_once'": 1,
+    "AttributeError: 'RoboTwinEnvClient' object has no attribute 'bottle1'": 4,
+    "AttributeError: 'RoboTwinEnvClient' object has no attribute 'microwave'": 4,
+    "AttributeError: 'RoboTwinEnvClient' object has no attribute 'bottle2'": 1,
+    "AttributeError: 'RoboTwinEnvClient' object has no attribute 'grasp_actor'": 1,
+    "RpcError: recovery.expert_stage: CUDA out of memory. Tried to allocate 30.00 MiB. GPU 0 has a total capacity of 79.18 GiB of which 38.00 MiB is free. Process 1315509 has 5.55 GiB memory in use. Process 1357058 has 5.95 GiB memory ": 1
   },
   "examples": [
+    {
+      "task": "place_bread_basket",
+      "seed": 100001,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 486,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "place_bread_basket",
+      "seed": 100020,
+      "run": "recovery-03",
+      "status": "native_success",
+      "actions": 1567,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "gpt-6.1-sol",
+        "effort": "medium"
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "place_bread_basket",
+      "seed": 100017,
+      "run": "recovery-03",
+      "status": "native_success",
+      "actions": 1253,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "gpt-6.1-sol",
+        "effort": "medium"
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "place_bread_basket",
+      "seed": 100031,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 9,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "place_bread_skillet",
+      "seed": 100002,
+      "run": "recovery-02",
+      "status": "native_success",
+      "actions": 1168,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "place_bread_skillet",
+      "seed": 100001,
+      "run": "recovery-02",
+      "status": "native_success",
+      "actions": 1453,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "place_bread_skillet",
+      "seed": 100007,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 306,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "place_a2b_left",
+      "seed": 100028,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 363,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "place_a2b_left",
+      "seed": 100032,
+      "run": "recovery-03",
+      "status": "native_success",
+      "actions": 814,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "gpt-6.1-sol",
+        "effort": "medium"
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "move_playingcard_away",
+      "seed": 100024,
+      "run": "recovery-02",
+      "status": "native_success",
+      "actions": 787,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "move_playingcard_away",
+      "seed": 100033,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 784,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "place_a2b_right",
+      "seed": 100024,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 553,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "official-task-code",
+        "effort": null
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "place_a2b_right",
+      "seed": 100000,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 453,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "official-task-code",
+        "effort": null
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "move_pillbottle_pad",
+      "seed": 100023,
+      "run": "recovery-03",
+      "status": "native_success",
+      "actions": 1336,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "gpt-6.1-sol",
+        "effort": "medium"
+      },
+      "generation_reused": false
+    },
     {
       "task": "move_pillbottle_pad",
       "seed": 100053,
@@ -27,11 +225,733 @@
       "generation_reused": false
     },
     {
+      "task": "move_stapler_pad",
+      "seed": 100049,
+      "run": "recovery-03",
+      "status": "native_success",
+      "actions": 848,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "gpt-6.1-sol",
+        "effort": "medium"
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "move_stapler_pad",
+      "seed": 100010,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 346,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "official-task-code",
+        "effort": null
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "move_stapler_pad",
+      "seed": 100026,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 670,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "official-task-code",
+        "effort": null
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "move_stapler_pad",
+      "seed": 100054,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 1028,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "move_stapler_pad",
+      "seed": 100009,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 917,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "move_stapler_pad",
+      "seed": 100033,
+      "run": "recovery-03",
+      "status": "native_success",
+      "actions": 914,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "gpt-6.1-sol",
+        "effort": "medium"
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "move_stapler_pad",
+      "seed": 100023,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 421,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "official-task-code",
+        "effort": null
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "move_stapler_pad",
+      "seed": 100042,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 765,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "official-task-code",
+        "effort": null
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "move_stapler_pad",
+      "seed": 100035,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 926,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "move_stapler_pad",
+      "seed": 100047,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 354,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "official-task-code",
+        "effort": null
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "move_stapler_pad",
+      "seed": 100018,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 424,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "official-task-code",
+        "effort": null
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "move_stapler_pad",
+      "seed": 100038,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 362,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "official-task-code",
+        "effort": null
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "move_stapler_pad",
+      "seed": 100031,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 945,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "move_stapler_pad",
+      "seed": 100034,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 317,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "official-task-code",
+        "effort": null
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "move_stapler_pad",
+      "seed": 100048,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 369,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "official-task-code",
+        "effort": null
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "move_stapler_pad",
+      "seed": 100011,
+      "run": "recovery-03",
+      "status": "native_success",
+      "actions": 882,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "gpt-6.1-sol",
+        "effort": "medium"
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "move_stapler_pad",
+      "seed": 100030,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 342,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "official-task-code",
+        "effort": null
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "move_stapler_pad",
+      "seed": 100041,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 374,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "official-task-code",
+        "effort": null
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "open_laptop",
+      "seed": 100052,
+      "run": "recovery-01",
+      "status": "native_success",
+      "actions": 533,
+      "last_recorded_goal": true,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": false
+    },
+    {
+      "task": "move_can_pot",
+      "seed": 100012,
+      "run": "recheck-interface-v1-recovery-02",
+      "status": "program_error",
+      "actions": 0,
+      "last_recorded_goal": null,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "move_can_pot",
+      "seed": 100029,
+      "run": "recheck-interface-v1-recovery-01",
+      "status": "program_error",
+      "actions": 0,
+      "last_recorded_goal": null,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "move_can_pot",
+      "seed": 100047,
+      "run": "recheck-interface-v1-recovery-02",
+      "status": "program_error",
+      "actions": 0,
+      "last_recorded_goal": null,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "move_can_pot",
+      "seed": 100017,
+      "run": "recheck-interface-v1-recovery-01",
+      "status": "program_error",
+      "actions": 10,
+      "last_recorded_goal": false,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "move_can_pot",
+      "seed": 100043,
+      "run": "recheck-interface-v1-recovery-02",
+      "status": "program_error",
+      "actions": 10,
+      "last_recorded_goal": false,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "move_can_pot",
+      "seed": 100044,
+      "run": "recheck-interface-v1-recovery-01",
+      "status": "program_error",
+      "actions": 0,
+      "last_recorded_goal": null,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "move_can_pot",
+      "seed": 100013,
+      "run": "recheck-interface-v1-recovery-01",
+      "status": "program_error",
+      "actions": 0,
+      "last_recorded_goal": null,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "move_can_pot",
+      "seed": 100030,
+      "run": "recheck-interface-v1-recovery-01",
+      "status": "program_error",
+      "actions": 0,
+      "last_recorded_goal": null,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "lift_pot",
+      "seed": 100021,
+      "run": "recheck-interface-v1-recovery-02",
+      "status": "program_error",
+      "actions": 20,
+      "last_recorded_goal": false,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "lift_pot",
+      "seed": 100023,
+      "run": "recheck-interface-v1-recovery-01",
+      "status": "program_error",
+      "actions": 0,
+      "last_recorded_goal": null,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "lift_pot",
+      "seed": 100056,
+      "run": "recheck-interface-v1-recovery-01",
+      "status": "program_error",
+      "actions": 0,
+      "last_recorded_goal": null,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "lift_pot",
+      "seed": 100046,
+      "run": "recheck-interface-v1-recovery-01",
+      "status": "program_error",
+      "actions": 20,
+      "last_recorded_goal": false,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "lift_pot",
+      "seed": 100018,
+      "run": "recheck-interface-v1-recovery-02",
+      "status": "program_error",
+      "actions": 0,
+      "last_recorded_goal": null,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "lift_pot",
+      "seed": 100031,
+      "run": "recheck-interface-v1-recovery-01",
+      "status": "program_error",
+      "actions": 0,
+      "last_recorded_goal": null,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "hanging_mug",
+      "seed": 100057,
+      "run": "recheck-interface-v1-recovery-02",
+      "status": "zero_motion",
+      "actions": 0,
+      "last_recorded_goal": null,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
       "task": "move_pillbottle_pad",
       "seed": 100001,
       "run": "recheck-interface-v1-recovery-01",
       "status": "wall_timeout",
       "actions": 1442,
+      "last_recorded_goal": false,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "move_pillbottle_pad",
+      "seed": 100020,
+      "run": "recheck-interface-v1-recovery-01",
+      "status": "program_error",
+      "actions": 10,
+      "last_recorded_goal": false,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "move_pillbottle_pad",
+      "seed": 100009,
+      "run": "recheck-interface-v1-recovery-02",
+      "status": "program_error",
+      "actions": 10,
+      "last_recorded_goal": false,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "move_pillbottle_pad",
+      "seed": 100004,
+      "run": "recheck-interface-v1-recovery-01",
+      "status": "program_error",
+      "actions": 0,
+      "last_recorded_goal": null,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "move_pillbottle_pad",
+      "seed": 100033,
+      "run": "recheck-interface-v1-recovery-01",
+      "status": "program_error",
+      "actions": 0,
+      "last_recorded_goal": null,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "move_pillbottle_pad",
+      "seed": 100008,
+      "run": "recheck-interface-v1-recovery-01",
+      "status": "program_error",
+      "actions": 10,
+      "last_recorded_goal": false,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "move_pillbottle_pad",
+      "seed": 100022,
+      "run": "recheck-interface-v1-recovery-01",
+      "status": "program_error",
+      "actions": 10,
+      "last_recorded_goal": false,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "move_pillbottle_pad",
+      "seed": 100038,
+      "run": "recheck-interface-v1-recovery-01",
+      "status": "program_error",
+      "actions": 0,
+      "last_recorded_goal": null,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "move_pillbottle_pad",
+      "seed": 100031,
+      "run": "recheck-interface-v1-recovery-01",
+      "status": "program_error",
+      "actions": 10,
+      "last_recorded_goal": false,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "move_pillbottle_pad",
+      "seed": 100034,
+      "run": "recheck-interface-v1-recovery-01",
+      "status": "program_error",
+      "actions": 0,
+      "last_recorded_goal": null,
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "generation_reused": true,
+      "entry_equal": {
+        "head": true,
+        "qpos_target14": true,
+        "left_tcp_pose": true,
+        "right_tcp_pose": true
+      }
+    },
+    {
+      "task": "move_pillbottle_pad",
+      "seed": 100037,
+      "run": "recheck-interface-v1-recovery-01",
+      "status": "program_error",
+      "actions": 10,
       "last_recorded_goal": false,
       "model": {
         "model": "gpt-6.1-terra",

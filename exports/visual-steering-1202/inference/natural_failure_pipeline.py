@@ -4,7 +4,7 @@ Reuses the accepted RPent loop and replay/teacher execution driver. GPU ownershi
 is provided by the existing 5/6 queue; this script never manages other GPU jobs.
 """
 from __future__ import annotations
-import argparse,json,os,re,signal,subprocess,sys,time
+import argparse,json,os,re,shutil,signal,subprocess,sys,time
 from pathlib import Path
 
 BASE=Path(__file__).resolve().parents[1]
@@ -15,6 +15,28 @@ def write(path,value):
     pending.write_text(json.dumps(value,ensure_ascii=False,indent=2));pending.replace(path)
 def replace_arg(argv,name,value):
     argv[argv.index(name)+1]=str(value)
+
+
+def resume_paused_attempt(case, dest, snapshot):
+    """On a later restart, preserve one interrupted run and reuse its exact teacher."""
+    if not snapshot.is_file():
+        return None
+    data=read(snapshot)
+    for row in data['interrupted']:
+        if (case.name!=f"seed-{row['seed']}" or case.parent.name!=row['task'] or not row['attempts']):
+            continue
+        last=row['attempts'][-1]
+        if last['name']!=dest.name or last['receipt'] or last['observed_terminal']:
+            return None
+        archived=case/f"{dest.name}-paused-{int(data['paused_at'])}"
+        if not archived.exists() and dest.is_dir() and not (dest/'receipt.json').exists():
+            dest.rename(archived)
+        if archived.is_dir() and not dest.exists():
+            for name in ('teacher_program.executed.py','teacher.py'):
+                if (archived/name).is_file():
+                    return archived/name
+    return None
+
 def is_finished_failure(summary,returncode):
     status=summary['policy_status']
     return (status.get('eval_success') is False and summary['policy_actions']>0 and
@@ -159,6 +181,9 @@ def execute(argv,log,timeout,*,cwd=None,env=None,corrective_run=None,corrective_
             except ProcessLookupError:pass
 
 def main():
+    if (BASE/'DATA_CREATION_PAUSED.json').is_file():
+        print('Data creation is paused.',flush=True)
+        return 0
     p=argparse.ArgumentParser();p.add_argument('--plan',type=Path,required=True);p.add_argument('--tasks',nargs='*')
     a=p.parse_args();plan=read(a.plan)
     if plan.get('partial') and plan.get('defer_recovery') is False and len(plan['episodes'])==1:
@@ -260,9 +285,15 @@ def collect(plan,tasks):
                 executed_candidate=False
                 for attempt in range(plan['recovery_attempts']):
                     dest=run/f'recovery-{attempt+1:02d}'
+                    saved_program=resume_paused_attempt(run,dest,BASE/'results/data-freeze-by-task-1207.json')
                     if dest.exists() and not (dest/'teacher_program.executed.py').exists():
                         dest.rename(run/f'recovery-infrastructure-{attempt+1:02d}-{time.time_ns()}')
                     if not dest.exists():
+                        if saved_program:
+                            dest.mkdir()
+                            shutil.copyfile(saved_program,dest/'teacher.py')
+                            metadata=saved_program.parent/'teacher.json'
+                            if metadata.is_file():shutil.copyfile(metadata,dest/'teacher.json')
                         argv=[sys.executable,'-uB',str(BASE/'inference/behavior_recovery_smoke.py')]
                         for key in ['--vla-backend','--pi05-python','--pi05-rlinf-repo','--vla-model-path','--task-config','--cuda-device']:
                             argv += [key,template[template.index(key)+1]]

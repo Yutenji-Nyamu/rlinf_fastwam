@@ -69,11 +69,20 @@ def native_scene(task):
         for role,field in roles.items():
             descriptions=config.get(field)
             if descriptions is None:continue
+            # RoboTwin bottle assets store one orientation transform directly,
+            # whereas contact and functional points are lists of transforms.
+            if role == 'orientation' and np.shape(descriptions) == (4, 4):
+                local = np.array(descriptions, dtype=float, copy=True)
+                local[:3, 3] *= np.asarray(config['scale'], dtype=float)
+                xyz = (pose.to_transformation_matrix() @ local)[:3, 3]
+                if np.isfinite(xyz).all():
+                    points['orientation:0'] = xyz.tolist()
+                continue
             for index,description in enumerate(descriptions):
                 try:
                     point=(actor.get_contact_point(index) if role=='contact'
                            else actor.get_point(role,index,'list'))
-                except (ValueError,TypeError):
+                except (ValueError,TypeError,IndexError):
                     # Some assets store integer matrices. Articulated geometry uses the named link frame.
                     reference=actor
                     if isinstance(description,dict):

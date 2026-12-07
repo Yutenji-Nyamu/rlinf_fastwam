@@ -2,6 +2,24 @@ import json
 from natural_failure_pipeline import recovery_feedback,recovery_infrastructure_error,teacher_route_unavailable
 
 
+def test_single_orientation_transform_keeps_both_bottle_inventories():
+    import numpy as np
+    from types import SimpleNamespace as S
+    from expert_stages import native_scene
+    world=np.eye(4);world[:3,3]=[.1,.2,.8]
+    local=np.eye(4);local[1,3]=2.
+    pose=S(p=world[:3,3],q=[1,0,0,0],to_transformation_matrix=lambda:world)
+    def get_point(role,index,_):
+        assert role=='functional'
+        return [.1,.2,.8,1,0,0,0]
+    bottle=S(get_pose=lambda:pose,get_point=get_point,config={'scale':[.2,.2,.2],
+             'orientation_point':local.tolist(),'functional_matrix':[np.eye(4).tolist()]})
+    scene=native_scene(S(bottle1=bottle,bottle2=bottle))
+    for name in ('bottle1','bottle2'):
+        assert np.allclose(scene[name]['points']['orientation:0'],[.1,.6,.8])
+        assert np.allclose(scene[name]['points']['functional:0'],[.1,.2,.8])
+
+
 def test_recorded_teacher_can_read_native_helpers_as_motion_data(tmp_path, monkeypatch):
     from types import SimpleNamespace
     from behavior_recovery_smoke import run_teacher

@@ -25,3 +25,23 @@ def test_normal_timeout_generated_program_and_receipt_are_distinct(tmp_path):
         mark=tmp_path/name;mark.write_text('ok')
         assert not teacher_route_unavailable(tmp_path)
         mark.unlink()
+def test_pause_reuses_interrupted_teacher_only_for_the_saved_attempt(tmp_path):
+    import json
+    from natural_failure_pipeline import resume_paused_attempt
+    case=tmp_path/'open_laptop'/'seed-100026'
+    dest=case/'recovery-02'
+    dest.mkdir(parents=True)
+    (dest/'teacher_program.executed.py').write_text('def recover(p): return False')
+    (dest/'unfinished-frames').write_text('970')
+    snapshot=tmp_path/'data-freeze.json'
+    latest=dict(name='recovery-02',receipt=False,observed_terminal=False)
+    snapshot.write_text(json.dumps(dict(paused_at=1234.5,interrupted=[dict(task='open_laptop',seed=100026,attempts=[latest])])))
+    assert resume_paused_attempt(case,case/'recovery-01',snapshot) is None
+    saved=resume_paused_attempt(case,dest,snapshot)
+    assert saved.read_text()=='def recover(p): return False'
+    assert (saved.parent/'unfinished-frames').read_text()=='970'
+    assert resume_paused_attempt(case,dest,snapshot)==saved
+    dest.mkdir()
+    (dest/'receipt.json').write_text('{}')
+    assert resume_paused_attempt(case,dest,snapshot) is None
+    assert (dest/'receipt.json').is_file()

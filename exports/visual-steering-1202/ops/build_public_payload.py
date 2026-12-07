@@ -85,7 +85,11 @@ paths += [base/'ops'/n for n in [
  'inspect_last_contact_examples_1204.py','inspect_cup_projection_1204.py','adjudicate_cup_projection_1204.py',
  'adjudicate_dump44_1204.py','review_native_diff_1204.py']]
 paths += [docs/'00_INDEX.md',docs/'01_USER_IDEAS.md']
-paths += [p for p in docs.glob('*.md') if p.name[:2] in [str(n) for n in range(21,41)]]
+paths += [p for p in docs.glob('*.md') if p.name[:2] in [str(n) for n in range(21,44)]]
+paths += [base/'ops'/n for n in ('archive_completed_visual_runs.py','pause_data_creation.py',
+    'verify_data_hold.py','freeze_inventory.py','package_recovery_snapshot.py','release_recovery_labels.py',
+    'publish_recovery_snapshot.py','MODELSCOPE_RECOVERY_CARD.md','verify_recovery_release.py')]
+paths.append(base/'data/read_recovery_release.py')
 paths += [base/'ops'/n for n in ('profile_agent_calls.py','length_and_recovery_budget.py','weekly_cost_window.py',
     'prepare_public_dataset.py','modelscope_expert_release.py','verify_modelscope_expert_download.py','MODELSCOPE_DATASET_CARD.md')]
 paths += [base/'ops'/n for n in ('calibrate_collected_clock.py','refresh_collected_contact.py','measure_collected_scans.py','verify_collected_contact.py')]

@@ -93,7 +93,7 @@ def watch():
         complete = Path(plan['output']) / 'COLLECTION_COMPLETE.json'
         if not handoff.exists():
             status('waiting_for_collection_and_recovery', pid=os.getpid(), expected=len(plan['episodes']))
-            while not complete.is_file():
+            while not complete.is_file() or (B/'DATA_CREATION_PAUSED.json').is_file():
                 time.sleep(15)
             finished = collection_receipt(plan,read(complete))
             if finished is None:

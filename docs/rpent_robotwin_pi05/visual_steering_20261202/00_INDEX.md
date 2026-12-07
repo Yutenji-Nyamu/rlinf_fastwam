@@ -1,5 +1,15 @@
 # Agent＋VLA：当前入口
 
+**12 月 7 日已暂停造数和服务器 Codex。** 初始 3,200 场全部结束。1,912 条自然成功，真实失败救回 100 条，185 次设施跳过。当前断点、发布与接续从这三页进入。
+
+- [断点、各类数量、三块盘的存储位置](41_FREEZE_AND_DATA_INVENTORY.md)
+- [官方动作从哪一阶段接手，近期恢复为什么失败](42_STAGE_AWARE_RECOVERY.md)
+- [100 条完整恢复数据如何下载、读一帧、续接工作](43_RECOVERY_PACKAGE_AND_RESUME.md)
+
+[公开恢复数据集](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin50-Visual-Language-Recoveries) · [公开专家数据集](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin50-Visual-Language-Steering) · [本地轨迹与关键帧](http://127.0.0.1:9045/)
+
+## 断点以前的实验和交付
+
 失败恢复先用官方任务动作与仿真真值，规则接不了再由服务器 Codex 写程序。一次跨任务复查找到了共用的返回值错误，追回一条被漏计的双耳锅成功轨迹，并开始复跑受影响的旧程序。[恢复的三层分工、成功率和具体失败](40_RECOVERY_LAYERS_20261207.md) · [挂杯、罐子、盖章的官方程序及回执](39_RECOVERY_ITERATION_MUG.md)
 
 为什么真实失败难救回，以及修了哪些流程，见[恢复结果与复测](38_RECOVERY_FAILURE_EVIDENCE.md)。[单独看按尺寸排积木的 4 × 4 图](http://127.0.0.1:9045/blocks-ranking-size-100062-4x4.png)

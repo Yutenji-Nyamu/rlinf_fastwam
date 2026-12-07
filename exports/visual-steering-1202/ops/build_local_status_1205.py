@@ -107,5 +107,29 @@ page=f'''<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewpo
 <img loading="lazy" src="natural-plate-left.jpg" alt="左手持蓝碗放上盘，四帧原图和训练输入">
 <p>程序复用专家版的任务语义、坐标投影与绘图。新轨迹使用自己发出的指令和点作为候选，再看真实图像和夹爪事件确定每一段。原动作和左右腕图逐行一致。</p></section>
 <section><h2>模型档位实测</h2><p>八局空杯任务中，Terra 低档与中档各成功 3/4。计入失败局，每条成功轨迹分别折合 2.09 和 1.95 标准 credits。在线指挥继续用中档。单臂放盘且有完整抓取事件及仿真盘心时，图像验点用 Luna 中档，和几何证据不符就交给 Terra。麦克风换手与盖章继续用 Terra 中档。</p></section></main></html>'''
+freeze_file=B/'public/data-freeze-by-task-1207.json'
+hold_file=B/'public/data-creation-hold-1207.json'
+if freeze_file.exists() and hold_file.exists():
+    frozen=json.loads(freeze_file.read_bytes());hold=json.loads(hold_file.read_bytes())
+    ledger=''.join('<tr><td>'+html.escape(titles.get(t['task'],t['task']))+'</td><td>'+str(t['recorded'])+
+        '</td>'+''.join('<td>'+str(t['outcomes'].get(k,0))+'</td>' for k in
+        ('natural_success','recovered','natural_failure','infrastructure_skipped'))+'</tr>' for t in frozen['tasks'])
+    release=B/'public/modelscope-recovery-publication-1207.json'
+    published=('<a href="https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin50-Visual-Language-Recoveries">下载完整恢复集</a> · '
+               if release.exists() else '')
+    sec=(f'<section><h2>12 月 7 日已暂停造数</h2><p>50 个任务各 64 场，采集全部完成。服务器 Codex、失败恢复、自动标注已暂停。'
+        f'最后核查 {html.escape(hold["local_time"])}。逐项目读取的新增额度记录为 {sum(hold["usage_events_after_hold"].values())}。</p>'
+        '<p>1,103 条原始策略失败中，100 条恢复成功，覆盖 21 个任务、66,616 个实际动作。'
+        '35 条有专家流程复核记录，65 条按实际执行记录补标。自然成功中 786 条已完成专家流程复核。</p>'
+        '<p>'+published+'<a href="index.html?source=recovered&amp;task=blocks_ranking_size#seed-100062">看恢复轨迹</a> · '
+        '<a href="blocks-ranking-size-100062-4x4.png">排积木 4 × 4 图</a> · '
+        '<a href="https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin50-Visual-Language-Steering">完整专家集</a></p>'
+        f'<p>/home 可用 {hold["free_gib"]["/home"]:.0f} GiB，/data 可用 {hold["free_gib"]["/data"]:.0f} GiB，'
+        f'/data2 可用 {hold["free_gib"]["/data2"]/1024:.2f} TiB。4 个已结束目录已迁入 Data2。</p>'
+        '<details><summary>查看 50 个任务的场次数</summary><table><thead><tr><th>任务</th><th>初始场数</th>'
+        '<th>自然成功</th><th>救回</th><th>仍失败</th><th>设施跳过</th></tr></thead><tbody>'+ledger+'</tbody></table></details></section>')
+    opening,body=page.split('<section><h2>当前执行</h2>',1)
+    page=opening+sec+body.split('</section>',1)[1]
+    page=page.replace('下一项已排队：','封存前拟定的下一组设置为')
 (R/'status.html').write_text(page,encoding='utf8')
 print(json.dumps(dict(status_url='http://127.0.0.1:9045/status.html',snapshot=s['local_time'])))

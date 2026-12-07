@@ -14,6 +14,8 @@ def run_data_before_sft(status):
     env={**os.environ,**json.loads((BASE/'inference-environment.json').read_text())}
     env['RPENT_VISUAL_STAGE_TOOLS']='1'
     while not completion.exists():
+        while (BASE/'DATA_CREATION_PAUSED.json').is_file():
+            time.sleep(15)
         status('VISUAL_DATA_NATURAL_COLLECTION',plan=str(BASE/'collection-queue.json'))
         sys.path.insert(0,str(Path.home()/'deployment-20261130/dojo-kit-reuse56'))
         from reuse_job import run_bound

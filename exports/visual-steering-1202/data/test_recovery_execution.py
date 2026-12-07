@@ -14,6 +14,15 @@ def test_flat_result_uses_executed_count_even_when_native_success_is_incomplete(
     got=executed_tool_spans({'return':{'results':[{'action':'lower','executed_steps':57,'completed':False,'stop_reason':'native_success'}]}},1054)
     assert got['executed_tool_spans'][0]['end_frame']==1110
 
+def test_official_teacher_steps_in_return_record():
+    result={'return':{'record':[{'contacts':{'left':False}}, {'action':'lift_bread','result':{
+        'executed':[{'kind':'move','steps':184}]}},{'action':'place_bread','result':{
+        'executed':[{'kind':'move','steps':95},{'kind':'move','steps':27}]}}]}}
+    spans=executed_tool_spans(result,50)
+    assert spans['recorded_tool_actions']==306
+    assert [(r['action'],r['start_frame'],r['end_frame']) for r in spans['executed_tool_spans']]==[
+        ('lift_bread',50,233),('place_bread',234,355)]
+
 def test_actual_policy_commands_split_on_point_changes_and_exclude_replayed_requests(tmp_path):
     first={'phase':'policy','instruction':'Task goal: place cup\nCurrent instruction: grasp cup',
            'requested_policy_guidance':{'event_points':[{'arm':'right','uv':[12,45]}]}}

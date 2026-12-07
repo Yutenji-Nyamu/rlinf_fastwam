@@ -83,6 +83,8 @@ def gpu_rows():
 
 def main():
     from rpent.utils.rpc.http_rpc import HttpRpcClient
+    while (BASE/'DATA_CREATION_PAUSED.json').is_file():
+        time.sleep(15)
     parser=argparse.ArgumentParser();parser.add_argument('--plan',type=Path,required=True)
     a=parser.parse_args();plan=read(a.plan);assert plan['physical_gpus']==[5,6]
     root=Path(plan['output']);root.mkdir(parents=True,exist_ok=True)
