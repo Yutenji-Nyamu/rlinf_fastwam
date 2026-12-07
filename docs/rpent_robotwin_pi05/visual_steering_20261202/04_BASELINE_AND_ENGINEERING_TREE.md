@@ -1,5 +1,7 @@
 # Agent＋VLA：当前实现树
 
+12 月 7 日已冻结数据。当前存储、已交付样本与正式训练状态见[断点与数据清单](41_FREEZE_AND_DATA_INVENTORY.md)。下文是实现设计。
+
 更新：2026-12-05。主干是现有Codex／RPent＋RoboTwin50＋Sidney多任务π0.5，一份同时增加视觉和细语言标签的数据，一次SFT。早期多组对照和旧并发留在archive，不再执行。
 
 ```text

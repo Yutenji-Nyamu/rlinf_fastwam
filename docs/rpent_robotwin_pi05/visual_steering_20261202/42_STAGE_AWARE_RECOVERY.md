@@ -17,4 +17,6 @@
 
 同一时段内，官方代码路线成功 13/22 次，Terra 中档 13/372 次，Sol 中档 7/188 次。三者接到的任务不同，数字用来定位浪费。恢复程序约用 342 个标准 credits，验点约 240，初标约 25，选介入点约 9。优先修复重复失败的公共接口，再把仍需要判断的场景交给模型。[逐模型用量口径](../../../exports/visual-steering-1202/public/layers8-model-usage.json)
 
+CPU 复测直接加载安装版 RoboTwin 的 Actor 类与 `model_data13.json`、`model_data16.json`。旧读取在两份资产上都触发了 `IndexError`。同一姿态经过修复后，每个瓶子各读出 11 个点，方向点与独立齐次变换计算一致。[真实资产复测](../../../exports/visual-steering-1202/public/bottle-native-geometry-1207.json)
+
 复机后第一个待验证问题是双瓶任务。读取两只手的接触对象和每个瓶子的现状，选出下一段官方动作，在一个已保留的失败种子上查实际终局。当前尚无这项改动带来的闭环成功率结果。

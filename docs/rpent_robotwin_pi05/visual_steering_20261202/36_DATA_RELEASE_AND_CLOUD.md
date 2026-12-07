@@ -34,3 +34,6 @@
 按可公开训练包的实际编码估算：11 条自然成功共 2,704 帧，7 条成功恢复共 4,757 帧。按任务使用已采成功轨迹的平均长度估计新自然样本，成功恢复使用实际 34 条的平均长度。剩余缺口主要由自然成功补齐时，整包约 268 GiB；主要由较长的恢复轨迹补齐时约 324 GiB。规划磁盘或上传流量可先按 **270–325 GiB**。这里包含专家和新增正样本的三相机、指令、点、状态与动作。保留失败现场、仿真日志与原始回放占用的服务器空间另计。[发布格式](../../../exports/visual-steering-1202/ops/prepare_public_dataset.py)
 
 10 月两批旧轨迹分别覆盖 41、46 个任务，每个动作块起点才有一组三相机图。可用于查询帧的动作监督和失败分析。当前逐动作联合版收录能够逐帧对齐的数据。要加入旧轨迹，需要按实际执行的动作重放补图，逐段核对原有边界帧。[旧数据实物盘点](34_NEW_TRAJECTORIES_AND_LEGACY_DATA.md)
+## 12 月 7 日新增独立恢复集
+
+100 条真实失败后恢复成功的轨迹已单独公开，21 个任务，66,616 帧，逐步三相机原图、指令、目标点、状态、动作和修复程序均可下载。GitHub 轻量包保存全部标注及数值轨迹。[ModelScope 全量数据](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin50-Visual-Language-Recoveries) · [GitHub 轻量包](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/robotwin50-recoveries-v0.1.0) · [字段、示例及来源差异](43_RECOVERY_PACKAGE_AND_RESUME.md)

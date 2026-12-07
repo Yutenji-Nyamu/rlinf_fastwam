@@ -40,7 +40,9 @@ def package_programs():
                 source=run/'teacher.py'
             row=dict(task=item['task'],seed=item['seed'],recorded_program=None,entry_geometry=None)
             if source.is_file():
-                code=source.read_text(encoding='utf-8')
+                raw_code=source.read_bytes()
+                row['source_sha256']=hashlib.sha256(raw_code).hexdigest()
+                code=raw_code.decode('utf-8')
                 # Only the accepted program is public. Keep runtime tokens and machine paths private.
                 for raw in (str(run),str(run.parent)):
                     code=code.replace(raw+'/replay-entry-geometry.npz','replay-entry-geometry.npz')
@@ -49,16 +51,38 @@ def package_programs():
                 else:
                     row['recorded_program']=folder+'/teacher.py'
                     row['program_record']=source.name
-                    z.writestr(row['recorded_program'],code)
+                    row['relative_geometry_path_substituted']=code.encode('utf-8')!=raw_code
+                    member=zipfile.ZipInfo(row['recorded_program'],date_time=(2026,12,7,11,1,0))
+                    z.writestr(member,code,compress_type=zipfile.ZIP_DEFLATED)
             geom=run/'replay-entry-geometry.npz'
             if geom.is_file():
                 row['entry_geometry']=folder+'/replay-entry-geometry.npz'
                 z.write(geom,row['entry_geometry'])
             rows.append(row)
-        z.writestr('index.json',json.dumps(rows,indent=2))
+        z.writestr(zipfile.ZipInfo('index.json',date_time=(2026,12,7,11,1,0)),
+                   json.dumps(rows,indent=2),compress_type=zipfile.ZIP_DEFLATED)
     out.with_suffix('.tmp').replace(out)
     return dict(programs=sum(r['recorded_program']==f"{r['task']}/seed-{r['seed']}/teacher.py" for r in rows),
                 entry_geometries=sum(bool(r['entry_geometry']) for r in rows))
+
+
+def package_terminal_observations():
+    import numpy as np
+    frozen=read(ROOT/'recovery-freeze-20261207.json')
+    name='provenance/terminal-observations.zip'
+    out=STAGE/name;missing=[]
+    with zipfile.ZipFile(out.with_suffix('.tmp'),'w',compression=zipfile.ZIP_DEFLATED,compresslevel=2) as z:
+        for case in frozen:
+            run=Path(case['run']);terminal=run/'final.npz'
+            if not terminal.is_file():
+                missing.append(dict(task=case['task'],seed=case['seed']))
+                continue
+            with np.load(terminal,allow_pickle=False) as observation:
+                assert all(observation[cam].ndim==3 for cam in ('head','left_wrist','right_wrist'))
+                assert observation['qpos_target14'].shape==(14,)
+            z.write(terminal,f"{case['task']}/seed-{case['seed']}.npz")
+    out.with_suffix('.tmp').replace(out)
+    return dict(path=name,available=len(frozen)-len(missing),missing=missing,sha256=file_sha(out))
 
 
 def prepare():
@@ -71,6 +95,7 @@ def prepare():
         r['annotation_source']=l['source'];r['labels_path']=l['path']
     index['annotation_sources']=labels['by_source']
     index['provenance']=package_programs()
+    index['terminal_observations']=package_terminal_observations()
     (STAGE/'index.json').write_text(json.dumps(index,ensure_ascii=False,indent=2)+'\n')
     for src,name in [(BASE/'ops/MODELSCOPE_RECOVERY_CARD.md','README.md'),(BASE/'data/read_recovery_release.py','read_recovery_release.py'),
                      (BASE/'inference/visual_guidance.py','visual_guidance.py'),(ROOT/'modelscope-expert-v011/LICENSE','LICENSE')]:
@@ -88,6 +113,35 @@ def prepare():
         lines.append(sha+'  '+rel)
     (STAGE/'SHA256SUMS').write_text('\n'.join(lines)+'\n')
     return index
+
+
+def verify_tree(session,expected):
+    missing={}
+    for i in range(6):
+        found=public_tree(session);missing={n:sz for n,sz in expected.items() if found.get(n)!=sz}
+        if not missing:return
+        time.sleep(5)
+    raise RuntimeError('Public file verification incomplete '+repr(list(missing)[:4]))
+
+
+def publish_terminal_supplement():
+    import requests
+    proof=BASE/'results/modelscope-recovery-publication-1207.json'
+    prior=read(proof)
+    assert prior['public'] and prior['trajectories']==100
+    index=prepare();terminal=index['terminal_observations']
+    names=[terminal['path'],'provenance/successful-programs.zip','index.json','README.md','SHA256SUMS']
+    publication_client().upload_folder(repo_id=REPO,repo_type='dataset',folder_path=str(STAGE),allow_patterns=names,
+        max_workers=3,commit_message='Include the recorded post-action terminal camera observations')
+    expected={p.relative_to(STAGE).as_posix():p.stat().st_size for p in STAGE.rglob('*') if p.is_file()}
+    session=requests.Session();session.trust_env=False
+    verify_tree(session,expected)
+    with session.get(URL+'/resolve/master/'+terminal['path'],stream=True,timeout=(25,100)) as response:
+        response.raise_for_status();h=hashlib.sha256()
+        for block in response.iter_content(1<<20):h.update(block)
+    assert h.hexdigest()==terminal['sha256']
+    prior.update(verified_files=len(expected),bytes=sum(expected.values()),terminal_observations=terminal)
+    proof.write_text(json.dumps(prior,indent=2));print(json.dumps(prior),flush=True)
 
 
 def public_tree(session):
@@ -126,35 +180,30 @@ def publish():
     index=prepare()
     api=publication_client()
     expected={'SHA256SUMS':(STAGE/'SHA256SUMS').stat().st_size}
+    hashes={}
     for line in (STAGE/'SHA256SUMS').read_text().splitlines():
-        name=line.split('  ',1)[1];expected[name]=(STAGE/name).stat().st_size
-    api.upload_folder(repo_id=REPO,repo_type='dataset',folder_path=str(STAGE),max_workers=4,
+        digest,name=line.split('  ',1);expected[name]=(STAGE/name).stat().st_size;hashes[name]=digest
+    api.upload_folder(repo_id=REPO,repo_type='dataset',folder_path=str(STAGE),max_workers=8,
                       commit_message='Publish physical failure prefixes and native-success corrections with three cameras')
     session=requests.Session();session.trust_env=False
-    missing={}
-    for i in range(6):
-        found=public_tree(session);missing={n:sz for n,sz in expected.items() if found.get(n)!=sz}
-        if not missing:break
-        time.sleep(5)
-    if missing:raise RuntimeError('Public file verification incomplete '+repr(list(missing)[:4]))
+    verify_tree(session,expected)
     samples=[]
     for source in ('expert_pipeline_reviewed','execution_derived'):
         case=min((r for r in index['episodes'] if r['annotation_source']==source),key=lambda r:r['bytes'])
         with tempfile.TemporaryDirectory(dir=ROOT) as td:
             local=Path(td)
-            for name in [case['path'],case['labels_path']]:
+            for name in [case['path'],case['labels_path'],'read_recovery_release.py','visual_guidance.py']:
                 p=local/name;p.parent.mkdir(exist_ok=True,parents=True)
+                digest=hashlib.sha256()
                 with session.get(URL+'/resolve/master/'+name,stream=True,timeout=(25,100)) as resp:
                     resp.raise_for_status()
                     with p.open('wb') as out:
-                        for chunk in resp.iter_content(1<<20):out.write(chunk)
+                        for chunk in resp.iter_content(1<<20):
+                            out.write(chunk);digest.update(chunk)
                 if p.stat().st_size!=expected[name]:raise ValueError('Public download length differs')
-            with (local/case['path']).open('rb') as f:
-                h=hashlib.sha256()
-                for block in iter(lambda:f.read(1<<20),b''):h.update(block)
-                if h.hexdigest()!=case['sha256']:raise ValueError('Remote checksum mismatch')
+                if digest.hexdigest()!=hashes[name]:raise ValueError('Public download checksum differs: '+name)
             import sys
-            sys.path.insert(0,str(STAGE))
+            sys.path.insert(0,str(local))
             from read_recovery_release import read_frame
             for i in sorted({0,case['prefix_frames'],case['frames']-1}):
                 row=read_frame(local,case['task'],case['seed'],i)
@@ -164,7 +213,8 @@ def publish():
             samples.append(dict(task=case['task'],seed=case['seed'],frames=case['frames'],source=source,sha256=case['sha256']))
     receipt=dict(public=True,url=URL,verified_files=len(expected),bytes=sum(expected.values()),trajectories=index['trajectories'],
                  tasks=len(index['tasks']),frames=index['frames'],prefix_frames=index['prefix_frames'],repair_frames=index['repair_frames'],
-                 annotation_sources=index['annotation_sources'],provenance=index['provenance'],anonymous_downloads=samples)
+                 annotation_sources=index['annotation_sources'],provenance=index['provenance'],anonymous_downloads=samples,
+                 terminal_observations=index['terminal_observations'])
     (BASE/'results/modelscope-recovery-publication-1207.json').write_text(json.dumps(receipt,indent=2))
     print(json.dumps(receipt),flush=True)
 
@@ -173,7 +223,9 @@ if __name__=='__main__':
     parser=argparse.ArgumentParser(description=__doc__)
     group=parser.add_mutually_exclusive_group()
     group.add_argument('--publish',action='store_true');group.add_argument('--preupload',action='store_true')
+    group.add_argument('--terminal-supplement',action='store_true')
     a=parser.parse_args()
     if a.preupload:preupload()
+    elif a.terminal_supplement:publish_terminal_supplement()
     elif a.publish:publish()
     else:prepare()

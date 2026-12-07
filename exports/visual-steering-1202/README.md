@@ -1,8 +1,8 @@
-# Agent visual steering · 当前入口（2026-12-05）
+# Agent visual steering · 2026-12-07
 
-当前完整说明统一见[00索引](../../docs/rpent_robotwin_pi05/visual_steering_20261202/00_INDEX.md)与[21交付](../../docs/rpent_robotwin_pi05/visual_steering_20261202/21_DELIVERY_20261205.md)。原2500条初标齐；本轮目标复核和3200次自然/恢复队列继续，正式SFT尚未开始。自然16环境/卡、恢复最多10/卡，物理5/6。下列早期输入输出保留作实现证据。
+造数已于 12 月 7 日 11:01 暂停。专家示教 2,500 条，首轮推理 3,200 场，真实失败已救回 100 条。独立恢复集保存全部 66,616 个动作和三相机原图。[文档索引](../../docs/rpent_robotwin_pi05/visual_steering_20261202/00_INDEX.md) · [断点与文件位置](../../docs/rpent_robotwin_pi05/visual_steering_20261202/41_FREEZE_AND_DATA_INVENTORY.md) · [公开恢复数据与读取方式](../../docs/rpent_robotwin_pi05/visual_steering_20261202/43_RECOVERY_PACKAGE_AND_RESUME.md)
 
-目标是用 **Codex agent＋RPent＋RoboTwin＋Sidney π0.5**，让 VLA 接收当前子指令与视觉提示。50任务×50局专家标签已完成；新增50任务×64次自然推理与真实失败恢复正在采集，合为一份含细语言和视觉标记的 `joint`，只做 **一次视觉＋语言 SFT**。
+研究目标是让多任务 π0.5 遵循 RPent 高层 agent 指定的物体、位置和子指令。专家示教、自然成功和成功恢复可按同一输入组织成一份视觉语言数据，做一次 SFT，再评估 50 个任务。正式训练尚未开始。
 
 [打开本地样例网页](http://127.0.0.1:9045/?task=adjust_bottle)：50任务各3条、多帧并排、原图/标记图切换，全部图片在E盘。[本轮实现与取舍](../../docs/rpent_robotwin_pi05/visual_steering_20261202/20_LOCAL_GALLERY_AND_COLLECTION.md)。
 
