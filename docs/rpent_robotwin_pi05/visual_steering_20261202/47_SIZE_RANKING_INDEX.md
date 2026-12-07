@@ -12,6 +12,6 @@
 
 深圳 1 机的 5、6 卡优先完成这条队列，瓶子终点奖励 GRPO 已在完整 CP10 交卡。大轨迹、权重和逐动作真值放 Data2，Git 保留代码、轻量验收和说明。
 
-12 月 7 日，主动监视已通过在线验收。6 个新开发场景中，4 局零干预成功，2 局合计执行 5 次纠正，最终均失败。正式对照另取新初景 384000–384095，从零执行。裸跑每卡 48 环境，本次每卡每小时实际完成 168.72／166.21 局。基座裸跑得到 72/96，harness 正复用同批初景。[本地四帧对照](http://127.0.0.1:9045/size-monitor-live-1207.html) · [离线实图页](../../../exports/visual-steering-1202/public/size-monitor-live-1207.html) · [运行快照](../../../exports/visual-steering-1202/public/size-queue-status-1207.json)
+12 月 7 日，主动监视通过在线验收后，基座两组分别从零运行初景 384000–384095。裸跑排对 72/96，开启 harness 排对 66/96。56 局两组都成功，16 局仅裸跑成功，10 局仅 harness 成功，14 局两组都失败。harness 在 21 局里发出 58 次纠正，最终排对 2 局。剩余 75 局沿整任务指令运行，排对 64 局。双卡已接续普通排序专家训练。[本地四帧对照](http://127.0.0.1:9045/size-monitor-live-1207.html) · [离线实图页](../../../exports/visual-steering-1202/public/size-monitor-live-1207.html) · [逐项结果](../../../exports/visual-steering-1202/public/size-paired96-summary.json)
 
 前期 [选题与已有成绩](44_SINGLE_TASK_PILOT.md)、[旧工具和首抓回放](48_SIZE_MONITOR_EVIDENCE.md) 保留作对照。终局允许任意合法取块顺序，只有 agent 明确点名某块时才评分这次指令遵循。

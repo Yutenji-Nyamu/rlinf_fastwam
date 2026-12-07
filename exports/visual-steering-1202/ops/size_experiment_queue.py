@@ -104,6 +104,29 @@ def reap_unfinished(out, seed):
         scene.rename(archive / f"seed-{seed}-{time.time_ns()}")
 
 
+def distribute_wave(pending, widths):
+    slots = [card for i in range(max(widths)) for card, width in enumerate(widths) if i < width]
+    assigned = [[] for _ in widths]
+    for card, seed in zip(slots, pending):
+        assigned[card].append(seed)
+    return assigned
+
+
+def next_harness_probe(capacity, available_seeds):
+    if capacity.get("chosen") != 16 or "larger_probe" in capacity or available_seeds < 32:
+        return None
+    trials = {r["requested"]:r for r in capacity["trials"] if len(r["completed"]) == r["requested"]}
+    if not {8, 16}.issubset(trials):
+        return None
+    added_memory = trials[16]["peak_mib"] - trials[8]["peak_mib"]
+    projected = trials[16]["peak_mib"] + 2 * added_memory
+    totals = subprocess.check_output(["nvidia-smi", "-i", "5,6", "--query-gpu=memory.total",
+                                      "--format=csv,noheader,nounits"], text=True)
+    if added_memory <= 0 or projected + 8000 > min(map(int, totals.split())):
+        return None
+    return dict(width=32, predicted_peak_mib=projected, guard_mib=8000)
+
+
 def wave(card, condition, seeds, out, model, policy_port, sam_port):
     for seed in seeds:
         reap_unfinished(out, seed)
@@ -119,7 +142,7 @@ def wave(card, condition, seeds, out, model, policy_port, sam_port):
     timed_out = False
     # Share one model per card, distribute the simulator's Python and rendering
     # work across processes. A six-scene single-interpreter run was CPU limited.
-    lanes = min(4, (len(seeds)+11)//12) if condition=="A" else min(2,(len(seeds)+7)//8)
+    lanes = min(4, (len(seeds)+11)//12) if condition=="A" else min(4,(len(seeds)+7)//8)
     with ExitStack() as stack:
         workers=[]
         for i in range(lanes):
@@ -187,8 +210,17 @@ def evaluate(label, model, condition, split):
     standard = caps[condition]
     widths = [standard, standard]
     speed_path = OUT / f"capacity-{condition}.json"
+    probe = None
     if speed_path.exists():
-        widths = [read(speed_path)["chosen"]] * 2
+        capacity = read(speed_path)
+        standard = capacity["chosen"]
+        widths = [standard] * len(CARDS)
+        if condition == "B" and split == "formal":
+            remaining = sum(not (out/f"seed-{seed}/result.json").exists() for seed in group["seeds"])
+            probe = next_harness_probe(capacity, remaining)
+            if probe:
+                standard = probe["width"]
+                widths = [standard, min(capacity["chosen"], remaining-standard)]
     elif split == "formal":
         widths = [standard, standard // 2]
     tries = {}
@@ -198,7 +230,8 @@ def evaluate(label, model, condition, split):
             port = 63580 + card
             services.append(start_service(stack, [sys.executable, str(OPS/"size_runtime.py"), str(card), "policy",
                 "--model-path", str(model), "--rlinf-repo", setting("--pi05-rlinf-repo"), "--port", str(port),
-                "--max-batch", str(standard), "--metrics", str(out/f"batches-g{card}.jsonl")], port, out/f"policy-g{card}.log"))
+                "--max-batch", str(max(32,standard) if condition=="B" else standard),
+                "--metrics", str(out/f"batches-g{card}.jsonl")], port, out/f"policy-g{card}.log"))
             if condition == "B":
                 port = 18980 + card
                 services.append(start_service(stack, ["bash", str(OPS/"start_size_sam.sh"), str(card), str(port)],
@@ -212,17 +245,32 @@ def evaluate(label, model, condition, split):
                    target=len(group["seeds"]), directory=str(out), widths=widths)
             futures = []
             # Stripe seeds so both cards participate even in an 8-scene development run.
-            assignments = [pending[i::2][:widths[i]] for i in range(2)]
+            assignments = distribute_wave(pending, widths)
             for card, seeds in zip(CARDS, assignments):
                 if seeds:
                     futures.append(threads.submit(wave, card, condition, seeds, out, model, 63580+card, 18980+card))
             receipts = [f.result() for f in futures]
+            if probe:
+                capacity = read(speed_path)
+                choices = [r for r in capacity["trials"] + receipts
+                           if r["code"] == 0 and len(r["completed"]) == r["requested"]]
+                best = max(choices, key=lambda r:r["completed_per_hour"])
+                width = best["requested"]
+                capacity.update(chosen=width, larger_probe=probe, trials=capacity["trials"]+receipts)
+                save(speed_path, capacity)
+                widths, probe = [width]*len(CARDS), None
             if not speed_path.exists() and split == "formal" and len(receipts)==2 and all(
                     r["code"]==0 and len(r["completed"])>=3 for r in receipts):
                 best = max(receipts, key=lambda r: r["completed_per_hour"])
                 chosen = len(best["completed"]) + len(best["invalid"])
-                save(speed_path, dict(chosen=chosen, trials=receipts, unit="valid episodes per card-hour including reset"))
+                capacity = dict(chosen=chosen, trials=receipts, unit="valid episodes per card-hour including reset")
+                save(speed_path, capacity)
                 widths = [chosen, chosen]
+                if condition == "B":
+                    remaining = len(pending) - sum(len(r["completed"]) for r in receipts)
+                    probe = next_harness_probe(capacity, remaining)
+                    if probe:
+                        widths = [probe["width"], min(chosen, remaining-probe["width"])]
             for i, r in enumerate(receipts):
                 for seed in r["invalid"]:
                     if not master:

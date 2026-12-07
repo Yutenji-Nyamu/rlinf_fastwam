@@ -58,6 +58,50 @@ def status_panel(path, failure_summary=None):
         else:
             summary = "排队中"
         lines.append(f"<p><b>{name}</b>　{summary}</p>")
+    paired_path = path.parent / "evaluation96/base/formal/paired.json"
+    if paired_path.exists():
+        pair = json.loads(paired_path.read_bytes())
+        counts = pair["paired_counts"]
+        lines.append(f'<p>同一初景下，两组都排对 {counts["both"]} 局，仅裸跑排对 {counts["A_only"]} 局，'
+                     f'仅 harness 排对 {counts["B_only"]} 局，两组都失败 {counts["neither"]} 局。</p>')
+        called = pair["paired_by_actual_correction"]["with_correction"]
+        lifts = pair["grasp_commands"]["following_lift"]
+        lines.append(f'<p>harness 有 {sum(called.values())} 局实际发出新指令。'
+                     f'带抓点的指令发出后，到下次指令或回合结束，观察到指定手抬起目标块 {lifts["target_lift"]} 次，'
+                     f'抬起其他块 {lifts["other_lift"]} 次，未观察到抬起 {lifts["no_observed_lift"]} 次。</p>')
+        mask = pair["grasp_commands"]["by_named_sam_mask"]["inside"]
+        lines.append(f'<p>{sum(mask.values())} 次抓点位于当时可见的目标 SAM 轮廓内，其中 '
+                     f'{mask.get("no_observed_lift",0)} 次未观察到抬起。'
+                     f'仅 harness 排对的 {counts["B_only"]} 局中，有 {called["B_only"]} 局实际收到纠正。</p>')
+        clear = pair["grasp_commands"]["inside_mask_not_preheld_at_least_50_actions"]
+        if clear.get("n"):
+            lines.append(f'<p>挑出目标尚未在闭合的手边举起、且指令至少执行了 50 步的准点抓取，共 {clear["n"]} 次。'
+                         f'其中 {clear.get("no_lift_never_near",0)} 次指定手始终离目标中心超过 7.5 厘米，'
+                         f'{clear.get("target_lift",0)} 次明确抬起目标。</p>')
+        for outcome, title in (("B_only", "仅 harness 排对"), ("A_only", "仅裸跑排对")):
+            example = next((scene for scene in pair["scenes"] if scene["outcome"] == outcome
+                            and scene["diagnosis"]["corrections"]), None)
+            if example:
+                seed = example["B"]["seed"]
+                scene_dir = f"seed-{seed}"
+                bare, guided = (paired_path.parent / group / scene_dir for group in ("A", "B"))
+                correction = example["diagnosis"]["corrections"][0]
+                step = correction["step"]
+                with Image.open(guided / f"alarm-{step}.png") as observation, \
+                     np.load(guided / f"input-{step:04}.npz") as policy, \
+                     Image.open(bare / "final.png") as a, Image.open(guided / "final.png") as b:
+                    shots = [figure(f"第 {step} 步 · 召回时的原图", observation),
+                             figure("同一步 · 策略实际收到的头图", policy["model_head"]),
+                             figure("裸跑终局", a), figure("harness 终局", b)]
+                lines.append(f'<h3>{title} · 种子 {seed}</h3><div class="frames">' + "".join(shots) + "</div>")
+                if correction["source_uv"]:
+                    objects = {"large":"大块", "middle":"中块", "small":"小块"}
+                    target = objects[correction["commanded"]]
+                    arm = {"left":"左手", "right":"右手"}[correction["arm"]]
+                    technique = "框选后用 SAM 取点" if correction["point_method"] == "sam_box" else "agent 直接选点"
+                    result = ("观察到该手抬起" + objects[correction["observed_lift"]]
+                              if correction["observed_lift"] else "未观察到该手抬起积木")
+                    lines.append(f'<p>第一次纠正要求{arm}抓{target}，{technique}。到下次纠正或本局结束时，{result}。</p>')
     if failure_summary:
         analysis = json.loads(failure_summary.read_bytes())
         if analysis["n"] == runs["A"]["completed"]:
@@ -77,6 +121,14 @@ def status_panel(path, failure_summary=None):
                     with Image.open(capture) as terminal:
                         images.append(figure(f'{label} · {cases[key]} 局 · 样例 {example["seed"]}', terminal))
             lines.append('<div class="frames">' + "".join(images) + "</div>")
+    raw_fit = path.parent / "training/raw"
+    curve_file = raw_fit / "fit-curve.json"
+    if curve_file.exists() and (raw_fit / "fit-curve.png").exists():
+        curve = json.loads(curve_file.read_bytes())
+        lines.append(f'<h3>普通单任务专家 · 全参数 SFT</h3><p>官方 50 条示教，总 batch 32。'
+                     f'曲线记录到第 {curve["last_update"]} 次更新，每 500 步保存一份权重。</p>')
+        with Image.open(raw_fit / "fit-curve.png") as plot:
+            lines.append('<div style="max-width:680px">' + figure("实际动作损失按每 100 次更新取平均；末段按已记录的更新计算。",plot) + '</div>')
     when = html.escape(snapshot["time"][5:16].replace("T", " "))
     return f"<section><h2>正式评测 · {when} 北京时间</h2>" + "".join(lines) + "</section>"
 
