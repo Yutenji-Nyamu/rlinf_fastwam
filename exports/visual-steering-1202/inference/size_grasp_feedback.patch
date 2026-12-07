@@ -1,0 +1,52 @@
+--- a/robots/robotwin/rlinf_env.py
++++ b/robots/robotwin/rlinf_env.py
+@@ -165,5 +165,6 @@
+         capture_dir = environ.get("RPENT_RECOVERY_RECORD_DIR")
+         stage_feedback = environ.get("RPENT_VISUAL_STAGE_TOOLS") == "1"
++        grasp_feedback = environ.get("RPENT_GRASP_LOCATION_FEEDBACK") == "1"
+         if capture_dir:
+             import json
+             from pathlib import Path
+@@ -178,6 +179,9 @@
+         next_capture_observation = None
+         executed = 0
+         with sub_env.lock:
++            if grasp_feedback:
++                camera = _camera_meta(self._get_camera(sub_env, "head"))
++                previous_state = self._robot_state(sub_env)
+             for action in array:
+                 status = self._episode_status(sub_env)
+                 if _execution_should_stop(status):
+@@ -205,9 +209,21 @@
+                 terminations.append(bool(step_status["eval_success"]))
+                 truncations.append(bool(budget))
+                 step_info = {"episode_status": step_status}
+-                if capture_dir or stage_feedback:
++                if capture_dir or stage_feedback or grasp_feedback:
+                     step_state = self._robot_state(sub_env)
+                     step_info["qpos_target14"] = step_state["qpos_target14"].copy()
++                    if grasp_feedback:
++                        for arm in ("left", "right"):
++                            grip = arm + "_gripper"
++                            if previous_state[grip] > 0.5 >= step_state[grip]:
++                                xyz = step_state[arm + "_tcp_pose"][:3]
++                                camera_xyz = camera["extrinsic_cv"] @ np.r_[xyz, 1.]
++                                pixels = camera["intrinsic_K"] @ camera_xyz
++                                uv = (pixels[:2] / pixels[2]).tolist() if camera_xyz[2] > 0 else None
++                                step_info.setdefault("grasp_closures", []).append({
++                                    "arm": arm, "uv": uv, "head_width": camera["width"],
++                                })
++                        previous_state = step_state
+                     if capture_dir:
+                         record_step(
+                             capture_dir, labels, before, before_sample,
+--- a/robots/robotwin/agent_tools.py
++++ b/robots/robotwin/agent_tools.py
+@@ -178,6 +178,7 @@
+                 "robot_state": deepcopy(env.last_info["robot_state"]),
+                 "per_step": per_step,
+                 "active_guidance": deepcopy(active_guidance),
++                "issued_guidance": deepcopy(guidance),
+                 "guidance_updates": updates,
+                 "episode_status": deepcopy(status),
+                 "elapsed_s": self.clock() - started,

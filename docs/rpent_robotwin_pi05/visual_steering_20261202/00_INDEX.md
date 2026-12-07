@@ -1,6 +1,6 @@
 # Agent＋VLA：当前入口
 
-**12 月 7 日单任务实验讨论。** 建议先做按尺寸排三块积木，分别衡量“首抓有没有按点”和“最后有没有排好”。[选题、基线与实验顺序](44_SINGLE_TASK_PILOT.md) · [RPent 和 89 局监视回放](45_HARNESS_AND_MONITORS.md) · [SFT、软提示与恢复](46_SOFT_PROMPTS_AND_RECOVERY.md) · [8 条首指令实图](http://127.0.0.1:9045/size-first-grasp-1207.html)
+**12 月 7 日确定单任务为按尺寸排列三块积木。** 先测裸模型和现有 harness 各 128 个相同初景，用 50 条原始示教训普通单任务专家，之后学指令遵循与纠错。[单任务当前索引](47_SIZE_RANKING_INDEX.md) · [44 条监视回放](48_SIZE_MONITOR_EVIDENCE.md) · [软提示的三档参数量](50_SIZE_SOFT_PROMPTS.md) · [训练池怎么混](51_SIZE_DATA_POOL.md)
 
 **12 月 7 日已暂停造数和服务器 Codex。** 初始 3,200 场全部结束。1,912 条自然成功，真实失败救回 100 条，185 次设施跳过。当前断点、发布与接续从这三页进入。
 

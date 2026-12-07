@@ -1,5 +1,7 @@
 # 交接：用 RPent 指挥 RoboTwin 的多任务 π0.5
 
+当前单任务选定按尺寸排三块积木。[基线、监视、数据池和两阶段提示的统一索引](visual_steering_20261202/47_SIZE_RANKING_INDEX.md)
+
 12 月 7 日的有效断点在[专题索引](visual_steering_20261202/00_INDEX.md)。造数与服务器 Codex 已暂停，100 条成功恢复单独发布，原始数据和未完成现场留在 Data2。
 
 后续实现已收拢到[唯一实现总览](visual_steering_20261202/04_BASELINE_AND_ENGINEERING_TREE.md)，最新运行回执见[执行入口](../../exports/visual-steering-1202/README.md)，细项出处由[上下文索引](visual_steering_20261202/00_INDEX.md)定位。本页保留最初交接时的历史状态；当前任务、数据、训练与排期以总览及运行回执为准。

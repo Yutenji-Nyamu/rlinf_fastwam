@@ -1,5 +1,7 @@
 # RPent 执行一次尺寸排序时，谁看什么、谁能打断
 
+12 月 7 日修订稿见[尺寸排序实验索引](47_SIZE_RANKING_INDEX.md)。首测已定为裸模型与带 harness 各 128 局，之后先用原始 50 条训排序，再学指令与恢复。本页保留早期设计依据。
+
 这里的 harness 指把观察交给 agent、提供可调用工具、运行策略并送回执行结果的程序。检查了深圳部署分支、自然采集入口、实际模型输入回执和上游 RoboTwin 说明。上游提供 CLI、planner、每个机器人的 toolkit、仿真会话、模型适配、记录与终局。RoboTwin 默认文档接 LingBot，也支持 WAM。我们的首测保留这套调度，接 Sidney π0.5、图像和子指令传递、标点生命周期以及常驻 monitor。历史采集走 `rpent`，`rpent-latest` 是已适配的新上游分支。[RPent](https://github.com/RLinf/RPent) · [官方 RoboTwin 使用文档](https://rpent.readthedocs.io/en/latest/rst_source/simulators/robotwin.html) · [本地接入](../../../exports/visual-steering-1202/inference/agent_smoke.py)
 
 | 环节 | 已有推理行为 | 首测怎么用 |
