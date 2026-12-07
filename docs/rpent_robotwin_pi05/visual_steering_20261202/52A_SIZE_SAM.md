@@ -1,6 +1,6 @@
 # 尺寸排序的 SAM 实测
 
-正式 harness 默认使用 agent 自己的抓点。SAM 用于观察三块的位置，也提供可选的框内选点工具。一次闭环纠错时可以给它当前头图和目标框，它返回轮廓、掩膜内点和分数。
+正式 harness 持续用 SAM 观察三块的位置。每次需要纠正时，agent 可选直接给抓点，或提供目标框并采用 SAM 的掩膜内点。两条路另存原始输入和实际采用的点。[工具分流验收](../../../exports/visual-steering-1202/public/size-callback-routing.json)
 
 ## 同一个 agent 的点和框
 

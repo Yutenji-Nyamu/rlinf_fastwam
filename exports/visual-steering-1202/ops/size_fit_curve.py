@@ -7,6 +7,40 @@ from statistics import mean
 from tensorboard.backend.event_processing.event_accumulator import EventAccumulator, SCALARS
 
 
+def draw(folder, data):
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    short_run = "individual_losses" in data
+    losses = data.get("individual_losses") or [(w["last"], w["mean_loss"]) for w in data["windows"]]
+    if not losses:
+        return
+    scores = data["dev_success"]
+    fig, axes = plt.subplots(1, 2 if scores else 1, figsize=(8.6 if scores else 4.8, 3.4),
+                             squeeze=False, constrained_layout=True)
+    left = axes[0, 0]
+    steps, values = zip(*losses)
+    left.plot(steps, values, color="#14695f", marker="o", ms=4)
+    left.set(xlabel="Optimizer update", ylabel="Action loss",
+             title="Recorded training loss" if short_run else "Training loss (100-update means)")
+    left.grid(axis="y", alpha=.2)
+    if len(steps) <= 4:
+        left.set_xticks(steps)
+    if scores:
+        right = axes[0, 1]
+        steps = [r["step"] for r in scores]
+        right.plot(steps, [r["success"] / r["n"] for r in scores], color="#6049a9", marker="o")
+        right.set(xlabel="Optimizer update", ylabel="Native success rate", ylim=(-.08, 1.12),
+                  title="Same held-out scenes at each checkpoint", xticks=steps)
+        for r in scores:
+            right.annotate(f"{r['success']}/{r['n']}", (r["step"], r["success"] / r["n"]),
+                           xytext=(0, 7), textcoords="offset points", ha="center")
+        right.grid(axis="y", alpha=.2)
+    fig.savefig(folder / "fit-curve.png", dpi=135)
+    plt.close(fig)
+
+
 def collect(folder):
     points={}
     for identity in sorted(folder.glob("launches/*/driver-identity.json")):
@@ -32,6 +66,7 @@ def collect(folder):
     tmp=folder/"fit-curve.partial"
     tmp.write_text(json.dumps(data,indent=2))
     tmp.replace(folder/"fit-curve.json")
+    draw(folder,data)
     return data
 
 

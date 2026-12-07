@@ -8,7 +8,7 @@ import numpy as np
 from PIL import Image
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"inference"))
-from size_stage_monitor import ARMS, NAMES, SizeStageMonitor
+from size_stage_monitor import ARMS, NAMES, SizeStageMonitor, pairs_in_order
 
 
 def read(path):
@@ -29,6 +29,57 @@ def native_observation(initial, trace, t):
     if row[0]!=t:
         raise ValueError(f"Misaligned scorer row at {t}")
     return row[1:10].reshape(3,3), dict(left=row[10:13],right=row[13:16]), dict(left=row[16],right=row[17])
+
+
+def failure_breakdown(root, seeds):
+    """Describe native failures using measured block motion and the published terminal predicates."""
+    from size_dev_recovery import trace_entry
+    patterns, alarms, unmet = Counter(), Counter(), Counter()
+    details = []
+    for seed in seeds:
+        scene = root / f"seed-{seed}"
+        result = read(scene / "result.json")
+        if result["native_success"]:
+            continue
+        initial = read(scene / "initial.json")
+        with np.load(scene / "scorer.npz", allow_pickle=False) as receipt:
+            trace = receipt["step_xyz_tcp_grip_qpos"]
+        xyz = trace[:, 1:10].reshape(-1, 3, 3)
+        change = xyz[:, :, 2].max(axis=0) - np.asarray(initial["xyz"])[:, 2]
+        lifted = [name for name, dz in zip(NAMES, change) if dz > .025]
+        final = dict(zip(NAMES, xyz[-1]))
+        dx, dy = np.diff(xyz[-1], axis=0)[:, :2].T
+        opened = all(trace[-1, 16:18] > .8)
+        failed = []
+        if any(dx <= 0):
+            failed.append("wrong_order")
+        if any(abs(dx) >= .13):
+            failed.append("horizontal_spacing")
+        if any(abs(dy) >= .03):
+            failed.append("row_alignment")
+        if not opened:
+            failed.append("grippers_not_both_open")
+        unmet.update(failed)
+        if len(lifted) < 3:
+            pattern = f"lifted_{len(lifted)}_of_3"
+        elif "wrong_order" in failed:
+            pattern = "all_lifted_wrong_order"
+        elif not all(pairs_in_order(final)):
+            pattern = "all_lifted_spacing_or_alignment"
+        elif not opened:
+            pattern = "all_lifted_row_correct_grippers"
+        else:
+            pattern = "native_failure_other"
+        first = trace_entry(trace, initial)
+        reason = first["reason"] if first else "no_earlier_oracle_alarm"
+        patterns[pattern] += 1
+        alarms[reason] += 1
+        details.append(dict(seed=seed, steps=result["steps"], lifted=lifted, pattern=pattern,
+                            unmet_terminal=failed, first_oracle_alarm=reason,
+                            alarm_step=first["observed_step"] if first else None))
+    return dict(n=len(seeds), success=len(seeds)-len(details), failures=len(details),
+                by_trace_pattern=dict(patterns), unmet_terminal_may_overlap=dict(unmet),
+                first_oracle_alarm=dict(alarms), cases=details)
 
 
 def diagnose(scene):
@@ -72,7 +123,9 @@ def diagnose(scene):
                 actual = NAMES[held[0]]
                 break
         corrections.append(dict(step=t, arm=arm, commanded=obj, source_uv=source, centre_distances_px=distances,
-                                observed_lift=actual))
+                                observed_lift=actual, point_method=action.get("point_method_used"),
+                                direct_uv=action["direct"].get("grasp_uv"), box_xyxy=action["direct"].get("box_xyxy"),
+                                sam_uv=((action.get("refined") or {}).get("point") or {}).get("uv")))
     # Match each alarm to at most one same-cause oracle alarm. Report unmatched alarm windows explicitly.
     remaining = oracle.copy()
     matched = 0
@@ -87,6 +140,7 @@ def diagnose(scene):
 
 def paired(formal, seeds):
     counts, totals = Counter(), Counter()
+    by_intervention = {"with_correction": Counter(), "zero_corrections": Counter()}
     rows = []
     for seed in seeds:
         a, b = [formal/c/f"seed-{seed}" for c in ("A","B")]
@@ -108,12 +162,40 @@ def paired(formal, seeds):
         outcome = {(True,True):"both",(False,False):"neither",(True,False):"A_only",(False,True):"B_only"}[
             ar["native_success"],br["native_success"]]
         counts[outcome]+=1
+        by_intervention["with_correction" if br["interventions"] else "zero_corrections"][outcome] += 1
         row = diagnose(b)
         for k in ("matched_within_75_steps","unmatched_visual","unmatched_privileged"):
             totals[k]+=row[k]
-        rows.append(dict(outcome=outcome,initial_head_rgb_mae=rgb_mae,A=ar,B=br,diagnosis=row))
-    return dict(n=len(rows), paired_counts={k:counts[k] for k in ("both","A_only","B_only","neither")},
-                difference=(counts["B_only"]-counts["A_only"])/len(rows), alarms=dict(totals),scenes=rows)
+        initial_request = None
+        if outcome in ("A_only", "B_only"):
+            # A paired outcome difference can occur with no agent correction. Retain
+            # the actual inputs, sampled noise identity and first policy outputs.
+            chunks = []
+            for path in (a,b):
+                with (path / "chunks.jsonl").open() as stream:
+                    chunks.append(json.loads(next(stream)))
+            with np.load(a/"input-0000.npz") as act_a, np.load(b/"input-0000.npz") as act_b:
+                initial_request = dict(same_noise=chunks[0]["noise_seed"] == chunks[1]["noise_seed"],
+                                       same_instruction=chunks[0]["instruction"] == chunks[1]["instruction"],
+                                       head_input_exact=bool(np.array_equal(act_a["model_head"], act_b["model_head"])),
+                                       wrists_exact=bool(np.array_equal(act_a["wrists"], act_b["wrists"])),
+                                       state_exact=bool(np.array_equal(act_a["state"], act_b["state"])),
+                                       max_abs_first_action_chunk=float(np.max(np.abs(act_a["actions"]-act_b["actions"]))))
+        rows.append(dict(outcome=outcome,initial_head_rgb_mae=rgb_mae,first_request=initial_request,A=ar,B=br,diagnosis=row))
+    grasp_commands=[command for row in rows for command in row["diagnosis"]["corrections"] if command["source_uv"]]
+    observed=Counter("target_lift" if command["observed_lift"]==command["commanded"] else
+                     "other_lift" if command["observed_lift"] is not None else "no_observed_lift"
+                     for command in grasp_commands)
+    return dict(n=len(rows), native_success={"A":counts["both"]+counts["A_only"], "B":counts["both"]+counts["B_only"]},
+                paired_counts={k:counts[k] for k in ("both","A_only","B_only","neither")},
+                paired_by_actual_correction={group:{k:values[k] for k in ("both","A_only","B_only","neither")}
+                                             for group,values in by_intervention.items()},
+                difference=(counts["B_only"]-counts["A_only"])/len(rows), alarms=dict(totals),
+                failures={c:failure_breakdown(formal/c,seeds) for c in ("A","B")},
+                grasp_commands={"total":len(grasp_commands),
+                                "selected_method":dict(Counter(c["point_method"] or "unrecorded" for c in grasp_commands)),
+                                "following_lift":{k:observed[k] for k in ("target_lift","other_lift","no_observed_lift")}},
+                scenes=rows)
 
 
 if __name__=="__main__":
