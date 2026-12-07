@@ -90,31 +90,51 @@ def reap_unfinished(out, seed):
 def wave(card, condition, seeds, out, model, policy_port, sam_port):
     for seed in seeds:
         reap_unfinished(out, seed)
-    cmd = [sys.executable, str(OPS/"size_runtime.py"), str(card), "episode", "--seeds",
-           *map(str, seeds), "--condition", condition, "--checkpoint", str(model),
+    cmd = [sys.executable, str(OPS/"size_runtime.py"), str(card), "episode",
+           "--condition", condition, "--checkpoint", str(model),
            "--policy-endpoint", f"http://127.0.0.1:{policy_port}", "--output", str(out)]
     if condition == "B":
         cmd += ["--sam-endpoint", f"http://127.0.0.1:{sam_port}"]
     wave_id = f"{time.time_ns()}-g{card}"
     started = time.monotonic()
-    with (out/f"wave-{wave_id}.log").open("wb") as log:
-        proc = subprocess.Popen(cmd, cwd=B, stdout=log, stderr=subprocess.STDOUT)
+    last_activity = started
+    newest_artifact = 0
+    timed_out = False
+    # Share one model per card, distribute the simulator's Python and rendering
+    # work across processes. A six-scene single-interpreter run was CPU limited.
+    lanes = min(4, (len(seeds)+11)//12) if condition=="A" else min(2,(len(seeds)+7)//8)
+    with ExitStack() as stack:
+        workers=[]
+        for i in range(lanes):
+            log=stack.enter_context((out/f"wave-{wave_id}-{i}.log").open("wb"))
+            worker=subprocess.Popen([*cmd,"--seeds",*map(str,seeds[i::lanes])],cwd=B,stdout=log,stderr=subprocess.STDOUT)
+            workers.append(worker)
+            stack.callback(stop_process,worker)
         peak = 0
-        while proc.poll() is None:
+        while any(p.poll() is None for p in workers):
+            # Each reset and each new input/observer/result changes that seed's directory.
+            # A single hung native thread must not strand the other completed seeds.
+            times = [(out/f"seed-{s}").stat().st_mtime_ns for s in seeds if (out/f"seed-{s}").is_dir()]
+            if times and max(times)>newest_artifact:
+                newest_artifact = max(times)
+                last_activity = time.monotonic()
+            if time.monotonic()-last_activity > 720:
+                timed_out = True
+                for worker in workers:
+                    stop_process(worker)
+                break
             value = subprocess.run(["nvidia-smi", "-i", str(card), "--query-gpu=memory.used",
                                     "--format=csv,noheader,nounits"], capture_output=True, text=True)
             if value.returncode == 0 and value.stdout.strip().isdigit():
                 peak = max(peak, int(value.stdout))
-            try:
-                proc.wait(timeout=5)
-            except subprocess.TimeoutExpired:
-                pass
+            time.sleep(5)
     done = [s for s in seeds if (out/f"seed-{s}/result.json").exists()]
     invalid = [s for s in seeds if (out/f"seed-{s}/reset-rejected.json").exists()]
     seconds = time.monotonic() - started
     # The runner can start fewer than requested when rendering memory fills up.
     receipt = dict(card=card, requested=len(seeds), completed=done, invalid=invalid,
-                   code=proc.returncode, peak_mib=peak, seconds=seconds,
+                   code=next((p.returncode for p in workers if p.returncode),0), lanes=lanes,
+                   stalled=timed_out, peak_mib=peak, seconds=seconds,
                    completed_per_hour=round(len(done)*3600/seconds, 2))
     save(out/f"wave-{wave_id}.json", receipt)
     return receipt

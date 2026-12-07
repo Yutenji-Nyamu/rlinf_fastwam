@@ -31,3 +31,9 @@
 - 软提示学习率 0.2，50 步预热后余弦衰减到 0.02，权重衰减 0。每端 8、16、32 行分别是 24,576、49,152、98,304 个可训练参数。实际动作专家输入、注意力掩码、训练和推理共用[提示实现](../../../exports/visual-steering-1202/training/size_prompts.py)。
 - 全参数训练保存完整推理权重和两个 rank 的恢复状态。提示训练保存小型 `size_prompt.pt` 和两卡优化器状态。每个可部署检查点都有 `size_policy.json`，声明使用哪个原始 Sidney 模型、转换信息和归一化。评测只传 `--model-path <检查点目录>`。
 - 深圳 1 机的数据和权重在 `/data2/chenyiteng/results/size-ranking-1207`。复现原始两步验收用 `size_train.py raw --steps 2 --save-every 2 --output <独立目录>`，重新加载用 `check_size_policy.py <检查点目录> --card 6 --output <回执.json>`。[训练入口](../../../exports/visual-steering-1202/training/size_train.py) · [线上推理验收](../../../exports/visual-steering-1202/training/check_size_policy.py)
+
+## 已实际测到什么
+
+两卡全参数短测的动作损失依次为 0.0239、0.0161。第二阶段按同一 checkpoint 加载，813 个状态张量逐元素一致，三池读取后在纠正样本上的动作损失为 0.105。在线评估用的 SizePolicy 也已读回这份权重，真实官方首帧输入得到 50×14 个有限动作。任务成功率由闭环另测。
+
+8、16、32 行的排序提示已分别用真实 π0.5 和官方样本反向更新一次。16 行指导提示用真实恢复动作训练时，两张新表均有非零梯度，冻结排序表逐元素保留。两进程 CPU FSDP 对上述四种配置各做存盘、清空、续载和部署读取，合计十张表全部精确一致。再将四个存档分别装入同一个真实 π0.5，使用同一条官方三相机观测，各自完成 M10 推理并输出 50×14 个有限动作。[完整数值回执](../../../exports/visual-steering-1202/public/size-training-acceptance-1207.json)

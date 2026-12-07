@@ -393,6 +393,11 @@
             "step": 500,
             "reason": "settled_neighbor_order_wrong",
             "arm": null
+          },
+          {
+            "step": 675,
+            "reason": "sustained_stall",
+            "arm": null
           }
         ],
         "official_checks": 49,
@@ -508,6 +513,10 @@
           "off_commanded_target"
         ]
       ]
+    },
+    "closure_event_unit_fixture": {
+      "10": "",
+      "15": "closure_far_from_commanded_point"
     }
   },
   "development_sam_initial": {
@@ -1197,12 +1206,22 @@
               500,
               "settled_neighbor_order_wrong",
               null
+            ],
+            [
+              675,
+              "sustained_stall",
+              null
             ]
           ],
           "vision": [
             [
               500,
               "settled_neighbor_order_wrong",
+              null
+            ],
+            [
+              675,
+              "sustained_stall",
               null
             ]
           ]
@@ -1395,6 +1414,488 @@
       "actual_interventions": 0,
       "observed_steps": 20,
       "replay_with_revised_monitor": []
+    }
+  ],
+  "sam_refine_live_first_revisions": [
+    {
+      "step": 775,
+      "reason": "settled_neighbor_order_wrong",
+      "direct": {
+        "choice": "correct",
+        "instruction": "Pick up the large block and place it to the left of the medium block, aligned with the row.",
+        "arm": "left",
+        "object": "large",
+        "box_xyxy": [
+          170,
+          155,
+          212,
+          207
+        ],
+        "grasp_uv": [
+          190,
+          180
+        ],
+        "target_uv": [
+          66,
+          190
+        ]
+      },
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "delivered": {
+        "schema": "gr00t2-points-v1",
+        "event_points": [
+          {
+            "arm": "left",
+            "kind": "source",
+            "uv": [
+              190,
+              181
+            ]
+          },
+          {
+            "arm": "left",
+            "kind": "target",
+            "uv": [
+              66,
+              190
+            ]
+          }
+        ],
+        "frame_id": 775
+      }
+    },
+    {
+      "step": 800,
+      "reason": "settled_neighbor_order_wrong",
+      "direct": {
+        "choice": "correct",
+        "instruction": "Move the large block to the left of the medium block, leaving space between them.",
+        "arm": "left",
+        "object": "large",
+        "box_xyxy": [
+          170,
+          155,
+          212,
+          207
+        ],
+        "grasp_uv": [
+          190,
+          181
+        ],
+        "target_uv": [
+          76,
+          190
+        ]
+      },
+      "model": {
+        "model": "gpt-6.1-terra",
+        "effort": "medium"
+      },
+      "delivered": {
+        "schema": "gr00t2-points-v1",
+        "event_points": [
+          {
+            "arm": "left",
+            "kind": "source",
+            "uv": [
+              191,
+              180
+            ]
+          },
+          {
+            "arm": "left",
+            "kind": "target",
+            "uv": [
+              76,
+              190
+            ]
+          }
+        ],
+        "frame_id": 800
+      }
+    }
+  ],
+  "direct_configuration_online_acceptance": {
+    "ready": true,
+    "task": "blocks_ranking_size",
+    "interval_actions": 25,
+    "sam": "SAM2.1 Tiny v4",
+    "cases": [
+      {
+        "seed": 370002,
+        "condition": "B",
+        "native_success": true,
+        "steps": 446,
+        "calls": 9,
+        "callbacks": 0,
+        "interventions": 0,
+        "seconds": 82.99378066998906,
+        "acted": [],
+        "case": "dev-monitor-direct/seed-370002"
+      },
+      {
+        "seed": 370003,
+        "condition": "B",
+        "native_success": true,
+        "steps": 452,
+        "calls": 10,
+        "callbacks": 0,
+        "interventions": 0,
+        "seconds": 57.87151176005136,
+        "acted": [],
+        "case": "dev-monitor-direct/seed-370003"
+      },
+      {
+        "seed": 370004,
+        "condition": "B",
+        "native_success": true,
+        "steps": 455,
+        "calls": 10,
+        "callbacks": 0,
+        "interventions": 0,
+        "seconds": 316.4050273359753,
+        "acted": [],
+        "case": "dev-monitor-fresh/seed-370004"
+      },
+      {
+        "seed": 370005,
+        "condition": "B",
+        "native_success": true,
+        "steps": 592,
+        "calls": 12,
+        "callbacks": 0,
+        "interventions": 0,
+        "seconds": 316.61940589302685,
+        "acted": [],
+        "case": "dev-monitor-fresh/seed-370005"
+      },
+      {
+        "seed": 370006,
+        "condition": "B",
+        "native_success": true,
+        "steps": 433,
+        "calls": 9,
+        "callbacks": 0,
+        "interventions": 0,
+        "seconds": 253.85865063103847,
+        "acted": [],
+        "case": "dev-monitor-fresh/seed-370006"
+      },
+      {
+        "seed": 370007,
+        "condition": "B",
+        "native_success": false,
+        "steps": 1200,
+        "calls": 25,
+        "callbacks": 2,
+        "interventions": 2,
+        "seconds": 353.22121994791087,
+        "acted": [
+          {
+            "action": 775,
+            "reason": "settled_neighbor_order_wrong",
+            "model": {
+              "model": "gpt-6.1-terra",
+              "effort": "medium"
+            },
+            "instruction": "Place large block, medium block, and small block at the center and sort them from largest to smallest.\nCurrent instruction: Move the small block farther right to make room for the medium block.",
+            "points": [
+              {
+                "arm": "right",
+                "kind": "source",
+                "uv": [
+                  209,
+                  170
+                ]
+              },
+              {
+                "arm": "right",
+                "kind": "target",
+                "uv": [
+                  260,
+                  175
+                ]
+              }
+            ],
+            "marked_pixels": 693,
+            "next_actions_executed": 50
+          },
+          {
+            "action": 900,
+            "reason": "sustained_stall",
+            "model": {
+              "model": "gpt-6.1-terra",
+              "effort": "medium"
+            },
+            "instruction": "Place large block, medium block, and small block at the center and sort them from largest to smallest.\nCurrent instruction: Move the large green block to the left of the medium block, leaving space between them.",
+            "points": [
+              {
+                "arm": "left",
+                "kind": "source",
+                "uv": [
+                  177,
+                  170
+                ]
+              },
+              {
+                "arm": "left",
+                "kind": "target",
+                "uv": [
+                  61,
+                  175
+                ]
+              }
+            ],
+            "marked_pixels": 693,
+            "next_actions_executed": 50
+          }
+        ],
+        "case": "dev-monitor-fresh/seed-370007"
+      },
+      {
+        "seed": 370008,
+        "condition": "B",
+        "native_success": false,
+        "steps": 1200,
+        "calls": 26,
+        "callbacks": 3,
+        "interventions": 3,
+        "seconds": 401.3521206419682,
+        "acted": [
+          {
+            "action": 575,
+            "reason": "sustained_stall",
+            "model": {
+              "model": "gpt-6.1-terra",
+              "effort": "medium"
+            },
+            "instruction": "Place large block, medium block, and small block at the center and sort them from largest to smallest.\nCurrent instruction: Pick up the medium block.",
+            "points": [
+              {
+                "arm": "right",
+                "kind": "source",
+                "uv": [
+                  190,
+                  169
+                ]
+              }
+            ],
+            "marked_pixels": 253,
+            "next_actions_executed": 50
+          },
+          {
+            "action": 700,
+            "reason": "settled_neighbor_order_wrong",
+            "model": {
+              "model": "gpt-6.1-terra",
+              "effort": "medium"
+            },
+            "instruction": "Place large block, medium block, and small block at the center and sort them from largest to smallest.\nCurrent instruction: Pick up the large block and place it to the left of the middle block.",
+            "points": [
+              {
+                "arm": "right",
+                "kind": "source",
+                "uv": [
+                  190,
+                  177
+                ]
+              },
+              {
+                "arm": "right",
+                "kind": "target",
+                "uv": [
+                  96,
+                  170
+                ]
+              }
+            ],
+            "marked_pixels": 693,
+            "next_actions_executed": 50
+          },
+          {
+            "action": 1075,
+            "reason": "sustained_stall",
+            "model": {
+              "model": "gpt-6.1-terra",
+              "effort": "medium"
+            },
+            "instruction": "Place large block, medium block, and small block at the center and sort them from largest to smallest.\nCurrent instruction: Use the left arm to pick up the large pink block and place it on the table to the left of the purple block, forming a largest-to-smallest row.",
+            "points": [
+              {
+                "arm": "left",
+                "kind": "source",
+                "uv": [
+                  191,
+                  164
+                ]
+              },
+              {
+                "arm": "left",
+                "kind": "target",
+                "uv": [
+                  95,
+                  170
+                ]
+              }
+            ],
+            "marked_pixels": 693,
+            "next_actions_executed": 50
+          }
+        ],
+        "case": "dev-monitor-fresh/seed-370008"
+      },
+      {
+        "seed": 370009,
+        "condition": "B",
+        "native_success": true,
+        "steps": 538,
+        "calls": 11,
+        "callbacks": 0,
+        "interventions": 0,
+        "seconds": 200.2726432629861,
+        "acted": [],
+        "case": "dev-monitor-fresh/seed-370009"
+      }
+    ]
+  },
+  "new_live_intervention_attribution": [
+    {
+      "seed": 370007,
+      "visual_alarms": [
+        [
+          775,
+          "settled_neighbor_order_wrong"
+        ],
+        [
+          900,
+          "sustained_stall"
+        ]
+      ],
+      "privileged_alarms": [
+        [
+          500,
+          "settled_neighbor_order_wrong"
+        ],
+        [
+          900,
+          "sustained_stall"
+        ]
+      ],
+      "matched_within_75_steps": 1,
+      "unmatched_visual": 1,
+      "unmatched_privileged": 1,
+      "corrections": [
+        {
+          "step": 775,
+          "arm": "right",
+          "commanded": "small",
+          "source_uv": [
+            209,
+            170
+          ],
+          "centre_distances_px": {
+            "large": 32.4,
+            "middle": 97.1,
+            "small": 0.9
+          },
+          "observed_lift": null
+        },
+        {
+          "step": 900,
+          "arm": "left",
+          "commanded": "large",
+          "source_uv": [
+            177,
+            170
+          ],
+          "centre_distances_px": {
+            "large": 1.3,
+            "middle": 65.1,
+            "small": 31.9
+          },
+          "observed_lift": null
+        }
+      ]
+    },
+    {
+      "seed": 370008,
+      "visual_alarms": [
+        [
+          575,
+          "sustained_stall"
+        ],
+        [
+          700,
+          "settled_neighbor_order_wrong"
+        ],
+        [
+          1075,
+          "sustained_stall"
+        ]
+      ],
+      "privileged_alarms": [
+        [
+          500,
+          "settled_neighbor_order_wrong"
+        ],
+        [
+          575,
+          "sustained_stall"
+        ]
+      ],
+      "matched_within_75_steps": 1,
+      "unmatched_visual": 2,
+      "unmatched_privileged": 1,
+      "corrections": [
+        {
+          "step": 575,
+          "arm": "right",
+          "commanded": "middle",
+          "source_uv": [
+            190,
+            169
+          ],
+          "centre_distances_px": {
+            "large": 3.9,
+            "middle": 48.4,
+            "small": 29.6
+          },
+          "observed_lift": null
+        },
+        {
+          "step": 700,
+          "arm": "right",
+          "commanded": "large",
+          "source_uv": [
+            190,
+            177
+          ],
+          "centre_distances_px": {
+            "large": 11.9,
+            "middle": 48.8,
+            "small": 29.2
+          },
+          "observed_lift": null
+        },
+        {
+          "step": 1075,
+          "arm": "left",
+          "commanded": "large",
+          "source_uv": [
+            191,
+            164
+          ],
+          "centre_distances_px": {
+            "large": 1.3,
+            "middle": 49.8,
+            "small": 29.9
+          },
+          "observed_lift": null
+        }
+      ]
     }
   ]
 }

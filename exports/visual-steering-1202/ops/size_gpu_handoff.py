@@ -94,9 +94,17 @@ def resume():
         src=OWNER/name
         if src.exists() and not (archive/name).exists():
             src.rename(archive/name)
+    release = GATE/"released.json"
+    prior_release = read(release) if release.is_file() else None
     started = start()
+    if prior_release and prior_release.get("phase")=="OPERATOR_STOP" and same(started["watcher"]):
+        if release.is_file() and read(release)==prior_release:
+            release.rename(archive/"previous-gate-release.json")
     info.update(state="resumed", checkpoint=str(cp), resumed=started)
     save(HOLD,info)
+    route=read(B/"terminal-grpo-queue.json")
+    route.update(state="running", resume=str(cp), resumed_after="size-ranking-1207")
+    save(B/"terminal-grpo-queue.json",route)
     return info
 
 

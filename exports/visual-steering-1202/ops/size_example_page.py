@@ -18,8 +18,8 @@ def figure(caption, rgb):
     return f'<figure><img alt="{html.escape(caption)}" src="data:image/jpeg;base64,{data}"><figcaption>{html.escape(caption)}</figcaption></figure>'
 
 
-def case_panel(record):
-    case=Path(record["case"])
+def case_panel(record, root):
+    case=root/record["case"]
     seed,steps=record["seed"],record["steps"]
     shots=[figure("初景 · 第 0 步",Image.open(case/"initial.png"))]
     first=next(iter(record["acted"]),None)
@@ -50,12 +50,14 @@ def main():
     p.add_argument("output",type=Path)
     a=p.parse_args()
     cases=json.loads(a.receipt.read_bytes())["cases"]
-    panels="".join(case_panel(c) for c in sorted(cases,key=lambda c:bool(c["acted"])))
+    quiet=min((c for c in cases if c["native_success"] and not c["callbacks"]),key=lambda r:r["seed"])
+    corrected=min((c for c in cases if c["acted"]),key=lambda r:r["seed"])
+    panels=case_panel(quiet,a.receipt.resolve().parent)+case_panel(corrected,a.receipt.resolve().parent)
     a.output.write_text('''<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>尺寸排序 · 监视器实跑</title>
 <style>*{box-sizing:border-box}body{max-width:1450px;margin:24px auto;background:#f7f7f3;color:#172e2b;padding:0 24px;font:16px system-ui,sans-serif}h1{font-size:27px}h2{font-size:20px}section{background:white;border:1px solid #ced6ce;border-radius:8px;margin:16px 0;padding:14px 18px}p{line-height:1.6;margin:8px 0}.frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}figure{margin:0}img{width:100%;display:block;border-radius:4px}figcaption{margin:5px 0;color:#39564f;font-size:14px}@media(max-width:800px){.frames{grid-template-columns:repeat(2,minmax(0,1fr))}body{padding:0 10px}}</style>
 <h1>尺寸排序 · 监视器实跑</h1><p>同一套视觉监视器的两条开发轨迹。每一格来自实际相机或策略输入。</p>'''
-                        +panels+"</html>",encoding="utf-8")
+                        +panels+"<p>各取一条满足条件且种子编号最小的轨迹。</p></html>",encoding="utf-8")
 
 
 if __name__=="__main__":

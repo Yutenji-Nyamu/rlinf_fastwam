@@ -1,4 +1,6 @@
 """Causal progress and exception predicates for RoboTwin blocks_ranking_size."""
+from itertools import groupby
+
 import numpy as np
 from size_grasp_guard import monitor as check_first_close
 
@@ -234,8 +236,10 @@ class SizeStageMonitor:
         source = vector((command or {}).get("source_uv"), 2)
         if source is not None and len(closures):
             issued = {"event_points": [{"arm": command["arm"], "kind":"source", "uv":source.tolist()}]}
+            per_step = [{"grasp_closures": list(events)}
+                        for _, events in groupby(closures, key=lambda e: e.get("step"))]
             closure_result = check_first_close({"memory":self.grasp_memory, "issued_guidance":issued,
-                                                 "per_step": [{"grasp_closures":closures}]})
+                                                 "per_step": per_step})
             if closure_result:
                 reasons.append(("closure_far_from_commanded_point", closure_result["arm"]))
         for arm in ARMS:

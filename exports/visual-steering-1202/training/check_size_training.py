@@ -13,7 +13,7 @@ from omegaconf import OmegaConf
 from rlinf.models import get_model
 from rlinf.models.embodiment.base_policy import ForwardType
 from size_pools import PoolWindows, build_loader
-from size_prompts import portable_weights, train_prompt
+from size_prompts import load_policy_prompts, portable_weights, resolve_policy, train_prompt
 from size_worker import phase_loss
 
 
@@ -26,6 +26,8 @@ def main():
     p.add_argument("--data-only", action="store_true")
     p.add_argument("--full-guide", action="store_true",
                    help="Check a fitted raw checkpoint loads exactly for the full-parameter guidance stage")
+    p.add_argument("--infer-prompts", nargs="+", type=Path,
+                   help="Run real CPU H50/M10 inference from each distributed prompt checkpoint")
     p.add_argument("--reviewed-subset", action="store_true",
                    help="Use one actual raw, marked-success and corrective scene before a full data build")
     args = p.parse_args()
@@ -58,7 +60,25 @@ def main():
     examples = [{"pool":sampler.locate(i)[0], "images":list(b[0].images), "action_shape":list(b[1].shape),
                  "valid":b[2].tolist() if len(b) == 3 else [50]} for i,b in enumerate(batches)]
     result = dict(counts=counts,scenes={k:len(v) for k,v in pools.items()}, examples=examples)
-    if args.full_guide:
+    if args.infer_prompts:
+        obs = batches[0][0]
+        model = get_model(cfg.actor.model).eval()
+        predictions = []
+        for cp in args.infer_prompts:
+            _, weights = resolve_policy(cp)
+            load_policy_prompts(model, weights)
+            torch.manual_seed(316)
+            with torch.inference_mode(), torch.autocast("cpu", torch.bfloat16):
+                result_actions = model.sample_actions(obs, mode="eval", compute_values=False)["actions"]
+                actions = model.output_transform({"actions":result_actions, "state":obs.state})["actions"]
+            assert tuple(actions.shape) == (1,50,14) and torch.isfinite(actions).all()
+            desc = json.loads((cp / "size_policy.json").read_bytes())
+            predictions.append(dict(stage=desc["stage"], rows=desc["rows"], shape=list(actions.shape),
+                                    actions0=actions[0,0].tolist()))
+            # Restore the original class methods before loading a different length.
+            del model.embed_prefix, model.embed_suffix, model.size_prompts
+        result["predictions"] = predictions
+    elif args.full_guide:
         if not cfg.data.size_guided or args.data_only:
             raise ValueError("Full guide check needs a three-pool guide config")
         model = get_model(cfg.actor.model)

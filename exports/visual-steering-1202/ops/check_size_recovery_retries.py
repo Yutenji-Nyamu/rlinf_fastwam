@@ -1,0 +1,46 @@
+"""CPU regression: a transient encoding error must neither repeat robot motion nor lose the sample."""
+import tempfile
+from pathlib import Path
+from types import SimpleNamespace
+from unittest.mock import patch
+import subprocess
+from size_dev_recovery import read, run_bounded, save
+
+
+def check(failures, physical_failure=False):
+    with tempfile.TemporaryDirectory() as root:
+        base=Path(root)
+        source=base/"evaluation/round/teacher/A/seed-372001"
+        out=base/"dev-recovery"
+        save(source/"result.json",dict(seed=372001,condition="A",native_success=False))
+        calls=[]
+        def fake(cmd,**kwargs):
+            mode=cmd[cmd.index("--worker")+1]
+            attempt=Path(cmd[-1])
+            calls.append(mode)
+            if mode=="native":
+                if physical_failure:
+                    save(attempt/"case-review.json",{"reason":"physical"})
+                    raise subprocess.CalledProcessError(1,cmd)
+                save(attempt/"native-success.json",{"native_success":True})
+            elif mode=="case":
+                save(attempt/"agent-review.json",{"retry":False})
+            elif calls.count("pack")<=failures:
+                raise subprocess.CalledProcessError(1,cmd)
+            else:
+                save(attempt/"admitted.json",{"scene":"policy-372001","root":"test-joint","offset":0,"spans":[[0,1]]})
+        args=SimpleNamespace(dev=source.parent,output=out,limit=1,gpu=5,timeout=10)
+        with patch("size_dev_recovery.source_data",return_value=({},None,None)),patch("size_dev_recovery.trace_entry",return_value={"prefix":1}),patch("size_runtime.environment",return_value={}),patch("size_runtime.setting",return_value="fake"),patch("subprocess.run",side_effect=fake):
+            try:
+                run_bounded(args)
+                passed=True
+            except RuntimeError:
+                passed=False
+        return passed,calls,len(read(out/"pool.json")["recovery"])
+
+
+if __name__=="__main__":
+    assert check(1)==(True,["native","pack","pack"],1)
+    assert check(2)==(False,["native","pack","pack"],0)
+    assert check(0,True)==(True,["native","case"],0)
+    print("3/3: pack retries skip physics; persistent encoding returns error; unresolved physical case recorded.")
