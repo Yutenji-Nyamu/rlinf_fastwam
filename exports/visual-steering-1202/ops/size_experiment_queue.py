@@ -305,22 +305,24 @@ def evaluate(label, model, condition, split):
     return summarize(out,group,label,model)
 
 
-def train(stage, length=16, source=None, first_prompt=None):
+def train(stage, length=16, source=None, first_prompt=None, steps=STEPS, feedback_labels=()):
     name = stage if not stage.startswith("prompt") else f"{stage}-{length}"
     folder = OUT / "training" / name
-    last = folder/"checkpoints"/f"global_step_{STEPS}"/"size_complete.json"
+    last = folder/"checkpoints"/f"global_step_{steps}"/"size_complete.json"
     if last.exists():
         return folder
     folder.mkdir(parents=True, exist_ok=True)
     status("training", job=name, directory=str(folder))
     cmd = [PY, "-uB", str(B/"training/size_train.py"), stage, "--length", str(length),
-           "--steps", str(STEPS), "--save-every", "500", "--output", str(folder)]
+           "--steps", str(steps), "--save-every", "500", "--output", str(folder)]
+    if stage=="raw":
+        cmd.append("--extend-raw")
     if source:
         cmd += ["--model-path", str(source)]
     if first_prompt:
         cmd += ["--task-prompt", str(first_prompt)]
-    if stage in ("guide","prompt-guide"):
-        cmd += ["--feedback",str(OUT/"feedback/single-task")]
+    for label in feedback_labels:
+        cmd += ["--feedback",str(OUT/"feedback"/label)]
     with (folder/"owner.log").open("ab") as log:
         subprocess.run(cmd, cwd=B, stdout=log, stderr=subprocess.STDOUT, check=True)
     if not last.exists():
@@ -343,6 +345,17 @@ def select(folder, condition):
     subprocess.run([PY,"-uB",str(OPS/"size_fit_curve.py"),str(folder)],cwd=B,check=True)
     return Path(best["checkpoint"])
 
+
+def select_raw_loss(folder):
+    subprocess.run([PY,"-uB",str(OPS/"size_fit_curve.py"),str(folder)],cwd=B,check=True)
+    curve=read(folder/"fit-curve.json")
+    candidates=curve["loss_checkpoints"]
+    if not candidates or candidates[-1]["step"]!=curve["last_update"]:
+        raise RuntimeError("Missing loss for the final complete raw checkpoint")
+    best=min(candidates,key=lambda row:(row["mean_loss_500"],row["step"]))
+    save(folder/"selected-by-loss.json",dict(**best,candidates=candidates,
+                                             metric="mean train/loss over preceding 500 updates"))
+    return Path(best["checkpoint"])
 
 def both(label, model):
     formal = EVALUATION/label/"formal"
@@ -368,10 +381,14 @@ def run():
         status("harness_debug", receipt=str(accept))
         time.sleep(15)
     both("base", BASE)
-    raw = select(train("raw"), "A")
-    both("single-task", raw)
-    feedback("single-task","A","B")
-    guide = select(train("guide", source=raw), "B")
+    feedback("base","A","B")
+    raw = select_raw_loss(train("raw",steps=3000))
+    # Keep the earlier eight-scene-selected checkpoint's trials separately attributable.
+    raw_label = f"single-task-fit-{raw.name.removeprefix('global_step_')}"
+    both(raw_label, raw)
+    feedback(raw_label,"A","B")
+    rounds=("base",raw_label)
+    guide = select(train("guide", source=raw, feedback_labels=rounds), "B")
     evaluate("guided", guide, "B", "formal")
     feedback("guided","B")
     finalists = []
@@ -380,7 +397,7 @@ def run():
         first = select(task_folder, "A")
         evaluate(task_folder.name, first, "A", "formal")
         feedback(task_folder.name,"A")
-        guide_folder = train("prompt-guide", length, first_prompt=first)
+        guide_folder = train("prompt-guide", length, first_prompt=first, feedback_labels=rounds)
         guided = select(guide_folder, "B")
         evaluate(guide_folder.name, guided, "B", "formal")
         feedback(guide_folder.name,"B")

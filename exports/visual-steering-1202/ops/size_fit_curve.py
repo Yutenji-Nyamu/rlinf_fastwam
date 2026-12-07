@@ -7,6 +7,46 @@ from statistics import mean
 from tensorboard.backend.event_processing.event_accumulator import EventAccumulator, SCALARS
 
 
+def raw_sampling(folder, updates):
+    """Reconstruct the actual deterministic draws, including overlaps and repeats."""
+    from math import ceil
+    from omegaconf import OmegaConf
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "training"))
+    from size_pools import PoolWindows
+
+    recipe = json.loads((folder / "recipe.json").read_bytes())
+    manifest = json.loads((folder / recipe["manifest"]).read_bytes())
+    config = OmegaConf.load(max(folder.glob("launches/*/resolved.yaml")))
+    batch = int(config.actor.global_batch_size)
+    starts = sum(stop - start for row in manifest["raw"] for start, stop in row["spans"])
+    nominal = starts / batch
+    samples = PoolWindows(manifest, {}, int(config.actor.seed), 0, updates)
+    seen = set()
+    counts = []
+    for step in sorted(s for s in {ceil(nominal), 2000, updates} if 0 < s <= updates):
+        first = counts[-1]["step"] * batch if counts else 0
+        for i in range(first, step * batch):
+            _, row, frame, _ = samples.locate(i)
+            seen.add(row["offset"] + frame)
+        counts.append(dict(step=step, draws=step * batch, distinct_starts=len(seen)))
+    return dict(episodes=len(manifest["raw"]), batch=batch, starts=starts,
+                steps_per_nominal_pass=nominal, draws=counts)
+
+
+def loss_selection(folder, windows):
+    """Compare equal trailing windows at complete checkpoints of this training run."""
+    by_end = {w["last"]: w for w in windows if w["n"] == 100}
+    candidates = []
+    for receipt in folder.glob("checkpoints/global_step_*/size_complete.json"):
+        step = int(receipt.parent.name.removeprefix("global_step_"))
+        ends = list(range(step-400, step+1, 100))
+        if all(end in by_end for end in ends):
+            candidates.append(dict(step=step, checkpoint=str(receipt.parent),
+                                   mean_loss_500=mean(by_end[e]["mean_loss"] for e in ends)))
+    return sorted(candidates, key=lambda x:x["step"])
+
+
 def draw(folder, data):
     import matplotlib
     matplotlib.use("Agg")
@@ -16,17 +56,22 @@ def draw(folder, data):
     losses = data.get("individual_losses") or [(w["last"], w["mean_loss"]) for w in data["windows"]]
     if not losses:
         return
-    scores = data["dev_success"]
+    scores = [] if "sampling" in data else data["dev_success"]
     fig, axes = plt.subplots(1, 2 if scores else 1, figsize=(8.6 if scores else 4.8, 3.4),
                              squeeze=False, constrained_layout=True)
     left = axes[0, 0]
     steps, values = zip(*losses)
-    left.plot(steps, values, color="#14695f", marker="o", ms=4)
+    left.plot(steps, values, color="#14695f", marker="o", ms=4, label="100-update mean")
     left.set(xlabel="Optimizer update", ylabel="Action loss",
              title="Recorded training loss" if short_run else "Training loss (100-update means)")
     left.grid(axis="y", alpha=.2)
     if len(steps) <= 4:
         left.set_xticks(steps)
+    if data.get("loss_checkpoints"):
+        pts=data["loss_checkpoints"]
+        left.plot([row["step"] for row in pts], [row["mean_loss_500"] for row in pts],
+                  color="#a95734", marker="s", ls="--", label="500-update checkpoint mean")
+        left.legend(frameon=False)
     if scores:
         right = axes[0, 1]
         steps = [r["step"] for r in scores]
@@ -72,6 +117,9 @@ def collect(folder):
               windows=[dict(first=v[0][0],last=v[-1][0],n=len(v),mean_loss=mean(x[1] for x in v))
                        for v in by_window.values()],
               dev_success=[{k:s[k] for k in ("step","n","success")} for s in scores])
+    if folder.name=="raw" and points:
+        data["sampling"]=raw_sampling(folder,max(points))
+        data["loss_checkpoints"]=loss_selection(folder,data["windows"])
     if len(points)<=4:
         data["individual_losses"]=sorted(points.items())
     tmp=folder/"fit-curve.partial"

@@ -128,26 +128,39 @@ def status_panel(path, failure_summary=None):
         curve = json.loads(curve_file.read_bytes())
         lines.append(f'<h3>普通单任务专家 · 全参数 SFT</h3><p>官方 50 条示教，总 batch 32。'
                      f'曲线记录到第 {curve["last_update"]} 次更新，每 500 步保存一份权重。</p>')
-        if curve["dev_success"]:
-            scores="，".join(f'第 {row["step"]} 步 {row["success"]}/{row["n"]}' for row in curve["dev_success"])
-            lines.append(f'<p>同一批 8 个开发初景只用于挑选存档。已评完的存档为 {scores}。</p>')
-        choice=raw_fit/"selected.json"
+        if curve.get("sampling"):
+            s=curve["sampling"]
+            d=s["draws"][-1]
+            lines.append(f'<p>{s["starts"]:,} 个动作窗口起点，相当于每 {s["steps_per_nominal_pass"]:.1f} 步抽一遍的数据量。'
+                         f'第 {d["step"]:,} 步共抽 {d["draws"]:,} 次，覆盖 {d["distinct_starts"]:,} 个不同起点'
+                         f'（{d["distinct_starts"]/s["starts"]:.1%}）。</p>')
+        choice=raw_fit/"selected-by-loss.json"
         if choice.is_file():
             checkpoint=json.loads(choice.read_bytes())["step"]
-            lines.append(f'<p>正式评测采用第 {checkpoint} 步存档。</p>')
+            lines.append(f'<p>按存档前 500 步的平均训练 loss 选择第 {checkpoint} 步做正式评测。</p>')
             for run in snapshot["runs"]:
-                if run["run"] in ("evaluation96/single-task/formal/A","evaluation96/single-task/formal/B"):
+                if run["run"] in (f"evaluation96/single-task-fit-{checkpoint}/formal/A",
+                                  f"evaluation96/single-task-fit-{checkpoint}/formal/B"):
                     condition="裸跑" if run["run"].endswith("/A") else "RPent"
                     lines.append(f'<p>普通专家{condition}已建立 {run["initialized"]}/{run["target"]} 个初景，'
                                  f'已结算 {run["completed"]} 局，其中 {run["native_success"]} 局排对。</p>')
+        else:
+            lines.append('<p>普通专家保留第 2,000 步，将沿同一优化器续训至第 3,000 步，再比较最近 500 步的平均 loss。</p>')
         with Image.open(raw_fit / "fit-curve.png") as plot:
             lines.append('<div style="max-width:680px">' + figure("实际动作损失按每 100 次更新取平均；末段按已记录的更新计算。",plot) + '</div>')
     pool_path=path.parent/"pool-inventory.json"
     if pool_path.is_file():
-        pools=json.loads(pool_path.read_bytes())["pools"]
-        lines.append(f'<h3>当前可读取的训练轨迹</h3><p>原图 {pools["raw"]["trajectories"]} 条，'
+        inventory=json.loads(pool_path.read_bytes())
+        pools=inventory["pools"]
+        lines.append(f'<h3>已锁定训练清单</h3><p>原图 {pools["raw"]["trajectories"]} 条，'
                      f'带标记 {pools["marked"]["trajectories"]} 条，成功恢复 {pools["recovery"]["trajectories"]} 条。'
-                     '官方轨迹可同时出现在原图池和标记池。首轮基座评测单独保存。</p>')
+                     '一条成功轨迹可同时出现在原图池和标记池。</p>')
+        base=inventory["initial_base"]
+        if "packed" in base:
+            packed=base["packed"]
+            lines.append(f'<p>首轮基座两组共 {base["total_executions"]} 次执行。去重后 {base["unique_success"]} 条自然成功，'
+                         f'{base["teacher_entries"]} 条进入教师恢复。此轮已打包原图 {packed["raw"]} 条、'
+                         f'标记 {packed["marked"]} 条、成功恢复 {packed["recovery"]} 条。</p>')
     when = html.escape(snapshot["time"][5:16].replace("T", " "))
     return f"<section><h2>正式评测 · {when} 北京时间</h2>" + "".join(lines) + "</section>"
 

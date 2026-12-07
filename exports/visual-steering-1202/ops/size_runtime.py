@@ -52,14 +52,13 @@ def environment(card):
 
 if __name__ == "__main__":
     card, kind, *args = sys.argv[1:]
+    from size_queue_handoff import retiring_parent
+    if retiring_parent():
+        # The active wave can finish. Decline the retiring owner's next service or episode.
+        raise SystemExit(75)
     if kind=="policy":
         cmd = [setting("--pi05-python"),"-uB",str(B/"inference/size_policy_service.py"),*args]
     elif kind=="episode":
-        from size_queue_handoff import retiring_parent
-        if retiring_parent():
-            # Already-running episodes finish. Decline further allocations from the
-            # retiring owner so its bounded retry releases all of its services.
-            raise SystemExit(75)
         # The SSH login soft limit is 1024. Concurrent SAPIEN scenes each open
         # their own render assets and sockets; lift only this worker's soft limit.
         import resource

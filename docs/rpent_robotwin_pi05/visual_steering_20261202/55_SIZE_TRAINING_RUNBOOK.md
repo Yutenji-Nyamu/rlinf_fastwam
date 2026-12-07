@@ -9,7 +9,7 @@
 | 排序软提示 | 原始 50 条。冻结多任务 π0.5，仅训练选定长度的两张排序表。 | `size_train.py prompt-task --length 16` |
 | 指导软提示 | 冻结多任务 π0.5及选中的排序表。三池等权，更新新的指导表。 | `size_train.py prompt-guide --length 16 --task-prompt <排序提示检查点>` |
 
-所有入口均接受 `--output <目录>`、`--steps`、`--save-every`。目前采用 2,000 次更新，在 500、1,000、1,500、2,000 步保存候选权重。开发初景是与训练示教、正式 96 局都分开的固定仿真场景，用其成功数选权重。每 100 个更新汇总实际训练损失，和四个存档的开发成功数一同写入 `fit-curve.json`。正式评测由同一 `SizePolicy` 载入所选检查点。各长度的数表位置、学习率及来源见[软提示依据](50_SIZE_SOFT_PROMPTS.md)。
+所有入口均接受 `--output <目录>`、`--steps`、`--save-every`。普通专家用 `raw --steps 3000 --save-every 500 --extend-raw` 在同一目录从完整第 2,000 步恢复优化器和采样位置，按 500 步均值最低的存档做 96 局正式对照。指导与软提示各保留原 2,000 步配方和独立开发初景。训练损失写入 `fit-curve.json`，普通专家的选择写入 `selected-by-loss.json`。[普通专家设置](58_RAW_LOSS_AND_BASE_FEEDBACK.md) · [软提示依据](50_SIZE_SOFT_PROMPTS.md)
 
 ## 数据实际进来了多少
 

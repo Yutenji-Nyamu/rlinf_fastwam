@@ -1,5 +1,6 @@
 """Report materialized training views separately from evaluation and unfinished packing."""
 from datetime import datetime, timezone, timedelta
+from collections import Counter
 import json
 from pathlib import Path
 import sys
@@ -9,9 +10,13 @@ from size_pools import OUTPUT, build_manifest, read
 
 
 def inventory():
-    feedback = OUTPUT/"feedback/single-task"
+    first = OUTPUT/"feedback/base"
+    selected = OUTPUT/"training/raw/selected-by-loss.json"
+    label = f"single-task-fit-{read(selected)['step']}" if selected.exists() else "single-task"
+    feedback = OUTPUT/"feedback"/label
     ready = (feedback/"round-complete.json").is_file()
-    pools = build_manifest(OUTPUT/"marked", feedback=[feedback] if ready else [])
+    sealed = [d for d in (first, feedback) if (d/"round-complete.json").is_file()]
+    pools = build_manifest(OUTPUT/"marked", feedback=sealed)
     counts = {}
     for key, rows in pools.items():
         scenes = [row["scene"] for row in rows]
@@ -30,11 +35,36 @@ def inventory():
             base_scenes.update(row["scene"] for row in batch["items"])
     pair = read(base/"paired.json")
     measurements = sum(pair["native_success"].values())
+    catalogue = read(first/"inputs.json")["items"] if (first/"inputs.json").is_file() else []
+    outcomes=Counter()
+    packed={"raw":0,"marked":0,"recovery":0}
+    samples=[]
+    attempted=0
+    native=0
+    for item in catalogue:
+        case=first.parent/"cases"/item["scene"]
+        if not item["success"]:
+            attempted+=any(case.glob("attempt-*/entry.json"))
+            native+=any(case.glob("attempt-*/native-success.json"))
+        receipt=case/"feedback.json"
+        if receipt.is_file():
+            result=read(receipt)
+            outcomes[result["status"]]+=1
+            for key,row in result.get("pools",{}).items():
+                packed[key]+=1
+                if key=="recovery" and len(samples)<3:
+                    samples.append(dict(seed=row["seed"],prefix=row["prefix_frames"],
+                                actions=sum(b-a for a,b in row["spans"]),native_success=row["native_success"]))
     return dict(time=datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds"),
                 pools=counts, distinct_trajectories=len(loaded),
                 initial_base=dict(total_executions=pair["n"]*2, successes=measurements,
                                   failures=pair["n"]*2-measurements, admitted=len(base_scenes & loaded),
-                                  purpose="held-out base comparison"),
+                                  unique_success=sum(row["success"] for row in catalogue),
+                                  teacher_entries=sum(not row["success"] for row in catalogue),
+                                  teacher_started=attempted, teacher_native_success=native,
+                                  outcomes=dict(outcomes),
+                                  packed=packed, recovered_examples=samples, sealed=first in sealed,
+                                  purpose="base evaluation reused for later guidance training"),
                 single_task_feedback_complete=ready,
                 feedback_packed_so_far=read(progress)["pool_counts"] if progress.is_file() else {})
 

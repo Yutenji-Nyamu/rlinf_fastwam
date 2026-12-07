@@ -1,5 +1,7 @@
 # 尺寸排序的 96 局评测、训练曲线与数据回收
 
+12 月 7 日晚更新。基座两组 96 局也进入回收，先处理 54 条真实失败。普通专家按最近 500 步平均动作损失选存档，原 8 个开发初景成绩只作历史记录。[采样覆盖率、续训与首轮入池](58_RAW_LOSS_AND_BASE_FEEDBACK.md)
+
 基座用 384000 起的新 96 个初景重新运行。裸策略和 harness 各做一次。原策略正常完成时，harness 全程不干预；视觉监视触发时，agent 才发细指令和点。正式计分以本轮原生终局为准。每次训练后的评测也采用 96 局。[调度](../../../exports/visual-steering-1202/ops/size_experiment_queue.py) · [轮次与逐局指标](55_SIZE_EVALUATION_QUEUE.md)
 
 这轮裸 π0.5 已跑完，72/96（75%）原生成功。余下 24 局都走满 1,200 步。17 局三块都曾高出初始位置 2.5 cm，其中 12 局最终大小次序错，5 局次序对但间距或前后对齐未达标。还有 6 局只抬起两块、1 局没有块达到该高度。[正式成绩](../../../exports/visual-steering-1202/public/size-fresh96-base-A.json) · [24 个失败的逐局测量](../../../exports/visual-steering-1202/public/size-fresh96-base-A-failures.json)

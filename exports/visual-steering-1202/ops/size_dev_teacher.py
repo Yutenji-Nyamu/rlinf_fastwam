@@ -102,7 +102,7 @@ class SizeTeacher:
         start=int(self.task.take_action_cnt)-self.start
         try:
             moves=native_stage(self.task,arm,action,**kwargs)
-        except (ValueError,RuntimeError) as error:
+        except (AssertionError,ValueError,RuntimeError) as error:
             if ("target_pose cannot be None" in str(error) or
                     "native expert produced no actions" in str(error)):
                 raise StageFailure(f"{name}/{arm}/{action}: {error}") from error
@@ -137,6 +137,27 @@ class SizeTeacher:
         end=int(self.task.take_action_cnt)-self.start
         if end>start:
             self.spans.append([start,end])
+
+    def grasp(self, name, actor, arm, contact, occupied):
+        """Choose another official contact or free hand only while no action has been issued."""
+        ids=[i for i,_ in getattr(self.task,actor).iter_contact_points()]
+        arms=[arm]+[a for a in ARMS if a!=arm and a not in occupied]
+        start=self.task.take_action_cnt
+        tried=[]
+        for side in arms:
+            choices=dict.fromkeys(([contact] if side==arm and contact>=0 else [])+[-1,*ids])
+            for index in choices:
+                options={"pre_grasp_dis":.09}
+                if index>=0:
+                    options["contact_point_id"]=[index]
+                try:
+                    self.run_stage(side,name,"grasp_actor",actor=actor,options=options)
+                    return side
+                except StageFailure as error:
+                    if self.task.take_action_cnt!=start:
+                        raise
+                    tried.append(f"{side}/{index}: {error}")
+        raise StageFailure("No reachable official grasp before movement: "+" | ".join(tried))
 
     def complete(self):
         from robots.robotwin.expert_stages import native_finger_contacts
@@ -176,10 +197,8 @@ class SizeTeacher:
                 self.run_stage(prev,name,"back_to_origin")
                 if self.task.eval_success:return
             if i not in held:
-                options={"pre_grasp_dis":.09}
-                if name==preferred and self.override.get("contact_id",-1)>=0:
-                    options["contact_point_id"]=[self.override["contact_id"]]
-                self.run_stage(arm,name,"grasp_actor",actor=actor,options=options)
+                contact=self.override.get("contact_id",-1) if name==preferred else -1
+                arm=self.grasp(name,actor,arm,contact,held.values())
                 if self.task.eval_success:return
                 if not native_finger_contacts(self.task,actor,arm)["holding_contact"]:
                     raise StageFailure(f"Official grasp did not establish bilateral contact on {name}")

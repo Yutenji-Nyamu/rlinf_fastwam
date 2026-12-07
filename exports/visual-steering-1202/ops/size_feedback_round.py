@@ -2,6 +2,7 @@
 import argparse
 from concurrent.futures import ThreadPoolExecutor, as_completed
 import hashlib
+import json
 import os
 from pathlib import Path
 import subprocess
@@ -67,7 +68,7 @@ def process(item,folder,card):
     return dict(status="natural_success" if "marked" in views else "marked_review_pending",pools=views)
 
 
-def run(root,seeds,branches,output):
+def prepare_round(root,seeds,branches,output):
     output.mkdir(parents=True,exist_ok=True)
     catalogue=output/"inputs.json"
     if catalogue.exists():
@@ -78,24 +79,49 @@ def run(root,seeds,branches,output):
     else:
         items=index_round(root,seeds,branches)
         save(catalogue,dict(root=str(root),conditions=branches,seeds=seeds,items=items))
+    return items
+
+
+def snapshot(output, items, results, total_rollouts):
+    pools={key:[] for key in ("raw","marked","recovery")}
+    for ident in sorted(results):
+        for key,row in results[ident].get("pools",{}).items():
+            pools[key].append(row)
+    save(output/"pool.json",dict(schema="size-eval-feedback-v1",**pools))
+    save(output/"progress.json",dict(total_rollouts=total_rollouts,unique=len(items),
+         unique_success=sum(i["success"] for i in items),unique_failure=sum(not i["success"] for i in items),
+         finished=len(results),pool_counts={k:len(v) for k,v in pools.items()},
+         results={ident:results[ident]["status"] for ident in sorted(results)}))
+
+
+def completed_results(cache,items):
+    return {item["scene"]:read(cache/item["scene"]/"feedback.json") for item in items
+            if (cache/item["scene"]/"feedback.json").is_file()}
+
+
+def seal(output,items,cache,total):
+    results=completed_results(cache,items)
+    if len(results)!=len(items):
+        raise ValueError("Cannot seal a round that has unprocessed trajectories")
+    snapshot(output,items,results,total)
+    pending={k:v["status"] for k,v in results.items() if v["status"] not in ("natural_success","recovered","teacher_unsolved")}
+    save(output/"round-complete.json",dict(evaluated=total,unique=len(items),handled=len(results),
+          pending=pending,pool=str(output/"pool.json")))
+
+
+def run(root,seeds,branches,output):
+    items=prepare_round(root,seeds,branches,output)
     cache=output.parent/"cases"
     cache.mkdir(exist_ok=True)
     results={}
-    def snapshot():
-        pools={key:[] for key in ("raw","marked","recovery")}
-        for ident in sorted(results):
-            for key,row in results[ident].get("pools",{}).items():
-                pools[key].append(row)
-        save(output/"pool.json",dict(schema="size-eval-feedback-v1",**pools))
-        save(output/"progress.json",dict(total_rollouts=len(seeds)*len(branches),unique=len(items),
-             unique_success=sum(i["success"] for i in items),unique_failure=sum(not i["success"] for i in items),
-             finished=len(results),pool_counts={k:len(v) for k,v in pools.items()},
-             results={ident:results[ident]["status"] for ident in sorted(results)}))
+    total=len(seeds)*len(branches)
     # Independent processes isolate SAPIEN and CuRobo; dense positive packing is CPU-only.
     with ThreadPoolExecutor(max_workers=2) as packers, ThreadPoolExecutor(max_workers=3) as g5, ThreadPoolExecutor(max_workers=3) as g6:
         jobs={}
         physics=0
-        for item in items:
+        # Enqueue every true failure ahead of positive camera replays on each GPU.
+        # Already-dense successes can be encoded by the independent CPU workers.
+        for item in sorted(items,key=lambda row:row["success"]):
             key=item["scene"]
             path=cache/key/"feedback.json"
             if path.is_file():
@@ -109,7 +135,7 @@ def run(root,seeds,branches,output):
             if not dense:
                 physics+=1
             jobs[executor.submit(process,item,cache,card)]=key
-        snapshot()
+        snapshot(output,items,results,total)
         for future in as_completed(jobs):
             key=jobs[future]
             try:
@@ -118,10 +144,8 @@ def run(root,seeds,branches,output):
                 answer=dict(status="deferred_data_or_execution_error",error_type=type(exc).__name__,case=str(cache/key))
             results[key]=answer
             save(cache/key/"feedback.json",answer)
-            snapshot()
-    pending={k:v["status"] for k,v in results.items() if v["status"] not in ("natural_success","recovered","teacher_unsolved")}
-    save(output/"round-complete.json",dict(evaluated=len(seeds)*len(branches),unique=len(items),handled=len(results),
-          pending=pending,pool=str(output/"pool.json")))
+            snapshot(output,items,results,total)
+    seal(output,items,cache,total)
 
 
 if __name__=="__main__":
@@ -129,5 +153,33 @@ if __name__=="__main__":
     cli.add_argument("label")
     cli.add_argument("seeds",type=Path)
     cli.add_argument("branches",nargs="+",choices=("A","B"))
+    mode=cli.add_mutually_exclusive_group()
+    mode.add_argument("--index-only",action="store_true",help="Prepare actual outcomes and intervention states on CPU")
+    mode.add_argument("--seal",action="store_true",help="Refresh the final manifest from durable per-case outcomes")
+    mode.add_argument("--retry-scene",help="Retry a reviewed infrastructure failure once its previous worker has finished")
+    cli.add_argument("--gpu",type=int,choices=(5,6),default=5)
     args=cli.parse_args()
-    run(EVALUATION/args.label/"formal",read(args.seeds)["seeds"],args.branches,OUT/"feedback"/args.label)
+    params=(EVALUATION/args.label/"formal",read(args.seeds)["seeds"],args.branches,OUT/"feedback"/args.label)
+    if args.index_only:
+        items=prepare_round(*params)
+        print(dict(rollouts=sum(len(item["origins"]) for item in items), unique=len(items),
+                   native_success=sum(item["success"] for item in items),
+                   teacher_entries=sum(item["entry"] is not None for item in items)),flush=True)
+    elif args.seal:
+        items=prepare_round(*params)
+        seal(params[-1],items,params[-1].parent/"cases",len(params[1])*len(params[2]))
+    elif args.retry_scene:
+        import fcntl
+        items=prepare_round(*params)
+        item=next(i for i in items if i["scene"]==args.retry_scene and not i["success"])
+        cache=params[-1].parent/"cases"
+        case=cache/item["scene"]
+        with (case/"retry.lock").open("a") as lock:
+            fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+            previous=read(case/"feedback.json")
+            if previous["status"] in ("infrastructure_error","diagnosis_deferred","pack_error","deferred_data_or_execution_error"):
+                answer=process(item,cache,args.gpu)
+                save(case/"feedback.json",answer)
+                print(json.dumps({"scene":item["scene"],"status":answer["status"]}),flush=True)
+    else:
+        run(*params)

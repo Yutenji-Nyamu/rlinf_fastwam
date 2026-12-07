@@ -38,17 +38,18 @@ def yield_after_pair(formal):
     return formal.resolve()==OUT/"evaluation/base/formal" and retiring_parent()
 
 
-def retire_legacy_episodes():
-    """Cancel only the superseded benchmark scenes after its replacement owner is waiting."""
+def retire_legacy_episodes(loss_handoff=False):
+    """Retire only the named obsolete wave, with its successor waiting on the owner lock."""
     meta=json.loads(REQUEST.read_bytes())
     old=meta["previous"]["pid"]
     if process(old,"size_experiment_queue.py")!=meta["previous"] or process(
             meta["successor"]["pid"],Path(__file__).name)!=meta["successor"]:
         raise RuntimeError("Owner identity changed")
-    path=OUT/"evaluation/base/formal/B"
+    path=(OUT/"evaluation96/single-task/formal/A" if loss_handoff else OUT/"evaluation/base/formal/B")
+    branch="A" if loss_handoff else "B"
     state=json.loads((STATE/"queue.json").read_bytes())
     if state.get("pid")!=old or Path(state.get("directory",""))!=path:
-        raise RuntimeError("Retiring owner is no longer running the original B cohort")
+        raise RuntimeError("Retiring owner is no longer running the specified superseded wave")
     stopped=[]
     for proc in Path("/proc").glob("[0-9]*"):
         try:
@@ -57,7 +58,10 @@ def retire_legacy_episodes():
             argv=(proc/"cmdline").read_bytes().decode(errors="replace").split("\0")
             if str(B/"inference/size_eval_episode.py") not in argv or "--output" not in argv:
                 continue
-            if argv[argv.index("--output")+1]!=str(path) or argv[argv.index("--condition")+1]!="B":
+            if argv[argv.index("--output")+1]!=str(path) or argv[argv.index("--condition")+1]!=branch:
+                continue
+            if loss_handoff and ("--checkpoint" not in argv or argv[argv.index("--checkpoint")+1]!=
+                                 str(OUT/"training/raw/checkpoints/global_step_500")):
                 continue
             with_parent=(proc/"stat").read_text().rsplit(")",1)[1].split()
             if int(with_parent[1])!=old:
@@ -76,8 +80,8 @@ def retire_legacy_episodes():
 
 
 if __name__=="__main__":
-    if sys.argv[1:] == ["--retire-legacy-episodes"]:
-        retire_legacy_episodes()
+    if sys.argv[1:] in (["--retire-legacy-episodes"],["--retire-superseded-raw500"]):
+        retire_legacy_episodes(loss_handoff=sys.argv[1]=="--retire-superseded-raw500")
         raise SystemExit(0)
     queue=Path(__file__).with_name("size_experiment_queue.py")
     previous=process(int(sys.argv[1]),queue.name)

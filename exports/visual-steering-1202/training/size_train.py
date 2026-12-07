@@ -29,6 +29,8 @@ def main():
     p.add_argument("--extra-review", type=Path, action="append", default=[],
                    help="Append a reviewed round with native-success trajectories and fresh seeds")
     p.add_argument("--steps", type=int, default=2000)
+    p.add_argument("--extend-raw", action="store_true",
+                   help="Continue the same ordinary expert and optimizer from its complete checkpoint")
     p.add_argument("--save-every", type=int, default=500)
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--prepare-only", action="store_true")
@@ -96,8 +98,14 @@ def main():
                      rows=config.actor.prompt_length, manifest=manifest.name, steps=a.steps,
                      save_every=a.save_every)
     if previous and previous != signature:
-        p.error("Output is already assigned to a different recipe; choose a fresh --output")
-    sig.write_text(json.dumps(signature,indent=2))
+        prior_steps = previous["steps"]
+        same_recipe = dict(previous, steps=a.steps) == signature
+        complete = output / "checkpoints" / f"global_step_{prior_steps}" / "size_complete.json"
+        if not (a.extend_raw and a.stage=="raw" and same_recipe and prior_steps<a.steps and complete.is_file()):
+            p.error("Output is already assigned to a different recipe; choose a fresh --output")
+    pending = sig.with_suffix(".partial")
+    pending.write_text(json.dumps(signature,indent=2))
+    pending.replace(sig)
     OmegaConf.save(config,run / "size_ranking.yaml")
     print(json.dumps(dict(output=str(output), counts={k:len(v) for k,v in pools.items()}, **signature)), flush=True)
     if not a.prepare_only:
