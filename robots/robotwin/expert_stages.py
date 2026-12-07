@@ -69,11 +69,20 @@ def native_scene(task):
         for role,field in roles.items():
             descriptions=config.get(field)
             if descriptions is None:continue
+            # RoboTwin bottle assets store one orientation transform directly,
+            # whereas contact and functional points are lists of transforms.
+            if role == 'orientation' and np.shape(descriptions) == (4, 4):
+                local = np.array(descriptions, dtype=float, copy=True)
+                local[:3, 3] *= np.asarray(config['scale'], dtype=float)
+                xyz = (pose.to_transformation_matrix() @ local)[:3, 3]
+                if np.isfinite(xyz).all():
+                    points['orientation:0'] = xyz.tolist()
+                continue
             for index,description in enumerate(descriptions):
                 try:
                     point=(actor.get_contact_point(index) if role=='contact'
                            else actor.get_point(role,index,'list'))
-                except (ValueError,TypeError):
+                except (ValueError,TypeError,IndexError):
                     # Some assets store integer matrices. Articulated geometry uses the named link frame.
                     reference=actor
                     if isinstance(description,dict):
@@ -156,8 +165,17 @@ def native_stage(task,arm,action,actor=None,target_actor=None,target_point=None,
 
 
 def run_expert_stage(primitive,arm,action,**kwargs):
+    from rpent.utils.rpc.rpc_client import RpcError
+
     call=primitive.env._client.call
-    moves=call('recovery.expert_stage',kwargs=dict(arm=arm,action=action,**kwargs),timeout_s=120)
+    try:
+        moves=call('recovery.expert_stage',kwargs=dict(arm=arm,action=action,**kwargs),timeout_s=120)
+    except RpcError as error:
+        # The official grasp constructor can return an empty pose before it issues the first move.
+        if action != 'grasp_actor' or str(error) != 'recovery.expert_stage: target_pose cannot be None for move action.':
+            raise
+        return dict(completed=False, reason='grasp_pose_unavailable', arm=arm, actor=kwargs.get('actor'),
+                    contact_point_id=(kwargs.get('options') or {}).get('contact_point_id'), executed=[], executed_steps=0)
     log=[]
     for move in moves:
         if move['kind']=='grip':
