@@ -1,5 +1,7 @@
 # Agent＋VLA：当前入口
 
+**12 月 7 日单任务实验讨论。** 建议先做按尺寸排三块积木，分别衡量“首抓有没有按点”和“最后有没有排好”。[选题、基线与实验顺序](44_SINGLE_TASK_PILOT.md) · [RPent 和 89 局监视回放](45_HARNESS_AND_MONITORS.md) · [SFT、软提示与恢复](46_SOFT_PROMPTS_AND_RECOVERY.md) · [8 条首指令实图](http://127.0.0.1:9045/size-first-grasp-1207.html)
+
 **12 月 7 日已暂停造数和服务器 Codex。** 初始 3,200 场全部结束。1,912 条自然成功，真实失败救回 100 条，185 次设施跳过。当前断点、发布与接续从这三页进入。
 
 深圳 1 机 5、6 卡在 12:43 启动了单独的瓶子任务 GRPO，从原 Dojo 权重重训，采用终点奖励。[配置与运行回执](33_EXPERT_RELEASE_AND_QUEUE.md)

@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>尺寸排序 · 第一条指令与实际动作</title>
+<style>
+:root{color-scheme:light dark}body{font:16px/1.65 system-ui,"Microsoft YaHei",sans-serif;margin:24px auto;padding:0 16px;max-width:1050px}
+h1{font-size:clamp(22px,4vw,32px);margin:.3em 0}p{margin:.4em 0 1em}img{display:block;width:100%;height:auto}summary{cursor:pointer;padding:.5em 0}a{color:inherit}
+</style>
+<main>
+<h1>圈的是大块，先搬的是哪一块？</h1>
+<p>每行是一个独立场景，从左到右是第 0、50、100、150 步。第一列复画实际发出的标记，圆点要求先抓大块；后三列是原始头图。8 条都先搬了别的块，其中 5 条最终仍排对。</p>
+<img src="size-first-commands-1207.jpg" width="1024" height="1720" alt="8 条实际轨迹，每条四帧。初始圆点在大块，之后机械臂先移动其他积木。">
+<details><summary>看每条原指令与标点坐标</summary><p><a href="size-first-commands-1207.json">打开 8 条指令、坐标和 π0.5 输入核对结果</a></p></details>
+<h2>监视函数看到什么</h2>
+<p>四行依次为 100062（错抓且最终失败）、100021（错抓但最终排对）、100045（深灰块移动仍被判静止）、100049（机械臂反复动作未被判停滞）。这组图可对照两类监视的命中与遗漏。</p>
+<img loading="lazy" src="monitor-size-cases-1207.jpg" width="1280" height="1056" alt="四个回合的原始观测，每行四帧，标有种子和动作编号。">
+</main></html>
