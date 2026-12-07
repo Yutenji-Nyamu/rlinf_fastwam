@@ -5,6 +5,7 @@ from pathlib import Path
 import sys
 
 import numpy as np
+from PIL import Image
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"inference"))
 from size_stage_monitor import ARMS, NAMES, SizeStageMonitor
@@ -96,14 +97,21 @@ def paired(formal, seeds):
         for k in ("initial_qpos","xyz"):
             if not np.allclose(ai[k],bi[k],atol=1e-6,rtol=0):
                 raise ValueError(f"Initial {k} differs for seed {seed}")
+        for k in ("intrinsic_K","extrinsic_cv"):
+            if not np.allclose(ai["camera"][k],bi["camera"][k],atol=1e-6,rtol=0):
+                raise ValueError(f"Camera {k} differs for seed {seed}")
+        with Image.open(a/"initial.png") as im_a, Image.open(b/"initial.png") as im_b:
+            rgb_mae = float(np.abs(np.asarray(im_a,dtype=np.int16)-np.asarray(im_b,dtype=np.int16)).mean())
         ar,br = read(a/"result.json"),read(b/"result.json")
+        if (ar["condition"], br["condition"]) != ("A", "B") or any(r["seed"] != seed for r in (ar, br)):
+            raise ValueError(f"Results do not identify A/B and seed {seed}")
         outcome = {(True,True):"both",(False,False):"neither",(True,False):"A_only",(False,True):"B_only"}[
             ar["native_success"],br["native_success"]]
         counts[outcome]+=1
         row = diagnose(b)
         for k in ("matched_within_75_steps","unmatched_visual","unmatched_privileged"):
             totals[k]+=row[k]
-        rows.append(dict(outcome=outcome,A=ar,B=br,diagnosis=row))
+        rows.append(dict(outcome=outcome,initial_head_rgb_mae=rgb_mae,A=ar,B=br,diagnosis=row))
     return dict(n=len(rows), paired_counts={k:counts[k] for k in ("both","A_only","B_only","neither")},
                 difference=(counts["B_only"]-counts["A_only"])/len(rows), alarms=dict(totals),scenes=rows)
 
