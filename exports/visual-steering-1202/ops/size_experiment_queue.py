@@ -64,11 +64,22 @@ def start_service(stack, cmd, port, log):
 
 
 def wait_services(services):
-    deadline = time.monotonic() + 360
     for port, proc, log in services:
+        last_progress = time.monotonic()
+        previous = None
         while not port_open(port):
-            if proc.poll() is not None or time.monotonic() > deadline:
-                raise RuntimeError(f"Service {port} failed. Inspect {log}")
+            code = proc.poll()
+            if code is not None:
+                raise RuntimeError(f"Service {port} exited with code {code}. Inspect {log}")
+            try:
+                io = dict(row.split(": ") for row in Path(f"/proc/{proc.pid}/io").read_text().splitlines())
+                progress = (log.stat().st_size, int(io["read_bytes"])//(4*1024**2), int(io["rchar"])//(4*1024**2))
+            except FileNotFoundError:
+                continue
+            if progress != previous:
+                previous, last_progress = progress, time.monotonic()
+            if time.monotonic()-last_progress > 360:
+                raise RuntimeError(f"Service {port} has made no loading progress for 360s. Inspect {log}")
             time.sleep(1)
 
 
@@ -224,6 +235,9 @@ def evaluate(label, model, condition, split):
     elif split == "formal":
         widths = [standard, standard // 2]
     tries = {}
+    existing=sum((out/f"seed-{seed}"/"result.json").is_file() for seed in group["seeds"])
+    status("loading_policy",label=label,condition=condition,split=split,complete=existing,
+           target=len(group["seeds"]),directory=str(out),widths=widths)
     with ExitStack() as stack, ThreadPoolExecutor(max_workers=2) as threads:
         services = []
         for card in CARDS:

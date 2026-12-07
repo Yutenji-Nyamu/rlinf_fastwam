@@ -98,7 +98,8 @@ def status_panel(path, failure_summary=None):
                     objects = {"large":"大块", "middle":"中块", "small":"小块"}
                     target = objects[correction["commanded"]]
                     arm = {"left":"左手", "right":"右手"}[correction["arm"]]
-                    technique = "框选后用 SAM 取点" if correction["point_method"] == "sam_box" else "agent 直接选点"
+                    technique = {"sam_box":"框选后用 SAM 取点","named_sam_mask":"用具名积木的当前 SAM 轮廓取点",
+                                 "direct":"agent 直接选点"}.get(correction["point_method"],"选点")
                     result = ("观察到该手抬起" + objects[correction["observed_lift"]]
                               if correction["observed_lift"] else "未观察到该手抬起积木")
                     lines.append(f'<p>第一次纠正要求{arm}抓{target}，{technique}。到下次纠正或本局结束时，{result}。</p>')
@@ -127,8 +128,26 @@ def status_panel(path, failure_summary=None):
         curve = json.loads(curve_file.read_bytes())
         lines.append(f'<h3>普通单任务专家 · 全参数 SFT</h3><p>官方 50 条示教，总 batch 32。'
                      f'曲线记录到第 {curve["last_update"]} 次更新，每 500 步保存一份权重。</p>')
+        if curve["dev_success"]:
+            scores="，".join(f'第 {row["step"]} 步 {row["success"]}/{row["n"]}' for row in curve["dev_success"])
+            lines.append(f'<p>同一批 8 个开发初景只用于挑选存档。已评完的存档为 {scores}。</p>')
+        choice=raw_fit/"selected.json"
+        if choice.is_file():
+            checkpoint=json.loads(choice.read_bytes())["step"]
+            lines.append(f'<p>正式评测采用第 {checkpoint} 步存档。</p>')
+            for run in snapshot["runs"]:
+                if run["run"] in ("evaluation96/single-task/formal/A","evaluation96/single-task/formal/B"):
+                    condition="裸跑" if run["run"].endswith("/A") else "RPent"
+                    lines.append(f'<p>普通专家{condition}已建立 {run["initialized"]}/{run["target"]} 个初景，'
+                                 f'已结算 {run["completed"]} 局，其中 {run["native_success"]} 局排对。</p>')
         with Image.open(raw_fit / "fit-curve.png") as plot:
             lines.append('<div style="max-width:680px">' + figure("实际动作损失按每 100 次更新取平均；末段按已记录的更新计算。",plot) + '</div>')
+    pool_path=path.parent/"pool-inventory.json"
+    if pool_path.is_file():
+        pools=json.loads(pool_path.read_bytes())["pools"]
+        lines.append(f'<h3>当前可读取的训练轨迹</h3><p>原图 {pools["raw"]["trajectories"]} 条，'
+                     f'带标记 {pools["marked"]["trajectories"]} 条，成功恢复 {pools["recovery"]["trajectories"]} 条。'
+                     '官方轨迹可同时出现在原图池和标记池。首轮基座评测单独保存。</p>')
     when = html.escape(snapshot["time"][5:16].replace("T", " "))
     return f"<section><h2>正式评测 · {when} 北京时间</h2>" + "".join(lines) + "</section>"
 
@@ -147,7 +166,8 @@ def main():
     a.output.write_text('''<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>尺寸排序 · 监视器实跑</title>
 <style>*{box-sizing:border-box}body{max-width:1450px;margin:24px auto;background:#f7f7f3;color:#172e2b;padding:0 24px;font:16px system-ui,sans-serif}h1{font-size:27px}h2{font-size:20px}section{background:white;border:1px solid #ced6ce;border-radius:8px;margin:16px 0;padding:14px 18px}p{line-height:1.6;margin:8px 0}.frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}figure{margin:0}img{width:100%;display:block;border-radius:4px}figcaption{margin:5px 0;color:#39564f;font-size:14px}@media(max-width:800px){.frames{grid-template-columns:repeat(2,minmax(0,1fr))}body{padding:0 10px}}</style>
-<h1>尺寸排序 · 评测与监视器实跑</h1>''' + status_panel(a.status, a.failure_summary)
+<h1>尺寸排序 · 评测与监视器实跑</h1>''' + ('<p><a href="size-96-a-only-review.html">仅裸跑成功的 16 局 · 同初景逐局对照实图</a></p>'
+        if (a.output.parent/"size-96-a-only-review.html").is_file() else "") + status_panel(a.status, a.failure_summary)
                         +"<p>下面是两条开发轨迹。四张图从左到右按实际执行顺序排列。</p>"
                         +panels+"<p>各取一条满足条件且种子编号最小的轨迹。</p></html>",encoding="utf-8")
 

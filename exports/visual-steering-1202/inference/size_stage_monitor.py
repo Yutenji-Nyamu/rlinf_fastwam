@@ -37,6 +37,42 @@ def distance(a, b):
     return float(np.linalg.norm(a - b))
 
 
+class CommandApproachMonitor:
+    """One recall if an active, observed grasp fails to approach its named block."""
+
+    def __init__(self):
+        self.command_id = None
+        self.last_seen = self.since = None
+        self.distance_at_start = None
+        self.finished = False
+
+    def observe(self, step, command, blocks, hands):
+        if not command or not command.get("source_uv"):
+            return None
+        if command["id"] != self.command_id:
+            self.command_id = command["id"]
+            self.last_seen = self.since = None
+            self.finished = False
+        item = blocks.get(command["object"]) or {}
+        hand = vector(hands.get(command["arm"]), 3)
+        position = vector(item.get("world_xyz"), 3)
+        if self.finished or not item.get("visible") or position is None or hand is None:
+            return None
+        separation = distance(hand, position)
+        if separation <= .075:
+            self.finished = True
+            return None
+        if (self.last_seen is None or step-self.last_seen > 50 or separation < .12
+                or separation < self.distance_at_start-.025):
+            self.since, self.distance_at_start = step, separation
+        self.last_seen = step
+        if step-self.since >= 100:
+            self.finished = True
+            return dict(reason="commanded_hand_not_approaching", arm=command["arm"], object=command["object"],
+                        distance_cm=round(separation*100,1), since=self.since)
+        return None
+
+
 class SizeStageMonitor:
     """One instance per episode and per observer. Calling observe never executes an action."""
 

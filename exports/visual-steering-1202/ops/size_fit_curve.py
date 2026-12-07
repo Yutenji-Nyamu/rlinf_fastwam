@@ -56,7 +56,18 @@ def collect(folder):
     for step,value in sorted(points.items()):
         by_window.setdefault((step-1)//100,[]).append((step,value))
     path=folder/"selected.json"
-    scores=json.loads(path.read_bytes())["candidates"] if path.exists() else []
+    if path.exists():
+        scores=json.loads(path.read_bytes())["candidates"]
+    else:
+        branch="B" if "guide" in folder.name else "A"
+        summaries=(folder.parent.parent/"evaluation96").glob(f"{folder.name}-step-*/dev/{branch}/summary.json")
+        scores=[]
+        for file in summaries:
+            score=json.loads(file.read_bytes())
+            step=int(file.parents[2].name.rsplit("-",1)[1])
+            if Path(score["checkpoint"])==folder/"checkpoints"/f"global_step_{step}":
+                scores.append(dict(step=step,n=score["n"],success=score["success"]))
+        scores.sort(key=lambda row:row["step"])
     data=dict(updates_logged=len(points),last_update=max(points,default=0),
               windows=[dict(first=v[0][0],last=v[-1][0],n=len(v),mean_loss=mean(x[1] for x in v))
                        for v in by_window.values()],

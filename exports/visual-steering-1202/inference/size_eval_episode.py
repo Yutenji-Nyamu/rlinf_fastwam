@@ -80,6 +80,11 @@ def correction(head, goal, decision, previous):
 class Episode:
     def __init__(self,args,seed):
         self.args,self.seed=args,seed
+        self.use_named_source=bool(getattr(args,"named_source",False))
+        self.command_progress=None
+        if getattr(args,"command_progress",False) and args.condition=="B":
+            from size_stage_monitor import CommandApproachMonitor
+            self.command_progress=CommandApproachMonitor()
         self.out=args.output/f"seed-{seed}"
         self.out.mkdir(parents=True,exist_ok=True)
         self.env=make_env(TASK,"demo_clean",seed,os.environ["ROBOTWIN_ASSETS_PATH"],1200)
@@ -113,7 +118,8 @@ class Episode:
         save(self.out/"initial.json",dict(seed=seed,goal=GOAL,task=TASK,camera=self.meta,
              tcp={a:state[f"{a}_tcp_pose"][:3] for a in ARMS},
              initial_qpos=state["qpos_target14"],xyz=points(self.task),condition=args.condition,
-             checkpoint=args.checkpoint,horizon=50,denoising_steps=10,limit=1200))
+             checkpoint=args.checkpoint,horizon=50,denoising_steps=10,limit=1200,
+             named_source_check=self.use_named_source,command_progress_check=self.command_progress is not None))
 
     def observe(self,depth=False):
         obs=self.task.get_obs()["observation"]
@@ -129,6 +135,13 @@ class Episode:
         grip={a:state[f"{a}_gripper"] for a in ARMS}
         tcp={a:state[f"{a}_tcp_pose"][:3] for a in ARMS}
         result=self.monitor.observe(self.step,blocks,grip,tcp,self.command,terminal=terminal,closures=self.closures)
+        if self.command_progress and self.command and not terminal and not result["complete"]:
+            active=any(p["kind"]=="source" and p["arm"]==self.command["arm"]
+                       for p in (self.guidance or {}).get("event_points",[]))
+            evidence=self.command_progress.observe(self.step,self.command if active else None,blocks,tcp)
+            if evidence and not result["trigger"]:
+                result.update(trigger=True,reason=evidence["reason"],arm=evidence["arm"])
+                result["evidence"]["command_approach"]=evidence
         event={"step":self.step,"blocks":blocks,"monitor":result,"command":self.command,"closures":self.closures}
         self.closures=[]
         np.savez_compressed(self.out/f"observer-{self.step:04}.npz",rgb=head,depth=depth)
@@ -164,6 +177,13 @@ class Episode:
                 uv=candidate["uv"]
                 method="sam_box"
         arm=response["arm"]
+        proposal_method=method
+        source_check=None
+        if self.use_named_source and uv:
+            from size_named_source import named_source
+            uv,source_check=named_source(uv,blocks.get(response["object"]))
+            if source_check=="replaced_with_named_mask":
+                method="named_sam_mask"
         events=[dict(arm=arm,kind=kind,uv=coords) for kind,coords in
                 (("source",uv),("target",response["target_uv"])) if coords]
         self.guidance=dict(schema="gr00t2-points-v1",event_points=events,frame_id=self.step)
@@ -171,7 +191,8 @@ class Episode:
         self.command=dict(id=self.step,object=response["object"],arm=arm,source_uv=uv or None,
                           target_uv=response["target_uv"] or None,image_width=head.shape[1])
         self.decisions.append(dict(step=self.step,monitor=result,direct=response,refined=refined,point_method_used=method,model=model,
-                                   delivered=self.guidance,instruction=self.instruction))
+                                   delivered=self.guidance,instruction=self.instruction,source_check=source_check,
+                                   proposed_source_method=proposal_method))
         save(self.out/"interventions.json",self.decisions)
         return True
 
@@ -282,6 +303,8 @@ if __name__=="__main__":
     p.add_argument("--sam-endpoint")
     p.add_argument("--checkpoint",required=True)
     p.add_argument("--refine",action="store_true")
+    p.add_argument("--named-source",action="store_true",help="Reconcile a correction's source with the named block's current visible mask.")
+    p.add_argument("--command-progress",action="store_true",help="Recall when an active grasp fails to approach its named block.")
     p.add_argument("--output",type=Path,required=True)
     args=p.parse_args()
     # Native scenes share one CUDA context. Initialize sequentially because RoboTwin

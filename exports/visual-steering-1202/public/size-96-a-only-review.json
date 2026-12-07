@@ -1,0 +1,5935 @@
+{
+  "cases": [
+    {
+      "seed": 384005,
+      "A_steps": 438,
+      "B_steps": 1200,
+      "first_cue": 675,
+      "first_reason": "settled_neighbor_order_wrong",
+      "first_instruction": "Move the medium block left to leave space for the large block and keep the blocks ordered from largest to smallest.",
+      "truth_agrees_with_first": false,
+      "first_true_alarm": [
+        350,
+        "settled_neighbor_order_wrong"
+      ],
+      "first_true_alarm_view": {
+        "identified": [
+          "middle",
+          "small"
+        ],
+        "visual_pairs": [
+          null,
+          false
+        ],
+        "visual_trigger": false
+      },
+      "bare_success_despite_true_alarm": null,
+      "first_batch_sizes": {
+        "A": [
+          2
+        ],
+        "B": [
+          3
+        ]
+      },
+      "visual_alarm_count": 2,
+      "corrections": [
+        {
+          "step": 675,
+          "arm": "left",
+          "commanded": "middle",
+          "source_uv": [
+            180,
+            172
+          ],
+          "centre_distances_px": {
+            "large": 0.7,
+            "middle": 106.0,
+            "small": 38.7
+          },
+          "inside_named_sam_mask": false,
+          "available_actions": 375,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": false,
+          "closed_within_75mm": false,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            180,
+            170
+          ],
+          "box_xyxy": [
+            162,
+            149,
+            198,
+            195
+          ],
+          "sam_uv": [
+            180,
+            172
+          ],
+          "source_actions": 375,
+          "cue_actions": 375,
+          "closest_cm_on_source": 53.6,
+          "named_source_test": {
+            "decision": "replaced_with_named_mask",
+            "point": [
+              222,
+              74
+            ],
+            "target_distance_px": 0.9
+          },
+          "approach_alert": {
+            "step": 800,
+            "reason": "commanded_hand_not_approaching",
+            "arm": "left",
+            "object": "middle",
+            "distance_cm": 54.5,
+            "since": 700
+          }
+        },
+        {
+          "step": 1050,
+          "arm": "right",
+          "commanded": "middle",
+          "source_uv": [
+            210,
+            74
+          ],
+          "centre_distances_px": {
+            "large": 102.9,
+            "middle": 5.7,
+            "small": 100.3
+          },
+          "inside_named_sam_mask": true,
+          "available_actions": 150,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": true,
+          "closed_within_75mm": true,
+          "observed_lift": null,
+          "point_method": "direct",
+          "direct_uv": [
+            210,
+            74
+          ],
+          "box_xyxy": [
+            200,
+            54,
+            229,
+            90
+          ],
+          "sam_uv": [
+            212,
+            67
+          ],
+          "source_actions": 150,
+          "cue_actions": 150,
+          "closest_cm_on_source": 6.4,
+          "named_source_test": {
+            "decision": "confirmed",
+            "point": [
+              210,
+              74
+            ],
+            "target_distance_px": 5.7
+          },
+          "approach_alert": {
+            "step": 1175,
+            "reason": "commanded_hand_not_approaching",
+            "arm": "right",
+            "object": "middle",
+            "distance_cm": 33.2,
+            "since": 1075
+          }
+        }
+      ],
+      "first_input_equal": {
+        "model_head": true,
+        "wrists": true,
+        "state": true
+      },
+      "first_noise_equal": true,
+      "first_instruction_equal": true,
+      "first_action_chunk_max_abs": 0.007283,
+      "divergence_3cm": [
+        183,
+        "middle"
+      ],
+      "divergence_5cm": [
+        183,
+        "middle"
+      ],
+      "lift_order_A": [
+        [
+          76,
+          "small"
+        ],
+        [
+          216,
+          "middle"
+        ],
+        [
+          375,
+          "large"
+        ]
+      ],
+      "lift_order_B": [
+        [
+          76,
+          "small"
+        ],
+        [
+          386,
+          "large"
+        ]
+      ],
+      "B_failure": {
+        "seed": 384005,
+        "steps": 1200,
+        "lifted": [
+          "large",
+          "small"
+        ],
+        "pattern": "lifted_2_of_3",
+        "unmet_terminal": [
+          "wrong_order",
+          "row_alignment",
+          "grippers_not_both_open"
+        ],
+        "first_oracle_alarm": "settled_neighbor_order_wrong",
+        "alarm_step": 350
+      },
+      "same_state_50_actions": {
+        "plain": {
+          "start_max_block_error_m": 0.0,
+          "start_max_qpos_error": 0.0,
+          "step": 675,
+          "status": "scored",
+          "steps": 50,
+          "min_hand_distance_cm": 54.66,
+          "max_rise_cm": 0.0,
+          "target_lift": false,
+          "native_success": false
+        },
+        "guided": {
+          "start_max_block_error_m": 0.0,
+          "start_max_qpos_error": 0.0,
+          "step": 675,
+          "status": "scored",
+          "steps": 50,
+          "min_hand_distance_cm": 54.91,
+          "max_rise_cm": 0.0,
+          "target_lift": false,
+          "native_success": false
+        }
+      },
+      "fixed_source_50_actions": {
+        "start_max_block_error_m": 0.0,
+        "start_max_qpos_error": 0.0,
+        "step": 675,
+        "status": "scored",
+        "steps": 50,
+        "min_hand_distance_cm": 54.95,
+        "max_rise_cm": 0.0,
+        "target_lift": false,
+        "native_success": false
+      }
+    },
+    {
+      "seed": 384011,
+      "A_steps": 435,
+      "B_steps": 1200,
+      "first_cue": 500,
+      "first_reason": "settled_neighbor_order_wrong",
+      "first_instruction": "Move the large block left to leave space for the medium block between it and the small block.",
+      "truth_agrees_with_first": true,
+      "first_true_alarm": [
+        500,
+        "settled_neighbor_order_wrong"
+      ],
+      "first_true_alarm_view": {
+        "identified": [
+          "large",
+          "small"
+        ],
+        "visual_pairs": [
+          null,
+          null
+        ],
+        "visual_trigger": true
+      },
+      "bare_success_despite_true_alarm": null,
+      "first_batch_sizes": {
+        "A": [
+          2
+        ],
+        "B": [
+          4
+        ]
+      },
+      "visual_alarm_count": 5,
+      "corrections": [
+        {
+          "step": 500,
+          "arm": "right",
+          "commanded": "large",
+          "source_uv": [
+            189,
+            178
+          ],
+          "centre_distances_px": {
+            "large": 108.1,
+            "middle": 0.7,
+            "small": 39.3
+          },
+          "inside_named_sam_mask": false,
+          "available_actions": 125,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": false,
+          "closed_within_75mm": false,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            190,
+            177
+          ],
+          "box_xyxy": [
+            174,
+            159,
+            205,
+            198
+          ],
+          "sam_uv": [
+            189,
+            178
+          ],
+          "source_actions": 125,
+          "cue_actions": 125,
+          "closest_cm_on_source": 38.0,
+          "named_source_test": {
+            "decision": "replaced_with_named_mask",
+            "point": [
+              246,
+              75
+            ],
+            "target_distance_px": 10.8
+          },
+          "approach_alert": null
+        },
+        {
+          "step": 625,
+          "arm": "right",
+          "commanded": "large",
+          "source_uv": [
+            189,
+            177
+          ],
+          "centre_distances_px": {
+            "large": 107.2,
+            "middle": 1.6,
+            "small": 39.4
+          },
+          "inside_named_sam_mask": false,
+          "available_actions": 175,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": true,
+          "closed_within_75mm": true,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            189,
+            178
+          ],
+          "box_xyxy": [
+            174,
+            160,
+            205,
+            198
+          ],
+          "sam_uv": [
+            189,
+            177
+          ],
+          "source_actions": 175,
+          "cue_actions": 175,
+          "closest_cm_on_source": 7.2,
+          "named_source_test": {
+            "decision": "replaced_with_named_mask",
+            "point": [
+              245,
+              76
+            ],
+            "target_distance_px": 9.8
+          },
+          "approach_alert": null
+        },
+        {
+          "step": 800,
+          "arm": "right",
+          "commanded": "small",
+          "source_uv": [
+            228,
+            180
+          ],
+          "centre_distances_px": {
+            "large": 109.4,
+            "middle": 39.2,
+            "small": 1.1
+          },
+          "inside_named_sam_mask": true,
+          "available_actions": 175,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": false,
+          "closed_within_75mm": false,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            229,
+            181
+          ],
+          "box_xyxy": [
+            216,
+            166,
+            242,
+            196
+          ],
+          "sam_uv": [
+            228,
+            180
+          ],
+          "source_actions": 175,
+          "cue_actions": 175,
+          "closest_cm_on_source": 15.3,
+          "named_source_test": {
+            "decision": "confirmed",
+            "point": [
+              228,
+              180
+            ],
+            "target_distance_px": 1.1
+          },
+          "approach_alert": {
+            "step": 925,
+            "reason": "commanded_hand_not_approaching",
+            "arm": "right",
+            "object": "small",
+            "distance_cm": 26.4,
+            "since": 825
+          }
+        },
+        {
+          "step": 975,
+          "arm": "right",
+          "commanded": "small",
+          "source_uv": [
+            228,
+            180
+          ],
+          "centre_distances_px": {
+            "large": 136.5,
+            "middle": 39.2,
+            "small": 1.1
+          },
+          "inside_named_sam_mask": true,
+          "available_actions": 150,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": false,
+          "closed_within_75mm": false,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            228,
+            180
+          ],
+          "box_xyxy": [
+            215,
+            166,
+            242,
+            197
+          ],
+          "sam_uv": [
+            228,
+            180
+          ],
+          "source_actions": 150,
+          "cue_actions": 150,
+          "closest_cm_on_source": 13.9,
+          "named_source_test": {
+            "decision": "confirmed",
+            "point": [
+              228,
+              180
+            ],
+            "target_distance_px": 1.1
+          },
+          "approach_alert": null
+        },
+        {
+          "step": 1125,
+          "arm": "right",
+          "commanded": "small",
+          "source_uv": [
+            228,
+            180
+          ],
+          "centre_distances_px": {
+            "large": 136.5,
+            "middle": 39.2,
+            "small": 1.1
+          },
+          "inside_named_sam_mask": true,
+          "available_actions": 75,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": false,
+          "closed_within_75mm": false,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            228,
+            180
+          ],
+          "box_xyxy": [
+            215,
+            165,
+            242,
+            197
+          ],
+          "sam_uv": [
+            228,
+            180
+          ],
+          "source_actions": 75,
+          "cue_actions": 75,
+          "closest_cm_on_source": 16.9,
+          "named_source_test": {
+            "decision": "confirmed",
+            "point": [
+              228,
+              180
+            ],
+            "target_distance_px": 1.1
+          },
+          "approach_alert": null
+        }
+      ],
+      "first_input_equal": {
+        "model_head": true,
+        "wrists": true,
+        "state": true
+      },
+      "first_noise_equal": true,
+      "first_instruction_equal": true,
+      "first_action_chunk_max_abs": 0.005946,
+      "divergence_3cm": [
+        344,
+        "large"
+      ],
+      "divergence_5cm": [
+        344,
+        "large"
+      ],
+      "lift_order_A": [
+        [
+          80,
+          "small"
+        ],
+        [
+          234,
+          "middle"
+        ],
+        [
+          384,
+          "large"
+        ]
+      ],
+      "lift_order_B": [
+        [
+          80,
+          "small"
+        ],
+        [
+          230,
+          "middle"
+        ]
+      ],
+      "B_failure": {
+        "seed": 384011,
+        "steps": 1200,
+        "lifted": [
+          "middle",
+          "small"
+        ],
+        "pattern": "lifted_2_of_3",
+        "unmet_terminal": [
+          "wrong_order",
+          "horizontal_spacing",
+          "row_alignment",
+          "grippers_not_both_open"
+        ],
+        "first_oracle_alarm": "settled_neighbor_order_wrong",
+        "alarm_step": 500
+      },
+      "same_state_50_actions": {
+        "plain": {
+          "start_max_block_error_m": 0.0,
+          "start_max_qpos_error": 0.0,
+          "step": 500,
+          "status": "scored",
+          "steps": 50,
+          "min_hand_distance_cm": 18.71,
+          "max_rise_cm": 0.0,
+          "target_lift": false,
+          "native_success": false
+        },
+        "guided": {
+          "start_max_block_error_m": 0.0,
+          "start_max_qpos_error": 0.0,
+          "step": 500,
+          "status": "scored",
+          "steps": 50,
+          "min_hand_distance_cm": 38.46,
+          "max_rise_cm": 0.0,
+          "target_lift": false,
+          "native_success": false
+        }
+      },
+      "fixed_source_50_actions": {
+        "start_max_block_error_m": 0.0,
+        "start_max_qpos_error": 0.0,
+        "step": 500,
+        "status": "scored",
+        "steps": 50,
+        "min_hand_distance_cm": 38.55,
+        "max_rise_cm": 0.0,
+        "target_lift": false,
+        "native_success": false
+      }
+    },
+    {
+      "seed": 384013,
+      "A_steps": 591,
+      "B_steps": 1200,
+      "first_cue": 775,
+      "first_reason": "sustained_stall",
+      "first_instruction": "Grasp the middle block with the left arm.",
+      "truth_agrees_with_first": true,
+      "first_true_alarm": [
+        500,
+        "settled_neighbor_order_wrong"
+      ],
+      "first_true_alarm_view": {
+        "identified": [
+          "middle",
+          "small"
+        ],
+        "visual_pairs": [
+          null,
+          true
+        ],
+        "visual_trigger": false
+      },
+      "bare_success_despite_true_alarm": {
+        "seed": 384013,
+        "reason": "dropped_before_release",
+        "step": 250,
+        "native_success_step": 591
+      },
+      "first_batch_sizes": {
+        "A": [
+          2
+        ],
+        "B": [
+          4
+        ]
+      },
+      "visual_alarm_count": 3,
+      "corrections": [
+        {
+          "step": 775,
+          "arm": "left",
+          "commanded": "middle",
+          "source_uv": [
+            181,
+            168
+          ],
+          "centre_distances_px": {
+            "large": 168.1,
+            "middle": 0.4,
+            "small": 39.3
+          },
+          "inside_named_sam_mask": true,
+          "available_actions": 225,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": false,
+          "closed_within_75mm": false,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            181,
+            168
+          ],
+          "box_xyxy": [
+            168,
+            149,
+            195,
+            187
+          ],
+          "sam_uv": [
+            181,
+            168
+          ],
+          "source_actions": 225,
+          "cue_actions": 225,
+          "closest_cm_on_source": 36.5,
+          "named_source_test": {
+            "decision": "confirmed",
+            "point": [
+              181,
+              168
+            ],
+            "target_distance_px": 0.4
+          },
+          "approach_alert": null
+        },
+        {
+          "step": 1000,
+          "arm": "left",
+          "commanded": "middle",
+          "source_uv": [
+            181,
+            166
+          ],
+          "centre_distances_px": {
+            "large": 166.2,
+            "middle": 1.7,
+            "small": 27.1
+          },
+          "inside_named_sam_mask": null,
+          "available_actions": 100,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": false,
+          "closed_within_75mm": false,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            181,
+            166
+          ],
+          "box_xyxy": [
+            168,
+            149,
+            196,
+            186
+          ],
+          "sam_uv": [
+            181,
+            166
+          ],
+          "source_actions": 100,
+          "cue_actions": 100,
+          "closest_cm_on_source": 36.2,
+          "named_source_test": {
+            "decision": "unverified",
+            "point": [
+              181,
+              166
+            ],
+            "target_distance_px": 1.7
+          },
+          "approach_alert": null
+        },
+        {
+          "step": 1100,
+          "arm": "right",
+          "commanded": "small",
+          "source_uv": [
+            207,
+            160
+          ],
+          "centre_distances_px": {
+            "large": 170.0,
+            "middle": 26.9,
+            "small": 0.9
+          },
+          "inside_named_sam_mask": true,
+          "available_actions": 100,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": true,
+          "closed_within_75mm": true,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            207,
+            160
+          ],
+          "box_xyxy": [
+            195,
+            146,
+            220,
+            176
+          ],
+          "sam_uv": [
+            207,
+            160
+          ],
+          "source_actions": 100,
+          "cue_actions": 100,
+          "closest_cm_on_source": 7.2,
+          "named_source_test": {
+            "decision": "confirmed",
+            "point": [
+              207,
+              160
+            ],
+            "target_distance_px": 0.9
+          },
+          "approach_alert": null
+        }
+      ],
+      "first_input_equal": {
+        "model_head": true,
+        "wrists": true,
+        "state": true
+      },
+      "first_noise_equal": true,
+      "first_instruction_equal": true,
+      "first_action_chunk_max_abs": 0.007772,
+      "divergence_3cm": [
+        172,
+        "large"
+      ],
+      "divergence_5cm": [
+        176,
+        "large"
+      ],
+      "lift_order_A": [
+        [
+          79,
+          "small"
+        ],
+        [
+          380,
+          "middle"
+        ],
+        [
+          538,
+          "large"
+        ]
+      ],
+      "lift_order_B": [
+        [
+          79,
+          "small"
+        ],
+        [
+          385,
+          "middle"
+        ]
+      ],
+      "B_failure": {
+        "seed": 384013,
+        "steps": 1200,
+        "lifted": [
+          "middle",
+          "small"
+        ],
+        "pattern": "lifted_2_of_3",
+        "unmet_terminal": [
+          "row_alignment"
+        ],
+        "first_oracle_alarm": "settled_neighbor_order_wrong",
+        "alarm_step": 500
+      },
+      "same_state_50_actions": {
+        "plain": {
+          "start_max_block_error_m": 0.0,
+          "start_max_qpos_error": 0.0,
+          "step": 775,
+          "status": "scored",
+          "steps": 50,
+          "min_hand_distance_cm": 36.55,
+          "max_rise_cm": 0.0,
+          "target_lift": false,
+          "native_success": false
+        },
+        "guided": {
+          "start_max_block_error_m": 0.0,
+          "start_max_qpos_error": 0.0,
+          "step": 775,
+          "status": "scored",
+          "steps": 50,
+          "min_hand_distance_cm": 36.61,
+          "max_rise_cm": 0.0,
+          "target_lift": false,
+          "native_success": false
+        }
+      }
+    },
+    {
+      "seed": 384020,
+      "A_steps": 614,
+      "B_steps": 1200,
+      "first_cue": 500,
+      "first_reason": "settled_neighbor_order_wrong",
+      "first_instruction": "Move the large block to the left of the medium block to form a largest-to-smallest row.",
+      "truth_agrees_with_first": true,
+      "first_true_alarm": [
+        500,
+        "settled_neighbor_order_wrong"
+      ],
+      "first_true_alarm_view": {
+        "identified": [
+          "middle",
+          "small"
+        ],
+        "visual_pairs": [
+          null,
+          false
+        ],
+        "visual_trigger": true
+      },
+      "bare_success_despite_true_alarm": {
+        "seed": 384020,
+        "reason": "settled_neighbor_order_wrong",
+        "step": 350,
+        "native_success_step": 614
+      },
+      "first_batch_sizes": {
+        "A": [
+          4
+        ],
+        "B": [
+          3
+        ]
+      },
+      "visual_alarm_count": 4,
+      "corrections": [
+        {
+          "step": 500,
+          "arm": "left",
+          "commanded": "large",
+          "source_uv": [
+            182,
+            178
+          ],
+          "centre_distances_px": {
+            "large": 8.6,
+            "middle": 59.6,
+            "small": 40.4
+          },
+          "inside_named_sam_mask": null,
+          "available_actions": 125,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": false,
+          "closed_within_75mm": false,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            183,
+            179
+          ],
+          "box_xyxy": [
+            163,
+            160,
+            204,
+            201
+          ],
+          "sam_uv": [
+            182,
+            178
+          ],
+          "source_actions": 125,
+          "cue_actions": 125,
+          "closest_cm_on_source": 12.1,
+          "named_source_test": {
+            "decision": "unverified",
+            "point": [
+              182,
+              178
+            ],
+            "target_distance_px": 8.6
+          },
+          "approach_alert": null
+        },
+        {
+          "step": 625,
+          "arm": "left",
+          "commanded": "large",
+          "source_uv": [
+            184,
+            188
+          ],
+          "centre_distances_px": {
+            "large": 1.8,
+            "middle": 59.9,
+            "small": 38.3
+          },
+          "inside_named_sam_mask": null,
+          "available_actions": 325,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": false,
+          "closed_within_75mm": false,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            184,
+            180
+          ],
+          "box_xyxy": [
+            164,
+            160,
+            204,
+            211
+          ],
+          "sam_uv": [
+            184,
+            188
+          ],
+          "source_actions": 325,
+          "cue_actions": 325,
+          "closest_cm_on_source": 12.2,
+          "named_source_test": {
+            "decision": "unverified",
+            "point": [
+              184,
+              188
+            ],
+            "target_distance_px": 1.8
+          },
+          "approach_alert": null
+        },
+        {
+          "step": 950,
+          "arm": "left",
+          "commanded": "large",
+          "source_uv": [
+            184,
+            188
+          ],
+          "centre_distances_px": {
+            "large": 1.8,
+            "middle": 59.9,
+            "small": 38.3
+          },
+          "inside_named_sam_mask": null,
+          "available_actions": 125,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": false,
+          "closed_within_75mm": false,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            184,
+            190
+          ],
+          "box_xyxy": [
+            163,
+            159,
+            205,
+            213
+          ],
+          "sam_uv": [
+            184,
+            188
+          ],
+          "source_actions": 125,
+          "cue_actions": 125,
+          "closest_cm_on_source": 11.1,
+          "named_source_test": {
+            "decision": "unverified",
+            "point": [
+              184,
+              188
+            ],
+            "target_distance_px": 1.8
+          },
+          "approach_alert": null
+        },
+        {
+          "step": 1075,
+          "arm": "right",
+          "commanded": "middle",
+          "source_uv": [
+            184,
+            189
+          ],
+          "centre_distances_px": {
+            "large": 2.7,
+            "middle": 59.8,
+            "small": 38.4
+          },
+          "inside_named_sam_mask": false,
+          "available_actions": 125,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": false,
+          "closed_within_75mm": false,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            185,
+            185
+          ],
+          "box_xyxy": [
+            165,
+            159,
+            204,
+            212
+          ],
+          "sam_uv": [
+            184,
+            189
+          ],
+          "source_actions": 125,
+          "cue_actions": 125,
+          "closest_cm_on_source": 43.1,
+          "named_source_test": {
+            "decision": "replaced_with_named_mask",
+            "point": [
+              125,
+              203
+            ],
+            "target_distance_px": 9.6
+          },
+          "approach_alert": null
+        }
+      ],
+      "first_input_equal": {
+        "model_head": true,
+        "wrists": true,
+        "state": true
+      },
+      "first_noise_equal": true,
+      "first_instruction_equal": true,
+      "first_action_chunk_max_abs": 0.00202,
+      "divergence_3cm": [
+        214,
+        "large"
+      ],
+      "divergence_5cm": [
+        229,
+        "large"
+      ],
+      "lift_order_A": [
+        [
+          77,
+          "small"
+        ],
+        [
+          401,
+          "middle"
+        ],
+        [
+          556,
+          "large"
+        ]
+      ],
+      "lift_order_B": [
+        [
+          77,
+          "small"
+        ],
+        [
+          237,
+          "large"
+        ],
+        [
+          387,
+          "middle"
+        ]
+      ],
+      "B_failure": {
+        "seed": 384020,
+        "steps": 1200,
+        "lifted": [
+          "large",
+          "middle",
+          "small"
+        ],
+        "pattern": "all_lifted_wrong_order",
+        "unmet_terminal": [
+          "wrong_order",
+          "horizontal_spacing"
+        ],
+        "first_oracle_alarm": "settled_neighbor_order_wrong",
+        "alarm_step": 500
+      },
+      "same_state_50_actions": {
+        "plain": {
+          "start_max_block_error_m": 0.0,
+          "start_max_qpos_error": 0.0,
+          "step": 500,
+          "status": "scored",
+          "steps": 50,
+          "min_hand_distance_cm": 13.03,
+          "max_rise_cm": 0.0,
+          "target_lift": false,
+          "native_success": false
+        },
+        "guided": {
+          "start_max_block_error_m": 0.0,
+          "start_max_qpos_error": 0.0,
+          "step": 500,
+          "status": "scored",
+          "steps": 50,
+          "min_hand_distance_cm": 12.67,
+          "max_rise_cm": 0.0,
+          "target_lift": false,
+          "native_success": false
+        }
+      }
+    },
+    {
+      "seed": 384031,
+      "A_steps": 738,
+      "B_steps": 1200,
+      "first_cue": 700,
+      "first_reason": "settled_neighbor_order_wrong",
+      "first_instruction": "Move the small green block farther right to make space for the medium block between it and the large block.",
+      "truth_agrees_with_first": true,
+      "first_true_alarm": [
+        650,
+        "settled_neighbor_order_wrong"
+      ],
+      "first_true_alarm_view": {
+        "identified": [
+          "large",
+          "middle",
+          "small"
+        ],
+        "visual_pairs": [
+          false,
+          false
+        ],
+        "visual_trigger": false
+      },
+      "bare_success_despite_true_alarm": null,
+      "first_batch_sizes": {
+        "A": [
+          10
+        ],
+        "B": [
+          3
+        ]
+      },
+      "visual_alarm_count": 3,
+      "corrections": [
+        {
+          "step": 700,
+          "arm": "right",
+          "commanded": "small",
+          "source_uv": [
+            225,
+            156
+          ],
+          "centre_distances_px": {
+            "large": 35.6,
+            "middle": 103.2,
+            "small": 0.7
+          },
+          "inside_named_sam_mask": true,
+          "available_actions": 225,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": false,
+          "closed_within_75mm": false,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            227,
+            155
+          ],
+          "box_xyxy": [
+            215,
+            141,
+            239,
+            171
+          ],
+          "sam_uv": [
+            225,
+            156
+          ],
+          "source_actions": 225,
+          "cue_actions": 225,
+          "closest_cm_on_source": 29.2,
+          "named_source_test": {
+            "decision": "confirmed",
+            "point": [
+              225,
+              156
+            ],
+            "target_distance_px": 0.7
+          },
+          "approach_alert": {
+            "step": 825,
+            "reason": "commanded_hand_not_approaching",
+            "arm": "right",
+            "object": "small",
+            "distance_cm": 29.6,
+            "since": 725
+          }
+        },
+        {
+          "step": 925,
+          "arm": "right",
+          "commanded": "small",
+          "source_uv": [
+            225,
+            156
+          ],
+          "centre_distances_px": {
+            "large": 35.6,
+            "middle": 103.2,
+            "small": 0.7
+          },
+          "inside_named_sam_mask": true,
+          "available_actions": 75,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": false,
+          "closed_within_75mm": false,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            226,
+            155
+          ],
+          "box_xyxy": [
+            215,
+            142,
+            238,
+            170
+          ],
+          "sam_uv": [
+            225,
+            156
+          ],
+          "source_actions": 275,
+          "cue_actions": 275,
+          "closest_cm_on_source": 28.9,
+          "named_source_test": {
+            "decision": "confirmed",
+            "point": [
+              225,
+              156
+            ],
+            "target_distance_px": 0.7
+          },
+          "approach_alert": null
+        }
+      ],
+      "first_input_equal": {
+        "model_head": true,
+        "wrists": true,
+        "state": true
+      },
+      "first_noise_equal": true,
+      "first_instruction_equal": true,
+      "first_action_chunk_max_abs": 0.003084,
+      "divergence_3cm": [
+        388,
+        "large"
+      ],
+      "divergence_5cm": [
+        390,
+        "large"
+      ],
+      "lift_order_A": [
+        [
+          77,
+          "small"
+        ],
+        [
+          515,
+          "middle"
+        ],
+        [
+          676,
+          "large"
+        ]
+      ],
+      "lift_order_B": [
+        [
+          77,
+          "small"
+        ],
+        [
+          388,
+          "large"
+        ],
+        [
+          544,
+          "middle"
+        ]
+      ],
+      "B_failure": {
+        "seed": 384031,
+        "steps": 1200,
+        "lifted": [
+          "large",
+          "middle",
+          "small"
+        ],
+        "pattern": "all_lifted_wrong_order",
+        "unmet_terminal": [
+          "wrong_order",
+          "horizontal_spacing",
+          "grippers_not_both_open"
+        ],
+        "first_oracle_alarm": "settled_neighbor_order_wrong",
+        "alarm_step": 650
+      },
+      "same_state_50_actions": {
+        "plain": {
+          "start_max_block_error_m": 0.0,
+          "start_max_qpos_error": 0.0,
+          "step": 700,
+          "status": "scored",
+          "steps": 50,
+          "min_hand_distance_cm": 29.24,
+          "max_rise_cm": 0.0,
+          "target_lift": false,
+          "native_success": false
+        },
+        "guided": {
+          "start_max_block_error_m": 0.0,
+          "start_max_qpos_error": 0.0,
+          "step": 700,
+          "status": "scored",
+          "steps": 50,
+          "min_hand_distance_cm": 29.23,
+          "max_rise_cm": 0.0,
+          "target_lift": false,
+          "native_success": false
+        }
+      }
+    },
+    {
+      "seed": 384034,
+      "A_steps": 565,
+      "B_steps": 1200,
+      "first_cue": null,
+      "first_reason": null,
+      "first_instruction": "",
+      "truth_agrees_with_first": null,
+      "first_true_alarm": [
+        800,
+        "settled_neighbor_order_wrong"
+      ],
+      "first_true_alarm_view": {
+        "identified": [],
+        "visual_pairs": [
+          null,
+          null
+        ],
+        "visual_trigger": false
+      },
+      "bare_success_despite_true_alarm": null,
+      "first_batch_sizes": {
+        "A": [
+          2
+        ],
+        "B": [
+          3
+        ]
+      },
+      "visual_alarm_count": 0,
+      "corrections": [],
+      "first_input_equal": {
+        "model_head": true,
+        "wrists": true,
+        "state": true
+      },
+      "first_noise_equal": true,
+      "first_instruction_equal": true,
+      "first_action_chunk_max_abs": 0.00572,
+      "divergence_3cm": [
+        354,
+        "middle"
+      ],
+      "divergence_5cm": [
+        356,
+        "middle"
+      ],
+      "lift_order_A": [
+        [
+          79,
+          "small"
+        ],
+        [
+          353,
+          "middle"
+        ],
+        [
+          508,
+          "large"
+        ]
+      ],
+      "lift_order_B": [
+        [
+          78,
+          "small"
+        ],
+        [
+          529,
+          "middle"
+        ]
+      ],
+      "B_failure": {
+        "seed": 384034,
+        "steps": 1200,
+        "lifted": [
+          "middle",
+          "small"
+        ],
+        "pattern": "lifted_2_of_3",
+        "unmet_terminal": [
+          "wrong_order",
+          "row_alignment"
+        ],
+        "first_oracle_alarm": "settled_neighbor_order_wrong",
+        "alarm_step": 800
+      }
+    },
+    {
+      "seed": 384044,
+      "A_steps": 737,
+      "B_steps": 1200,
+      "first_cue": 625,
+      "first_reason": "sustained_stall",
+      "first_instruction": "Pick up the large pink block.",
+      "truth_agrees_with_first": true,
+      "first_true_alarm": [
+        500,
+        "settled_neighbor_order_wrong"
+      ],
+      "first_true_alarm_view": {
+        "identified": [
+          "large",
+          "small"
+        ],
+        "visual_pairs": [
+          null,
+          null
+        ],
+        "visual_trigger": false
+      },
+      "bare_success_despite_true_alarm": {
+        "seed": 384044,
+        "reason": "settled_neighbor_order_wrong",
+        "step": 650,
+        "native_success_step": 737
+      },
+      "first_batch_sizes": {
+        "A": [
+          8
+        ],
+        "B": [
+          3
+        ]
+      },
+      "visual_alarm_count": 1,
+      "corrections": [
+        {
+          "step": 625,
+          "arm": "left",
+          "commanded": "large",
+          "source_uv": [
+            183,
+            166
+          ],
+          "centre_distances_px": {
+            "large": 1.7,
+            "middle": 59.7,
+            "small": 39.4
+          },
+          "inside_named_sam_mask": true,
+          "available_actions": 575,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": false,
+          "closed_within_75mm": false,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            183,
+            165
+          ],
+          "box_xyxy": [
+            166,
+            145,
+            201,
+            190
+          ],
+          "sam_uv": [
+            183,
+            166
+          ],
+          "source_actions": 575,
+          "cue_actions": 575,
+          "closest_cm_on_source": 36.4,
+          "named_source_test": {
+            "decision": "confirmed",
+            "point": [
+              183,
+              166
+            ],
+            "target_distance_px": 1.7
+          },
+          "approach_alert": {
+            "step": 750,
+            "reason": "commanded_hand_not_approaching",
+            "arm": "left",
+            "object": "large",
+            "distance_cm": 36.3,
+            "since": 650
+          }
+        }
+      ],
+      "first_input_equal": {
+        "model_head": true,
+        "wrists": true,
+        "state": true
+      },
+      "first_noise_equal": true,
+      "first_instruction_equal": true,
+      "first_action_chunk_max_abs": 0.002764,
+      "divergence_3cm": [
+        200,
+        "large"
+      ],
+      "divergence_5cm": [
+        228,
+        "large"
+      ],
+      "lift_order_A": [
+        [
+          87,
+          "small"
+        ],
+        [
+          530,
+          "middle"
+        ],
+        [
+          684,
+          "large"
+        ]
+      ],
+      "lift_order_B": [
+        [
+          85,
+          "small"
+        ],
+        [
+          227,
+          "large"
+        ],
+        [
+          386,
+          "middle"
+        ]
+      ],
+      "B_failure": {
+        "seed": 384044,
+        "steps": 1200,
+        "lifted": [
+          "large",
+          "middle",
+          "small"
+        ],
+        "pattern": "all_lifted_wrong_order",
+        "unmet_terminal": [
+          "wrong_order",
+          "horizontal_spacing"
+        ],
+        "first_oracle_alarm": "settled_neighbor_order_wrong",
+        "alarm_step": 500
+      },
+      "same_state_50_actions": {
+        "plain": {
+          "start_max_block_error_m": 0.0,
+          "start_max_qpos_error": 0.0,
+          "step": 625,
+          "status": "scored",
+          "steps": 50,
+          "min_hand_distance_cm": 36.56,
+          "max_rise_cm": 0.0,
+          "target_lift": false,
+          "native_success": false
+        },
+        "guided": {
+          "start_max_block_error_m": 0.0,
+          "start_max_qpos_error": 0.0,
+          "step": 625,
+          "status": "scored",
+          "steps": 50,
+          "min_hand_distance_cm": 36.66,
+          "max_rise_cm": 0.0,
+          "target_lift": false,
+          "native_success": false
+        }
+      }
+    },
+    {
+      "seed": 384052,
+      "A_steps": 444,
+      "B_steps": 1200,
+      "first_cue": null,
+      "first_reason": null,
+      "first_instruction": "",
+      "truth_agrees_with_first": null,
+      "first_true_alarm": [
+        700,
+        "settled_neighbor_order_wrong"
+      ],
+      "first_true_alarm_view": {
+        "identified": [
+          "small"
+        ],
+        "visual_pairs": [
+          null,
+          null
+        ],
+        "visual_trigger": false
+      },
+      "bare_success_despite_true_alarm": null,
+      "first_batch_sizes": {
+        "A": [
+          4
+        ],
+        "B": [
+          1
+        ]
+      },
+      "visual_alarm_count": 0,
+      "corrections": [],
+      "first_input_equal": {
+        "model_head": true,
+        "wrists": true,
+        "state": true
+      },
+      "first_noise_equal": true,
+      "first_instruction_equal": true,
+      "first_action_chunk_max_abs": 0.008315,
+      "divergence_3cm": [
+        214,
+        "middle"
+      ],
+      "divergence_5cm": [
+        228,
+        "middle"
+      ],
+      "lift_order_A": [
+        [
+          80,
+          "small"
+        ],
+        [
+          227,
+          "middle"
+        ],
+        [
+          383,
+          "large"
+        ]
+      ],
+      "lift_order_B": [
+        [
+          80,
+          "small"
+        ],
+        [
+          417,
+          "large"
+        ]
+      ],
+      "B_failure": {
+        "seed": 384052,
+        "steps": 1200,
+        "lifted": [
+          "large",
+          "small"
+        ],
+        "pattern": "lifted_2_of_3",
+        "unmet_terminal": [
+          "wrong_order",
+          "horizontal_spacing",
+          "row_alignment"
+        ],
+        "first_oracle_alarm": "settled_neighbor_order_wrong",
+        "alarm_step": 700
+      }
+    },
+    {
+      "seed": 384060,
+      "A_steps": 604,
+      "B_steps": 1200,
+      "first_cue": 575,
+      "first_reason": "sustained_stall",
+      "first_instruction": "Grasp the large block.",
+      "truth_agrees_with_first": true,
+      "first_true_alarm": [
+        500,
+        "settled_neighbor_order_wrong"
+      ],
+      "first_true_alarm_view": {
+        "identified": [
+          "large",
+          "small"
+        ],
+        "visual_pairs": [
+          null,
+          null
+        ],
+        "visual_trigger": false
+      },
+      "bare_success_despite_true_alarm": {
+        "seed": 384060,
+        "reason": "settled_neighbor_order_wrong",
+        "step": 500,
+        "native_success_step": 604
+      },
+      "first_batch_sizes": {
+        "A": [
+          8
+        ],
+        "B": [
+          3
+        ]
+      },
+      "visual_alarm_count": 3,
+      "corrections": [
+        {
+          "step": 575,
+          "arm": "right",
+          "commanded": "large",
+          "source_uv": [
+            182,
+            212
+          ],
+          "centre_distances_px": {
+            "large": 0.4,
+            "middle": 60.5,
+            "small": 41.6
+          },
+          "inside_named_sam_mask": null,
+          "available_actions": 150,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": false,
+          "closed_within_75mm": false,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            183,
+            211
+          ],
+          "box_xyxy": [
+            162,
+            186,
+            204,
+            239
+          ],
+          "sam_uv": [
+            182,
+            212
+          ],
+          "source_actions": 150,
+          "cue_actions": 150,
+          "closest_cm_on_source": 13.5,
+          "named_source_test": {
+            "decision": "unverified",
+            "point": [
+              182,
+              212
+            ],
+            "target_distance_px": 0.4
+          },
+          "approach_alert": null
+        },
+        {
+          "step": 725,
+          "arm": "right",
+          "commanded": "large",
+          "source_uv": [
+            182,
+            213
+          ],
+          "centre_distances_px": {
+            "large": 0.8,
+            "middle": 60.4,
+            "small": 41.7
+          },
+          "inside_named_sam_mask": true,
+          "available_actions": 125,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": false,
+          "closed_within_75mm": false,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            183,
+            210
+          ],
+          "box_xyxy": [
+            162,
+            186,
+            204,
+            238
+          ],
+          "sam_uv": [
+            182,
+            213
+          ],
+          "source_actions": 125,
+          "cue_actions": 125,
+          "closest_cm_on_source": 14.6,
+          "named_source_test": {
+            "decision": "confirmed",
+            "point": [
+              182,
+              213
+            ],
+            "target_distance_px": 0.8
+          },
+          "approach_alert": null
+        },
+        {
+          "step": 850,
+          "arm": "left",
+          "commanded": "large",
+          "source_uv": [
+            182,
+            213
+          ],
+          "centre_distances_px": {
+            "large": 0.8,
+            "middle": 60.4,
+            "small": 41.7
+          },
+          "inside_named_sam_mask": true,
+          "available_actions": 350,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": false,
+          "closed_within_75mm": false,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            182,
+            211
+          ],
+          "box_xyxy": [
+            162,
+            186,
+            204,
+            238
+          ],
+          "sam_uv": [
+            182,
+            213
+          ],
+          "source_actions": 350,
+          "cue_actions": 350,
+          "closest_cm_on_source": 35.2,
+          "named_source_test": {
+            "decision": "confirmed",
+            "point": [
+              182,
+              213
+            ],
+            "target_distance_px": 0.8
+          },
+          "approach_alert": {
+            "step": 975,
+            "reason": "commanded_hand_not_approaching",
+            "arm": "left",
+            "object": "large",
+            "distance_cm": 35.5,
+            "since": 875
+          }
+        }
+      ],
+      "first_input_equal": {
+        "model_head": true,
+        "wrists": true,
+        "state": true
+      },
+      "first_noise_equal": true,
+      "first_instruction_equal": true,
+      "first_action_chunk_max_abs": 0.002612,
+      "divergence_3cm": [
+        174,
+        "large"
+      ],
+      "divergence_5cm": [
+        201,
+        "large"
+      ],
+      "lift_order_A": [
+        [
+          80,
+          "small"
+        ],
+        [
+          383,
+          "middle"
+        ],
+        [
+          539,
+          "large"
+        ]
+      ],
+      "lift_order_B": [
+        [
+          80,
+          "small"
+        ],
+        [
+          221,
+          "large"
+        ],
+        [
+          385,
+          "middle"
+        ]
+      ],
+      "B_failure": {
+        "seed": 384060,
+        "steps": 1200,
+        "lifted": [
+          "large",
+          "middle",
+          "small"
+        ],
+        "pattern": "all_lifted_wrong_order",
+        "unmet_terminal": [
+          "wrong_order",
+          "horizontal_spacing"
+        ],
+        "first_oracle_alarm": "settled_neighbor_order_wrong",
+        "alarm_step": 500
+      },
+      "same_state_50_actions": {
+        "plain": {
+          "start_max_block_error_m": 0.0,
+          "start_max_qpos_error": 0.0,
+          "step": 575,
+          "status": "scored",
+          "steps": 50,
+          "min_hand_distance_cm": 13.55,
+          "max_rise_cm": 0.0,
+          "target_lift": false,
+          "native_success": false
+        },
+        "guided": {
+          "start_max_block_error_m": 0.0,
+          "start_max_qpos_error": 0.0,
+          "step": 575,
+          "status": "scored",
+          "steps": 50,
+          "min_hand_distance_cm": 13.59,
+          "max_rise_cm": 0.0,
+          "target_lift": false,
+          "native_success": false
+        }
+      }
+    },
+    {
+      "seed": 384068,
+      "A_steps": 433,
+      "B_steps": 1200,
+      "first_cue": 650,
+      "first_reason": "settled_neighbor_order_wrong",
+      "first_instruction": "Move the medium block into the row between the large and small blocks.",
+      "truth_agrees_with_first": true,
+      "first_true_alarm": [
+        625,
+        "settled_neighbor_order_wrong"
+      ],
+      "first_true_alarm_view": {
+        "identified": [
+          "large",
+          "middle",
+          "small"
+        ],
+        "visual_pairs": [
+          false,
+          false
+        ],
+        "visual_trigger": false
+      },
+      "bare_success_despite_true_alarm": null,
+      "first_batch_sizes": {
+        "A": [
+          8
+        ],
+        "B": [
+          3
+        ]
+      },
+      "visual_alarm_count": 6,
+      "corrections": [
+        {
+          "step": 650,
+          "arm": "right",
+          "commanded": "middle",
+          "source_uv": [
+            194,
+            194
+          ],
+          "centre_distances_px": {
+            "large": 52.5,
+            "middle": 1.7,
+            "small": 67.1
+          },
+          "inside_named_sam_mask": true,
+          "available_actions": 25,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": false,
+          "closed_within_75mm": false,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            195,
+            193
+          ],
+          "box_xyxy": [
+            177,
+            172,
+            213,
+            217
+          ],
+          "sam_uv": [
+            194,
+            194
+          ],
+          "source_actions": 25,
+          "cue_actions": 25,
+          "closest_cm_on_source": 12.5,
+          "named_source_test": {
+            "decision": "confirmed",
+            "point": [
+              194,
+              194
+            ],
+            "target_distance_px": 1.7
+          },
+          "approach_alert": null
+        },
+        {
+          "step": 675,
+          "arm": "right",
+          "commanded": "middle",
+          "source_uv": [
+            194,
+            194
+          ],
+          "centre_distances_px": {
+            "large": 52.5,
+            "middle": 1.7,
+            "small": 65.5
+          },
+          "inside_named_sam_mask": true,
+          "available_actions": 125,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": true,
+          "closed_within_75mm": true,
+          "observed_lift": "small",
+          "point_method": "sam_box",
+          "direct_uv": [
+            195,
+            194
+          ],
+          "box_xyxy": [
+            177,
+            172,
+            213,
+            217
+          ],
+          "sam_uv": [
+            194,
+            194
+          ],
+          "source_actions": 125,
+          "cue_actions": 125,
+          "closest_cm_on_source": 7.4,
+          "named_source_test": {
+            "decision": "confirmed",
+            "point": [
+              194,
+              194
+            ],
+            "target_distance_px": 1.7
+          },
+          "approach_alert": null
+        },
+        {
+          "step": 800,
+          "arm": "right",
+          "commanded": "middle",
+          "source_uv": [
+            189,
+            202
+          ],
+          "centre_distances_px": {
+            "large": 57.2,
+            "middle": 1.9,
+            "small": 43.6
+          },
+          "inside_named_sam_mask": true,
+          "available_actions": 25,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": false,
+          "closed_within_75mm": false,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            190,
+            201
+          ],
+          "box_xyxy": [
+            171,
+            180,
+            210,
+            225
+          ],
+          "sam_uv": [
+            189,
+            202
+          ],
+          "source_actions": 25,
+          "cue_actions": 25,
+          "closest_cm_on_source": 32.6,
+          "named_source_test": {
+            "decision": "confirmed",
+            "point": [
+              189,
+              202
+            ],
+            "target_distance_px": 1.9
+          },
+          "approach_alert": null
+        },
+        {
+          "step": 825,
+          "arm": "left",
+          "commanded": "large",
+          "source_uv": [
+            148,
+            150
+          ],
+          "centre_distances_px": {
+            "large": 12.7,
+            "middle": 67.8,
+            "small": 87.6
+          },
+          "inside_named_sam_mask": null,
+          "available_actions": 175,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": true,
+          "closed_within_75mm": true,
+          "observed_lift": "large",
+          "point_method": "direct",
+          "direct_uv": [
+            148,
+            150
+          ],
+          "box_xyxy": [
+            135,
+            126,
+            181,
+            173
+          ],
+          "sam_uv": [
+            151,
+            148
+          ],
+          "source_actions": 175,
+          "cue_actions": 175,
+          "closest_cm_on_source": 0.4,
+          "named_source_test": {
+            "decision": "unverified",
+            "point": [
+              148,
+              150
+            ],
+            "target_distance_px": 12.7
+          },
+          "approach_alert": null
+        },
+        {
+          "step": 1000,
+          "arm": "left",
+          "commanded": "middle",
+          "source_uv": [
+            189,
+            202
+          ],
+          "centre_distances_px": {
+            "large": 110.1,
+            "middle": 1.9,
+            "small": 31.6
+          },
+          "inside_named_sam_mask": true,
+          "available_actions": 175,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": false,
+          "closed_within_75mm": false,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            190,
+            202
+          ],
+          "box_xyxy": [
+            171,
+            179,
+            210,
+            225
+          ],
+          "sam_uv": [
+            189,
+            202
+          ],
+          "source_actions": 175,
+          "cue_actions": 175,
+          "closest_cm_on_source": 36.8,
+          "named_source_test": {
+            "decision": "confirmed",
+            "point": [
+              189,
+              202
+            ],
+            "target_distance_px": 1.9
+          },
+          "approach_alert": {
+            "step": 1125,
+            "reason": "commanded_hand_not_approaching",
+            "arm": "left",
+            "object": "middle",
+            "distance_cm": 36.9,
+            "since": 1025
+          }
+        },
+        {
+          "step": 1175,
+          "arm": "right",
+          "commanded": "small",
+          "source_uv": [
+            217,
+            182
+          ],
+          "centre_distances_px": {
+            "large": 80.4,
+            "middle": 33.3,
+            "small": 3.5
+          },
+          "inside_named_sam_mask": true,
+          "available_actions": 25,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": false,
+          "closed_within_75mm": false,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            216,
+            184
+          ],
+          "box_xyxy": [
+            199,
+            167,
+            232,
+            201
+          ],
+          "sam_uv": [
+            217,
+            182
+          ],
+          "source_actions": 25,
+          "cue_actions": 25,
+          "closest_cm_on_source": 10.3,
+          "named_source_test": {
+            "decision": "confirmed",
+            "point": [
+              217,
+              182
+            ],
+            "target_distance_px": 3.5
+          },
+          "approach_alert": null
+        }
+      ],
+      "first_input_equal": {
+        "model_head": true,
+        "wrists": true,
+        "state": true
+      },
+      "first_noise_equal": true,
+      "first_instruction_equal": true,
+      "first_action_chunk_max_abs": 0.002473,
+      "divergence_3cm": [
+        350,
+        "large"
+      ],
+      "divergence_5cm": [
+        380,
+        "large"
+      ],
+      "lift_order_A": [
+        [
+          78,
+          "small"
+        ],
+        [
+          229,
+          "middle"
+        ],
+        [
+          381,
+          "large"
+        ]
+      ],
+      "lift_order_B": [
+        [
+          78,
+          "small"
+        ],
+        [
+          229,
+          "middle"
+        ],
+        [
+          845,
+          "large"
+        ]
+      ],
+      "B_failure": {
+        "seed": 384068,
+        "steps": 1200,
+        "lifted": [
+          "large",
+          "middle",
+          "small"
+        ],
+        "pattern": "all_lifted_spacing_or_alignment",
+        "unmet_terminal": [
+          "row_alignment",
+          "grippers_not_both_open"
+        ],
+        "first_oracle_alarm": "settled_neighbor_order_wrong",
+        "alarm_step": 625
+      },
+      "same_state_50_actions": {
+        "plain": {
+          "start_max_block_error_m": 0.0,
+          "start_max_qpos_error": 0.0,
+          "step": 650,
+          "status": "scored",
+          "steps": 50,
+          "min_hand_distance_cm": 11.42,
+          "max_rise_cm": 0.0,
+          "target_lift": false,
+          "native_success": false
+        },
+        "guided": {
+          "start_max_block_error_m": 0.0,
+          "start_max_qpos_error": 0.0,
+          "step": 650,
+          "status": "scored",
+          "steps": 50,
+          "min_hand_distance_cm": 11.88,
+          "max_rise_cm": 0.0,
+          "target_lift": false,
+          "native_success": false
+        }
+      }
+    },
+    {
+      "seed": 384069,
+      "A_steps": 415,
+      "B_steps": 1200,
+      "first_cue": 625,
+      "first_reason": "settled_neighbor_order_wrong",
+      "first_instruction": "Move the large block to the open table space to the left of the medium block.",
+      "truth_agrees_with_first": true,
+      "first_true_alarm": [
+        600,
+        "settled_neighbor_order_wrong"
+      ],
+      "first_true_alarm_view": {
+        "identified": [
+          "large",
+          "middle",
+          "small"
+        ],
+        "visual_pairs": [
+          false,
+          false
+        ],
+        "visual_trigger": false
+      },
+      "bare_success_despite_true_alarm": null,
+      "first_batch_sizes": {
+        "A": [
+          10
+        ],
+        "B": [
+          3
+        ]
+      },
+      "visual_alarm_count": 2,
+      "corrections": [
+        {
+          "step": 625,
+          "arm": "left",
+          "commanded": "large",
+          "source_uv": [
+            177,
+            174
+          ],
+          "centre_distances_px": {
+            "large": 0.8,
+            "middle": 56.7,
+            "small": 48.3
+          },
+          "inside_named_sam_mask": false,
+          "available_actions": 125,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": false,
+          "closed_within_75mm": false,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            177,
+            170
+          ],
+          "box_xyxy": [
+            159,
+            150,
+            197,
+            199
+          ],
+          "sam_uv": [
+            177,
+            174
+          ],
+          "source_actions": 125,
+          "cue_actions": 125,
+          "closest_cm_on_source": 35.3,
+          "named_source_test": {
+            "decision": "boundary_ambiguous",
+            "point": [
+              177,
+              174
+            ],
+            "target_distance_px": 0.8
+          },
+          "approach_alert": null
+        },
+        {
+          "step": 750,
+          "arm": "left",
+          "commanded": "large",
+          "source_uv": [
+            177,
+            175
+          ],
+          "centre_distances_px": {
+            "large": 0.2,
+            "middle": 56.6,
+            "small": 48.2
+          },
+          "inside_named_sam_mask": false,
+          "available_actions": 450,
+          "target_already_raised_at_closed_hand": false,
+          "approached_within_75mm": false,
+          "closed_within_75mm": false,
+          "observed_lift": null,
+          "point_method": "sam_box",
+          "direct_uv": [
+            177,
+            171
+          ],
+          "box_xyxy": [
+            159,
+            151,
+            196,
+            198
+          ],
+          "sam_uv": [
+            177,
+            175
+          ],
+          "source_actions": 450,
+          "cue_actions": 450,
+          "closest_cm_on_source": 35.1,
+          "named_source_test": {
+            "decision": "boundary_ambiguous",
+            "point": [
+              177,
+              175
+            ],
+            "target_distance_px": 0.2
+          },
+          "approach_alert": {
+            "step": 875,
+            "reason": "commanded_hand_not_approaching",
+            "arm": "left",
+            "object": "large",
+            "distance_cm": 35.4,
+            "since": 775
+          }
+        }
+      ],
+      "first_input_equal": {
+        "model_head": true,
+        "wrists": true,
+        "state": true
+      },
+      "first_noise_equal": true,
+      "first_instruction_equal": true,
+      "first_action_chunk_max_abs": 0.002704,
+      "divergence_3cm": [
+        201,
+        "large"
+      ],
+      "divergence_5cm": [
+        204,
+        "large"
+      ],
+      "lift_order_A": [
+        [
+          79,
+          "small"
+        ],
+        [
+          356,
+          "middle"
+        ]
+      ],
+      "lift_order_B": [
+        [
+          79,
+          "small"
+        ],
+        [
+          342,
+          "large"
+        ],
+        [
+          487,
+          "middle"
+        ]
+      ],
+      "B_failure": {
+        "seed": 384069,
+        "steps": 1200,
+        "lifted": [
+          "large",
+          "middle",
+          "small"
+        ],
+        "pattern": "all_lifted_wrong_order",
+        "unmet_terminal": [
+          "wrong_order",
+          "horizontal_spacing"
+        ],
+        "first_oracle_alarm": "settled_neighbor_order_wrong",
+        "alarm_step": 600
+      },
+      "same_state_50_actions": {
+        "plain": {
+          "start_max_block_error_m": 0.0,
+          "start_max_qpos_error": 0.0,
+          "step": 625,
+          "status": "scored",
+          "steps": 50,
+          "min_hand_distance_cm": 35.42,
+          "max_rise_cm": 0.0,
+          "target_lift": false,
+          "native_success": false
+        },
+        "guided": {
+          "start_max_block_error_m": 0.0,
+          "start_max_qpos_error": 0.0,
+          "step": 625,
+          "status": "scored",
+          "steps": 50,
+          "min_hand_distance_cm": 35.29,
+          "max_rise_cm": 0.0,
+          "target_lift": false,
+          "native_success": false
+        }
+      }
+    },
+    {
+      "seed": 384075,
+      "A_steps": 707,
+      "B_steps": 1200,
+      "first_cue": null,
+      "first_reason": null,
+      "first_instruction": "",
+      "truth_agrees_with_first": null,
+      "first_true_alarm": [
+        1100,
+        "settled_neighbor_order_wrong"
+      ],
+      "first_true_alarm_view": {
+        "identified": [
+          "small"
+        ],
+        "visual_pairs": [
+          null,
+          null
+        ],
+        "visual_trigger": false
+      },
+      "bare_success_despite_true_alarm": null,
+      "first_batch_sizes": {
+        "A": [
+          10
+        ],
+        "B": [
+          5
+        ]
+      },
+      "visual_alarm_count": 0,
+      "corrections": [],
+      "first_input_equal": {
+        "model_head": true,
+        "wrists": true,
+        "state": true
+      },
+      "first_noise_equal": true,
+      "first_instruction_equal": true,
+      "first_action_chunk_max_abs": 0.002957,
+      "divergence_3cm": [
+        250,
+        "middle"
+      ],
+      "divergence_5cm": [
+        251,
+        "middle"
+      ],
+      "lift_order_A": [
+        [
+          85,
+          "small"
+        ],
+        [
+          239,
+          "middle"
+        ],
+        [
+          655,
+          "large"
+        ]
+      ],
+      "lift_order_B": [
+        [
+          85,
+          "small"
+        ],
+        [
+          235,
+          "middle"
+        ]
+      ],
+      "B_failure": {
+        "seed": 384075,
+        "steps": 1200,
+        "lifted": [
+          "middle",
+          "small"
+        ],
+        "pattern": "lifted_2_of_3",
+        "unmet_terminal": [
+          "horizontal_spacing",
+          "row_alignment",
+          "grippers_not_both_open"
+        ],
+        "first_oracle_alarm": "settled_neighbor_order_wrong",
+        "alarm_step": 1100
+      }
+    },
+    {
+      "seed": 384077,
+      "A_steps": 462,
+      "B_steps": 1200,
+      "first_cue": null,
+      "first_reason": null,
+      "first_instruction": "",
+      "truth_agrees_with_first": null,
+      "first_true_alarm": [
+        750,
+        "settled_neighbor_order_wrong"
+      ],
+      "first_true_alarm_view": {
+        "identified": [],
+        "visual_pairs": [
+          null,
+          null
+        ],
+        "visual_trigger": false
+      },
+      "bare_success_despite_true_alarm": null,
+      "first_batch_sizes": {
+        "A": [
+          10
+        ],
+        "B": [
+          5
+        ]
+      },
+      "visual_alarm_count": 0,
+      "corrections": [],
+      "first_input_equal": {
+        "model_head": true,
+        "wrists": true,
+        "state": true
+      },
+      "first_noise_equal": true,
+      "first_instruction_equal": true,
+      "first_action_chunk_max_abs": 0.002401,
+      "divergence_3cm": [
+        251,
+        "middle"
+      ],
+      "divergence_5cm": [
+        254,
+        "middle"
+      ],
+      "lift_order_A": [
+        [
+          83,
+          "small"
+        ],
+        [
+          251,
+          "middle"
+        ],
+        [
+          412,
+          "large"
+        ]
+      ],
+      "lift_order_B": [
+        [
+          83,
+          "small"
+        ],
+        [
+          1016,
+          "middle"
+        ],
+        [
+          1178,
+          "large"
+        ]
+      ],
+      "B_failure": {
+        "seed": 384077,
+        "steps": 1200,
+        "lifted": [
+          "large",
+          "middle",
+          "small"
+        ],
+        "pattern": "all_lifted_row_correct_grippers",
+        "unmet_terminal": [
+          "grippers_not_both_open"
+        ],
+        "first_oracle_alarm": "settled_neighbor_order_wrong",
+        "alarm_step": 750
+      }
+    },
+    {
+      "seed": 384083,
+      "A_steps": 445,
+      "B_steps": 1200,
+      "first_cue": null,
+      "first_reason": null,
+      "first_instruction": "",
+      "truth_agrees_with_first": null,
+      "first_true_alarm": null,
+      "first_true_alarm_view": null,
+      "bare_success_despite_true_alarm": null,
+      "first_batch_sizes": {
+        "A": [
+          10
+        ],
+        "B": [
+          4
+        ]
+      },
+      "visual_alarm_count": 0,
+      "corrections": [],
+      "first_input_equal": {
+        "model_head": true,
+        "wrists": true,
+        "state": true
+      },
+      "first_noise_equal": true,
+      "first_instruction_equal": true,
+      "first_action_chunk_max_abs": 0.001881,
+      "divergence_3cm": [
+        245,
+        "middle"
+      ],
+      "divergence_5cm": [
+        261,
+        "middle"
+      ],
+      "lift_order_A": [
+        [
+          81,
+          "small"
+        ],
+        [
+          228,
+          "middle"
+        ],
+        [
+          396,
+          "large"
+        ]
+      ],
+      "lift_order_B": [
+        [
+          81,
+          "small"
+        ],
+        [
+          228,
+          "middle"
+        ]
+      ],
+      "B_failure": {
+        "seed": 384083,
+        "steps": 1200,
+        "lifted": [
+          "middle",
+          "small"
+        ],
+        "pattern": "lifted_2_of_3",
+        "unmet_terminal": [
+          "wrong_order",
+          "horizontal_spacing",
+          "row_alignment",
+          "grippers_not_both_open"
+        ],
+        "first_oracle_alarm": "no_earlier_oracle_alarm",
+        "alarm_step": null
+      }
+    },
+    {
+      "seed": 384084,
+      "A_steps": 734,
+      "B_steps": 1200,
+      "first_cue": null,
+      "first_reason": null,
+      "first_instruction": "",
+      "truth_agrees_with_first": null,
+      "first_true_alarm": [
+        750,
+        "settled_neighbor_order_wrong"
+      ],
+      "first_true_alarm_view": {
+        "identified": [
+          "middle"
+        ],
+        "visual_pairs": [
+          null,
+          null
+        ],
+        "visual_trigger": false
+      },
+      "bare_success_despite_true_alarm": null,
+      "first_batch_sizes": {
+        "A": [
+          8
+        ],
+        "B": [
+          3
+        ]
+      },
+      "visual_alarm_count": 0,
+      "corrections": [],
+      "first_input_equal": {
+        "model_head": true,
+        "wrists": true,
+        "state": true
+      },
+      "first_noise_equal": true,
+      "first_instruction_equal": true,
+      "first_action_chunk_max_abs": 0.002725,
+      "divergence_3cm": [
+        194,
+        "middle"
+      ],
+      "divergence_5cm": [
+        222,
+        "middle"
+      ],
+      "lift_order_A": [
+        [
+          79,
+          "small"
+        ],
+        [
+          529,
+          "middle"
+        ],
+        [
+          684,
+          "large"
+        ]
+      ],
+      "lift_order_B": [
+        [
+          79,
+          "small"
+        ],
+        [
+          223,
+          "middle"
+        ]
+      ],
+      "B_failure": {
+        "seed": 384084,
+        "steps": 1200,
+        "lifted": [
+          "middle",
+          "small"
+        ],
+        "pattern": "lifted_2_of_3",
+        "unmet_terminal": [
+          "row_alignment",
+          "grippers_not_both_open"
+        ],
+        "first_oracle_alarm": "settled_neighbor_order_wrong",
+        "alarm_step": 750
+      }
+    },
+    {
+      "seed": 384087,
+      "A_steps": 871,
+      "B_steps": 1200,
+      "first_cue": null,
+      "first_reason": null,
+      "first_instruction": "",
+      "truth_agrees_with_first": null,
+      "first_true_alarm": [
+        550,
+        "dropped_before_release"
+      ],
+      "first_true_alarm_view": {
+        "identified": [
+          "large",
+          "small"
+        ],
+        "visual_pairs": [
+          null,
+          null
+        ],
+        "visual_trigger": false
+      },
+      "bare_success_despite_true_alarm": null,
+      "first_batch_sizes": {
+        "A": [
+          10
+        ],
+        "B": [
+          5
+        ]
+      },
+      "visual_alarm_count": 0,
+      "corrections": [],
+      "first_input_equal": {
+        "model_head": true,
+        "wrists": true,
+        "state": true
+      },
+      "first_noise_equal": true,
+      "first_instruction_equal": true,
+      "first_action_chunk_max_abs": 0.004084,
+      "divergence_3cm": [
+        383,
+        "large"
+      ],
+      "divergence_5cm": [
+        385,
+        "large"
+      ],
+      "lift_order_A": [
+        [
+          78,
+          "small"
+        ],
+        [
+          655,
+          "middle"
+        ],
+        [
+          811,
+          "large"
+        ]
+      ],
+      "lift_order_B": [
+        [
+          79,
+          "small"
+        ],
+        [
+          382,
+          "large"
+        ]
+      ],
+      "B_failure": {
+        "seed": 384087,
+        "steps": 1200,
+        "lifted": [
+          "large",
+          "small"
+        ],
+        "pattern": "lifted_2_of_3",
+        "unmet_terminal": [
+          "row_alignment"
+        ],
+        "first_oracle_alarm": "dropped_before_release",
+        "alarm_step": 550
+      }
+    }
+  ],
+  "source_exposures": [
+    {
+      "seed": 384005,
+      "step": 675,
+      "arm": "left",
+      "commanded": "middle",
+      "source_uv": [
+        180,
+        172
+      ],
+      "centre_distances_px": {
+        "large": 0.7,
+        "middle": 106.0,
+        "small": 38.7
+      },
+      "inside_named_sam_mask": false,
+      "available_actions": 375,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        180,
+        170
+      ],
+      "box_xyxy": [
+        162,
+        149,
+        198,
+        195
+      ],
+      "sam_uv": [
+        180,
+        172
+      ],
+      "source_actions": 375,
+      "cue_actions": 375,
+      "closest_cm_on_source": 53.6,
+      "named_source_test": {
+        "decision": "replaced_with_named_mask",
+        "point": [
+          222,
+          74
+        ],
+        "target_distance_px": 0.9
+      },
+      "approach_alert": {
+        "step": 800,
+        "reason": "commanded_hand_not_approaching",
+        "arm": "left",
+        "object": "middle",
+        "distance_cm": 54.5,
+        "since": 700
+      }
+    },
+    {
+      "seed": 384005,
+      "step": 1050,
+      "arm": "right",
+      "commanded": "middle",
+      "source_uv": [
+        210,
+        74
+      ],
+      "centre_distances_px": {
+        "large": 102.9,
+        "middle": 5.7,
+        "small": 100.3
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 150,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": true,
+      "closed_within_75mm": true,
+      "observed_lift": null,
+      "point_method": "direct",
+      "direct_uv": [
+        210,
+        74
+      ],
+      "box_xyxy": [
+        200,
+        54,
+        229,
+        90
+      ],
+      "sam_uv": [
+        212,
+        67
+      ],
+      "source_actions": 150,
+      "cue_actions": 150,
+      "closest_cm_on_source": 6.4,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          210,
+          74
+        ],
+        "target_distance_px": 5.7
+      },
+      "approach_alert": {
+        "step": 1175,
+        "reason": "commanded_hand_not_approaching",
+        "arm": "right",
+        "object": "middle",
+        "distance_cm": 33.2,
+        "since": 1075
+      }
+    },
+    {
+      "seed": 384006,
+      "step": 275,
+      "arm": "left",
+      "commanded": "large",
+      "source_uv": [
+        97,
+        143
+      ],
+      "centre_distances_px": {
+        "large": 0.6,
+        "middle": 129.8,
+        "small": 132.0
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 100,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        96,
+        146
+      ],
+      "box_xyxy": [
+        74,
+        122,
+        120,
+        171
+      ],
+      "sam_uv": [
+        97,
+        143
+      ],
+      "source_actions": 100,
+      "cue_actions": 100,
+      "closest_cm_on_source": 15.7,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          97,
+          143
+        ],
+        "target_distance_px": 0.6
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384006,
+      "step": 375,
+      "arm": "right",
+      "commanded": "small",
+      "source_uv": [
+        225,
+        177
+      ],
+      "centre_distances_px": {
+        "large": 132.9,
+        "middle": 27.9,
+        "small": 1.3
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 150,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": "middle",
+      "point_method": "sam_box",
+      "direct_uv": [
+        225,
+        178
+      ],
+      "box_xyxy": [
+        214,
+        163,
+        238,
+        192
+      ],
+      "sam_uv": [
+        225,
+        177
+      ],
+      "source_actions": 150,
+      "cue_actions": 150,
+      "closest_cm_on_source": 8.9,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          225,
+          177
+        ],
+        "target_distance_px": 1.3
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384006,
+      "step": 525,
+      "arm": "left",
+      "commanded": "large",
+      "source_uv": [
+        85,
+        150
+      ],
+      "centre_distances_px": {
+        "large": 13.6,
+        "middle": 106.5,
+        "small": 143.5
+      },
+      "inside_named_sam_mask": null,
+      "available_actions": 66,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": true,
+      "closed_within_75mm": true,
+      "observed_lift": "large",
+      "point_method": "direct",
+      "direct_uv": [
+        85,
+        150
+      ],
+      "box_xyxy": [
+        70,
+        127,
+        112,
+        168
+      ],
+      "sam_uv": [
+        84,
+        143
+      ],
+      "source_actions": 66,
+      "cue_actions": 66,
+      "closest_cm_on_source": 0.5,
+      "named_source_test": {
+        "decision": "unverified",
+        "point": [
+          85,
+          150
+        ],
+        "target_distance_px": 13.6
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384011,
+      "step": 500,
+      "arm": "right",
+      "commanded": "large",
+      "source_uv": [
+        189,
+        178
+      ],
+      "centre_distances_px": {
+        "large": 108.1,
+        "middle": 0.7,
+        "small": 39.3
+      },
+      "inside_named_sam_mask": false,
+      "available_actions": 125,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        190,
+        177
+      ],
+      "box_xyxy": [
+        174,
+        159,
+        205,
+        198
+      ],
+      "sam_uv": [
+        189,
+        178
+      ],
+      "source_actions": 125,
+      "cue_actions": 125,
+      "closest_cm_on_source": 38.0,
+      "named_source_test": {
+        "decision": "replaced_with_named_mask",
+        "point": [
+          246,
+          75
+        ],
+        "target_distance_px": 10.8
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384011,
+      "step": 625,
+      "arm": "right",
+      "commanded": "large",
+      "source_uv": [
+        189,
+        177
+      ],
+      "centre_distances_px": {
+        "large": 107.2,
+        "middle": 1.6,
+        "small": 39.4
+      },
+      "inside_named_sam_mask": false,
+      "available_actions": 175,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": true,
+      "closed_within_75mm": true,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        189,
+        178
+      ],
+      "box_xyxy": [
+        174,
+        160,
+        205,
+        198
+      ],
+      "sam_uv": [
+        189,
+        177
+      ],
+      "source_actions": 175,
+      "cue_actions": 175,
+      "closest_cm_on_source": 7.2,
+      "named_source_test": {
+        "decision": "replaced_with_named_mask",
+        "point": [
+          245,
+          76
+        ],
+        "target_distance_px": 9.8
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384011,
+      "step": 800,
+      "arm": "right",
+      "commanded": "small",
+      "source_uv": [
+        228,
+        180
+      ],
+      "centre_distances_px": {
+        "large": 109.4,
+        "middle": 39.2,
+        "small": 1.1
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 175,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        229,
+        181
+      ],
+      "box_xyxy": [
+        216,
+        166,
+        242,
+        196
+      ],
+      "sam_uv": [
+        228,
+        180
+      ],
+      "source_actions": 175,
+      "cue_actions": 175,
+      "closest_cm_on_source": 15.3,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          228,
+          180
+        ],
+        "target_distance_px": 1.1
+      },
+      "approach_alert": {
+        "step": 925,
+        "reason": "commanded_hand_not_approaching",
+        "arm": "right",
+        "object": "small",
+        "distance_cm": 26.4,
+        "since": 825
+      }
+    },
+    {
+      "seed": 384011,
+      "step": 975,
+      "arm": "right",
+      "commanded": "small",
+      "source_uv": [
+        228,
+        180
+      ],
+      "centre_distances_px": {
+        "large": 136.5,
+        "middle": 39.2,
+        "small": 1.1
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 150,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        228,
+        180
+      ],
+      "box_xyxy": [
+        215,
+        166,
+        242,
+        197
+      ],
+      "sam_uv": [
+        228,
+        180
+      ],
+      "source_actions": 150,
+      "cue_actions": 150,
+      "closest_cm_on_source": 13.9,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          228,
+          180
+        ],
+        "target_distance_px": 1.1
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384011,
+      "step": 1125,
+      "arm": "right",
+      "commanded": "small",
+      "source_uv": [
+        228,
+        180
+      ],
+      "centre_distances_px": {
+        "large": 136.5,
+        "middle": 39.2,
+        "small": 1.1
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 75,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        228,
+        180
+      ],
+      "box_xyxy": [
+        215,
+        165,
+        242,
+        197
+      ],
+      "sam_uv": [
+        228,
+        180
+      ],
+      "source_actions": 75,
+      "cue_actions": 75,
+      "closest_cm_on_source": 16.9,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          228,
+          180
+        ],
+        "target_distance_px": 1.1
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384013,
+      "step": 775,
+      "arm": "left",
+      "commanded": "middle",
+      "source_uv": [
+        181,
+        168
+      ],
+      "centre_distances_px": {
+        "large": 168.1,
+        "middle": 0.4,
+        "small": 39.3
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 225,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        181,
+        168
+      ],
+      "box_xyxy": [
+        168,
+        149,
+        195,
+        187
+      ],
+      "sam_uv": [
+        181,
+        168
+      ],
+      "source_actions": 225,
+      "cue_actions": 225,
+      "closest_cm_on_source": 36.5,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          181,
+          168
+        ],
+        "target_distance_px": 0.4
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384013,
+      "step": 1000,
+      "arm": "left",
+      "commanded": "middle",
+      "source_uv": [
+        181,
+        166
+      ],
+      "centre_distances_px": {
+        "large": 166.2,
+        "middle": 1.7,
+        "small": 27.1
+      },
+      "inside_named_sam_mask": null,
+      "available_actions": 100,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        181,
+        166
+      ],
+      "box_xyxy": [
+        168,
+        149,
+        196,
+        186
+      ],
+      "sam_uv": [
+        181,
+        166
+      ],
+      "source_actions": 100,
+      "cue_actions": 100,
+      "closest_cm_on_source": 36.2,
+      "named_source_test": {
+        "decision": "unverified",
+        "point": [
+          181,
+          166
+        ],
+        "target_distance_px": 1.7
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384013,
+      "step": 1100,
+      "arm": "right",
+      "commanded": "small",
+      "source_uv": [
+        207,
+        160
+      ],
+      "centre_distances_px": {
+        "large": 170.0,
+        "middle": 26.9,
+        "small": 0.9
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 100,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": true,
+      "closed_within_75mm": true,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        207,
+        160
+      ],
+      "box_xyxy": [
+        195,
+        146,
+        220,
+        176
+      ],
+      "sam_uv": [
+        207,
+        160
+      ],
+      "source_actions": 100,
+      "cue_actions": 100,
+      "closest_cm_on_source": 7.2,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          207,
+          160
+        ],
+        "target_distance_px": 0.9
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384020,
+      "step": 500,
+      "arm": "left",
+      "commanded": "large",
+      "source_uv": [
+        182,
+        178
+      ],
+      "centre_distances_px": {
+        "large": 8.6,
+        "middle": 59.6,
+        "small": 40.4
+      },
+      "inside_named_sam_mask": null,
+      "available_actions": 125,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        183,
+        179
+      ],
+      "box_xyxy": [
+        163,
+        160,
+        204,
+        201
+      ],
+      "sam_uv": [
+        182,
+        178
+      ],
+      "source_actions": 125,
+      "cue_actions": 125,
+      "closest_cm_on_source": 12.1,
+      "named_source_test": {
+        "decision": "unverified",
+        "point": [
+          182,
+          178
+        ],
+        "target_distance_px": 8.6
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384020,
+      "step": 625,
+      "arm": "left",
+      "commanded": "large",
+      "source_uv": [
+        184,
+        188
+      ],
+      "centre_distances_px": {
+        "large": 1.8,
+        "middle": 59.9,
+        "small": 38.3
+      },
+      "inside_named_sam_mask": null,
+      "available_actions": 325,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        184,
+        180
+      ],
+      "box_xyxy": [
+        164,
+        160,
+        204,
+        211
+      ],
+      "sam_uv": [
+        184,
+        188
+      ],
+      "source_actions": 325,
+      "cue_actions": 325,
+      "closest_cm_on_source": 12.2,
+      "named_source_test": {
+        "decision": "unverified",
+        "point": [
+          184,
+          188
+        ],
+        "target_distance_px": 1.8
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384020,
+      "step": 950,
+      "arm": "left",
+      "commanded": "large",
+      "source_uv": [
+        184,
+        188
+      ],
+      "centre_distances_px": {
+        "large": 1.8,
+        "middle": 59.9,
+        "small": 38.3
+      },
+      "inside_named_sam_mask": null,
+      "available_actions": 125,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        184,
+        190
+      ],
+      "box_xyxy": [
+        163,
+        159,
+        205,
+        213
+      ],
+      "sam_uv": [
+        184,
+        188
+      ],
+      "source_actions": 125,
+      "cue_actions": 125,
+      "closest_cm_on_source": 11.1,
+      "named_source_test": {
+        "decision": "unverified",
+        "point": [
+          184,
+          188
+        ],
+        "target_distance_px": 1.8
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384020,
+      "step": 1075,
+      "arm": "right",
+      "commanded": "middle",
+      "source_uv": [
+        184,
+        189
+      ],
+      "centre_distances_px": {
+        "large": 2.7,
+        "middle": 59.8,
+        "small": 38.4
+      },
+      "inside_named_sam_mask": false,
+      "available_actions": 125,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        185,
+        185
+      ],
+      "box_xyxy": [
+        165,
+        159,
+        204,
+        212
+      ],
+      "sam_uv": [
+        184,
+        189
+      ],
+      "source_actions": 125,
+      "cue_actions": 125,
+      "closest_cm_on_source": 43.1,
+      "named_source_test": {
+        "decision": "replaced_with_named_mask",
+        "point": [
+          125,
+          203
+        ],
+        "target_distance_px": 9.6
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384031,
+      "step": 700,
+      "arm": "right",
+      "commanded": "small",
+      "source_uv": [
+        225,
+        156
+      ],
+      "centre_distances_px": {
+        "large": 35.6,
+        "middle": 103.2,
+        "small": 0.7
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 225,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        227,
+        155
+      ],
+      "box_xyxy": [
+        215,
+        141,
+        239,
+        171
+      ],
+      "sam_uv": [
+        225,
+        156
+      ],
+      "source_actions": 225,
+      "cue_actions": 225,
+      "closest_cm_on_source": 29.2,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          225,
+          156
+        ],
+        "target_distance_px": 0.7
+      },
+      "approach_alert": {
+        "step": 825,
+        "reason": "commanded_hand_not_approaching",
+        "arm": "right",
+        "object": "small",
+        "distance_cm": 29.6,
+        "since": 725
+      }
+    },
+    {
+      "seed": 384031,
+      "step": 925,
+      "arm": "right",
+      "commanded": "small",
+      "source_uv": [
+        225,
+        156
+      ],
+      "centre_distances_px": {
+        "large": 35.6,
+        "middle": 103.2,
+        "small": 0.7
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 75,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        226,
+        155
+      ],
+      "box_xyxy": [
+        215,
+        142,
+        238,
+        170
+      ],
+      "sam_uv": [
+        225,
+        156
+      ],
+      "source_actions": 275,
+      "cue_actions": 275,
+      "closest_cm_on_source": 28.9,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          225,
+          156
+        ],
+        "target_distance_px": 0.7
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384035,
+      "step": 575,
+      "arm": "right",
+      "commanded": "large",
+      "source_uv": [
+        186,
+        177
+      ],
+      "centre_distances_px": {
+        "large": 0.4,
+        "middle": 62.7,
+        "small": 38.6
+      },
+      "inside_named_sam_mask": null,
+      "available_actions": 525,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        186,
+        175
+      ],
+      "box_xyxy": [
+        167,
+        152,
+        205,
+        201
+      ],
+      "sam_uv": [
+        186,
+        177
+      ],
+      "source_actions": 525,
+      "cue_actions": 525,
+      "closest_cm_on_source": 33.4,
+      "named_source_test": {
+        "decision": "unverified",
+        "point": [
+          186,
+          177
+        ],
+        "target_distance_px": 0.4
+      },
+      "approach_alert": {
+        "step": 750,
+        "reason": "commanded_hand_not_approaching",
+        "arm": "right",
+        "object": "large",
+        "distance_cm": 34.0,
+        "since": 650
+      }
+    },
+    {
+      "seed": 384035,
+      "step": 1100,
+      "arm": "right",
+      "commanded": "small",
+      "source_uv": [
+        224,
+        183
+      ],
+      "centre_distances_px": {
+        "large": 38.8,
+        "middle": 92.2,
+        "small": 0.2
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 100,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        225,
+        182
+      ],
+      "box_xyxy": [
+        210,
+        167,
+        240,
+        199
+      ],
+      "sam_uv": [
+        224,
+        183
+      ],
+      "source_actions": 100,
+      "cue_actions": 100,
+      "closest_cm_on_source": 28.4,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          224,
+          183
+        ],
+        "target_distance_px": 0.2
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384038,
+      "step": 575,
+      "arm": "left",
+      "commanded": "large",
+      "source_uv": [
+        177,
+        176
+      ],
+      "centre_distances_px": {
+        "large": 2.1,
+        "middle": 58.3,
+        "small": 45.9
+      },
+      "inside_named_sam_mask": null,
+      "available_actions": 625,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        177,
+        175
+      ],
+      "box_xyxy": [
+        159,
+        154,
+        195,
+        202
+      ],
+      "sam_uv": [
+        177,
+        176
+      ],
+      "source_actions": 625,
+      "cue_actions": 625,
+      "closest_cm_on_source": 9.7,
+      "named_source_test": {
+        "decision": "unverified",
+        "point": [
+          177,
+          176
+        ],
+        "target_distance_px": 2.1
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384043,
+      "step": 850,
+      "arm": "right",
+      "commanded": "large",
+      "source_uv": [
+        125,
+        154
+      ],
+      "centre_distances_px": {
+        "large": 2.7,
+        "middle": 65.4,
+        "small": 98.3
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 225,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": true,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        126,
+        153
+      ],
+      "box_xyxy": [
+        109,
+        132,
+        144,
+        178
+      ],
+      "sam_uv": [
+        125,
+        154
+      ],
+      "source_actions": 225,
+      "cue_actions": 225,
+      "closest_cm_on_source": 7.5,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          125,
+          154
+        ],
+        "target_distance_px": 2.7
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384043,
+      "step": 1075,
+      "arm": "left",
+      "commanded": "large",
+      "source_uv": [
+        126,
+        159
+      ],
+      "centre_distances_px": {
+        "large": 3.8,
+        "middle": 63.0,
+        "small": 96.3
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 125,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        126,
+        151
+      ],
+      "box_xyxy": [
+        109,
+        133,
+        144,
+        178
+      ],
+      "sam_uv": [
+        126,
+        159
+      ],
+      "source_actions": 125,
+      "cue_actions": 125,
+      "closest_cm_on_source": 29.0,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          126,
+          159
+        ],
+        "target_distance_px": 3.8
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384044,
+      "step": 625,
+      "arm": "left",
+      "commanded": "large",
+      "source_uv": [
+        183,
+        166
+      ],
+      "centre_distances_px": {
+        "large": 1.7,
+        "middle": 59.7,
+        "small": 39.4
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 575,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        183,
+        165
+      ],
+      "box_xyxy": [
+        166,
+        145,
+        201,
+        190
+      ],
+      "sam_uv": [
+        183,
+        166
+      ],
+      "source_actions": 575,
+      "cue_actions": 575,
+      "closest_cm_on_source": 36.4,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          183,
+          166
+        ],
+        "target_distance_px": 1.7
+      },
+      "approach_alert": {
+        "step": 750,
+        "reason": "commanded_hand_not_approaching",
+        "arm": "left",
+        "object": "large",
+        "distance_cm": 36.3,
+        "since": 650
+      }
+    },
+    {
+      "seed": 384055,
+      "step": 625,
+      "arm": "right",
+      "commanded": "large",
+      "source_uv": [
+        188,
+        177
+      ],
+      "centre_distances_px": {
+        "large": 0.6,
+        "middle": 64.9,
+        "small": 39.0
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 425,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        189,
+        174
+      ],
+      "box_xyxy": [
+        169,
+        152,
+        209,
+        202
+      ],
+      "sam_uv": [
+        188,
+        177
+      ],
+      "source_actions": 425,
+      "cue_actions": 425,
+      "closest_cm_on_source": 33.0,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          188,
+          177
+        ],
+        "target_distance_px": 0.6
+      },
+      "approach_alert": {
+        "step": 750,
+        "reason": "commanded_hand_not_approaching",
+        "arm": "right",
+        "object": "large",
+        "distance_cm": 33.3,
+        "since": 650
+      }
+    },
+    {
+      "seed": 384055,
+      "step": 1050,
+      "arm": "left",
+      "commanded": "large",
+      "source_uv": [
+        188,
+        178
+      ],
+      "centre_distances_px": {
+        "large": 0.5,
+        "middle": 66.7,
+        "small": 39.1
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 150,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        189,
+        175
+      ],
+      "box_xyxy": [
+        169,
+        152,
+        209,
+        202
+      ],
+      "sam_uv": [
+        188,
+        178
+      ],
+      "source_actions": 150,
+      "cue_actions": 150,
+      "closest_cm_on_source": 14.4,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          188,
+          178
+        ],
+        "target_distance_px": 0.5
+      },
+      "approach_alert": {
+        "step": 1175,
+        "reason": "commanded_hand_not_approaching",
+        "arm": "left",
+        "object": "large",
+        "distance_cm": 14.3,
+        "since": 1075
+      }
+    },
+    {
+      "seed": 384057,
+      "step": 500,
+      "arm": "left",
+      "commanded": "large",
+      "source_uv": [
+        182,
+        185
+      ],
+      "centre_distances_px": {
+        "large": 0.3,
+        "middle": 62.1,
+        "small": 41.1
+      },
+      "inside_named_sam_mask": null,
+      "available_actions": 225,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        182,
+        184
+      ],
+      "box_xyxy": [
+        163,
+        161,
+        201,
+        209
+      ],
+      "sam_uv": [
+        182,
+        185
+      ],
+      "source_actions": 225,
+      "cue_actions": 225,
+      "closest_cm_on_source": 9.9,
+      "named_source_test": {
+        "decision": "unverified",
+        "point": [
+          182,
+          185
+        ],
+        "target_distance_px": 0.3
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384057,
+      "step": 725,
+      "arm": "right",
+      "commanded": "small",
+      "source_uv": [
+        223,
+        181
+      ],
+      "centre_distances_px": {
+        "large": 41.5,
+        "middle": 103.2,
+        "small": 0.5
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 475,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        224,
+        181
+      ],
+      "box_xyxy": [
+        210,
+        165,
+        238,
+        198
+      ],
+      "sam_uv": [
+        223,
+        181
+      ],
+      "source_actions": 475,
+      "cue_actions": 475,
+      "closest_cm_on_source": 28.3,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          223,
+          181
+        ],
+        "target_distance_px": 0.5
+      },
+      "approach_alert": {
+        "step": 850,
+        "reason": "commanded_hand_not_approaching",
+        "arm": "right",
+        "object": "small",
+        "distance_cm": 28.6,
+        "since": 750
+      }
+    },
+    {
+      "seed": 384060,
+      "step": 575,
+      "arm": "right",
+      "commanded": "large",
+      "source_uv": [
+        182,
+        212
+      ],
+      "centre_distances_px": {
+        "large": 0.4,
+        "middle": 60.5,
+        "small": 41.6
+      },
+      "inside_named_sam_mask": null,
+      "available_actions": 150,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        183,
+        211
+      ],
+      "box_xyxy": [
+        162,
+        186,
+        204,
+        239
+      ],
+      "sam_uv": [
+        182,
+        212
+      ],
+      "source_actions": 150,
+      "cue_actions": 150,
+      "closest_cm_on_source": 13.5,
+      "named_source_test": {
+        "decision": "unverified",
+        "point": [
+          182,
+          212
+        ],
+        "target_distance_px": 0.4
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384060,
+      "step": 725,
+      "arm": "right",
+      "commanded": "large",
+      "source_uv": [
+        182,
+        213
+      ],
+      "centre_distances_px": {
+        "large": 0.8,
+        "middle": 60.4,
+        "small": 41.7
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 125,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        183,
+        210
+      ],
+      "box_xyxy": [
+        162,
+        186,
+        204,
+        238
+      ],
+      "sam_uv": [
+        182,
+        213
+      ],
+      "source_actions": 125,
+      "cue_actions": 125,
+      "closest_cm_on_source": 14.6,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          182,
+          213
+        ],
+        "target_distance_px": 0.8
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384060,
+      "step": 850,
+      "arm": "left",
+      "commanded": "large",
+      "source_uv": [
+        182,
+        213
+      ],
+      "centre_distances_px": {
+        "large": 0.8,
+        "middle": 60.4,
+        "small": 41.7
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 350,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        182,
+        211
+      ],
+      "box_xyxy": [
+        162,
+        186,
+        204,
+        238
+      ],
+      "sam_uv": [
+        182,
+        213
+      ],
+      "source_actions": 350,
+      "cue_actions": 350,
+      "closest_cm_on_source": 35.2,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          182,
+          213
+        ],
+        "target_distance_px": 0.8
+      },
+      "approach_alert": {
+        "step": 975,
+        "reason": "commanded_hand_not_approaching",
+        "arm": "left",
+        "object": "large",
+        "distance_cm": 35.5,
+        "since": 875
+      }
+    },
+    {
+      "seed": 384068,
+      "step": 650,
+      "arm": "right",
+      "commanded": "middle",
+      "source_uv": [
+        194,
+        194
+      ],
+      "centre_distances_px": {
+        "large": 52.5,
+        "middle": 1.7,
+        "small": 67.1
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 25,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        195,
+        193
+      ],
+      "box_xyxy": [
+        177,
+        172,
+        213,
+        217
+      ],
+      "sam_uv": [
+        194,
+        194
+      ],
+      "source_actions": 25,
+      "cue_actions": 25,
+      "closest_cm_on_source": 12.5,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          194,
+          194
+        ],
+        "target_distance_px": 1.7
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384068,
+      "step": 675,
+      "arm": "right",
+      "commanded": "middle",
+      "source_uv": [
+        194,
+        194
+      ],
+      "centre_distances_px": {
+        "large": 52.5,
+        "middle": 1.7,
+        "small": 65.5
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 125,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": true,
+      "closed_within_75mm": true,
+      "observed_lift": "small",
+      "point_method": "sam_box",
+      "direct_uv": [
+        195,
+        194
+      ],
+      "box_xyxy": [
+        177,
+        172,
+        213,
+        217
+      ],
+      "sam_uv": [
+        194,
+        194
+      ],
+      "source_actions": 125,
+      "cue_actions": 125,
+      "closest_cm_on_source": 7.4,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          194,
+          194
+        ],
+        "target_distance_px": 1.7
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384068,
+      "step": 800,
+      "arm": "right",
+      "commanded": "middle",
+      "source_uv": [
+        189,
+        202
+      ],
+      "centre_distances_px": {
+        "large": 57.2,
+        "middle": 1.9,
+        "small": 43.6
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 25,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        190,
+        201
+      ],
+      "box_xyxy": [
+        171,
+        180,
+        210,
+        225
+      ],
+      "sam_uv": [
+        189,
+        202
+      ],
+      "source_actions": 25,
+      "cue_actions": 25,
+      "closest_cm_on_source": 32.6,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          189,
+          202
+        ],
+        "target_distance_px": 1.9
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384068,
+      "step": 825,
+      "arm": "left",
+      "commanded": "large",
+      "source_uv": [
+        148,
+        150
+      ],
+      "centre_distances_px": {
+        "large": 12.7,
+        "middle": 67.8,
+        "small": 87.6
+      },
+      "inside_named_sam_mask": null,
+      "available_actions": 175,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": true,
+      "closed_within_75mm": true,
+      "observed_lift": "large",
+      "point_method": "direct",
+      "direct_uv": [
+        148,
+        150
+      ],
+      "box_xyxy": [
+        135,
+        126,
+        181,
+        173
+      ],
+      "sam_uv": [
+        151,
+        148
+      ],
+      "source_actions": 175,
+      "cue_actions": 175,
+      "closest_cm_on_source": 0.4,
+      "named_source_test": {
+        "decision": "unverified",
+        "point": [
+          148,
+          150
+        ],
+        "target_distance_px": 12.7
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384068,
+      "step": 1000,
+      "arm": "left",
+      "commanded": "middle",
+      "source_uv": [
+        189,
+        202
+      ],
+      "centre_distances_px": {
+        "large": 110.1,
+        "middle": 1.9,
+        "small": 31.6
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 175,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        190,
+        202
+      ],
+      "box_xyxy": [
+        171,
+        179,
+        210,
+        225
+      ],
+      "sam_uv": [
+        189,
+        202
+      ],
+      "source_actions": 175,
+      "cue_actions": 175,
+      "closest_cm_on_source": 36.8,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          189,
+          202
+        ],
+        "target_distance_px": 1.9
+      },
+      "approach_alert": {
+        "step": 1125,
+        "reason": "commanded_hand_not_approaching",
+        "arm": "left",
+        "object": "middle",
+        "distance_cm": 36.9,
+        "since": 1025
+      }
+    },
+    {
+      "seed": 384068,
+      "step": 1175,
+      "arm": "right",
+      "commanded": "small",
+      "source_uv": [
+        217,
+        182
+      ],
+      "centre_distances_px": {
+        "large": 80.4,
+        "middle": 33.3,
+        "small": 3.5
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 25,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        216,
+        184
+      ],
+      "box_xyxy": [
+        199,
+        167,
+        232,
+        201
+      ],
+      "sam_uv": [
+        217,
+        182
+      ],
+      "source_actions": 25,
+      "cue_actions": 25,
+      "closest_cm_on_source": 10.3,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          217,
+          182
+        ],
+        "target_distance_px": 3.5
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384069,
+      "step": 625,
+      "arm": "left",
+      "commanded": "large",
+      "source_uv": [
+        177,
+        174
+      ],
+      "centre_distances_px": {
+        "large": 0.8,
+        "middle": 56.7,
+        "small": 48.3
+      },
+      "inside_named_sam_mask": false,
+      "available_actions": 125,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        177,
+        170
+      ],
+      "box_xyxy": [
+        159,
+        150,
+        197,
+        199
+      ],
+      "sam_uv": [
+        177,
+        174
+      ],
+      "source_actions": 125,
+      "cue_actions": 125,
+      "closest_cm_on_source": 35.3,
+      "named_source_test": {
+        "decision": "boundary_ambiguous",
+        "point": [
+          177,
+          174
+        ],
+        "target_distance_px": 0.8
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384069,
+      "step": 750,
+      "arm": "left",
+      "commanded": "large",
+      "source_uv": [
+        177,
+        175
+      ],
+      "centre_distances_px": {
+        "large": 0.2,
+        "middle": 56.6,
+        "small": 48.2
+      },
+      "inside_named_sam_mask": false,
+      "available_actions": 450,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        177,
+        171
+      ],
+      "box_xyxy": [
+        159,
+        151,
+        196,
+        198
+      ],
+      "sam_uv": [
+        177,
+        175
+      ],
+      "source_actions": 450,
+      "cue_actions": 450,
+      "closest_cm_on_source": 35.1,
+      "named_source_test": {
+        "decision": "boundary_ambiguous",
+        "point": [
+          177,
+          175
+        ],
+        "target_distance_px": 0.2
+      },
+      "approach_alert": {
+        "step": 875,
+        "reason": "commanded_hand_not_approaching",
+        "arm": "left",
+        "object": "large",
+        "distance_cm": 35.4,
+        "since": 775
+      }
+    },
+    {
+      "seed": 384070,
+      "step": 500,
+      "arm": "right",
+      "commanded": "large",
+      "source_uv": [
+        307,
+        222
+      ],
+      "centre_distances_px": {
+        "large": 20.9,
+        "middle": 136.3,
+        "small": 96.1
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 50,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "direct",
+      "direct_uv": [
+        307,
+        222
+      ],
+      "box_xyxy": [
+        295,
+        207,
+        319,
+        239
+      ],
+      "sam_uv": [
+        308,
+        226
+      ],
+      "source_actions": 50,
+      "cue_actions": 50,
+      "closest_cm_on_source": 15.3,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          307,
+          222
+        ],
+        "target_distance_px": 20.9
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384070,
+      "step": 550,
+      "arm": "right",
+      "commanded": "middle",
+      "source_uv": [
+        183,
+        167
+      ],
+      "centre_distances_px": {
+        "large": 155.9,
+        "middle": 0.7,
+        "small": 41.1
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 650,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        183,
+        166
+      ],
+      "box_xyxy": [
+        168,
+        148,
+        199,
+        186
+      ],
+      "sam_uv": [
+        183,
+        167
+      ],
+      "source_actions": 650,
+      "cue_actions": 650,
+      "closest_cm_on_source": 8.4,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          183,
+          167
+        ],
+        "target_distance_px": 0.7
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384072,
+      "step": 500,
+      "arm": "left",
+      "commanded": "large",
+      "source_uv": [
+        184,
+        183
+      ],
+      "centre_distances_px": {
+        "large": 2.3,
+        "middle": 61.9,
+        "small": 37.5
+      },
+      "inside_named_sam_mask": null,
+      "available_actions": 125,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        184,
+        180
+      ],
+      "box_xyxy": [
+        165,
+        156,
+        204,
+        205
+      ],
+      "sam_uv": [
+        184,
+        183
+      ],
+      "source_actions": 125,
+      "cue_actions": 125,
+      "closest_cm_on_source": 12.4,
+      "named_source_test": {
+        "decision": "unverified",
+        "point": [
+          184,
+          183
+        ],
+        "target_distance_px": 2.3
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384072,
+      "step": 625,
+      "arm": "left",
+      "commanded": "large",
+      "source_uv": [
+        184,
+        183
+      ],
+      "centre_distances_px": {
+        "large": 2.3,
+        "middle": 61.9,
+        "small": 37.5
+      },
+      "inside_named_sam_mask": null,
+      "available_actions": 575,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        184,
+        180
+      ],
+      "box_xyxy": [
+        166,
+        157,
+        203,
+        204
+      ],
+      "sam_uv": [
+        184,
+        183
+      ],
+      "source_actions": 575,
+      "cue_actions": 575,
+      "closest_cm_on_source": 11.2,
+      "named_source_test": {
+        "decision": "unverified",
+        "point": [
+          184,
+          183
+        ],
+        "target_distance_px": 2.3
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384073,
+      "step": 575,
+      "arm": "right",
+      "commanded": "large",
+      "source_uv": [
+        184,
+        175
+      ],
+      "centre_distances_px": {
+        "large": 96.4,
+        "middle": 0.3,
+        "small": 38.0
+      },
+      "inside_named_sam_mask": false,
+      "available_actions": 225,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        185,
+        175
+      ],
+      "box_xyxy": [
+        168,
+        155,
+        202,
+        196
+      ],
+      "sam_uv": [
+        184,
+        175
+      ],
+      "source_actions": 225,
+      "cue_actions": 225,
+      "closest_cm_on_source": 23.4,
+      "named_source_test": {
+        "decision": "replaced_with_named_mask",
+        "point": [
+          200,
+          76
+        ],
+        "target_distance_px": 4.1
+      },
+      "approach_alert": {
+        "step": 775,
+        "reason": "commanded_hand_not_approaching",
+        "arm": "right",
+        "object": "large",
+        "distance_cm": 28.9,
+        "since": 650
+      }
+    },
+    {
+      "seed": 384073,
+      "step": 800,
+      "arm": "right",
+      "commanded": "large",
+      "source_uv": [
+        192,
+        73
+      ],
+      "centre_distances_px": {
+        "large": 9.0,
+        "middle": 86.2,
+        "small": 78.1
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 150,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "direct",
+      "direct_uv": [
+        192,
+        73
+      ],
+      "box_xyxy": [
+        178,
+        56,
+        215,
+        97
+      ],
+      "sam_uv": [
+        188,
+        70
+      ],
+      "source_actions": 150,
+      "cue_actions": 150,
+      "closest_cm_on_source": 16.1,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          192,
+          73
+        ],
+        "target_distance_px": 9.0
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384073,
+      "step": 1175,
+      "arm": "right",
+      "commanded": "middle",
+      "source_uv": [
+        234,
+        110
+      ],
+      "centre_distances_px": {
+        "large": 47.0,
+        "middle": 26.0,
+        "small": 3.4
+      },
+      "inside_named_sam_mask": false,
+      "available_actions": 25,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": true,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "direct",
+      "direct_uv": [
+        234,
+        110
+      ],
+      "box_xyxy": [
+        220,
+        96,
+        244,
+        125
+      ],
+      "sam_uv": [
+        234,
+        109
+      ],
+      "source_actions": 25,
+      "cue_actions": 25,
+      "closest_cm_on_source": 2.7,
+      "named_source_test": {
+        "decision": "boundary_ambiguous",
+        "point": [
+          234,
+          110
+        ],
+        "target_distance_px": 26.0
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384078,
+      "step": 525,
+      "arm": "right",
+      "commanded": "middle",
+      "source_uv": [
+        279,
+        175
+      ],
+      "centre_distances_px": {
+        "large": 197.1,
+        "middle": 3.2,
+        "small": 62.9
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 261,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": true,
+      "closed_within_75mm": true,
+      "observed_lift": "middle",
+      "point_method": "sam_box",
+      "direct_uv": [
+        277,
+        173
+      ],
+      "box_xyxy": [
+        255,
+        151,
+        299,
+        195
+      ],
+      "sam_uv": [
+        279,
+        175
+      ],
+      "source_actions": 50,
+      "cue_actions": 100,
+      "closest_cm_on_source": 1.6,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          279,
+          175
+        ],
+        "target_distance_px": 3.2
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384082,
+      "step": 700,
+      "arm": "left",
+      "commanded": "large",
+      "source_uv": [
+        184,
+        177
+      ],
+      "centre_distances_px": {
+        "large": 0.1,
+        "middle": 58.2,
+        "small": 32.8
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 50,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        184,
+        175
+      ],
+      "box_xyxy": [
+        166,
+        152,
+        203,
+        201
+      ],
+      "sam_uv": [
+        184,
+        177
+      ],
+      "source_actions": 50,
+      "cue_actions": 50,
+      "closest_cm_on_source": 20.0,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          184,
+          177
+        ],
+        "target_distance_px": 0.1
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384082,
+      "step": 750,
+      "arm": "left",
+      "commanded": "large",
+      "source_uv": [
+        184,
+        177
+      ],
+      "centre_distances_px": {
+        "large": 0.1,
+        "middle": 58.2,
+        "small": 32.8
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 175,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        184,
+        175
+      ],
+      "box_xyxy": [
+        166,
+        153,
+        203,
+        201
+      ],
+      "sam_uv": [
+        184,
+        177
+      ],
+      "source_actions": 175,
+      "cue_actions": 175,
+      "closest_cm_on_source": 12.0,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          184,
+          177
+        ],
+        "target_distance_px": 0.1
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384082,
+      "step": 925,
+      "arm": "left",
+      "commanded": "large",
+      "source_uv": [
+        184,
+        178
+      ],
+      "centre_distances_px": {
+        "large": 0.9,
+        "middle": 58.9,
+        "small": 32.8
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 50,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        184,
+        174
+      ],
+      "box_xyxy": [
+        166,
+        152,
+        203,
+        201
+      ],
+      "sam_uv": [
+        184,
+        178
+      ],
+      "source_actions": 50,
+      "cue_actions": 50,
+      "closest_cm_on_source": 22.6,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          184,
+          178
+        ],
+        "target_distance_px": 0.9
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384082,
+      "step": 975,
+      "arm": "left",
+      "commanded": "large",
+      "source_uv": [
+        184,
+        178
+      ],
+      "centre_distances_px": {
+        "large": 0.9,
+        "middle": 58.9,
+        "small": 32.8
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 150,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": true,
+      "closed_within_75mm": true,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        184,
+        176
+      ],
+      "box_xyxy": [
+        166,
+        153,
+        203,
+        201
+      ],
+      "sam_uv": [
+        184,
+        178
+      ],
+      "source_actions": 150,
+      "cue_actions": 150,
+      "closest_cm_on_source": 7.1,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          184,
+          178
+        ],
+        "target_distance_px": 0.9
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384082,
+      "step": 1125,
+      "arm": "left",
+      "commanded": "large",
+      "source_uv": [
+        187,
+        187
+      ],
+      "centre_distances_px": {
+        "large": 9.5,
+        "middle": 61.4,
+        "small": 32.9
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 75,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "direct",
+      "direct_uv": [
+        187,
+        187
+      ],
+      "box_xyxy": [
+        163,
+        165,
+        214,
+        227
+      ],
+      "sam_uv": [
+        187,
+        195
+      ],
+      "source_actions": 75,
+      "cue_actions": 75,
+      "closest_cm_on_source": 10.4,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          187,
+          187
+        ],
+        "target_distance_px": 9.5
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384091,
+      "step": 900,
+      "arm": "right",
+      "commanded": "small",
+      "source_uv": [
+        226,
+        190
+      ],
+      "centre_distances_px": {
+        "large": 37.7,
+        "middle": 132.7,
+        "small": 0.8
+      },
+      "inside_named_sam_mask": true,
+      "available_actions": 25,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        226,
+        190
+      ],
+      "box_xyxy": [
+        213,
+        175,
+        240,
+        206
+      ],
+      "sam_uv": [
+        226,
+        190
+      ],
+      "source_actions": 25,
+      "cue_actions": 25,
+      "closest_cm_on_source": 28.1,
+      "named_source_test": {
+        "decision": "confirmed",
+        "point": [
+          226,
+          190
+        ],
+        "target_distance_px": 0.8
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384091,
+      "step": 925,
+      "arm": "right",
+      "commanded": "small",
+      "source_uv": [
+        196,
+        59
+      ],
+      "centre_distances_px": {
+        "large": 140.5,
+        "middle": 6.2,
+        "small": 135.1
+      },
+      "inside_named_sam_mask": false,
+      "available_actions": 150,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        199,
+        59
+      ],
+      "box_xyxy": [
+        185,
+        43,
+        213,
+        76
+      ],
+      "sam_uv": [
+        196,
+        59
+      ],
+      "source_actions": 150,
+      "cue_actions": 150,
+      "closest_cm_on_source": 19.0,
+      "named_source_test": {
+        "decision": "replaced_with_named_mask",
+        "point": [
+          226,
+          185
+        ],
+        "target_distance_px": 5.8
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384091,
+      "step": 1075,
+      "arm": "right",
+      "commanded": "small",
+      "source_uv": [
+        226,
+        200
+      ],
+      "centre_distances_px": {
+        "large": 36.6,
+        "middle": 142.6,
+        "small": 9.2
+      },
+      "inside_named_sam_mask": false,
+      "available_actions": 75,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "sam_box",
+      "direct_uv": [
+        227,
+        201
+      ],
+      "box_xyxy": [
+        213,
+        190,
+        240,
+        216
+      ],
+      "sam_uv": [
+        226,
+        200
+      ],
+      "source_actions": 75,
+      "cue_actions": 75,
+      "closest_cm_on_source": 19.1,
+      "named_source_test": {
+        "decision": "boundary_ambiguous",
+        "point": [
+          226,
+          200
+        ],
+        "target_distance_px": 9.2
+      },
+      "approach_alert": null
+    },
+    {
+      "seed": 384091,
+      "step": 1150,
+      "arm": "right",
+      "commanded": "small",
+      "source_uv": [
+        188,
+        57
+      ],
+      "centre_distances_px": {
+        "large": 142.3,
+        "middle": 6.5,
+        "small": 139.0
+      },
+      "inside_named_sam_mask": false,
+      "available_actions": 50,
+      "target_already_raised_at_closed_hand": false,
+      "approached_within_75mm": false,
+      "closed_within_75mm": false,
+      "observed_lift": null,
+      "point_method": "direct",
+      "direct_uv": [
+        188,
+        57
+      ],
+      "box_xyxy": [
+        181,
+        42,
+        201,
+        71
+      ],
+      "sam_uv": [
+        190,
+        54
+      ],
+      "source_actions": 50,
+      "cue_actions": 50,
+      "closest_cm_on_source": 23.1,
+      "named_source_test": {
+        "decision": "replaced_with_named_mask",
+        "point": [
+          226,
+          185
+        ],
+        "target_distance_px": 5.8
+      },
+      "approach_alert": null
+    }
+  ],
+  "paired_counts": {
+    "both": 56,
+    "A_only": 16,
+    "B_only": 10,
+    "neither": 14
+  }
+}
