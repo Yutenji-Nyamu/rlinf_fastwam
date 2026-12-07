@@ -37,6 +37,6 @@
 
 ## 从首抓扩到放置
 
-正式首轮先测现有 harness。新规则随同一批执行旁路记录，不改变这组的动作。遇到“抓点正确但抓空”再核腕图中目标是否随手抬起。对于“放错槽”，在开爪后检查**刚搬的那一块**是否在当前十字附近并撑在桌面，等夹爪退出、目标可见再确认。确认完成由程序推进下一阶段；明确违令或持续无进展才召回 agent。每次增加判定都看正常与异常的具体阶段、漏报、误报和首次发现步数，再用新的闭环小样本测实际救回率。
+12 月 7 日已转为主动监视。整任务从裸 VLA 起步，抓取顺序任意；每 25 个实际动作观察阶段。明确异常才召回 agent 并更新指令。正式评测使用经过真实动作重放、仿真真值和独立视觉对照的版本。[两层函数与当前验收](52_SIZE_STAGE_MONITOR.md)
 
 Tripwire 给的是事件召回方式。COMPASS 给的是阶段证据，例如开合、抬升、释放位置以及腕图复核。RoboTwin 原生只按三块最终相对位置和双夹爪张开判成功，RLinf 汇总终局。真实物体坐标供教师和离线评分，首抓函数只读指令点、相机标定与机器人本体状态。[Tripwire §3.1–3.2](https://arxiv.org/html/2611.27182v1) · [COMPASS 阶段判定](https://arxiv.org/html/2611.37941v1) · [RoboTwin 原生判定](https://github.com/RoboTwin-Platform/RoboTwin/blob/main/envs/blocks_ranking_size.py) · [RLinf RoboTwin](https://github.com/RLinf/RLinf/tree/main/rlinf/envs/robotwin)

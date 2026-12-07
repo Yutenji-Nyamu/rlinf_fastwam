@@ -1,0 +1,68 @@
+"""Run a size-ranking component on its assigned physical card using the saved runtime."""
+import json
+import os
+from pathlib import Path
+import sys
+
+B = Path("/data/chenyiteng/deployment-20261202/visual-steering56")
+OUT = Path("/data2/chenyiteng/results/size-ranking-1207")
+AP = "/data/chenyiteng/projects/rpent_robotwin_lingbotvla/.venv-robotwin/bin/python"
+TASK = "blocks_ranking_size"
+TEMPLATE = B / "inference/agent_monitor_smoke_argv.json"
+
+
+def setting(key):
+    argv = json.loads(TEMPLATE.read_text())
+    return argv[argv.index(key) + 1]
+
+
+def environment(card):
+    if card not in (5, 6):
+        raise ValueError("Expected physical GPU 5 or 6")
+    env = {**os.environ, **json.loads((B / "inference-environment.json").read_text())}
+    # Use RoboTwin's SAPIEN build on both cards. Only the per-GPU Vulkan marker/profile differ.
+    scope = B/"graphics-scope"
+    manifest = scope/"scope.json"
+    if card == 6:
+        import tempfile
+        conf=json.loads(manifest.read_text())
+        physical=json.loads(Path("/data/chenyiteng/deployment-20261005/dojo-rlt-per-card-v1/scope-gpu6/scope.json").read_text())
+        for key in ("physical_gpu","gpu_uuid","minor","mask","marker_path","marker_sha256","profile_path","profile_sha256"):
+            conf[key]=physical[key]
+        conf["token"]="size-ranking-g6-1207"
+        manifest=B/"size-ranking-1207/scope-g6.json"
+        if not manifest.exists():
+            with tempfile.NamedTemporaryFile(mode="w",dir=manifest.parent,delete=False) as f:
+                json.dump(conf,f)
+            os.replace(f.name,manifest)
+        if json.loads(manifest.read_text())!=conf:
+            raise RuntimeError("Size ranking GPU6 scope changed")
+    conf=json.loads(manifest.read_text())
+    env.update(CUDA_VISIBLE_DEVICES=str(card), LD_PRELOAD=conf["marker_path"],
+               RLINF_OPENDW_GPU_SCOPE_MANIFEST=str(manifest),
+               PYTHONPATH=os.pathsep.join(map(str,[scope/"bootstrap",B/"rpent",B/"inference",B/"training"])),
+               OMP_NUM_THREADS="1", OPENBLAS_NUM_THREADS="1", MKL_NUM_THREADS="1",
+               RPENT_CAPTURE_CAMERAS="policy3", RPENT_RAY_SPP="32", RPENT_LAZY_CUROBO="1",
+               PYTHONUNBUFFERED="1", TOKENIZERS_PARALLELISM="false")
+    for key in ("RPENT_RECOVERY_RECORD_DIR","RPENT_PI05_INPUT_RECORD_DIR","RPENT_TEACHER_DIAGNOSTICS"):
+        env.pop(key, None)
+    return env
+
+
+if __name__ == "__main__":
+    card, kind, *args = sys.argv[1:]
+    if kind=="policy":
+        cmd = [setting("--pi05-python"),"-uB",str(B/"inference/size_policy_service.py"),*args]
+    elif kind=="episode":
+        # The SSH login soft limit is 1024. Concurrent SAPIEN scenes each open
+        # their own render assets and sockets; lift only this worker's soft limit.
+        import resource
+        soft,hard=resource.getrlimit(resource.RLIMIT_NOFILE)
+        requested=8192 if hard==resource.RLIM_INFINITY else min(8192,hard)
+        if soft!=resource.RLIM_INFINITY and soft<requested:
+            resource.setrlimit(resource.RLIMIT_NOFILE,(requested,hard))
+        cmd = [AP,"-uB",str(B/"inference/size_eval_episode.py"),*args]
+    else:
+        raise ValueError(kind)
+    os.chdir(B/"rpent")
+    os.execve(cmd[0], cmd, environment(int(card)))

@@ -1,0 +1,104 @@
+"""Extend the existing Sidney / RLinf FSDP worker only for the new data and prompts."""
+import json
+import os
+from pathlib import Path
+from types import MethodType
+
+import torch
+from torch.distributed.fsdp import FullyShardedDataParallel as FSDP
+from torch.utils._pytree import tree_map
+from openpi.models_pytorch.pi0_pytorch import PI0Pytorch
+from rlinf.utils.pytree import register_pytree_dataclasses
+from rlinf.utils.utils import get_rng_state, set_rng_state
+from rlinf.workers.sft.fsdp_vla_sft_worker import FSDPVlaSftWorker
+
+from size_pools import build_loader
+from size_prompts import portable_weights, train_prompt
+
+
+def phase_loss(model, data, **kwargs):
+    # Same per-action flow-matching MSE as RLinf. A phase may end in the
+    # middle of H50. Average each sample over only that command's timesteps.
+    obs, actions, lengths = data
+    device = next(model.parameters()).device
+    register_pytree_dataclasses(obs)
+    obs = tree_map(lambda x: torch.as_tensor(x, device=device) if x is not None else None, obs)
+    actions = actions.to(device=device, dtype=torch.float32)
+    lengths = lengths.to(device)
+    # Out-of-phase clean actions must not be visible to denoising neighbors.
+    # Replicate the last valid action, as in LeRobot episode-end padding.
+    idx = torch.arange(actions.size(1), device=device)[None, :]
+    lookup = torch.minimum(idx, lengths[:, None] - 1).long()
+    actions = actions.gather(1, lookup[..., None].expand_as(actions))
+    losses = PI0Pytorch.forward(model, obs, actions)
+    mask = idx < lengths[:, None]
+    return ((losses.mean(dim=-1) * mask).sum(dim=1) / lengths).mean()
+
+
+def save_atomic(value, path):
+    tmp = path.with_suffix(".partial")
+    torch.save(value, tmp)
+    os.replace(tmp, path)
+
+
+class SizeWorker(FSDPVlaSftWorker):
+    def model_provider_func(self):
+        model = super().model_provider_func()
+        if self.cfg.data.get("size_guided"):
+            model.sft_forward = MethodType(phase_loss, model)
+        if self.cfg.actor.get("prompt_length", 0):
+            train_prompt(model, self.cfg.actor.prompt_length, self.cfg.actor.get("frozen_prompt"))
+        return model
+
+    def build_dataloader(self, data_paths, eval_dataset=False):
+        if self.cfg.data.get("size_manifest") and not eval_dataset:
+            return build_loader(self.cfg, self._world_size, self._rank)
+        return super().build_dataloader(data_paths, eval_dataset)
+
+    def get_max_steps_per_epoch(self):
+        if self.cfg.data.get("size_manifest"):
+            return self.cfg.runner.max_steps
+        return super().get_max_steps_per_epoch()
+
+    def save_checkpoint(self, save_path, step=0):
+        folder = Path(save_path).parent
+        if not self.cfg.actor.get("prompt_length", 0):
+            super().save_checkpoint(save_path, step)
+            if self._rank == 0:
+                (folder / "size_policy.json").write_text(json.dumps({
+                    "kind":"full", "base_model":self.cfg.actor.size_original_model, "step":step,
+                    "trained_from":str(self.cfg.actor.model.model_path)}))
+        else:
+            with FSDP.summon_full_params(self.model, recurse=False, writeback=False):
+                if self._rank == 0:
+                    save_atomic(portable_weights(self.model.module), folder / "size_prompt.pt")
+            save_atomic(dict(optimizer=self.optimizer.state_dict(), scheduler=self.lr_scheduler.state_dict(),
+                             rng=get_rng_state()), folder / f"prompt-rank-{self._rank}.pt")
+            if self._rank == 0:
+                (folder / "size_policy.json").write_text(json.dumps({
+                    "kind":"prompt","base_model": str(self.cfg.actor.model.model_path), "step": step,
+                    "stage": "guide" if self.cfg.actor.get("frozen_prompt") else "task",
+                    "rows": self.cfg.actor.prompt_length}))
+        torch.distributed.barrier()
+        if self._rank == 0:
+            marker = Path(save_path).parent / "size_complete.json"
+            tmp = marker.with_suffix(".partial")
+            tmp.write_text(json.dumps({"step":step, "stage":self.cfg.runner.logger.experiment_name}))
+            tmp.replace(marker)
+        torch.distributed.barrier()
+
+    def load_checkpoint(self, load_path):
+        if not self.cfg.actor.get("prompt_length", 0):
+            return super().load_checkpoint(load_path)
+        folder = Path(load_path).parent
+        saved = torch.load(folder / "size_prompt.pt", map_location="cpu", weights_only=True)
+        with FSDP.summon_full_params(self.model, recurse=False, writeback=True), torch.no_grad():
+            pairs = self.model.module.size_prompts
+            if saved["order"] != list(pairs):
+                raise ValueError("Prompt order differs on resume")
+            for key in saved["order"]:
+                pairs[key].load_state_dict(saved[key], strict=True)
+        state = torch.load(folder / f"prompt-rank-{self._rank}.pt", map_location="cpu", weights_only=False)
+        self.optimizer.load_state_dict(state["optimizer"])
+        self.lr_scheduler.load_state_dict(state["scheduler"])
+        set_rng_state(state["rng"])

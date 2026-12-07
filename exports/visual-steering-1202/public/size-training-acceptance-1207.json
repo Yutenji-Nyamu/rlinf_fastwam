@@ -1,0 +1,408 @@
+{
+  "task": "blocks_ranking_size",
+  "full_fit_two_card": {
+    "steps": 2,
+    "cards": [
+      5,
+      6
+    ],
+    "micro_per_card": 16,
+    "global_batch": 32,
+    "losses": [
+      0.0239,
+      0.0161
+    ],
+    "outcome": {
+      "namespace": "VisualSteeringSftSize",
+      "started": 1796633809.7728963,
+      "exit_code": 0,
+      "cleanup_completed": true,
+      "finished": 1796634011.6898248,
+      "duration_seconds": 201.91692852973938
+    },
+    "policy_reload": {
+      "model": {
+        "kind": "full",
+        "base_model": "/data/chenyiteng/models/rlinf-native/sidney-pi05-robotwin-e49e2ab",
+        "step": 2,
+        "trained_from": "/data/chenyiteng/models/rlinf-native/sidney-pi05-robotwin-e49e2ab"
+      },
+      "checkpoint": "/data2/chenyiteng/results/size-ranking-1207/accept-raw/checkpoints/global_step_2",
+      "card": 6,
+      "input": "official scene 0 frame 0, raw 3 cameras, native state14",
+      "shape": [
+        50,
+        14
+      ],
+      "action0": [
+        0.005309290810490919,
+        -0.017159565369634144,
+        -0.02200632381755452,
+        -0.0025282291313831196,
+        0.0024585971022360667,
+        -0.005074520739084494,
+        0.9994331361603628,
+        -0.004112892035233323,
+        -0.009790469262922707,
+        -0.0005629198953294168,
+        -0.009479192411710469,
+        -0.001344288816278641,
+        -0.00289575379171534,
+        1.000780303910607
+      ],
+      "max_abs": 2.1711777842769617,
+      "steps": 50
+    }
+  },
+  "pools": {
+    "raw": {
+      "scenes": 50,
+      "eligible_window_starts": 23170
+    },
+    "marked": {
+      "scenes": 61,
+      "eligible_window_starts": 28620
+    },
+    "recovery": {
+      "scenes": 2,
+      "eligible_window_starts": 1834
+    }
+  },
+  "recovery_ranges": [
+    {
+      "scene": "policy-100057",
+      "frame_ranges_half_open": [
+        [
+          319,
+          669
+        ],
+        [
+          669,
+          1471
+        ]
+      ]
+    },
+    {
+      "scene": "policy-100062",
+      "frame_ranges_half_open": [
+        [
+          767,
+          768
+        ],
+        [
+          768,
+          1449
+        ]
+      ]
+    }
+  ],
+  "task_prompt_cpu_one_update": {
+    "8": {
+      "counts": [
+        {
+          "raw": 32
+        },
+        {
+          "raw": 32
+        },
+        {
+          "raw": 32
+        }
+      ],
+      "scenes": {
+        "raw": 50
+      },
+      "examples": [
+        {
+          "pool": "raw",
+          "images": [
+            "base_0_rgb",
+            "left_wrist_0_rgb",
+            "right_wrist_0_rgb"
+          ],
+          "action_shape": [
+            1,
+            50,
+            32
+          ],
+          "valid": [
+            50
+          ]
+        }
+      ],
+      "loss": 0.02795344777405262,
+      "gradients": {
+        "size_prompts.task.vision": 0.00047922044177539647,
+        "size_prompts.task.action": 0.002785526681691408
+      },
+      "changed": {
+        "size_prompts.task.vision": 0.27860260009765625,
+        "size_prompts.task.action": 0.2000879943370819
+      },
+      "trainable": 24576,
+      "order": [
+        "task"
+      ]
+    },
+    "16": {
+      "counts": [
+        {
+          "raw": 32
+        },
+        {
+          "raw": 32
+        },
+        {
+          "raw": 32
+        }
+      ],
+      "scenes": {
+        "raw": 50
+      },
+      "examples": [
+        {
+          "pool": "raw",
+          "images": [
+            "base_0_rgb",
+            "left_wrist_0_rgb",
+            "right_wrist_0_rgb"
+          ],
+          "action_shape": [
+            1,
+            50,
+            32
+          ],
+          "valid": [
+            50
+          ]
+        }
+      ],
+      "loss": 0.030070481821894646,
+      "gradients": {
+        "size_prompts.task.vision": 0.0005975901149213314,
+        "size_prompts.task.action": 0.004628374241292477
+      },
+      "changed": {
+        "size_prompts.task.vision": 0.27822113037109375,
+        "size_prompts.task.action": 0.2000972479581833
+      },
+      "trainable": 49152,
+      "order": [
+        "task"
+      ]
+    },
+    "32": {
+      "counts": [
+        {
+          "raw": 32
+        },
+        {
+          "raw": 32
+        },
+        {
+          "raw": 32
+        }
+      ],
+      "scenes": {
+        "raw": 50
+      },
+      "examples": [
+        {
+          "pool": "raw",
+          "images": [
+            "base_0_rgb",
+            "left_wrist_0_rgb",
+            "right_wrist_0_rgb"
+          ],
+          "action_shape": [
+            1,
+            50,
+            32
+          ],
+          "valid": [
+            50
+          ]
+        }
+      ],
+      "loss": 0.11091852188110352,
+      "gradients": {
+        "size_prompts.task.vision": 0.0011971687199547887,
+        "size_prompts.task.action": 0.01847977750003338
+      },
+      "changed": {
+        "size_prompts.task.vision": 0.2792243957519531,
+        "size_prompts.task.action": 0.20013728737831116
+      },
+      "trainable": 98304,
+      "order": [
+        "task"
+      ]
+    }
+  },
+  "guide_prompt_cpu_one_update": {
+    "counts": [
+      {
+        "raw": 11,
+        "marked": 11,
+        "recovery": 10
+      },
+      {
+        "recovery": 11,
+        "raw": 11,
+        "marked": 10
+      },
+      {
+        "marked": 11,
+        "recovery": 11,
+        "raw": 10
+      }
+    ],
+    "scenes": {
+      "raw": 1,
+      "marked": 1,
+      "recovery": 1
+    },
+    "examples": [
+      {
+        "pool": "raw",
+        "images": [
+          "base_0_rgb",
+          "left_wrist_0_rgb",
+          "right_wrist_0_rgb"
+        ],
+        "action_shape": [
+          1,
+          50,
+          32
+        ],
+        "valid": [
+          50
+        ]
+      },
+      {
+        "pool": "marked",
+        "images": [
+          "base_0_rgb",
+          "left_wrist_0_rgb",
+          "right_wrist_0_rgb"
+        ],
+        "action_shape": [
+          1,
+          50,
+          32
+        ],
+        "valid": [
+          6
+        ]
+      },
+      {
+        "pool": "recovery",
+        "images": [
+          "base_0_rgb",
+          "left_wrist_0_rgb",
+          "right_wrist_0_rgb"
+        ],
+        "action_shape": [
+          1,
+          50,
+          32
+        ],
+        "valid": [
+          50
+        ]
+      }
+    ],
+    "loss": 0.1463720202445984,
+    "gradients": {
+      "size_prompts.guide.vision": 0.001151598640717566,
+      "size_prompts.guide.action": 0.0012995954602956772
+    },
+    "changed": {
+      "size_prompts.guide.vision": 0.2791595458984375,
+      "size_prompts.guide.action": 0.20006082952022552
+    },
+    "trainable": 49152,
+    "order": [
+      "guide",
+      "task"
+    ],
+    "old_task_bit_identical": true
+  },
+  "full_guide_cpu": {
+    "counts": [
+      {
+        "raw": 11,
+        "marked": 11,
+        "recovery": 10
+      },
+      {
+        "recovery": 11,
+        "raw": 11,
+        "marked": 10
+      },
+      {
+        "marked": 11,
+        "recovery": 11,
+        "raw": 10
+      }
+    ],
+    "scenes": {
+      "raw": 50,
+      "marked": 61,
+      "recovery": 2
+    },
+    "examples": [
+      {
+        "pool": "raw",
+        "images": [
+          "base_0_rgb",
+          "left_wrist_0_rgb",
+          "right_wrist_0_rgb"
+        ],
+        "action_shape": [
+          1,
+          50,
+          32
+        ],
+        "valid": [
+          50
+        ]
+      },
+      {
+        "pool": "marked",
+        "images": [
+          "base_0_rgb",
+          "left_wrist_0_rgb",
+          "right_wrist_0_rgb"
+        ],
+        "action_shape": [
+          1,
+          50,
+          32
+        ],
+        "valid": [
+          50
+        ]
+      },
+      {
+        "pool": "recovery",
+        "images": [
+          "base_0_rgb",
+          "left_wrist_0_rgb",
+          "right_wrist_0_rgb"
+        ],
+        "action_shape": [
+          1,
+          50,
+          32
+        ],
+        "valid": [
+          50
+        ]
+      }
+    ],
+    "full_tensors_exact": 813,
+    "loss": 0.10460609197616577,
+    "raw_checkpoint": "/data2/chenyiteng/results/size-ranking-1207/accept-raw/checkpoints/global_step_2"
+  }
+}

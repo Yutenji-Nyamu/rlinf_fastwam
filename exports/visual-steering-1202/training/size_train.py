@@ -1,0 +1,116 @@
+"""Launch one size-ranking job with the existing two-GPU Sidney driver."""
+import argparse
+import hashlib
+import json
+import os
+from pathlib import Path
+import subprocess
+import sys
+import time
+
+from omegaconf import OmegaConf
+from size_pools import OUTPUT, build_manifest, raw_manifest
+
+BASE = Path("/data/chenyiteng/models/rlinf-native/sidney-pi05-robotwin-e49e2ab")
+TRAINING = Path(__file__).resolve().parent
+RUNTIME = TRAINING.parent / "rlinf"
+
+
+def main():
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("stage", choices=["raw", "guide", "prompt-task", "prompt-guide"])
+    p.add_argument("--model-path", type=Path)
+    p.add_argument("--task-prompt", type=Path)
+    p.add_argument("--length", type=int, choices=[8,16,32], default=16)
+    p.add_argument("--output", type=Path, help="Job and checkpoints directory")
+    p.add_argument("--marked", type=Path, default=OUTPUT / "marked")
+    p.add_argument("--extra-review", type=Path, action="append", default=[],
+                   help="Append a reviewed round with native-success trajectories and fresh seeds")
+    p.add_argument("--steps", type=int, default=2000)
+    p.add_argument("--save-every", type=int, default=500)
+    p.add_argument("--workers", type=int, default=4)
+    p.add_argument("--prepare-only", action="store_true")
+    a = p.parse_args()
+    guided = a.stage in ("guide", "prompt-guide")
+    prompts = a.stage.startswith("prompt-")
+    if a.steps < 1 or a.save_every < 1 or a.workers < 0:
+        p.error("steps and save-every must be positive")
+    if a.stage == "guide" and (not a.model_path or not (a.model_path / "actor/model_state_dict/full_weights.pt").is_file()):
+        p.error("guide requires the selected raw full checkpoint via --model-path")
+    if a.stage == "prompt-guide" and not a.task_prompt:
+        p.error("prompt-guide requires the selected first-stage prompt via --task-prompt")
+    if a.task_prompt and (a.stage != "prompt-guide" or not (a.task_prompt / "size_prompt.pt").is_file()):
+        p.error("--task-prompt must be a completed first-stage prompt")
+    base = (a.model_path or BASE).resolve()
+    if prompts and a.task_prompt:
+        meta = json.loads((a.task_prompt / "size_policy.json").read_text())
+        if Path(meta["base_model"]).resolve() != base or meta["stage"] != "task":
+            p.error("The first-stage prompt must share the frozen base")
+    output = (a.output or OUTPUT / (a.stage + (f"-{a.length}" if prompts else ""))).resolve()
+    output.mkdir(exist_ok=True, parents=True)
+    run = output / "launches" / f"{time.time_ns()}-{os.getpid()}"
+    run.mkdir(parents=True)
+    sig = output / "recipe.json"
+    previous = json.loads(sig.read_bytes()) if sig.exists() else None
+    if previous:
+        # New reviewed episodes may arrive while this run is paused. Resume
+        # using the exact scene/time distribution that produced its checkpoint.
+        manifest = output / previous["manifest"]
+        pools = json.loads(manifest.read_bytes())
+    else:
+        pools = build_manifest(a.marked, a.extra_review) if guided else raw_manifest()
+        payload = json.dumps(pools, ensure_ascii=False, separators=(",",":")).encode()
+        manifest = output / ("training-pools-" + hashlib.sha256(payload).hexdigest()[:16] + ".json")
+        if not manifest.exists():
+            manifest.write_bytes(payload)
+    config = OmegaConf.load(TRAINING / "config/sidney_sft_base.yaml")
+    config.runner.logger.log_path = str(output.parent)
+    config.runner.logger.experiment_name = output.name
+    config.runner.max_steps = a.steps
+    config.runner.save_interval = a.save_every
+    config.actor.model.model_path = str(base)
+    config.actor.size_original_model = str(BASE)
+    config.data.train_data_paths = pools["raw"][0]["root"]
+    config.data.size_manifest = str(manifest)
+    config.data.size_guided = guided
+    config.data.num_workers = a.workers
+    config.actor.prompt_length = a.length if prompts else 0
+    config.actor.frozen_prompt = str(a.task_prompt / "size_prompt.pt") if a.task_prompt else None
+    config.actor.group_name = "SizeRankingSFT"
+    if prompts:
+        config.actor.fsdp_config.use_orig_params = True
+        config.actor.optim.lr = 0.2
+        config.actor.optim.min_lr = 0.02
+        config.actor.optim.lr_warmup_steps = min(50,max(1,a.steps//20))
+        config.actor.optim.total_training_steps = max(2,a.steps)
+        config.actor.optim.weight_decay = 0
+    path = str(TRAINING) + ":" + str(RUNTIME)
+    group = config.cluster.node_groups[0].env_configs[0]
+    for entry in group.env_vars:
+        if "PYTHONPATH" in entry:
+            entry.PYTHONPATH = path
+    # The fixed run directory must identify one model, sampler and optimiser.
+    signature = dict(stage=a.stage, model=str(base), frozen=config.actor.frozen_prompt,
+                     rows=config.actor.prompt_length, manifest=manifest.name, steps=a.steps,
+                     save_every=a.save_every)
+    if previous and previous != signature:
+        p.error("Output is already assigned to a different recipe; choose a fresh --output")
+    sig.write_text(json.dumps(signature,indent=2))
+    OmegaConf.save(config,run / "size_ranking.yaml")
+    print(json.dumps(dict(output=str(output), counts={k:len(v) for k,v in pools.items()}, **signature)), flush=True)
+    if not a.prepare_only:
+        env = dict(os.environ, PYTHONPATH=path + ":" + os.environ.get("PYTHONPATH",""),
+                   JAX_PLATFORMS="cpu", XLA_PYTHON_CLIENT_PREALLOCATE="false",
+                   RLINF_PATH_ENV_MERGE_MODE="override", RLINF_CODE_WORKING_DIR=str(RUNTIME))
+        command = [sys.executable,"-uB",str(TRAINING / "acceptance_driver.py"),
+                   "--config-dir",str(run),"--config-name","size_ranking","--runtime",str(RUNTIME),
+                   "--receipt-dir",str(run),"--namespace","VisualSteeringSftSize"]
+        subprocess.run(command,env=env,check=True)
+        checkpoint = output / "checkpoints" / f"global_step_{a.steps}"
+        if not (checkpoint / "size_complete.json").is_file():
+            raise RuntimeError(f"Missing final checkpoint {checkpoint}")
+        print(json.dumps({"checkpoint":str(checkpoint)}),flush=True)
+
+
+if __name__ == "__main__":
+    main()

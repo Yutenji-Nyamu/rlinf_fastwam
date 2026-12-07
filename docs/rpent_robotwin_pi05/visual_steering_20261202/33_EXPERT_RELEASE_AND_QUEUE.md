@@ -1,5 +1,7 @@
 # 专家数据第一版与后续顺序
 
+12 月 7 日更新。5、6 卡的最新顺序为尺寸排序监视、评测和训练，最后从 CP10 继续瓶子 GRPO。[当前执行队列](55_SIZE_EVALUATION_QUEUE.md)
+
 **v0.1.1 为全部 2,500 条专家轨迹发布了我们的标注与动作。** RoboTwin 50 个任务各 50 条，549,787 帧均可读取细指令、圆点和十字的位置、真实 14 维状态与动作。[下载专家标注 v0.1.1](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/robotwin50-expert-visual-v0.1.1)
 
 | 下载或存储的内容 | 大小 |

@@ -1,0 +1,192 @@
+"""Sample episode, phase and frame using deterministic global positions in a B32 update."""
+import json
+from pathlib import Path
+
+import numpy as np
+
+TASK = "blocks_ranking_size"
+DATA = Path("/data2/chenyiteng/visual-steering-20261203/robotwin50")
+OUTPUT = Path("/data2/chenyiteng/results/size-ranking-1207")
+
+
+def read(path):
+    return json.loads(path.read_bytes())
+
+
+def raw_root():
+    sources = read(DATA / "source_manifest.json")["sources"]
+    return Path(next(x["canonical_root"] for x in sources if x["name"] == TASK))
+
+
+def episodes(root):
+    return [json.loads(line) for line in (root / "meta/episodes.jsonl").read_bytes().splitlines()]
+
+
+def raw_manifest():
+    root = raw_root()
+    result = []
+    offset = 0
+    for row in episodes(root):
+        n = row["length"]
+        result.append(dict(root=str(root), scene=f"official-{row['episode_index']}",
+                           offset=offset, spans=[[0, n]]))
+        offset += n
+    if len(result) != 50:
+        raise ValueError("Expected 50 official size-ranking episodes")
+    return {"raw": result}
+
+
+def spans(root, ep, length, prefix=0, corrective=False):
+    segments = read(root / "annotations" / f"episode_{ep:06d}.json")["segments"]
+    result = []
+    for segment in segments:
+        phase = " ".join(str(segment.get(k, "")).lower() for k in ("semantic_phase","subtask_id"))
+        if corrective and any(word in phase for word in ("idle", "wait", "complete", "completion")):
+            continue
+        start, end = max(prefix, segment["start_frame"]), min(length, segment["end_frame"] + 1)
+        if end > start:
+            result.append((start, end))
+    return result
+
+
+def review_files(directories):
+    for folder in dict.fromkeys([DATA / "collected-random-review-1206", *directories]):
+        if not folder.is_dir():
+            raise FileNotFoundError(folder)
+        yield from sorted(folder.glob(f"*-{TASK}-*/finished.json"))
+
+
+def teacher_start(review, length):
+    lineage, = read(review / "source_manifest.json")["lineage"]
+    segments = lineage["recorded_phase_spans"]
+    teacher, = [s for s in segments if s["phase"] == "teacher"]
+    if lineage["successful"] is not True or teacher["end_frame"] != length - 1:
+        raise ValueError(f"Expected a native-success corrective suffix in {review}")
+    return teacher["start_frame"]
+
+
+def build_manifest(marked, extra_reviews=()):
+    raw = raw_root()
+    pools = {"raw": [], "marked": [], "recovery": []}
+    official = episodes(raw)
+    if len(official) != 50 or [r["episode_index"] for r in episodes(marked)] != list(range(50)):
+        raise ValueError("Expected the 50 official size-ranking episodes")
+    for root, key in [(raw, "raw"), (marked, "marked")]:
+        offset = 0
+        for row in episodes(root):
+            ep, n = row["episode_index"], row["length"]
+            assert n == official[ep]["length"]
+            intervals = [[0, n]] if key == "raw" else spans(root, ep, n)
+            pools[key].append(dict(root=str(root), scene=f"official-{ep}", offset=offset, spans=intervals))
+            offset += n
+
+    seen = set()
+    for path in review_files(extra_reviews):
+        record = read(path)
+        if record["review"] != "reviewed":
+            continue
+        seed, status = record["seed"], record["status"]
+        if status not in ("natural_success", "recovered"):
+            continue
+        if seed in seen:
+            raise ValueError(f"Duplicate policy seed {seed} in round manifests")
+        seen.add(seed)
+        root = path.parent / record.get("joint_directory", "joint")
+        if record.get("labels_only"):
+            root = marked.parent / "marked-collected" / path.parent.name
+        if not (root / "meta/info.json").is_file():
+            raise ValueError(f"Materialize the reviewed labels before guidance training: {root}")
+        n = episodes(root)[0]["length"]
+        if status == "recovered":
+            intervals = spans(root, 0, n, prefix=teacher_start(path.parent, n), corrective=True)
+            key = "recovery"
+        else:
+            intervals, key = spans(root, 0, n), "marked"
+        if intervals:
+            pools[key].append(dict(root=str(root), scene=f"policy-{seed}", offset=0, spans=intervals))
+    if not all(pools.values()):
+        raise ValueError("Expected at least one reviewed scene in each pool")
+    dev = marked.parent / "dev-recovery/pool.json"
+    if dev.is_file():
+        extra = read(dev)
+        if extra["schema"] != "size-dev-recovery-v1":
+            raise ValueError(f"Unknown recovery pool format in {dev}")
+        scenes = {r["scene"] for pool in pools.values() for r in pool}
+        for row in extra["recovery"]:
+            root = Path(row["root"])
+            episode, = episodes(root)
+            n = episode["length"]
+            if row["scene"] in scenes or row["offset"] != 0 or not row["spans"]:
+                raise ValueError(f"Invalid or duplicate corrective scene {row['scene']}")
+            end = 0
+            for a, b in row["spans"]:
+                if not end <= a < b <= n:
+                    raise ValueError(f"Overlapping/out-of-range spans in {row['scene']}")
+                end = b
+            pools["recovery"].append(row)
+            scenes.add(row["scene"])
+    return pools
+
+
+class PoolWindows:
+    def __init__(self, pools, datasets, seed, start_step, stop_step):
+        self.pools, self.datasets, self.seed = pools, datasets, seed
+        self.start = start_step * 32
+        self.count = (stop_step - start_step) * 32
+
+    def __len__(self):
+        return self.count
+
+    def locate(self, ix):
+        pos = self.start + ix
+        keys = tuple(self.pools)
+        key = keys[pos % len(keys)]
+        rng = np.random.default_rng([self.seed, pos])
+        rows = self.pools[key]
+        row = rows[rng.integers(len(rows))]
+        # One reviewed recovery has a single-frame grasp boundary followed by
+        # a 681-frame correction. Equal phase weights would repeat that one
+        # boundary on half the episode's draws. Balance scenes, then time.
+        lengths = [end - begin for begin, end in row["spans"]]
+        position = int(rng.integers(sum(lengths)))
+        for (start, stop), length in zip(row["spans"], lengths):
+            if position < length:
+                break
+            position -= length
+        frame = start + position
+        return key, row, frame, min(stop - frame, 50)
+
+    def __getitem__(self, ix):
+        _, row, frame, valid = self.locate(ix)
+        item = self.datasets[row["root"]][row["offset"] + frame]
+        return dict(item, size_action_count=np.int32(valid))
+
+
+def build_loader(cfg, world, rank):
+    import torch
+    from openpi.models.model import Observation
+    from openpi.training import data_loader as dl
+    from rlinf.data.storage.lerobot import resolve_lerobot_repo_id
+    from rlinf.models.embodiment.openpi.dataconfig import get_openpi_config
+
+    pools = read(Path(cfg.data.size_manifest))
+    datasets = {}
+    for root in sorted({x["root"] for pool in pools.values() for x in pool}):
+        c = get_openpi_config(cfg.actor.model.openpi.config_name, model_path=cfg.actor.model.model_path,
+                              repo_id=resolve_lerobot_repo_id(root), data_kwargs=cfg.actor.model.openpi_data)
+        dc = c.data.create(c.assets_dirs, c.model)
+        ds = dl.create_torch_dataset(dc, c.model.action_horizon, c.model)
+        datasets[root] = dl.transform_dataset(ds, dc)
+    start = int(Path(cfg.runner.resume_dir).name.removeprefix("global_step_")) if cfg.runner.resume_dir else 0
+    dataset = PoolWindows(pools, datasets, cfg.actor.seed, start, cfg.runner.max_steps)
+    sampler = torch.utils.data.DistributedSampler(dataset, num_replicas=world, rank=rank, shuffle=False)
+    loader = dl.TorchDataLoader(dataset, local_batch_size=cfg.actor.micro_batch_size,
+                                sampler=sampler, num_workers=cfg.data.num_workers, framework="pytorch")
+
+    class Batches:
+        def __iter__(self):
+            for batch in loader:
+                valid = batch.pop("size_action_count")
+                pair = (Observation.from_dict(batch), batch["actions"])
+                yield (*pair, valid) if len(pools) > 1 else pair
+    return Batches(), dc

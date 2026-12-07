@@ -12,6 +12,7 @@ import sys
 import time
 
 DEFAULT_NAMESPACES = {
+    "size_ranking": "VisualSteeringSftSize",
     "sidney_visual_acceptance": "VisualSteeringSftAcceptance",
     "sidney_language": "VisualSteeringSftLanguage",
     "sidney_visual": "VisualSteeringSftVisual",
@@ -80,11 +81,16 @@ def main():
     expected_batch = 16 if args.config_name == "sidney_visual_acceptance" else 32
     assert benchmark or cfg.actor.global_batch_size == expected_batch
     checkpoint_root = Path(cfg.runner.logger.log_path) / cfg.runner.logger.experiment_name / "checkpoints"
-    resume = None if benchmark else latest_complete(checkpoint_root)
+    size_run = args.config_name == "size_ranking"
+    if size_run:
+        complete_dirs = [f.parent for f in checkpoint_root.glob("global_step_*/size_complete.json")]
+        resume = max(complete_dirs, key=lambda f: int(f.name[12:]), default=None)
+    else:
+        resume = None if benchmark else latest_complete(checkpoint_root)
     if resume is not None:
         cfg.runner.resume_dir = str(resume)
     OmegaConf.save(cfg, args.receipt_dir / "resolved.yaml", resolve=True)
-    if not benchmark:
+    if not benchmark and not size_run:
         install_checkpoint_rotation(SFTRunner, checkpoint_root)
 
     Cluster.NAMESPACE = namespace
@@ -101,7 +107,10 @@ def main():
     signal.signal(signal.SIGTERM, terminate)
     started = time.time()
     outcome = {"namespace": namespace, "started": started, "exit_code": 1, "cleanup_completed": False}
-    entry = (Path(__file__).resolve().parent / "benchmark_entry.py") if benchmark else runtime / "examples/sft/train_vla_sft.py"
+    if size_run:
+        entry = Path(__file__).resolve().parent / "size_entry.py"
+    else:
+        entry = (Path(__file__).resolve().parent / "benchmark_entry.py") if benchmark else runtime / "examples/sft/train_vla_sft.py"
     sys.argv = [str(entry), "--config-path", str(args.config_dir.resolve()),
                 "--config-name", args.config_name, *overrides]
     if resume is not None:
