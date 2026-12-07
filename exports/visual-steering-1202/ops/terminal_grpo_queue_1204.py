@@ -72,8 +72,16 @@ def stage():
     save(NEW/'prepared.json',proof);save(B/'terminal-grpo-queue.json',proof)
     return proof
 
-def activate(collection=None):
-    if collection is None:
+def activate(collection=None, *, while_data_paused=False):
+    if while_data_paused:
+        hold=read(B/'DATA_CREATION_PAUSED.json')
+        assert collection is None and read(NEW/'cpu-terminal-check.json')['passed']
+        if (NEW/'handoff.json').exists():
+            receipt=read(NEW/'handoff.json')
+            assert 'data_creation_pause' in receipt and read(OWNER/'plan.json')['training_source']==str(NEW/'source')
+            return receipt
+        predecessor={'data_creation_pause': {'since':hold['paused_at'], 'reason':'start GRPO while data creation remains paused'}}
+    elif collection is None:
         assert read(B/'terminal-grpo-queue.json').get('after') != 'collection'
         assert (B/'formal-complete.json').is_file()
         evaluation=read(B/'visual-evaluation-complete.json');assert evaluation['complete'] and evaluation['tasks']==50
@@ -104,11 +112,24 @@ def activate(collection=None):
             raise
         save(NEW/'handoff.json',dict(time=time.time(),old_checkpoint=47,old_run=str(OLD),new_resume=None,
             previous_owner=identity,**predecessor))
-        # The active owner cached its previous route before entering the visual
-        # slot. Its existing primary retry gate must reload the new plan.
+        # The active owner cached the previous plan when it entered the visual
+        # slot. The paused-data entry point reattaches the pair after it exits.
         exact_signal(identity,signal.SIGTERM)
     return dict(activated=True,time=time.time())
 
 if __name__=='__main__':
-    p=argparse.ArgumentParser();p.add_argument('mode',choices=['stage','activate']);a=p.parse_args()
-    print(json.dumps(stage() if a.mode=='stage' else activate()))
+    p=argparse.ArgumentParser();p.add_argument('mode',choices=['stage','activate','activate-while-data-paused']);a=p.parse_args()
+    if a.mode=='activate-while-data-paused':
+        from start_terminal_owner import start
+        activate(while_data_paused=True)
+        started=start()
+        queue=read(B/'terminal-grpo-queue.json')
+        queue.update(state='running_while_data_paused', after='data_creation_pause',
+                     predecessor_receipt=str(NEW/'handoff.json'), run=str(OUT),
+                     started=read(NEW/'started-while-data-paused.json')['time'])
+        save(B/'terminal-grpo-queue.json',queue)
+        save(B/'results/collection-first-status.json',dict(phase='data_creation_paused_grpo_running',
+             time=time.time(),data_hold=str(B/'DATA_CREATION_PAUSED.json'),grpo_run=str(OUT)))
+        print(json.dumps(started))
+    else:
+        print(json.dumps(stage() if a.mode=='stage' else activate()))

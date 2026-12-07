@@ -2,6 +2,8 @@
 
 **12 月 7 日已暂停造数和服务器 Codex。** 初始 3,200 场全部结束。1,912 条自然成功，真实失败救回 100 条，185 次设施跳过。当前断点、发布与接续从这三页进入。
 
+深圳 1 机 5、6 卡在 12:43 启动了单独的瓶子任务 GRPO，从原 Dojo 权重重训，采用终点奖励。[配置与运行回执](33_EXPERT_RELEASE_AND_QUEUE.md)
+
 - [断点、各类数量、三块盘的存储位置](41_FREEZE_AND_DATA_INVENTORY.md)
 - [官方动作从哪一阶段接手，近期恢复为什么失败](42_STAGE_AWARE_RECOVERY.md)
 - [100 条完整恢复数据如何下载、读一帧、续接工作](43_RECOVERY_PACKAGE_AND_RESUME.md)
@@ -20,7 +22,7 @@
 
 数据从哪来、agent 思考时是否录帧、恢复怎样用代码和计费，见[35 采集与恢复实测](35_DATA_AND_AGENT_AUDIT.md)。GitHub 已有哪些、ModelScope 整包有多大、何时纳入新数据，见[36 发布清单](36_DATA_RELEASE_AND_CLOUD.md)。
 
-**一份视觉＋细语言数据，一次 π0.5 SFT，覆盖 RoboTwin50。** 2,500 条官方专家轨迹全部通过当前复核，549,787 帧可用。5/6 卡先采集和恢复，然后从头做终点奖励 GRPO。新增数据标注、交互复核及联合版发布完成后做正式 SFT。[下载专家数据](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/robotwin50-expert-visual-v0.1.1) · [数据和队列](33_EXPERT_RELEASE_AND_QUEUE.md)
+**一份视觉＋细语言数据，一次 π0.5 SFT，覆盖 RoboTwin50。** 2,500 条官方专家轨迹全部通过当前复核，549,787 帧可用。新增数据标注、交互复核及联合版发布完成后做正式 SFT。[下载专家数据](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/robotwin50-expert-visual-v0.1.1) · [数据和队列](33_EXPERT_RELEASE_AND_QUEUE.md)
 
 [本地轨迹网页](http://127.0.0.1:9045/?task=adjust_bottle) · [两条真实失败恢复](http://127.0.0.1:9045/recovery/) · [采集状态与GRPO曲线](http://127.0.0.1:9045/status.html)。每任务3条不同质轨迹，多帧并排；全部图片在E盘，无需登录。
 

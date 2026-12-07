@@ -93,17 +93,18 @@ def watch():
         complete = Path(plan['output']) / 'COLLECTION_COMPLETE.json'
         if not handoff.exists():
             status('waiting_for_collection_and_recovery', pid=os.getpid(), expected=len(plan['episodes']))
-            while not complete.is_file() or (B/'DATA_CREATION_PAUSED.json').is_file():
+            while not handoff.exists() and (not complete.is_file() or (B/'DATA_CREATION_PAUSED.json').is_file()):
                 time.sleep(15)
-            finished = collection_receipt(plan,read(complete))
-            if finished is None:
-                raise ValueError('Collection completion marker is inconsistent')
-            while own_running(B/'inference/parallel_natural_collection.py',plan_file):
-                time.sleep(3)
-            status('handing_finished_collection_to_terminal_grpo',collection=finished)
-            activate(finished)
+            if not handoff.exists():
+                finished = collection_receipt(plan,read(complete))
+                if finished is None:
+                    raise ValueError('Collection completion marker is inconsistent')
+                while own_running(B/'inference/parallel_natural_collection.py',plan_file):
+                    time.sleep(3)
+                status('handing_finished_collection_to_terminal_grpo',collection=finished)
+                activate(finished)
         receipt=read(handoff)
-        if 'collection' not in receipt or read(OWNER/'plan.json')['training_source']!=str(NEW/'source'):
+        if not {'collection','data_creation_pause'}.intersection(receipt) or read(OWNER/'plan.json')['training_source']!=str(NEW/'source'):
             raise ValueError('Terminal GRPO owner or predecessor mismatch')
         while own_running(B/'ops/visual_priority_pipeline_1204.py'):
             time.sleep(3)

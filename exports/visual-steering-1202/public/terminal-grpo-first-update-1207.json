@@ -1,0 +1,75 @@
+{
+  "task": "put_bottles_into_dustbin",
+  "local_time": "2026-12-07 13:20:16 +0800",
+  "started": "2026-12-07 12:43:43 +0800",
+  "initial_model": "dojo-pi05-arx-x5-seed1-59999-pytorch",
+  "resume": null,
+  "reward": "terminal_success_1_failure_0",
+  "episodes_per_round": 256,
+  "group_size": 8,
+  "target_rounds": 300,
+  "pair_owner_phase": "INITIAL_EVALUATION",
+  "retry_monitor": "MONITORING_ORIGINAL",
+  "gpu": [
+    "5, 28670 MiB, 4 %",
+    "6, 29076 MiB, 8 %"
+  ],
+  "paused_data": {
+    "hold": true,
+    "active_workers": 0,
+    "active_project_codex": 0
+  },
+  "native": {
+    "5": {
+      "mode": "train",
+      "phase": "ready",
+      "step": 0,
+      "finished_train_waves": 2
+    },
+    "6": {
+      "mode": "train",
+      "phase": "ready",
+      "step": 0,
+      "finished_train_waves": 2
+    }
+  },
+  "phase": "FORMAL_TRAINING",
+  "fixed_initial": {
+    "round": 0,
+    "successes": 20,
+    "episodes": 32,
+    "seconds": 842.169361114502
+  },
+  "checkpoint": {
+    "step": 1,
+    "time": "13:19:07",
+    "path": "/data2/chenyiteng/results/bottle-terminal-fp32-56/bottles-stage-grpo/checkpoints/global_step_1",
+    "actor_rank_bytes": [
+      12449820843,
+      12449820907
+    ]
+  },
+  "first_training_rollout": {
+    "episodes": 256,
+    "successes": 56
+  },
+  "first_update_metrics": {
+    "rollout/rewards": 0.00032700729207135737,
+    "rollout/advantages_mean": -0.04681237414479256,
+    "rollout/advantages_max": 2.4748666286468506,
+    "rollout/advantages_min": -2.4748666286468506,
+    "time/step": 1132.953369140625,
+    "train/actor/approx_kl": 0.009184276685118675,
+    "train/actor/clip_fraction": 0.020001878961920738,
+    "train/actor/clipped_ratio": 0.9970592856407166,
+    "train/actor/dual_cliped_ratio": 0.0,
+    "train/actor/entropy_loss": 0.0,
+    "train/actor/grad_norm": 5.699673652648926,
+    "train/actor/lr": 4.999999873689376e-06,
+    "train/actor/policy_loss": -0.01174188032746315,
+    "train/actor/policy_loss_abs": 0.4393741488456726,
+    "train/actor/ratio": 1.000957727432251,
+    "train/actor/ratio_abs": 0.04887256771326065,
+    "train/actor/total_loss": -0.00020967645104974508
+  }
+}
