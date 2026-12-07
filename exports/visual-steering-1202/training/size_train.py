@@ -123,4 +123,8 @@ def main():
 
 
 if __name__ == "__main__":
+    sys.path.insert(0,str(TRAINING.parent/"ops"))
+    from size_queue_handoff import retiring_parent
+    if retiring_parent():
+        raise SystemExit(75)
     main()

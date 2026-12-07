@@ -126,7 +126,7 @@ def status_panel(path, failure_summary=None):
     curve_file = raw_fit / "fit-curve.json"
     if curve_file.exists() and (raw_fit / "fit-curve.png").exists():
         curve = json.loads(curve_file.read_bytes())
-        lines.append(f'<h3>普通单任务专家 · 全参数 SFT</h3><p>官方 50 条示教，总 batch 32。'
+        lines.append(f'<h3 id="raw-fit">普通单任务专家 · 全参数 SFT</h3><p>官方 50 条示教，总 batch 32。'
                      f'曲线记录到第 {curve["last_update"]} 次更新，每 500 步保存一份权重。</p>')
         if curve.get("sampling"):
             s=curve["sampling"]
@@ -134,6 +134,9 @@ def status_panel(path, failure_summary=None):
             lines.append(f'<p>{s["starts"]:,} 个动作窗口起点，相当于每 {s["steps_per_nominal_pass"]:.1f} 步抽一遍的数据量。'
                          f'第 {d["step"]:,} 步共抽 {d["draws"]:,} 次，覆盖 {d["distinct_starts"]:,} 个不同起点'
                          f'（{d["distinct_starts"]/s["starts"]:.1%}）。</p>')
+        if curve.get("loss_checkpoints"):
+            values=" → ".join(f'{row["mean_loss_500"]:.5f}' for row in curve["loss_checkpoints"])
+            lines.append(f'<p>每 500 步的平均动作 loss 依次为 {values}。</p>')
         choice=raw_fit/"selected-by-loss.json"
         if choice.is_file():
             checkpoint=json.loads(choice.read_bytes())["step"]
@@ -152,7 +155,7 @@ def status_panel(path, failure_summary=None):
     if pool_path.is_file():
         inventory=json.loads(pool_path.read_bytes())
         pools=inventory["pools"]
-        lines.append(f'<h3>已锁定训练清单</h3><p>原图 {pools["raw"]["trajectories"]} 条，'
+        lines.append(f'<h3 id="base-pools">已锁定训练清单</h3><p>原图 {pools["raw"]["trajectories"]} 条，'
                      f'带标记 {pools["marked"]["trajectories"]} 条，成功恢复 {pools["recovery"]["trajectories"]} 条。'
                      '一条成功轨迹可同时出现在原图池和标记池。</p>')
         base=inventory["initial_base"]
@@ -161,6 +164,12 @@ def status_panel(path, failure_summary=None):
             lines.append(f'<p>首轮基座两组共 {base["total_executions"]} 次执行。去重后 {base["unique_success"]} 条自然成功，'
                          f'{base["teacher_entries"]} 条进入教师恢复。此轮已打包原图 {packed["raw"]} 条、'
                          f'标记 {packed["marked"]} 条、成功恢复 {packed["recovery"]} 条。</p>')
+            counts_file=path.parent/"feedback/base/natural-label-summary.json"
+            if counts_file.is_file():
+                counts=json.loads(counts_file.read_bytes())
+                lines.append(f'<p>已从 {counts["with_labels"]} 条真实成功的 {counts["raw_frames"]:,} 帧中'
+                             f'定位 {counts["grasp_intervals"]} 段抓放，{counts["guided_eligible_starts"]:,} 个起点可配细指令和点。'
+                             '三相机逐动作图像按回合重放补齐。</p>')
     when = html.escape(snapshot["time"][5:16].replace("T", " "))
     return f"<section><h2>正式评测 · {when} 北京时间</h2>" + "".join(lines) + "</section>"
 

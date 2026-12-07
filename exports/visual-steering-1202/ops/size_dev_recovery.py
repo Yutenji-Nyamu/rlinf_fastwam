@@ -188,7 +188,7 @@ def plan_case(directory):
     save(directory/"agent-review.json",{**value,"model":model})
 
 
-def recover_one(source, case, entry, gpu, timeout=2400):
+def recover_one(source, case, entry, gpu, timeout=None):
     from size_runtime import environment, AP, B, setting
     seed=read(source/"result.json")["seed"]
     resumed=None
@@ -212,9 +212,11 @@ def recover_one(source, case, entry, gpu, timeout=2400):
         env=environment(gpu) if mode!="pack" else dict(os.environ,CUDA_VISIBLE_DEVICES="")
         if mode=="case":
             env.update(CUDA_VISIBLE_DEVICES="")
+        # Capturing three cameras through 4,000 native actions can exceed 40 minutes.
+        seconds=timeout if timeout is not None else (4800 if mode=="native" else 2400)
         with (folder/f"{mode}.log").open("w") as log:
             subprocess.run([python,"-uB",__file__,"--worker",mode,"--dev",str(source),"--output",str(folder)],
-                           cwd=B/"rpent",env=env,check=True,stdout=log,stderr=subprocess.STDOUT,timeout=timeout)
+                           cwd=B/"rpent",env=env,check=True,stdout=log,stderr=subprocess.STDOUT,timeout=seconds)
     try:
         mode="native"
         try:

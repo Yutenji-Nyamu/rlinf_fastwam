@@ -126,7 +126,7 @@ def run(root,seeds,branches,output):
             path=cache/key/"feedback.json"
             if path.is_file():
                 saved=read(path)
-                if saved["status"] in ("natural_success","recovered","teacher_unsolved"):
+                if saved["status"] in ("natural_success","marked_review_pending","recovered","teacher_unsolved"):
                     results[key]=saved
                     continue
             dense=item["success"] and (Path(item["origins"][0])/"observations.zip").exists()

@@ -367,12 +367,20 @@ def both(label, model):
 
 def feedback(label,*conditions):
     target=OUT/"feedback"/label
-    if (target/"round-complete.json").is_file():
-        return
-    status("evaluation_feedback",label=label,branches=conditions,scenes=len(cohort("formal",label)[1]["seeds"]),
-           directory=str(target))
-    subprocess.run([PY,"-uB",str(OPS/"size_feedback_round.py"),label,str(cohort("formal",label)[0]),*conditions],
-                   cwd=B,check=True)
+    complete=target/"round-complete.json"
+    bank,seeds=cohort("formal",label)
+    command=[PY,"-uB",str(OPS/"size_feedback_round.py"),label,str(bank),*conditions]
+    if not complete.is_file():
+        status("evaluation_feedback",label=label,branches=conditions,scenes=len(seeds["seeds"]),directory=str(target))
+        subprocess.run(command,cwd=B,check=True)
+    transient={"infrastructure_error","diagnosis_deferred","pack_error","deferred_data_or_execution_error"}
+    pending=read(complete).get("pending",{})
+    review=target/"transient-retry.json"
+    retry=[scene for scene,result in pending.items() if result in transient]
+    if retry and not review.is_file():
+        status("evaluation_feedback_retry",label=label,scenes=len(retry),directory=str(target))
+        subprocess.run(command,cwd=B,check=True)
+        save(review,dict(retried=retry,remaining=read(complete).get("pending",{})))
 
 
 def run():

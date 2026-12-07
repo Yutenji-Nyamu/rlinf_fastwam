@@ -51,6 +51,26 @@ def draw(folder, data):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    if data.get("step_losses"):
+        import numpy as np
+        steps,values=np.array(data["step_losses"]).T
+        width=min(50,len(values))
+        trend=np.convolve(values, np.full(width,1/width), mode="valid")
+        finish=int(steps[-1])
+        fig,axes=plt.subplots(1,2,figsize=(10,3.65),constrained_layout=True)
+        for ax,start,title in zip(axes,[int(steps[0]),max(int(steps[0]),finish-499)],
+                                  ["All updates","Final 500 updates"]):
+            keep=steps>=start
+            smooth_steps=steps[width-1:]
+            ax.plot(steps[keep],values[keep],lw=.65,color="#8397a6",alpha=.72,label="Each update")
+            ax.plot(smooth_steps[smooth_steps>=start],trend[smooth_steps>=start],lw=1.9,
+                    color="#006550",label=f"Trailing {width}-update mean")
+            ax.set(xlabel="Optimizer update",ylabel="Training action loss",title=title)
+            ax.grid(axis="y",alpha=.20)
+            ax.legend(frameon=False,fontsize=8)
+        fig.savefig(folder/"fit-curve.png",dpi=155)
+        plt.close(fig)
+        return
 
     short_run = "individual_losses" in data
     losses = data.get("individual_losses") or [(w["last"], w["mean_loss"]) for w in data["windows"]]
@@ -118,6 +138,7 @@ def collect(folder):
                        for v in by_window.values()],
               dev_success=[{k:s[k] for k in ("step","n","success")} for s in scores])
     if folder.name=="raw" and points:
+        data["step_losses"]=sorted(points.items())
         data["sampling"]=raw_sampling(folder,max(points))
         data["loss_checkpoints"]=loss_selection(folder,data["windows"])
     if len(points)<=4:

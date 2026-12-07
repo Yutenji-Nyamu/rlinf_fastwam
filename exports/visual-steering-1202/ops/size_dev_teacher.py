@@ -71,8 +71,10 @@ class SizeTeacher:
 
     def step(self,action):
         from robots.robotwin.recovery_capture import capture_before, record_step
-        before=capture_before(self.env,self.sub,self.camera)
         count=int(self.task.take_action_cnt)
+        if self.task.step_lim is not None and count>=self.task.step_lim:
+            raise StageFailure(f"Native task reached its {count}-action limit before completing the row")
+        before=capture_before(self.env,self.sub,self.camera)
         self.task.take_action(action.astype(np.float64), action_type="qpos")
         if self.task.take_action_cnt != count+1:
             raise RuntimeError("Official command produced no native action")
