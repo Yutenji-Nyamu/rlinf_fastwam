@@ -4,12 +4,12 @@
 
 | 阶段 | 输入和更新 | 队列调用 |
 |---|---|---|
-| 普通单任务专家 | 官方 50 条原图、整任务文字、原动作。全参数 SFT。 | `size_train.py raw` |
-| 普通指导专家 | 从选中的普通专家起步。原始、标记、纠正三池等权。全参数 SFT。 | `size_train.py guide --model-path <普通专家检查点>` |
+| 普通单任务专家 | 官方 50 条原图、整任务文字、原动作。从 Sidney 起点只更新动作专家。 | `size_train.py raw` |
+| 指导专家 | 从选中的排序动作专家起步。原图、标记、成功纠正三池等权，更新同一组动作参数。 | `size_train.py guide --model-path <普通专家检查点>` |
 | 排序软提示 | 原始 50 条。冻结多任务 π0.5，仅训练选定长度的两张排序表。 | `size_train.py prompt-task --length 16` |
 | 指导软提示 | 冻结多任务 π0.5及选中的排序表。三池等权，更新新的指导表。 | `size_train.py prompt-guide --length 16 --task-prompt <排序提示检查点>` |
 
-所有入口均接受 `--output <目录>`、`--steps`、`--save-every`。普通专家用 `raw --steps 5000 --save-every 500 --extend-raw` 在同一目录从完整第 2,000 步恢复优化器和采样位置，按 500 步均值最低的存档做 96 局正式对照。指导全参、双端 8／16／32 行的排序与指导提示也各训练 5,000 步。全参每 500 步存，软提示每 100 步存。逐步 loss 写入 `fit-curve.json`，各次训练用存档前 500 步的平均 loss 选权重并写入 `selected-by-loss.json`。三种提示长度再用同一组开发初景各比较一次。[普通专家设置](58_RAW_LOSS_AND_BASE_FEEDBACK.md) · [软提示依据](50_SIZE_SOFT_PROMPTS.md)
+八项训练各 5,000 步。排序动作专家的目录为 `training/action-expert-raw`，指导动作专家为 `training/action-expert-guide`。首次训练从其各自的指定权重起步，中断后恢复本实验最近的完整存档和优化器。动作专家每 500 步比较最近 500 步平均 loss，最新和最优滚动写入 Data，每 1,000 步另在 Data2 留长期档。软提示每 100 步一档。三种提示长度各在相同开发初景比较。[实测与接续](59_SIZE_ACTION_EXPERT.md) · [软提示依据](50_SIZE_SOFT_PROMPTS.md)
 
 ## 数据实际进来了多少
 
@@ -27,9 +27,9 @@
 
 ## 资源与产物
 
-- 双卡 FSDP，每卡 16 个窗口，全局 B32。执行动作是 14 维绝对关节与夹爪目标，三台相机；OpenPI 内部填充到 32 维，预测 H50。全参数 AdamW 峰值学习率 2.5e-5，1,000 步预热，FP32 累积并以 BF16 计算，沿用项目已验收的 Sidney 配方。
+- 双卡 FSDP，每卡 16 个窗口，全局 B32。三台相机和 14 维状态作为输入。OpenPI 内部把动作补到 32 维，一次预测 50 步。动作专家用 AdamW，峰值学习率 2.5e-5，1,000 步预热，FP32 累积并以 BF16 计算。
 - 软提示学习率 0.2，50 步预热后余弦衰减到 0.02，权重衰减 0。每端 8、16、32 行分别是 24,576、49,152、98,304 个可训练参数。实际动作专家输入、注意力掩码、训练和推理共用[提示实现](../../../exports/visual-steering-1202/training/size_prompts.py)。
-- 全参数训练保存完整推理权重和两个 rank 的恢复状态。提示训练保存小型 `size_prompt.pt` 和两卡优化器状态。每个可部署检查点都有 `size_policy.json`，声明使用哪个原始 Sidney 模型、转换信息和归一化。评测只传 `--model-path <检查点目录>`。
+- 动作专家训练保存完整推理权重和两卡的恢复状态，每份约 51.47 GiB。提示训练保存小型 `size_prompt.pt` 和两卡优化器状态。每个可部署检查点都有 `size_policy.json`，记录原始 Sidney 模型、转换信息和归一化。评测通过 `--model-path <检查点目录>` 加载。
 - 深圳 1 机的数据和权重在 `/data2/chenyiteng/results/size-ranking-1207`。复现原始两步验收用 `size_train.py raw --steps 2 --save-every 2 --output <独立目录>`，重新加载用 `check_size_policy.py <检查点目录> --card 6 --output <回执.json>`。[训练入口](../../../exports/visual-steering-1202/training/size_train.py) · [线上推理验收](../../../exports/visual-steering-1202/training/check_size_policy.py)
 
 ## 已实际测到什么

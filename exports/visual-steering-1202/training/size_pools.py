@@ -145,10 +145,10 @@ def build_manifest(marked, extra_reviews=(), feedback=()):
 
 
 class PoolWindows:
-    def __init__(self, pools, datasets, seed, start_step, stop_step):
+    def __init__(self, pools, datasets, seed, start_step, stop_step, global_batch=32):
         self.pools, self.datasets, self.seed = pools, datasets, seed
-        self.start = start_step * 32
-        self.count = (stop_step - start_step) * 32
+        self.start = start_step * global_batch
+        self.count = (stop_step - start_step) * global_batch
 
     def __len__(self):
         return self.count
@@ -194,7 +194,7 @@ def build_loader(cfg, world, rank):
         ds = dl.create_torch_dataset(dc, c.model.action_horizon, c.model)
         datasets[root] = dl.transform_dataset(ds, dc)
     start = int(Path(cfg.runner.resume_dir).name.removeprefix("global_step_")) if cfg.runner.resume_dir else 0
-    dataset = PoolWindows(pools, datasets, cfg.actor.seed, start, cfg.runner.max_steps)
+    dataset = PoolWindows(pools, datasets, cfg.actor.seed, start, cfg.runner.max_steps, cfg.actor.global_batch_size)
     sampler = torch.utils.data.DistributedSampler(dataset, num_replicas=world, rank=rank, shuffle=False)
     loader = dl.TorchDataLoader(dataset, local_batch_size=cfg.actor.micro_batch_size,
                                 sampler=sampler, num_workers=cfg.data.num_workers, framework="pytorch")

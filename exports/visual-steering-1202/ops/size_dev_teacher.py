@@ -8,6 +8,23 @@ NAMES = ("large", "middle", "small")
 SLOTS = ("leftmost", "middle", "rightmost")
 ARMS = ("left","right")
 
+
+class _Succeeded(Exception):
+    """The official success check was reached mid-move."""
+
+
+class _CountTicks:
+    def __init__(self, scene):
+        self.scene=scene
+        self.ticks=0
+
+    def step(self):
+        self.scene.step()
+        self.ticks+=1
+
+    def __getattr__(self,name):
+        return getattr(self.scene,name)
+
 class StageFailure(Exception):
     """The native teacher attempted a stage and failed its motion/contact/goal predicate."""
 
@@ -69,20 +86,52 @@ class SizeTeacher:
     def xyz(self):
         return np.stack([getattr(self.task,f"block{i}").get_pose().p.copy() for i in range(1,4)])
 
-    def step(self,action):
+    def execute_official(self, command, other=None):
+        """Execute RoboTwin's original velocities and physics ticks, storing its demo-rate QPOS pairs."""
         from robots.robotwin.recovery_capture import capture_before, record_step
-        count=int(self.task.take_action_cnt)
-        if self.task.step_lim is not None and count>=self.task.step_lim:
-            raise StageFailure(f"Native task reached its {count}-action limit before completing the row")
+        clock=_CountTicks(self.task.scene)
+        previous_tick=0
         before=capture_before(self.env,self.sub,self.camera)
-        self.task.take_action(action.astype(np.float64), action_type="qpos")
-        if self.task.take_action_cnt != count+1:
-            raise RuntimeError("Official command produced no native action")
-        record_step(self.attempt/"native_steps",self.active,count,before,action,
-                    self.env._robot_state(self.sub),self.env._episode_status(self.sub))
+        def sample():
+            nonlocal previous_tick,before
+            if clock.ticks==previous_tick:
+                return
+            previous_tick=clock.ticks
+            count=int(self.task.take_action_cnt)
+            if self.task.step_lim is not None and count>=self.task.step_lim:
+                raise StageFailure(f"Native task reached its {count}-action limit")
+            after=self.env._robot_state(self.sub)
+            self.task.take_action_cnt=count+1
+            self.task.eval_success=bool(self.task.check_success())
+            record_step(self.attempt/"native_steps",self.active,count,before,after["qpos_target14"],
+                        after,self.env._episode_status(self.sub))
+            if self.task.eval_success:
+                raise _Succeeded
+            opening=after[self.active["arm"]+"_gripper"]
+            if self.active["stage"]=="grasp_actor" and opening<=.5:
+                self.active["source_xyz"]=None
+            if self.active["stage"]=="place_actor" and opening>.5:
+                self.active["target_xyz"]=None
+            before=capture_before(self.env,self.sub,self.camera)
+
+        # demo_clean records every 15 simulation ticks. The official move also
+        # samples its endpoints. Ignore duplicate callbacks at the same tick.
+        task=self.task
+        take_picture,frequency,planning=task._take_picture,task.save_freq,task.need_plan
+        task.scene,task._take_picture,task.save_freq,task.need_plan=clock,sample,15,True
+        try:
+            try:
+                ok=task.move(command,other) if other is not None else task.move(command)
+                sample()
+            except _Succeeded:
+                return
+        finally:
+            task.scene,task._take_picture,task.save_freq,task.need_plan=clock.scene,take_picture,frequency,planning
+        if not ok or not self.task.plan_success:
+            raise StageFailure(f"Planning failed at {self.active['block']}/{self.active['arm']}/{self.active['stage']}")
 
     def run_stage(self,arm,name,action,**kwargs):
-        from robots.robotwin.expert_stages import native_stage
+        from robotwin.envs.utils import ArmTag
         i=NAMES.index(name)
         goal=getattr(self,"current_goal",None)
         target=(self.targets[i] if goal is None else goal)[:3].tolist()
@@ -103,48 +152,33 @@ class SizeTeacher:
                          arm=arm,block=name,stage=action,source_xyz=source,target_xyz=target)
         start=int(self.task.take_action_cnt)-self.start
         try:
-            moves=native_stage(self.task,arm,action,**kwargs)
+            self.task.plan_success=True
+            options=dict(kwargs.get("options",{}))
+            if "target_pose" in kwargs:
+                options["target_pose"]=kwargs["target_pose"]
+            actor=[getattr(self.task,kwargs["actor"])] if "actor" in kwargs else []
+            command=getattr(self.task,action)(*actor,arm_tag=ArmTag(arm),**options)
+            if not command[1]:
+                raise StageFailure(f"No official actions for {name}/{arm}/{action}")
+            other=None
+            clear=kwargs.get("clear_arm")
+            if clear is not None and clear!=arm:
+                other=self.task.back_to_origin(arm_tag=ArmTag(clear))
+            self.execute_official(command,other)
         except (AssertionError,ValueError,RuntimeError) as error:
             if ("target_pose cannot be None" in str(error) or
                     "native expert produced no actions" in str(error)):
                 raise StageFailure(f"{name}/{arm}/{action}: {error}") from error
             raise
-        offset=0 if arm=="left" else 7
-        for move in moves:
-            if move["kind"]=="grip":
-                initial=self.env._robot_state(self.sub)[f"{arm}_gripper"]
-                path=np.linspace(initial,move["value"],11)[1:]
-            else:
-                planner=getattr(self.task.robot,f"{arm}_plan_path")
-                options={"constraint_pose":move["constraint"]} if move.get("constraint") is not None else {}
-                result=planner(move["pose"],**options)
-                if result.get("status")!="Success" or not len(result.get("position",[])):
-                    raise StageFailure(f"Planning failed at {name}/{arm}/{action}: {result.get('status')}")
-                path=result["position"]
-            for point in path:
-                q=np.array(self.env._robot_state(self.sub)["qpos_target14"],dtype=np.float64,copy=True)
-                if move["kind"]=="grip":
-                    q[offset+6]=point
-                else:
-                    q[offset:offset+6]=point
-                self.step(q)
-                if move["kind"]=="grip":
-                    amount=self.env._robot_state(self.sub)[f"{arm}_gripper"]
-                    if action=="grasp_actor" and amount<=.5:self.active["source_xyz"]=None
-                    if action=="place_actor" and amount>.5:self.active["target_xyz"]=None
-                if self.task.eval_success:
-                    break
-            if self.task.eval_success:
-                break
         end=int(self.task.take_action_cnt)-self.start
         if end>start:
             self.spans.append([start,end])
 
-    def grasp(self, name, actor, arm, contact, occupied):
-        """Choose another official contact or free hand only while no action has been issued."""
+    def grasp(self, name, actor, arm, contact, occupied, clear=None):
+        """Try another official contact after a failed approach while the cube stays undisturbed."""
         ids=[i for i,_ in getattr(self.task,actor).iter_contact_points()]
         arms=[arm]+[a for a in ARMS if a!=arm and a not in occupied]
-        start=self.task.take_action_cnt
+        initial=self.xyz()
         tried=[]
         for side in arms:
             choices=dict.fromkeys(([contact] if side==arm and contact>=0 else [])+[-1,*ids])
@@ -152,14 +186,17 @@ class SizeTeacher:
                 options={"pre_grasp_dis":.09}
                 if index>=0:
                     options["contact_point_id"]=[index]
+                start=self.task.take_action_cnt
                 try:
-                    self.run_stage(side,name,"grasp_actor",actor=actor,options=options)
+                    self.run_stage(side,name,"grasp_actor",actor=actor,options=options,clear_arm=clear)
                     return side
                 except StageFailure as error:
                     if self.task.take_action_cnt!=start:
-                        raise
+                        if (self.env._robot_state(self.sub)[side+"_gripper"]<=.8 or
+                                max(np.linalg.norm(self.xyz()-initial,axis=1))>.015):
+                            raise
                     tried.append(f"{side}/{index}: {error}")
-        raise StageFailure("No reachable official grasp before movement: "+" | ".join(tried))
+        raise StageFailure("No reachable official grasp: "+" | ".join(tried))
 
     def complete(self):
         from robots.robotwin.expert_stages import native_finger_contacts
@@ -195,18 +232,19 @@ class SizeTeacher:
             arm=held.get(i,"left" if xyz[i,0]<0 else "right")
             if name==preferred and i not in held and self.override.get("arm") in ARMS:
                 arm=self.override["arm"]
-            if prev and prev!=arm and prev not in held.values():
-                self.run_stage(prev,name,"back_to_origin")
-                if self.task.eval_success:return
+            check_lift=False
             if i not in held:
                 contact=self.override.get("contact_id",-1) if name==preferred else -1
-                arm=self.grasp(name,actor,arm,contact,held.values())
+                arm=self.grasp(name,actor,arm,contact,held.values(),clear=prev if prev not in held.values() else None)
                 if self.task.eval_success:return
-                if not native_finger_contacts(self.task,actor,arm)["holding_contact"]:
-                    raise StageFailure(f"Official grasp did not establish bilateral contact on {name}")
-            if self.xyz()[i,2]-original[i,2]<.055:
+                check_lift=not native_finger_contacts(self.task,actor,arm)["holding_contact"]
+            height=self.xyz()[i,2]
+            if check_lift or height-original[i,2]<.055:
                 self.run_stage(arm,name,"move_by_displacement",options={"z":.07})
                 if self.task.eval_success:return
+                rise=self.xyz()[i,2]-height
+                if check_lift and rise<.02:
+                    raise StageFailure(f"{name}/{arm}: cube rose only {rise:.3f} m during the official 0.07 m lift")
             self.run_stage(arm,name,"place_actor",actor=actor,target_pose=self.current_goal.tolist(),
                            options={"functional_point_id":0,"pre_dis":.09,"dis":.02,"constrain":"align"})
             if self.task.eval_success:return

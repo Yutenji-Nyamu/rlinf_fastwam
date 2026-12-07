@@ -140,7 +140,7 @@ def collect(folder):
     if len(points)>4:
         data["step_losses"]=sorted(points.items())
         data["loss_checkpoints"]=loss_selection(folder,data["windows"])
-    if folder.name=="raw" and points:
+    if folder.name in ("raw","action-expert-raw") and points:
         data["sampling"]=raw_sampling(folder,max(points))
     if len(points)<=4:
         data["individual_losses"]=sorted(points.items())
@@ -152,6 +152,9 @@ def collect(folder):
 
 
 if __name__=="__main__":
+    from size_queue_handoff import retiring_parent
+    if retiring_parent():
+        raise SystemExit(75)
     cli=argparse.ArgumentParser(description=__doc__)
     cli.add_argument("folder",type=Path)
     args=cli.parse_args()

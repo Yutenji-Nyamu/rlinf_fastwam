@@ -9,7 +9,7 @@ import subprocess
 
 import numpy as np
 from size_dev_recovery import read, recover_one, save, source_data, trace_entry
-from size_runtime import AP, B, OUT, EVALUATION, environment, setting
+from size_runtime import AP, B, OUT, EVALUATION, TEACHER_VERSION, environment, setting
 
 
 def index_round(root, seeds, conditions):
@@ -51,7 +51,7 @@ def process(item,folder,card):
     if not item["success"]:
         outcome=recover_one(source,case,item["entry"],card)
         if outcome["status"]!="recovered":
-            return dict(status=outcome["status"],case=str(case))
+            return dict(status=outcome["status"],case=str(case),teacher_version=outcome.get("teacher_version"))
         p=Path(outcome.get("retry_attempt",outcome["attempt"]))
         entry=read(p/"admitted.json")
         return dict(status="recovered",pools={"recovery":dict(entry,scene=ident,seed=item["seed"])})
@@ -105,7 +105,7 @@ def seal(output,items,cache,total):
         raise ValueError("Cannot seal a round that has unprocessed trajectories")
     snapshot(output,items,results,total)
     pending={k:v["status"] for k,v in results.items() if v["status"] not in ("natural_success","recovered","teacher_unsolved")}
-    save(output/"round-complete.json",dict(evaluated=total,unique=len(items),handled=len(results),
+    save(output/"round-complete.json",dict(evaluated=total,unique=len(items),handled=len(results),teacher_version=TEACHER_VERSION,
           pending=pending,pool=str(output/"pool.json")))
 
 
@@ -126,7 +126,8 @@ def run(root,seeds,branches,output):
             path=cache/key/"feedback.json"
             if path.is_file():
                 saved=read(path)
-                if saved["status"] in ("natural_success","marked_review_pending","recovered","teacher_unsolved"):
+                if saved["status"] in ("natural_success","marked_review_pending","recovered") or (
+                        saved["status"]=="teacher_unsolved" and saved.get("teacher_version")==TEACHER_VERSION):
                     results[key]=saved
                     continue
             dense=item["success"] and (Path(item["origins"][0])/"observations.zip").exists()

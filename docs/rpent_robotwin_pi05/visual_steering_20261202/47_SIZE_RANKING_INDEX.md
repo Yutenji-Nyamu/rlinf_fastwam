@@ -6,7 +6,7 @@
 |---|---|---|
 | 1 | 官方成功条件、进度判断、何时唤回。真实失败和成功分别回放，再做在线召回 | [监视器逻辑与实测](52_SIZE_STAGE_MONITOR.md) · [直接点与 SAM 同图实测](52A_SIZE_SAM.md) |
 | 2 | 同一批新建的 96 个初景，原多任务 π0.5 裸跑和开启 harness 各一次。成功多少、哪些局救回、哪些局受干预后反而失败 | [执行队列、参数与原始证据](55_SIZE_EVALUATION_QUEUE.md) |
-| 3 | 官方 50 条 clean 拟合普通专家。用平均训练 loss 选存档，再在 96 个初景测裸跑与 harness | [训练量、loss 与基座回收](58_RAW_LOSS_AND_BASE_FEEDBACK.md) · [真实训练及重载验收](55_SIZE_TRAINING_RUNBOOK.md) |
+| 3 | 官方 50 条 clean，从 Sidney 起点只更新动作专家。按平均训练 loss 选存档，用 96 个初景测裸跑和 harness | [现行配置、存储和速度](59_SIZE_ACTION_EXPERT.md) · [训练入口](55_SIZE_TRAINING_RUNBOOK.md) |
 | 4 | 基座及训练后的正式评测都回收。失败优先接官方特权纠正，成功轨迹制作原图与标记两版。下一阶段按三池等比例训练 | [回收实现](56_SIZE_FEEDBACK_AND_FIT.md) · [采样及入训边界](51_SIZE_DATA_POOL.md) |
 | 5 | 冻结同一基座，依次学排序提示、指导提示，试双端 8、16、32 行。八项单任务训练各 5,000 步 | [参数、CSPD 代码与 π0.5 的直接先例](50_SIZE_SOFT_PROMPTS.md) |
 
@@ -16,4 +16,4 @@
 
 前期 [选题与已有成绩](44_SINGLE_TASK_PILOT.md)、[旧工具和首抓回放](48_SIZE_MONITOR_EVIDENCE.md) 保留作对照。终局允许任意合法取块顺序，只有 agent 明确点名某块时才评分这次指令遵循。
 
-普通排序专家前 2,000 步已保存，下一段从这一存档接续。基座 192 次执行去重后已分流为 54 个恢复入口、137 条自然成功。近期复盘对齐了仅裸跑成功的 16 局，对 9 个首次纠正现场重测了原模型。[首轮回收](58_RAW_LOSS_AND_BASE_FEEDBACK.md) · [纠正发生前后](57_PAIRED_HARNESS_REVIEW.md)
+全参数 2,000 步留作历史实验。当前排序专家从零步训练，两卡共 B32，普通和指导阶段各 5,000 步。基座 192 次执行去重为 54 个恢复入口、137 条自然成功，普通专家评测后接续处理。[首轮回收](58_RAW_LOSS_AND_BASE_FEEDBACK.md) · [纠正发生前后](57_PAIRED_HARNESS_REVIEW.md)

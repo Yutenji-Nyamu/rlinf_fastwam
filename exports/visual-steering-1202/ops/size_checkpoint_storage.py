@@ -1,0 +1,133 @@
+"""Keep the latest and best complete action-expert checkpoints on the fast data disk."""
+import argparse
+import fcntl
+import json
+import os
+from pathlib import Path
+import shutil
+import subprocess
+import time
+from statistics import mean
+
+from size_runtime import OUT
+
+HOT=Path("/data/chenyiteng/models/size-ranking-1207")
+JOBS=("action-expert-raw","action-expert-guide")
+ARCHIVE_EVERY=1000
+
+
+def write(path, value):
+    pending=path.with_name(path.name+".partial")
+    pending.write_text(json.dumps(value,indent=2))
+    pending.replace(path)
+
+
+def losses(folder):
+    from tensorboard.backend.event_processing.event_accumulator import EventAccumulator, SCALARS
+    values={}
+    for identity in sorted(folder.glob("launches/*/driver-identity.json")):
+        pid=json.loads(identity.read_bytes())["pid"]
+        for path in (folder.parent/"tensorboard").glob(f"events.out.tfevents.*.{pid}.*"):
+            acc=EventAccumulator(str(path),size_guidance={SCALARS:0}).Reload()
+            if "train/loss" in acc.Tags()["scalars"]:
+                values.update((e.step+1,e.value) for e in acc.Scalars("train/loss"))
+    return values
+
+
+def link(folder, name, target):
+    pending=folder/("."+name+".partial")
+    pending.unlink(missing_ok=True)
+    pending.symlink_to(target,target_is_directory=True)
+    pending.replace(folder/name)
+
+
+def rotate(folder, hot, checkpoints, values):
+    latest=max(checkpoints)
+    scores={s:mean(values[i] for i in range(s-499,s+1)) for s in checkpoints
+            if s>=500 and all(i in values for i in range(s-499,s+1))}
+    best=min(scores,key=lambda s:(scores[s],s)) if scores else None
+    if best is None and (hot/"best-loss").exists():
+        best=int((hot/"best-loss").resolve().name.split("_")[-1])
+    keep={s for s in (latest,best) if s is not None}
+    for step in sorted(keep):
+        source=checkpoints[step]
+        target=hot/source.name
+        if not (target/".size-hot-copy.json").exists():
+            pending=hot/(source.name+".incoming")
+            pending.mkdir(exist_ok=True)
+            subprocess.run(["rsync","-a","--partial",str(source)+"/",str(pending)+"/"],check=True)
+            if json.loads((pending/"size_complete.json").read_bytes())["step"]!=step:
+                raise ValueError("Hot checkpoint has a different training step")
+            write(pending/".size-hot-copy.json",{"archive":str(source),"step":step})
+            pending.rename(target)
+    link(hot,"latest",checkpoints[latest].name)
+    if best is not None:
+        link(hot,"best-loss",checkpoints[best].name)
+    for marker in hot.glob("global_step_[0-9]*/.size-hot-copy.json"):
+        if marker.parent.is_symlink() or not marker.parent.name.removeprefix("global_step_").isdigit():
+            continue
+        old=json.loads(marker.read_bytes())
+        s=old["step"]
+        if (s not in keep and s in checkpoints and old["archive"]==str(checkpoints[s]) and
+                marker.parent.name==checkpoints[s].name and (checkpoints[s]/"size_complete.json").is_file()):
+            shutil.rmtree(marker.parent)
+    complete=best is not None and len(scores)==len(checkpoints)
+    history=folder/"checkpoint-loss-history.json"
+    logged=json.loads(history.read_bytes()) if history.exists() else {}
+    logged.update({str(s):v for s,v in scores.items()})
+    write(history,logged)
+    # The training driver writes to data2 first so interrupted fast-disk copies
+    # cannot break resume. Retire a non-milestone only after both slots commit.
+    if complete:
+        for step,source in checkpoints.items():
+            if step in keep or step%ARCHIVE_EVERY==0:
+                continue
+            if (folder.name not in JOBS or source!=folder/"checkpoints"/f"global_step_{step}"
+                    or source.is_symlink() or step<=0 or step%500!=0):
+                raise ValueError("Unexpected rolling-checkpoint path")
+            meta=json.loads((source/"size_complete.json").read_bytes())
+            policy=json.loads((source/"size_policy.json").read_bytes())
+            if meta.get("stage")!=folder.name or meta.get("step")!=step or policy.get("update_scope")!="action_expert":
+                raise ValueError("Only checkpoints from this action-expert run may rotate")
+            retired=source.with_name("."+source.name+".retired")
+            source.rename(retired)
+            shutil.rmtree(retired)
+    write(hot/"retention.json",dict(archive=str(folder/"checkpoints"),latest=latest,best=best,
+          mean_loss_500=scores.get(best),compare_every=500,archive_every=ARCHIVE_EVERY,updated=time.time()))
+    return complete
+
+
+def follow(job, parent=None):
+    folder=OUT/"training"/job
+    hot=HOT/job
+    hot.mkdir(parents=True,exist_ok=True)
+    lock=(hot/"rotation.lock").open("a")
+    try:
+        fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+    except BlockingIOError:
+        return
+    seen=()
+    while True:
+        checkpoints={int(p.parent.name.removeprefix("global_step_")):p.parent
+                     for p in (folder/"checkpoints").glob("global_step_*/size_complete.json")}
+        now=tuple(sorted(checkpoints))
+        if now and now!=seen:
+            try:
+                if rotate(folder,hot,checkpoints,losses(folder)):
+                    seen=now
+            except (OSError,subprocess.CalledProcessError) as exc:
+                if parent is None:
+                    raise
+                print(f"Hot copy pending for {job}: {exc}",flush=True)
+                time.sleep(40)
+        if parent is None or not Path(f"/proc/{parent}").exists() or (5000 in checkpoints and now==seen):
+            return
+        time.sleep(20)
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser(description=__doc__)
+    p.add_argument("job",choices=JOBS)
+    p.add_argument("--parent",type=int)
+    args=p.parse_args()
+    follow(args.job,args.parent)

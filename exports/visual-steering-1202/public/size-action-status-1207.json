@@ -1,0 +1,667 @@
+{
+  "time": "2026-12-07T23:42:51+08:00",
+  "gpus": [
+    [
+      5,
+      50413,
+      81559,
+      85
+    ],
+    [
+      6,
+      53233,
+      81559,
+      100
+    ]
+  ],
+  "free_gib": {
+    "/home": 387.7,
+    "/data": 309.2,
+    "/data2": 4827.2
+  },
+  "training": [
+    {
+      "run": "action-expert-raw",
+      "step": 2948,
+      "save_every": 500,
+      "scope": {
+        "trainable_groups": {
+          "paligemma_with_expert.gemma_expert.": 691256320,
+          "action_in_proj.": 33792,
+          "action_out_proj.": 32800,
+          "time_mlp_in.": 1049600,
+          "time_mlp_out.": 1049600
+        },
+        "trainable_parameters": 693422112,
+        "total_parameters": 3616757520,
+        "vlm_frozen": true
+      },
+      "identity": {
+        "physical_gpus": [
+          5,
+          6
+        ],
+        "steps": 5000,
+        "resume_dir": null
+      },
+      "current_loss": 0.0038394518196582794,
+      "median_update_seconds": 0.905,
+      "timed_updates": 300,
+      "checkpoints": [
+        {
+          "step": 1000,
+          "seconds": 50.8168459640583,
+          "bytes": 55269592119
+        },
+        {
+          "step": 2000,
+          "seconds": 49.49596513202414,
+          "bytes": 55269592120
+        },
+        {
+          "step": 2500,
+          "seconds": 50.78847253799904,
+          "bytes": 55269592120
+        }
+      ],
+      "estimated_5000_minutes": 83.9,
+      "fast_disk": {
+        "latest": 2500,
+        "best": 2500,
+        "mean_loss_500": 0.003921158475801349
+      }
+    },
+    {
+      "run": "action-expert-guide",
+      "step": 0,
+      "save_every": 500,
+      "scope": null,
+      "identity": null
+    },
+    {
+      "run": "prompt-task-8",
+      "step": 0,
+      "save_every": 100,
+      "scope": null,
+      "identity": null
+    },
+    {
+      "run": "prompt-guide-8",
+      "step": 0,
+      "save_every": 100,
+      "scope": null,
+      "identity": null
+    },
+    {
+      "run": "prompt-task-16",
+      "step": 0,
+      "save_every": 100,
+      "scope": null,
+      "identity": null
+    },
+    {
+      "run": "prompt-guide-16",
+      "step": 0,
+      "save_every": 100,
+      "scope": null,
+      "identity": null
+    },
+    {
+      "run": "prompt-task-32",
+      "step": 0,
+      "save_every": 100,
+      "scope": null,
+      "identity": null
+    },
+    {
+      "run": "prompt-guide-32",
+      "step": 0,
+      "save_every": 100,
+      "scope": null,
+      "identity": null
+    }
+  ],
+  "baseline_recoveries": {
+    "total": 54,
+    "counts": {
+      "infrastructure_error": 8,
+      "teacher_unsolved": 10,
+      "recovered": 1,
+      "paused": 6,
+      "waiting": 29
+    },
+    "cases": [
+      {
+        "branch": "A",
+        "seed": 384006,
+        "prefix": 450,
+        "status": "infrastructure_error",
+        "failed_phase": "native",
+        "timeout": true
+      },
+      {
+        "branch": "A",
+        "seed": 384016,
+        "prefix": 550,
+        "status": "teacher_unsolved",
+        "teacher_reviews": [
+          {
+            "reason": "Planning failed at middle/left/grasp_actor: Fail",
+            "action": "grasp_actor",
+            "arm": "left",
+            "block": "middle",
+            "corrective_steps": 623
+          },
+          {
+            "reason": "Planning failed at middle/left/grasp_actor: Fail",
+            "action": "grasp_actor",
+            "arm": "left",
+            "block": "middle",
+            "corrective_steps": 623
+          },
+          {
+            "reason": "No reachable official grasp before movement: left/-1: middle/left/grasp_actor: target_pose cannot be None for move action. | left/0: middle/",
+            "action": "grasp_actor",
+            "arm": "right",
+            "block": "middle",
+            "corrective_steps": 1981
+          }
+        ],
+        "failed_phase": "native",
+        "timeout": false
+      },
+      {
+        "branch": "A",
+        "seed": 384025,
+        "prefix": 475,
+        "status": "infrastructure_error",
+        "failed_phase": "native",
+        "timeout": true
+      },
+      {
+        "branch": "A",
+        "seed": 384035,
+        "prefix": 450,
+        "status": "infrastructure_error",
+        "failed_phase": "native",
+        "timeout": true
+      },
+      {
+        "branch": "A",
+        "seed": 384037,
+        "prefix": 1150,
+        "status": "infrastructure_error",
+        "teacher_reviews": [
+          {
+            "reason": "Planning failed at middle/right/grasp_actor: Fail",
+            "action": "grasp_actor",
+            "arm": "right",
+            "block": "middle",
+            "corrective_steps": 2272
+          }
+        ],
+        "failed_phase": "native",
+        "timeout": true
+      },
+      {
+        "branch": "A",
+        "seed": 384038,
+        "prefix": 500,
+        "status": "recovered"
+      },
+      {
+        "branch": "A",
+        "seed": 384041,
+        "prefix": 450,
+        "status": "infrastructure_error",
+        "failed_phase": "native",
+        "timeout": true
+      },
+      {
+        "branch": "A",
+        "seed": 384043,
+        "prefix": 375,
+        "status": "teacher_unsolved",
+        "teacher_reviews": [
+          {
+            "reason": "Planning failed at large/right/grasp_actor: Fail",
+            "action": "grasp_actor",
+            "arm": "right",
+            "block": "large",
+            "corrective_steps": 1776
+          },
+          {
+            "reason": "Planning failed at large/left/grasp_actor: Fail",
+            "action": "grasp_actor",
+            "arm": "left",
+            "block": "large",
+            "corrective_steps": 598
+          }
+        ],
+        "failed_phase": "native",
+        "timeout": false
+      },
+      {
+        "branch": "A",
+        "seed": 384047,
+        "prefix": 600,
+        "status": "teacher_unsolved",
+        "teacher_reviews": [
+          {
+            "reason": "Planning failed at middle/left/grasp_actor: Fail",
+            "action": "grasp_actor",
+            "arm": "left",
+            "block": "middle",
+            "corrective_steps": 484
+          },
+          {
+            "reason": "Official grasp did not establish bilateral contact on large",
+            "action": "grasp_actor",
+            "arm": "right",
+            "block": "large",
+            "corrective_steps": 672
+          }
+        ],
+        "failed_phase": "native",
+        "timeout": false
+      },
+      {
+        "branch": "A",
+        "seed": 384053,
+        "prefix": 475,
+        "status": "infrastructure_error",
+        "failed_phase": "native",
+        "timeout": true
+      },
+      {
+        "branch": "A",
+        "seed": 384055,
+        "prefix": 450,
+        "status": "infrastructure_error",
+        "failed_phase": "native",
+        "timeout": true
+      },
+      {
+        "branch": "A",
+        "seed": 384057,
+        "prefix": 450,
+        "status": "infrastructure_error",
+        "failed_phase": "native",
+        "timeout": false
+      },
+      {
+        "branch": "A",
+        "seed": 384062,
+        "prefix": 400,
+        "status": "teacher_unsolved",
+        "teacher_reviews": [
+          {
+            "reason": "Planning failed at large/right/grasp_actor: Fail",
+            "action": "grasp_actor",
+            "arm": "right",
+            "block": "large",
+            "corrective_steps": 689
+          },
+          {
+            "reason": "Planning failed at large/right/grasp_actor: Fail",
+            "action": "grasp_actor",
+            "arm": "right",
+            "block": "large",
+            "corrective_steps": 689
+          }
+        ],
+        "failed_phase": "native",
+        "timeout": false
+      },
+      {
+        "branch": "A",
+        "seed": 384065,
+        "prefix": 450,
+        "status": "teacher_unsolved",
+        "teacher_reviews": [
+          {
+            "reason": "Planning failed at middle/left/grasp_actor: Fail",
+            "action": "grasp_actor",
+            "arm": "left",
+            "block": "middle",
+            "corrective_steps": 465
+          },
+          {
+            "reason": "Planning failed at middle/right/place_actor: Fail",
+            "action": "place_actor",
+            "arm": "right",
+            "block": "middle",
+            "corrective_steps": 474
+          }
+        ],
+        "failed_phase": "native",
+        "timeout": false
+      },
+      {
+        "branch": "A",
+        "seed": 384070,
+        "prefix": 450,
+        "status": "paused"
+      },
+      {
+        "branch": "A",
+        "seed": 384071,
+        "prefix": 475,
+        "status": "teacher_unsolved",
+        "teacher_reviews": [
+          {
+            "reason": "Planning failed at large/right/grasp_actor: Fail",
+            "action": "grasp_actor",
+            "arm": "right",
+            "block": "large",
+            "corrective_steps": 889
+          },
+          {
+            "reason": "Planning failed at large/right/grasp_actor: Fail",
+            "action": "grasp_actor",
+            "arm": "right",
+            "block": "large",
+            "corrective_steps": 889
+          }
+        ],
+        "failed_phase": "native",
+        "timeout": false
+      },
+      {
+        "branch": "A",
+        "seed": 384072,
+        "prefix": 450,
+        "status": "paused"
+      },
+      {
+        "branch": "A",
+        "seed": 384073,
+        "prefix": 400,
+        "status": "teacher_unsolved",
+        "teacher_reviews": [
+          {
+            "reason": "No reachable official grasp before movement: right/-1: large/right/grasp_actor: target_pose cannot be None for move action. | right/0: large",
+            "action": "grasp_actor",
+            "arm": "left",
+            "block": "large",
+            "corrective_steps": 10
+          },
+          {
+            "reason": "No reachable official grasp before movement: left/0: large/left/grasp_actor: target_pose cannot be None for move action. | left/-1: large/le",
+            "action": "grasp_actor",
+            "arm": "right",
+            "block": "large",
+            "corrective_steps": 10
+          }
+        ],
+        "failed_phase": "native",
+        "timeout": false
+      },
+      {
+        "branch": "A",
+        "seed": 384078,
+        "prefix": 650,
+        "status": "paused"
+      },
+      {
+        "branch": "A",
+        "seed": 384082,
+        "prefix": 600,
+        "status": "teacher_unsolved",
+        "teacher_reviews": [
+          {
+            "reason": "Native task reached its 4000-action limit before completing the row",
+            "action": "back_to_origin",
+            "arm": "right",
+            "block": "middle",
+            "corrective_steps": 3400
+          }
+        ],
+        "failed_phase": "case",
+        "timeout": false
+      },
+      {
+        "branch": "A",
+        "seed": 384086,
+        "prefix": 450,
+        "status": "waiting"
+      },
+      {
+        "branch": "A",
+        "seed": 384089,
+        "prefix": 475,
+        "status": "teacher_unsolved",
+        "teacher_reviews": [
+          {
+            "reason": "Planning failed at middle/left/grasp_actor: Fail",
+            "action": "grasp_actor",
+            "arm": "left",
+            "block": "middle",
+            "corrective_steps": 733
+          }
+        ],
+        "failed_phase": "case",
+        "timeout": false
+      },
+      {
+        "branch": "A",
+        "seed": 384090,
+        "prefix": 500,
+        "status": "waiting"
+      },
+      {
+        "branch": "A",
+        "seed": 384091,
+        "prefix": 450,
+        "status": "paused",
+        "teacher_reviews": [
+          {
+            "reason": "Planning failed at middle/right/grasp_actor: Fail",
+            "action": "grasp_actor",
+            "arm": "right",
+            "block": "middle",
+            "corrective_steps": 1612
+          }
+        ]
+      },
+      {
+        "branch": "B",
+        "seed": 384005,
+        "prefix": 300,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384011,
+        "prefix": 450,
+        "status": "teacher_unsolved",
+        "teacher_reviews": [
+          {
+            "reason": "Planning failed at large/right/grasp_actor: Fail",
+            "action": "grasp_actor",
+            "arm": "right",
+            "block": "large",
+            "corrective_steps": 497
+          },
+          {
+            "reason": "Planning failed at large/right/grasp_actor: Fail",
+            "action": "grasp_actor",
+            "arm": "right",
+            "block": "large",
+            "corrective_steps": 497
+          }
+        ],
+        "failed_phase": "native",
+        "timeout": false
+      },
+      {
+        "branch": "B",
+        "seed": 384013,
+        "prefix": 450,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384016,
+        "prefix": 450,
+        "status": "paused"
+      },
+      {
+        "branch": "B",
+        "seed": 384020,
+        "prefix": 450,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384031,
+        "prefix": 600,
+        "status": "paused"
+      },
+      {
+        "branch": "B",
+        "seed": 384034,
+        "prefix": 750,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384035,
+        "prefix": 450,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384038,
+        "prefix": 475,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384043,
+        "prefix": 750,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384044,
+        "prefix": 450,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384052,
+        "prefix": 650,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384055,
+        "prefix": 450,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384057,
+        "prefix": 450,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384060,
+        "prefix": 450,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384065,
+        "prefix": 225,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384068,
+        "prefix": 575,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384069,
+        "prefix": 550,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384070,
+        "prefix": 300,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384072,
+        "prefix": 450,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384073,
+        "prefix": 450,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384075,
+        "prefix": 1050,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384077,
+        "prefix": 700,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384082,
+        "prefix": 600,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384083,
+        "prefix": 1150,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384084,
+        "prefix": 700,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384087,
+        "prefix": 525,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384089,
+        "prefix": 475,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384090,
+        "prefix": 1075,
+        "status": "waiting"
+      },
+      {
+        "branch": "B",
+        "seed": 384091,
+        "prefix": 450,
+        "status": "waiting"
+      }
+    ]
+  }
+}

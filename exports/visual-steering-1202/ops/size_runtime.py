@@ -9,6 +9,7 @@ OUT = Path("/data2/chenyiteng/results/size-ranking-1207")
 EVALUATION = OUT / "evaluation96"
 AP = "/data/chenyiteng/projects/rpent_robotwin_lingbotvla/.venv-robotwin/bin/python"
 TASK = "blocks_ranking_size"
+TEACHER_VERSION = "official-stage-control-v2"
 SFT_STEPS = 5000
 FULL_SAVE_INTERVAL = 500
 PROMPT_SAVE_INTERVAL = 100

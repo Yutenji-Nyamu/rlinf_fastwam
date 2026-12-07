@@ -47,7 +47,7 @@ def main():
                 cards=[dict(zip(("physical","used_mib","total_mib","active_percent"),row)) for row in samples],
                 available_gib={p:round(shutil.disk_usage(p).free/2**30) for p in ("/home","/data","/data2")},
                 runs=runs)
-    jobs=["raw","guide",*(f"prompt-{kind}-{length}" for length in (8,16,32) for kind in ("task","guide"))]
+    jobs=["action-expert-raw","action-expert-guide",*(f"prompt-{kind}-{length}" for length in (8,16,32) for kind in ("task","guide"))]
     report["training"]=[]
     for job in jobs:
         job_dir=OUT/"training"/job

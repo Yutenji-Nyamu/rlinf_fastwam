@@ -14,6 +14,7 @@ BASE = Path(__file__).resolve().parents[1]
 sys.path[:0] = [str(BASE / name) for name in ("training", "inference", "data")]
 from size_stage_monitor import ARMS, NAMES, SizeStageMonitor
 from size_pools import raw_root
+from size_runtime import TEACHER_VERSION
 
 TASK = "blocks_ranking_size"
 
@@ -122,14 +123,14 @@ def native_attempt(source, attempt, entry):
             contacts={name:[int(key.split(":")[1]) for key in scene[f"block{i}"]["points"]
                       if key.startswith("contact:")] for i,name in enumerate(NAMES,1)}
             Image.fromarray(task.get_obs()["observation"]["head_camera"]["rgb"]).save(attempt/"case-review.png")
-            save(attempt/"case-review.json",dict(reason=str(exc),stage=teacher.active,
+            save(attempt/"case-review.json",dict(reason=str(exc),stage=teacher.active,teacher_version=TEACHER_VERSION,
                  actual_steps=int(task.take_action_cnt)-prefix,initial_xyz=initial["xyz"],
                  intervention_xyz=np.asarray(reference_xyz).tolist(),current_xyz=teacher.xyz().tolist(),
                  target_xyz=teacher.targets[:,:3].tolist(),contacts=contacts))
             raise
         if not teacher.spans:
             raise ValueError("Success had zero corrective actions")
-        save(attempt/"native-success.json", {"native_success": True, "seed": seed, "prefix": prefix,
+        save(attempt/"native-success.json", {"native_success": True, "teacher_version":TEACHER_VERSION, "seed": seed, "prefix": prefix,
              "source": str(source), "initial": initial, "spans": teacher.spans})
     finally:
         env.offload(clear_cache=True)
@@ -195,18 +196,30 @@ def recover_one(source, case, entry, gpu, timeout=None):
     resume_mode=None
     if (case/"outcome.json").exists():
         old=read(case/"outcome.json")
-        if old["status"] not in ("infrastructure_error","pack_error","diagnosis_deferred"):
+        stale=old.get("teacher_version")!=TEACHER_VERSION
+        if (old["status"]=="recovered" or (old["status"]=="teacher_unsolved" and not stale)):
             return old
         previous=Path(old.get("retry_attempt",old["attempt"]))
         if (previous/"native-success.json").exists():
             resumed,resume_mode=previous,"pack"
-        elif old.get("failed_phase")=="case" and (previous/"case-review.json").exists():
+        elif not stale and old.get("failed_phase")=="case" and (previous/"case-review.json").exists():
             resumed,resume_mode=previous,"case"
+    # If an owner handoff interrupted packing, reuse the native success already committed to disk.
+    if resume_mode!="pack":
+        for receipt in sorted(case.glob("attempt-*/native-success.json"),reverse=True):
+            meta=read(receipt)
+            if meta.get("seed")==seed and meta.get("source")==str(source) and meta.get("native_success"):
+                resumed,resume_mode=receipt.parent,"pack"
+                break
     attempt=resumed or (case/f"attempt-{time.time_ns()}")
     if resumed is None:
         attempt.mkdir(parents=True)
         save(attempt/"entry.json", entry)
-    outcome = dict(seed=seed, source=str(source), attempt=str(attempt))
+    outcome = dict(seed=seed, source=str(source), attempt=str(attempt),teacher_version=TEACHER_VERSION)
+    if resume_mode=="pack" and (attempt/"admitted.json").is_file():
+        outcome["status"]="recovered"
+        save(case/"outcome.json",outcome)
+        return outcome
     def run(mode,folder):
         python=setting("--pi05-python") if mode=="pack" else AP
         env=environment(gpu) if mode!="pack" else dict(os.environ,CUDA_VISIBLE_DEVICES="")

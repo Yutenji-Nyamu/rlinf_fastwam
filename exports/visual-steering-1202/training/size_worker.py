@@ -49,6 +49,18 @@ class SizeWorker(FSDPVlaSftWorker):
             model.sft_forward = MethodType(phase_loss, model)
         if self.cfg.actor.get("prompt_length", 0):
             train_prompt(model, self.cfg.actor.prompt_length, self.cfg.actor.get("frozen_prompt"))
+        elif self.cfg.actor.model.openpi.train_expert_only:
+            allowed=("paligemma_with_expert.gemma_expert.","action_in_proj.","action_out_proj.","time_mlp_in.","time_mlp_out.")
+            trainable={k:p.numel() for k,p in model.named_parameters() if p.requires_grad}
+            unexpected=[k for k in trainable if not k.startswith(allowed)]
+            if unexpected or any(not any(k.startswith(prefix) for k in trainable) for prefix in allowed):
+                raise ValueError(f"Unexpected action expert gradient scope: {unexpected}")
+            if self._rank==0:
+                job=Path(self.cfg.runner.logger.log_path)/self.cfg.runner.logger.experiment_name
+                scope=dict(trainable_groups={p:sum(n for k,n in trainable.items() if k.startswith(p)) for p in allowed},
+                           trainable_parameters=sum(trainable.values()),total_parameters=sum(p.numel() for p in model.parameters()),
+                           vlm_frozen=all(not p.requires_grad for p in model.paligemma_with_expert.paligemma.parameters()))
+                (job/"trainable-scope.json").write_text(json.dumps(scope,indent=2))
         return model
 
     def build_dataloader(self, data_paths, eval_dataset=False):
@@ -68,7 +80,8 @@ class SizeWorker(FSDPVlaSftWorker):
             super().save_checkpoint(save_path, step)
             if self._rank == 0:
                 (folder / "size_policy.json").write_text(json.dumps({
-                    "kind":"full", "base_model":self.cfg.actor.size_original_model, "step":step,
+                    "kind":"full", "update_scope":"action_expert" if self.cfg.actor.model.openpi.train_expert_only else "full",
+                    "base_model":self.cfg.actor.size_original_model, "step":step,
                     "trained_from":str(self.cfg.actor.model.model_path)}))
         else:
             with FSDP.summon_full_params(self.model, recurse=False, writeback=False):

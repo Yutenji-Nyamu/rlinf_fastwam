@@ -122,11 +122,11 @@ def status_panel(path, failure_summary=None):
                     with Image.open(capture) as terminal:
                         images.append(figure(f'{label} · {cases[key]} 局 · 样例 {example["seed"]}', terminal))
             lines.append('<div class="frames">' + "".join(images) + "</div>")
-    raw_fit = path.parent / "training/raw"
+    raw_fit = path.parent / "training/action-expert-raw"
     curve_file = raw_fit / "fit-curve.json"
     if curve_file.exists() and (raw_fit / "fit-curve.png").exists():
         curve = json.loads(curve_file.read_bytes())
-        lines.append(f'<h3 id="raw-fit">普通单任务专家 · 全参数 SFT</h3><p>官方 50 条示教，总 batch 32。'
+        lines.append(f'<h3 id="raw-fit">普通单任务专家 · 只更新动作专家</h3><p>从 Sidney 多任务权重开始，官方 50 条示教，总 batch 32。'
                      f'曲线记录到第 {curve["last_update"]} 次更新，每 500 步保存一份权重。</p>')
         if curve.get("sampling"):
             s=curve["sampling"]
@@ -134,25 +134,44 @@ def status_panel(path, failure_summary=None):
             lines.append(f'<p>{s["starts"]:,} 个动作窗口起点，相当于每 {s["steps_per_nominal_pass"]:.1f} 步抽一遍的数据量。'
                          f'第 {d["step"]:,} 步共抽 {d["draws"]:,} 次，覆盖 {d["distinct_starts"]:,} 个不同起点'
                          f'（{d["distinct_starts"]/s["starts"]:.1%}）。</p>')
-        if curve.get("loss_checkpoints"):
-            values=" → ".join(f'{row["mean_loss_500"]:.5f}' for row in curve["loss_checkpoints"])
+        history=raw_fit/"checkpoint-loss-history.json"
+        if history.is_file():
+            scores=json.loads(history.read_bytes())
+            values=" → ".join(f'{scores[s]:.5f}' for s in sorted(scores,key=int))
             lines.append(f'<p>每 500 步的平均动作 loss 依次为 {values}。</p>')
         choice=raw_fit/"selected-by-loss.json"
         if choice.is_file():
             checkpoint=json.loads(choice.read_bytes())["step"]
             lines.append(f'<p>按存档前 500 步的平均训练 loss 选择第 {checkpoint} 步做正式评测。</p>')
             for run in snapshot["runs"]:
-                if run["run"] in (f"evaluation96/single-task-fit-{checkpoint}/formal/A",
-                                  f"evaluation96/single-task-fit-{checkpoint}/formal/B"):
+                if run["run"] in (f"evaluation96/single-task-action-expert-{checkpoint}/formal/A",
+                                  f"evaluation96/single-task-action-expert-{checkpoint}/formal/B"):
                     condition="裸跑" if run["run"].endswith("/A") else "RPent"
                     lines.append(f'<p>普通专家{condition}已建立 {run["initialized"]}/{run["target"]} 个初景，'
                                  f'已结算 {run["completed"]} 局，其中 {run["native_success"]} 局排对。</p>')
         elif snapshot.get("training"):
-            job=next(row for row in snapshot["training"] if row["job"]=="raw")
-            lines.append(f'<p>普通专家已完整保存第 {job["last_complete"]:,} 步，沿同一优化器续训至第 {job["target"]:,} 步。'
-                         '全参存档每 500 步一次，软提示每 100 步一次。各组根据存档前 500 步的平均 loss 选权重。</p>')
+            job=next(row for row in snapshot["training"] if row["job"]=="action-expert-raw")
+            lines.append(f'<p>普通专家最近完整存档为第 {job["last_complete"]:,} 步，训练目标 {job["target"]:,} 步。'
+                         '动作专家每 500 步存档，软提示每 100 步存档。</p>')
         with Image.open(raw_fit / "fit-curve.png") as plot:
-            lines.append('<div style="max-width:680px">' + figure("实际动作损失按每 100 次更新取平均；末段按已记录的更新计算。",plot) + '</div>')
+            caption=("灰线为每次真实更新的动作 loss，绿线为最近 50 步均值。右图放大最后 500 步。"
+                     if curve.get("step_losses") else "已记录的训练动作 loss。")
+            lines.append('<div style="max-width:680px">' + figure(caption,plot) + '</div>')
+    live=path.parent/"action-expert-status.json"
+    if live.is_file():
+        report=json.loads(live.read_bytes())
+        job=report["training"][0]
+        lines.append('<h3 id="batch">双卡 batch 与训练速度</h3>')
+        if job.get("median_update_seconds"):
+            dt=job["median_update_seconds"]
+            lines.append(f'<p>普通动作专家正式 B32，每卡 16，最近 {job["timed_updates"]} 次更新的中位耗时为 '
+                         f'{dt:.3f} 秒，约 {32/dt:.1f} 个动作窗口/秒。记录时间 {report["time"]}。</p>')
+        lines.append('<p>此前的全参数 SFT 短测，B16、B32、B64 分别处理 22.60、31.11、29.21 个窗口/秒。</p>')
+        fast=job.get("fast_disk")
+        if fast:
+            lines.append(f'<h3 id="storage">动作专家存档</h3><p>/data 最近第 {fast["latest"]:,} 步，'
+                         f'最低平均 loss 第 {fast["best"]:,} 步。同一步只保留一份。'
+                         '/data2 每 1,000 步长期归档，每 500 步保留一项 loss 记录。软提示每 100 步存档。</p>')
     pool_path=path.parent/"pool-inventory.json"
     if pool_path.is_file():
         inventory=json.loads(pool_path.read_bytes())

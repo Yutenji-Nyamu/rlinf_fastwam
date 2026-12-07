@@ -54,7 +54,8 @@ def main():
         meta = json.loads((a.task_prompt / "size_policy.json").read_text())
         if Path(meta["base_model"]).resolve() != base or meta["stage"] != "task":
             p.error("The first-stage prompt must share the frozen base")
-    output = (a.output or OUTPUT / (a.stage + (f"-{a.length}" if prompts else ""))).resolve()
+    job = f"{a.stage}-{a.length}" if prompts else f"action-expert-{a.stage}"
+    output = (a.output or OUTPUT / "training" / job).resolve()
     output.mkdir(exist_ok=True, parents=True)
     run = output / "launches" / f"{time.time_ns()}-{os.getpid()}"
     run.mkdir(parents=True)
@@ -77,6 +78,7 @@ def main():
     config.runner.max_steps = a.steps
     config.runner.save_interval = a.save_every
     config.actor.model.model_path = str(base)
+    config.actor.model.openpi.train_expert_only = not prompts
     config.actor.size_original_model = str(BASE)
     config.data.train_data_paths = pools["raw"][0]["root"]
     config.data.size_manifest = str(manifest)
@@ -85,8 +87,13 @@ def main():
     config.actor.prompt_length = a.length if prompts else 0
     config.actor.frozen_prompt = str(a.task_prompt / "size_prompt.pt") if a.task_prompt else None
     config.actor.group_name = "SizeRankingSFT"
+    # Joint SFT calls Q/K/V directly across both towers. Keep shards below that
+    # boundary and leave tied input/output embeddings in the same root shard.
+    config.actor.fsdp_config.use_orig_params = True
+    config.actor.fsdp_config.wrap_policy = dict(
+        transformer_layer_cls_to_wrap=["GemmaMLP","SiglipVisionEmbeddings","GemmaRMSNorm","GemmaRotaryEmbedding"],
+        no_split_names=["action_in_proj","action_out_proj","time_mlp_in","time_mlp_out"])
     if prompts:
-        config.actor.fsdp_config.use_orig_params = True
         config.actor.optim.lr = 0.2
         config.actor.optim.min_lr = 0.02
         config.actor.optim.lr_warmup_steps = min(50,max(1,a.steps//20))
@@ -98,7 +105,8 @@ def main():
         if "PYTHONPATH" in entry:
             entry.PYTHONPATH = path
     # The fixed run directory must identify one model, sampler and optimiser.
-    signature = dict(stage=a.stage, model=str(base), frozen=config.actor.frozen_prompt,
+    signature = dict(stage=a.stage, update_scope="soft_prompt" if prompts else "action_expert",
+                     model=str(base), frozen=config.actor.frozen_prompt,
                      rows=config.actor.prompt_length, manifest=manifest.name, steps=a.steps,
                      save_every=a.save_every)
     if previous and previous != signature:
@@ -120,6 +128,11 @@ def main():
         command = [sys.executable,"-uB",str(TRAINING / "acceptance_driver.py"),
                    "--config-dir",str(run),"--config-name","size_ranking","--runtime",str(RUNTIME),
                    "--receipt-dir",str(run),"--namespace","VisualSteeringSftSize"]
+        if not prompts and output==OUTPUT/"training"/job:
+            with (output/"storage.log").open("ab") as log:
+                subprocess.Popen([sys.executable,"-uB",str(TRAINING.parent/"ops/size_checkpoint_storage.py"),
+                                  job,"--parent",str(os.getpid())],stdin=subprocess.DEVNULL,stdout=log,stderr=log,
+                                 start_new_session=True,env=dict(os.environ,CUDA_VISIBLE_DEVICES=""))
         subprocess.run(command,env=env,check=True)
         checkpoint = output / "checkpoints" / f"global_step_{a.steps}"
         if not (checkpoint / "size_complete.json").is_file():

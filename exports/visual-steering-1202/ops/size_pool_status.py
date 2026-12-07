@@ -11,8 +11,8 @@ from size_pools import OUTPUT, build_manifest, read
 
 def inventory():
     first = OUTPUT/"feedback/base"
-    selected = OUTPUT/"training/raw/selected-by-loss.json"
-    label = f"single-task-fit-{read(selected)['step']}" if selected.exists() else "single-task"
+    selected = OUTPUT/"training/action-expert-raw/selected-by-loss.json"
+    label = f"single-task-action-expert-{read(selected)['step']}" if selected.exists() else "single-task-action-expert"
     feedback = OUTPUT/"feedback"/label
     ready = (feedback/"round-complete.json").is_file()
     sealed = [d for d in (first, feedback) if (d/"round-complete.json").is_file()]

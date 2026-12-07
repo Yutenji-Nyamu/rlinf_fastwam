@@ -306,7 +306,7 @@ def evaluate(label, model, condition, split):
 
 
 def train(stage, length=16, source=None, first_prompt=None, steps=STEPS, feedback_labels=()):
-    name = stage if not stage.startswith("prompt") else f"{stage}-{length}"
+    name = f"action-expert-{stage}" if not stage.startswith("prompt") else f"{stage}-{length}"
     folder = OUT / "training" / name
     last = folder/"checkpoints"/f"global_step_{steps}"/"size_complete.json"
     if last.exists():
@@ -316,8 +316,6 @@ def train(stage, length=16, source=None, first_prompt=None, steps=STEPS, feedbac
     cmd = [PY, "-uB", str(B/"training/size_train.py"), stage, "--length", str(length),
            "--steps", str(steps), "--save-every", str(PROMPT_SAVE_INTERVAL if stage.startswith("prompt") else FULL_SAVE_INTERVAL),
            "--output", str(folder)]
-    if stage=="raw":
-        cmd.append("--extend-raw")
     if source:
         cmd += ["--model-path", str(source)]
     if first_prompt:
@@ -351,21 +349,22 @@ def both(label, model):
 
 
 def feedback(label,*conditions):
+    from size_runtime import TEACHER_VERSION
     target=OUT/"feedback"/label
     complete=target/"round-complete.json"
     bank,seeds=cohort("formal",label)
     command=[PY,"-uB",str(OPS/"size_feedback_round.py"),label,str(bank),*conditions]
-    if not complete.is_file():
+    if not complete.is_file() or read(complete).get("teacher_version")!=TEACHER_VERSION:
         status("evaluation_feedback",label=label,branches=conditions,scenes=len(seeds["seeds"]),directory=str(target))
         subprocess.run(command,cwd=B,check=True)
     transient={"infrastructure_error","diagnosis_deferred","pack_error","deferred_data_or_execution_error"}
     pending=read(complete).get("pending",{})
     review=target/"transient-retry.json"
     retry=[scene for scene,result in pending.items() if result in transient]
-    if retry and not review.is_file():
+    if retry and (not review.is_file() or read(review).get("teacher_version")!=TEACHER_VERSION):
         status("evaluation_feedback_retry",label=label,scenes=len(retry),directory=str(target))
         subprocess.run(command,cwd=B,check=True)
-        save(review,dict(retried=retry,remaining=read(complete).get("pending",{})))
+        save(review,dict(retried=retry,remaining=read(complete).get("pending",{}),teacher_version=TEACHER_VERSION))
 
 
 def run():
@@ -374,11 +373,10 @@ def run():
         status("harness_debug", receipt=str(accept))
         time.sleep(15)
     both("base", BASE)
-    feedback("base","A","B")
     raw = select_by_loss(train("raw"))
-    # Keep the earlier eight-scene-selected checkpoint's trials separately attributable.
-    raw_label = f"single-task-fit-{raw.name.removeprefix('global_step_')}"
+    raw_label = f"single-task-action-expert-{raw.name.removeprefix('global_step_')}"
     both(raw_label, raw)
+    feedback("base","A","B")
     feedback(raw_label,"A","B")
     rounds=("base",raw_label)
     guide = select_by_loss(train("guide", source=raw, feedback_labels=rounds))

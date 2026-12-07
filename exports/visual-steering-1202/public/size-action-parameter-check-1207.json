@@ -1,0 +1,30 @@
+{
+  "step": 1000,
+  "method": "up to 32 evenly spaced elements per named tensor, excluding unused language heads",
+  "groups": {
+    "action_projection_and_time": {
+      "tensors": 8,
+      "sampled_values": 256,
+      "different_fp32": 256,
+      "different_bf16": 214
+    },
+    "action_transformer": {
+      "tensors": 200,
+      "sampled_values": 6400,
+      "different_fp32": 6378,
+      "different_bf16": 4927
+    },
+    "frozen_language_and_projection": {
+      "tensors": 166,
+      "sampled_values": 5312,
+      "different_fp32": 1248,
+      "different_bf16": 0
+    },
+    "frozen_vision": {
+      "tensors": 437,
+      "sampled_values": 13984,
+      "different_fp32": 13984,
+      "different_bf16": 0
+    }
+  }
+}

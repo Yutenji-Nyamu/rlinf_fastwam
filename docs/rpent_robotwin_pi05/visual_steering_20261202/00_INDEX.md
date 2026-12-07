@@ -1,6 +1,6 @@
 # Agent＋VLA：当前入口
 
-**12 月 7 日确定单任务为按尺寸排列三块积木。** 先测裸模型和现有 harness 各 128 个相同初景，用 50 条原始示教训普通单任务专家，之后学指令遵循与纠错。[单任务当前索引](47_SIZE_RANKING_INDEX.md) · [44 条监视回放](48_SIZE_MONITOR_EVIDENCE.md) · [软提示的三档参数量](50_SIZE_SOFT_PROMPTS.md) · [训练池怎么混](51_SIZE_DATA_POOL.md)
+**单任务为按尺寸排列三块积木。** 基座裸跑和 harness 各评了同一批 96 个初景。用 50 条 clean 示教从 Sidney 权重训练动作专家，完成独立评测、成功与恢复数据回收，再训练指导专家及双端软提示。[单任务索引](47_SIZE_RANKING_INDEX.md) · [动作专家、存储与恢复](59_SIZE_ACTION_EXPERT.md) · [软提示参数](50_SIZE_SOFT_PROMPTS.md) · [三池采样](51_SIZE_DATA_POOL.md)
 
 **12 月 7 日已暂停造数和服务器 Codex。** 初始 3,200 场全部结束。1,912 条自然成功，真实失败救回 100 条，185 次设施跳过。当前断点、发布与接续从这三页进入。
 
