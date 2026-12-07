@@ -4,10 +4,10 @@
 
 | 阶段 | 输入和更新 | 队列调用 |
 |---|---|---|
-| 普通单任务专家 | 官方 50 条原图、整任务文字、原动作。从 Sidney 起点只更新动作专家。 | `size_train.py raw` |
-| 指导专家 | 从选中的排序动作专家起步。原图、标记、成功纠正三池等权，更新同一组动作参数。 | `size_train.py guide --model-path <普通专家检查点>` |
-| 排序软提示 | 原始 50 条。冻结多任务 π0.5，仅训练选定长度的两张排序表。 | `size_train.py prompt-task --length 16` |
-| 指导软提示 | 冻结多任务 π0.5及选中的排序表。三池等权，更新新的指导表。 | `size_train.py prompt-guide --length 16 --task-prompt <排序提示检查点>` |
+| 第一阶段 · 动作专家 | 官方 50 条原图、整任务文字、原动作。从 Sidney 起点只更新动作专家。 | `size_train.py raw` |
+| 第一阶段 · 排序软提示 | 同一批 50 条。冻结原多任务 π0.5，分别学双端 8、16、32 行排序提示。 | `size_train.py prompt-task --length 16`，另两档替换长度 |
+| 第二阶段 · 指导动作专家 | 从第一阶段的动作专家起步。未标记、标记、成功纠正三池等权，更新动作参数。 | `size_train.py guide --model-path <排序动作专家>`，追加本轮各 `--feedback` |
+| 第二阶段 · 指导软提示 | 冻结 Sidney 和同长度排序提示。用同一轮三池训练新的指导提示。 | `size_train.py prompt-guide --length 16 --task-prompt <排序提示>`，追加相同 `--feedback` |
 
 八项训练各 5,000 步。排序动作专家的目录为 `training/action-expert-raw`，指导动作专家为 `training/action-expert-guide`。首次训练从其各自的指定权重起步，中断后恢复本实验最近的完整存档和优化器。动作专家每 500 步比较最近 500 步平均 loss，最新和最优滚动写入 Data，每 1,000 步另在 Data2 留长期档。软提示每 100 步一档。三种提示长度各在相同开发初景比较。[实测与接续](59_SIZE_ACTION_EXPERT.md) · [软提示依据](50_SIZE_SOFT_PROMPTS.md)
 

@@ -375,28 +375,42 @@ def run():
     both("base", BASE)
     raw = select_by_loss(train("raw"))
     raw_label = f"single-task-action-expert-{raw.name.removeprefix('global_step_')}"
+    task_prompts = []
+    for length in (8, 16, 32):
+        folder = train("prompt-task", length)
+        task_prompts.append((length, folder.name, select_by_loss(folder)))
+
+    # All four sorting experts learn from the same original 50 demonstrations.
+    # Only after evaluating those policies can their rollouts enter the next round.
     both(raw_label, raw)
+    for _, label, model in task_prompts:
+        evaluate(label, model, "A", "formal")
     feedback("base","A","B")
     feedback(raw_label,"A","B")
-    rounds=("base",raw_label)
+    for _, label, _ in task_prompts:
+        feedback(label,"A")
+    rounds=("base",raw_label,*(label for _,label,_ in task_prompts))
+    save(OUT/"feedback"/"round-1-sources.json",dict(round=1,feedback_labels=rounds))
+
+    # The four guided experts must see the same round of data. New successes
+    # and corrections from their evaluations go into the following round.
     guide = select_by_loss(train("guide", source=raw, feedback_labels=rounds))
     evaluate("guided", guide, "B", "formal")
-    feedback("guided","B")
     finalists = []
-    for length in (8,16,32):
-        task_folder = train("prompt-task", length)
-        first = select_by_loss(task_folder)
-        evaluate(task_folder.name, first, "A", "formal")
-        feedback(task_folder.name,"A")
+    guided_labels = ["guided"]
+    for length, _, first in task_prompts:
         guide_folder = train("prompt-guide", length, first_prompt=first, feedback_labels=rounds)
         guided = select_by_loss(guide_folder)
         evaluate(guide_folder.name, guided, "B", "formal")
-        feedback(guide_folder.name,"B")
+        guided_labels.append(guide_folder.name)
         # Compare prompt lengths once each on the same development scenes.
         dev=evaluate(f"{guide_folder.name}-length-choice",guided,"B","dev")
         finalists.append((length,guided,dev["success"]))
     length, guided, _ = max(finalists, key=lambda x:(x[2],-x[0]))
     save(OUT/"selected-prompts.json", {"candidates":[[a,str(b),c] for a,b,c in finalists], "length":length})
+    for label in guided_labels:
+        feedback(label,"B")
+    save(OUT/"feedback"/"round-2-sources.json",dict(round=2,feedback_labels=[*rounds,*guided_labels]))
     save(STATE/"complete.json", {"complete":True,"time":time.time(),"output":str(OUT)})
     subprocess.run([PY,"-uB",str(OPS/"size_gpu_handoff.py"),"resume"], cwd=B, check=True)
     status("complete", output=str(OUT))

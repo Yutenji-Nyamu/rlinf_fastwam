@@ -17,7 +17,8 @@ def main():
                 return
             folder=Path(cmd[cmd.index("--output")+1])
             steps=int(cmd[cmd.index("--steps")+1])
-            calls.append(dict(job=folder.name,steps=steps,save_every=int(cmd[cmd.index("--save-every")+1])))
+            feedback=[Path(cmd[i+1]).name for i, arg in enumerate(cmd) if arg=='--feedback']
+            calls.append(dict(job=folder.name,steps=steps,save_every=int(cmd[cmd.index("--save-every")+1]),feedback=feedback))
             receipt=folder/"checkpoints"/f"global_step_{steps}"/"size_complete.json"
             queue.save(receipt,{"step":steps})
         def selected(folder):
@@ -28,7 +29,12 @@ def main():
               patch.object(queue,"select_by_loss",side_effect=selected),
               patch.object(queue.subprocess,"run",side_effect=launch)):
             queue.run()
-    assert len(calls)==8 and len({r["job"] for r in calls})==8
+    tasks=['action-expert-raw',*(f'prompt-task-{n}' for n in (8,16,32))]
+    guides=['action-expert-guide',*(f'prompt-guide-{n}' for n in (8,16,32))]
+    assert [r['job'] for r in calls]==tasks+guides
+    sources=['base','single-task-action-expert-5000',*tasks[1:]]
+    assert all(not r['feedback'] for r in calls[:4])
+    assert all(r['feedback']==sources for r in calls[4:])
     assert all(r["steps"]==5000 and r["save_every"]==(100 if r["job"].startswith("prompt-") else 500)
                for r in calls)
     print(json.dumps(calls))

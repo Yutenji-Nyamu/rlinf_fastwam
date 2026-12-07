@@ -81,6 +81,44 @@ def source_data(source, expected_success=False):
     return initial, rows, actions
 
 
+def earlier_grasp_entry(source, entry, review):
+    """Identify an observed held or supported state before an infeasible corrective re-grasp."""
+    exhausted=review.get('reason','').startswith('No reachable official grasp:')
+    if (review.get('stage') or {}).get('stage')!='grasp_actor':
+        return None
+    block=(review.get('stage') or {}).get('block')
+    if block not in NAMES:
+        return None
+    initial,rows,_=source_data(source)
+    index=NAMES.index(block)
+    stop=entry['prefix']
+    points=rows[:stop,1:10].reshape(-1,3,3)[:,index,:]
+    height=initial['xyz'][index][2]
+    # Recover from an actual hold before a wrong table placement. The worker also verifies two-finger contact.
+    if stop and abs(points[-1,2]-height)<.025:
+        hands=rows[:stop,10:16].reshape(-1,2,3)
+        close=(np.linalg.norm(hands-points[:,None,:],axis=2)<.045) & (rows[:stop,16:18]<.4)
+        lifted=close & (points[:,2,None]-height>.045)
+        for t in range(stop-5,max(3,stop-125),-1):
+            for side in np.flatnonzero(lifted[t-3:t].all(axis=0)):
+                return dict(prefix=t,observed_step=entry.get('observed_step',stop),reason='before_misplacement',
+                            original_prefix=stop,block=block,arm=ARMS[side],previous_reason=entry.get('reason'))
+    if not exhausted:
+        return None
+    for t in range(stop-1,20,-1):
+        point=points[t-1]
+        if abs(point[2]-height)>.025 or np.linalg.norm(point-points[-1])<.045:
+            continue
+        if np.max(np.linalg.norm(points[t-20:t]-point,axis=1))>.01:
+            continue
+        hands=rows[t-1,10:16].reshape(2,3)
+        if np.min(np.linalg.norm(hands-point,axis=1))<.07:
+            continue
+        return dict(prefix=t,observed_step=entry.get('observed_step',stop),reason='before_unreachable_displacement',
+                    original_prefix=stop,block=block,previous_reason=entry.get('reason'))
+    return None
+
+
 def native_attempt(source, attempt, entry):
     from robots.robotwin.env_server import make_env
     from robots.robotwin.rlinf_env import _camera_meta
@@ -113,6 +151,11 @@ def native_attempt(source, attempt, entry):
         if task.eval_success or task.take_action_cnt != prefix or xyz_delta > .015 or q_delta > .025:
             raise ValueError("Intervention state differs from recorded unfinished policy state")
         try:
+            if entry.get('reason')=='before_misplacement':
+                from robots.robotwin.expert_stages import native_finger_contacts
+                actor=f"block{NAMES.index(entry['block'])+1}"
+                if not native_finger_contacts(task,actor,entry['arm'])['holding_contact']:
+                    raise StageFailure('Candidate earlier hold lacked two-finger contact on replay')
             teacher.complete()
             if not task.eval_success:
                 raise StageFailure("Official stages finished but RoboTwin check_success is false")
@@ -126,7 +169,8 @@ def native_attempt(source, attempt, entry):
             save(attempt/"case-review.json",dict(reason=str(exc),stage=teacher.active,teacher_version=TEACHER_VERSION,
                  actual_steps=int(task.take_action_cnt)-prefix,initial_xyz=initial["xyz"],
                  intervention_xyz=np.asarray(reference_xyz).tolist(),current_xyz=teacher.xyz().tolist(),
-                 target_xyz=teacher.targets[:,:3].tolist(),contacts=contacts))
+                 target_xyz=teacher.targets[:,:3].tolist() if teacher.targets is not None else [],
+                 seeded_target_xyz=[list(getattr(task,f'block{i}_target_pose')[:3]) for i in (1,2,3)],contacts=contacts))
             raise
         if not teacher.spans:
             raise ValueError("Success had zero corrective actions")
@@ -164,7 +208,7 @@ def prepare(source, attempt):
                 origin=str(source.resolve()), prefix_frames=meta["prefix"], native_success=True)
 
 
-def plan_case(directory):
+def plan_case(directory, *, model=None, effort=None, tag=None, destination=None):
     """One inexpensive structured decision only on a diagnosed physical teacher failure."""
     from rpent.planner.codex import run_probe_turn
     from model_budget import probe_config
@@ -172,21 +216,46 @@ def plan_case(directory):
     fields={"retry":{"type":"boolean"},"reason":{"type":"string"},
             "block":{"type":"string","enum":list(NAMES)},"arm":{"type":"string","enum":["automatic",*ARMS]},
             "contact_id":{"type":"integer"},"use_seeded_slots":{"type":"boolean"}}
-    config,model=probe_config("recovery")
+    moved=np.linalg.norm(np.asarray(case['current_xyz'])-case['intervention_xyz'],axis=1)
+    phase=(case.get('stage') or {}).get('stage')
+    complex_case=phase=='place_actor' or sum(moved>.04)>=2
+    role='size_recovery_complex' if complex_case else 'size_recovery'
+    config,model=probe_config(role,model=model,effort=effort)
+    compact={key:case[key] for key in ('reason','intervention_xyz','current_xyz','target_xyz','contacts')}
+    compact['stage']={key:(case.get('stage') or {}).get(key) for key in ('block','arm','stage')}
+    for key in ('intervention_xyz','current_xyz','target_xyz'):
+        compact[key]=np.round(compact[key],3).tolist()
+    intervention=read(directory/'entry.json') if (directory/'entry.json').is_file() else {}
+    if intervention.get('reason')=='before_misplacement' and phase=='place_actor':
+        held_arm,held_block=intervention['arm'],intervention['block']
+        compact['held_at_intervention']={'arm':held_arm,'block':held_block,'confirmed_by_two_finger_contact':True}
+        compact['available_change']='The block is already held. Only changing the target layout can affect this placement. Decline an unchanged layout.'
+        fields['arm']['enum']=[held_arm]
+        fields['block']['enum']=[held_block]
+        fields['contact_id']['enum']=[-1]
+        if 'seeded_target_xyz' in case:
+            compact['seeded_target_xyz']=np.round(case['seeded_target_xyz'],3).tolist()
     prompt=("Privileged RoboTwin size-ranking teacher needs one case review. Its official grasp/place "
             "stages use current contact geometry and seeded centre row adjusted to preserve placements. "
             "Decide whether a single retry from the ORIGINAL intervention is justified. Choose first block, "
             "arm and contact_id (-1 means official automatic contact; otherwise use a listed ID); held blocks "
             "always go first. use_seeded_slots resets target row to official instead of preserving neighbours. "
             "Decline if an identical retry or no safe fix. Image shows the actual failed teacher endpoint, "
-            "arrays list large, medium, small. " + json.dumps(case,separators=(",",":")))
+            "arrays list large, middle, small. Choose the arm for the ORIGINAL intervention. "
+            "The privilege teacher executes; your job is only to change a failing decision. "
+            "If the prior choice already failed, do not send it back unchanged. "
+            + json.dumps(compact,separators=(",",":")))
+    if tag:
+        prompt=tag+"\n"+prompt
     response=run_probe_turn(config,prompt=prompt,model=model["model"],timeout_s=95,
                  image_bytes=[(directory/"case-review.png").read_bytes()],
                  output_schema={"type":"object","properties":fields,"required":list(fields),"additionalProperties":False})
     value=json.loads(response)
     if value["contact_id"] not in [-1,*case["contacts"][value["block"]]]:
         raise ValueError("Unlisted contact ID")
-    save(directory/"agent-review.json",{**value,"model":model})
+    result={**value,"model":model}
+    save(destination or directory/"agent-review.json",result)
+    return result
 
 
 def recover_one(source, case, entry, gpu, timeout=None):
@@ -215,6 +284,8 @@ def recover_one(source, case, entry, gpu, timeout=None):
     if resumed is None:
         attempt.mkdir(parents=True)
         save(attempt/"entry.json", entry)
+    else:
+        entry=read(attempt/"entry.json")
     outcome = dict(seed=seed, source=str(source), attempt=str(attempt),teacher_version=TEACHER_VERSION)
     if resume_mode=="pack" and (attempt/"admitted.json").is_file():
         outcome["status"]="recovered"
@@ -230,22 +301,46 @@ def recover_one(source, case, entry, gpu, timeout=None):
         with (folder/f"{mode}.log").open("w") as log:
             subprocess.run([python,"-uB",__file__,"--worker",mode,"--dev",str(source),"--output",str(folder)],
                            cwd=B/"rpent",env=env,check=True,stdout=log,stderr=subprocess.STDOUT,timeout=seconds)
+    def native(folder):
+        try:
+            run("native",folder)
+            return True
+        except subprocess.CalledProcessError:
+            if not (folder/"case-review.json").exists():
+                raise
+            return False
+
+    def retry_folder(intervention,plan):
+        folder=case/f"attempt-{time.time_ns()}"
+        folder.mkdir()
+        save(folder/"entry.json",intervention)
+        save(folder/"case-plan.json",plan)
+        outcome["retry_attempt"]=str(folder)
+        return folder
+
     try:
         mode="native"
-        try:
-            if resume_mode=="case":
-                raise subprocess.CalledProcessError(1,"resume previously diagnosed teacher")
-            if resume_mode!="pack":
-                run(mode,attempt)
-        except subprocess.CalledProcessError:
-            if not (attempt/"case-review.json").exists():raise
+        success=resume_mode=="pack" or (resume_mode!="case" and native(attempt))
+        if not success and resume_mode!="case" and "original_prefix" not in entry:
+            alternative=earlier_grasp_entry(source,entry,read(attempt/"case-review.json"))
+            if alternative:
+                entry=alternative
+                attempt=retry_folder(entry,dict(retry=True,block=entry["block"],arm="automatic",contact_id=-1,
+                                                use_seeded_slots=False,source=entry["reason"]))
+                outcome["stage_attempt"]=str(attempt)
+                success=native(attempt)
+        if not success:
             mode="case"
             cooldown=case.parent/".case-service-last-error"
+            review=read(attempt/'case-review.json')
             try:
-                if cooldown.exists() and time.time()-cooldown.stat().st_mtime<120:
+                if review.get('reason','').startswith('No reachable official grasp:'):
+                    proposal=dict(retry=False,source='both_arms_exhausted_without_an_earlier_pose')
+                elif cooldown.exists() and time.time()-cooldown.stat().st_mtime<120:
                     raise subprocess.TimeoutExpired("case service cooldown",0)
-                run(mode,attempt)
-                proposal=read(attempt/"agent-review.json")
+                else:
+                    run(mode,attempt)
+                    proposal=read(attempt/"agent-review.json")
             except (subprocess.CalledProcessError,subprocess.TimeoutExpired) as exc:
                 if not (cooldown.exists() and time.time()-cooldown.stat().st_mtime<120):
                     cooldown.touch()
@@ -259,14 +354,16 @@ def recover_one(source, case, entry, gpu, timeout=None):
                 proposal=dict(retry=True,block=name,arm=arm,contact_id=ids[0],use_seeded_slots=False,
                               source="official_contact_fallback_after_unavailable_review")
                 outcome["diagnosis_deferred"]=True
-            if not proposal["retry"]:
-                raise RuntimeError("Case review declined a second physical attempt")
+            previous=read(attempt/"case-plan.json") if (attempt/"case-plan.json").is_file() else {}
+            same=previous and all(previous.get(k)==proposal.get(k) for k in ("arm","block","contact_id","use_seeded_slots"))
+            stage=review.get('stage') or {}
+            if (previous and entry.get('reason')=='before_misplacement' and stage.get('stage')=='place_actor'
+                    and stage.get('block')==entry.get('block') and proposal.get('use_seeded_slots')==previous.get('use_seeded_slots')):
+                same=True  # The verified held block goes first with its actual arm, irrespective of a proposed grasp.
+            if not proposal["retry"] or same:
+                raise RuntimeError("No distinct corrective action from this intervention")
             mode="native"
-            attempt=case/f"attempt-{time.time_ns()}"
-            attempt.mkdir()
-            save(attempt/"entry.json",entry)
-            save(attempt/"case-plan.json",proposal)
-            outcome["retry_attempt"]=str(attempt)
+            attempt=retry_folder(entry,proposal)
             run(mode,attempt)
         mode="pack"
         run(mode,attempt)

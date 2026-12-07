@@ -7,7 +7,7 @@ import shutil
 from statistics import median
 import subprocess
 
-from size_checkpoint_storage import HOT, JOBS, write
+from size_checkpoint_storage import HOT, write
 from size_runtime import OUT
 
 
@@ -82,7 +82,8 @@ def recoveries():
 def main():
     stats=subprocess.check_output(["nvidia-smi","-i","5,6","--query-gpu=index,memory.used,memory.total,utilization.gpu",
                                    "--format=csv,noheader,nounits"],text=True)
-    jobs=[*JOBS,*(f"prompt-{stage}-{length}" for length in (8,16,32) for stage in ("task","guide"))]
+    jobs=['action-expert-raw',*(f'prompt-task-{n}' for n in (8,16,32)),
+          'action-expert-guide',*(f'prompt-guide-{n}' for n in (8,16,32))]
     report=dict(time=datetime.now(timezone(timedelta(hours=8))).isoformat(timespec="seconds"),
                 gpus=[[int(x) for x in l.split(",")] for l in stats.splitlines()],
                 free_gib={d:round(shutil.disk_usage(d).free/2**30,1) for d in ("/home","/data","/data2")},

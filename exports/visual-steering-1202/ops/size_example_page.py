@@ -172,6 +172,23 @@ def status_panel(path, failure_summary=None):
             lines.append(f'<h3 id="storage">动作专家存档</h3><p>/data 最近第 {fast["latest"]:,} 步，'
                          f'最低平均 loss 第 {fast["best"]:,} 步。同一步只保留一份。'
                          '/data2 每 1,000 步长期归档，每 500 步保留一项 loss 记录。软提示每 100 步存档。</p>')
+    evidence=path.parent/'recovery-model-evidence.json'
+    if evidence.is_file():
+        actual=json.loads(evidence.read_bytes())
+        phys=actual['physics']['cube-faces-v3']
+        wins=sum(v['native_success'] for v in phys.values())
+        lines.append(f'<h3 id="recovery-cases">同一失败现场怎样救回</h3><p>384073 的大块侧翻后，旧抓姿随之旋转了 90°。'
+                     '从原来的第 400 步接手，教师按实际朝上的方块面重算抓姿，132 个纠正动作后原生判定成功。'
+                     f'采用相同改动的 {len(phys)} 个已知失败现场中，{wins} 个通过原生判定。</p>')
+        captions=('第 400 步 · 实际介入画面','旧教师 · 两臂抓姿均不可达','新教师 · 已提起，开始放置','新教师 · 最后一次动作前')
+        lines.append('<div class="frames">'+''.join(figure(caption,Image.open(path.parent/f'size-recovery-384073-view-{i}.jpg'))
+                   for i,caption in enumerate(captions))+'</div>')
+        lines.append('<h3 id="recovery-cost">一次服务器 Codex 诊断花多少</h3><p>每档看相同的三个真实失败，'
+                     '下表按实际输入、缓存和输出量折算标准 credits。七种不同的可执行建议逐一跑过旧教师，均未救回。'
+                     '正常恢复直接走官方代码，常规诊断用 Luna 中档，复杂放置用 Terra 中档。</p>')
+        costs=sorted(actual['models']['tested'],key=lambda v:v['mean_credits'])
+        lines.append('<table><tr><th>模型</th><th>推理档</th><th>平均 credits／次</th><th>平均秒数</th></tr>'+''.join(
+            f'<tr><td>{html.escape(v["model"])}</td><td>{html.escape(v["effort"])}</td><td>{v["mean_credits"]:.3f}</td><td>{v["mean_seconds"]:.1f}</td></tr>' for v in costs)+'</table>')
     pool_path=path.parent/"pool-inventory.json"
     if pool_path.is_file():
         inventory=json.loads(pool_path.read_bytes())

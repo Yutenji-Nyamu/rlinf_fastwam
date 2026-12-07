@@ -1,6 +1,6 @@
 # Agent＋VLA：当前入口
 
-**单任务为按尺寸排列三块积木。** 基座裸跑和 harness 各评了同一批 96 个初景。用 50 条 clean 示教从 Sidney 权重训练动作专家，完成独立评测、成功与恢复数据回收，再训练指导专家及双端软提示。[单任务索引](47_SIZE_RANKING_INDEX.md) · [动作专家、存储与恢复](59_SIZE_ACTION_EXPERT.md) · [软提示参数](50_SIZE_SOFT_PROMPTS.md) · [三池采样](51_SIZE_DATA_POOL.md)
+**单任务为按尺寸排列三块积木。** 同一 Sidney 起点、同一批 50 条 clean，先训练一个动作专家和 8、16、32 行三个排序软提示。正式评测和三池回收之后，再训练指导动作专家及三档指导提示。八项各 5,000 步、B32。[训练与排期](59_SIZE_ACTION_EXPERT.md) · [三池](51_SIZE_DATA_POOL.md) · [恢复失败实况与服务器 Codex 选择](60_SIZE_RECOVERY_AND_MODEL_CHOICE.md)
 
 **12 月 7 日已暂停造数和服务器 Codex。** 初始 3,200 场全部结束。1,912 条自然成功，真实失败救回 100 条，185 次设施跳过。当前断点、发布与接续从这三页进入。
 

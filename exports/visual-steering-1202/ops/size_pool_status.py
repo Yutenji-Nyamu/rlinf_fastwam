@@ -14,8 +14,15 @@ def inventory():
     selected = OUTPUT/"training/action-expert-raw/selected-by-loss.json"
     label = f"single-task-action-expert-{read(selected)['step']}" if selected.exists() else "single-task-action-expert"
     feedback = OUTPUT/"feedback"/label
-    ready = (feedback/"round-complete.json").is_file()
-    sealed = [d for d in (first, feedback) if (d/"round-complete.json").is_file()]
+    rounds=OUTPUT/'feedback'
+    labels=['base',label,*(f'prompt-task-{n}' for n in (8,16,32))]
+    for stage in (2,1):
+        manifest=rounds/f'round-{stage}-sources.json'
+        if manifest.is_file():
+            labels=read(manifest)['feedback_labels']
+            break
+    sealed=[rounds/name for name in labels if (rounds/name/'round-complete.json').is_file()]
+    ready=len(sealed)==len(labels)
     pools = build_manifest(OUTPUT/"marked", feedback=sealed)
     counts = {}
     for key, rows in pools.items():

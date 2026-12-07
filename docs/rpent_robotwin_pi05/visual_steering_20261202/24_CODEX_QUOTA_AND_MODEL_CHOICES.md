@@ -1,5 +1,7 @@
 # Codex额度、模型与档位
 
+12 月 8 日，尺寸排序恢复完成 5 个可用型号、10 种型号和推理档位的同场景对照。官方几何和动作先执行，余下常规诊断使用 Luna 中档，涉及放置或碰动多个物体时用 Terra 中档。[逐档费用与实际执行](60_SIZE_RECOVERY_AND_MODEL_CHOICE.md)
+
 ## 12 月 6 日实测
 
 22:09–00:09 开始的服务器 SDK 会话中，在线指挥 312 个，305 个已有用量记录。其 1.515 亿输入 token 有 94.5% 命中缓存。按标准 credits 单价折算，已归类用量的 99.95% 来自在线指挥。这是自然采集阶段的开销结构。额度账单还包含该账号的其他活动。[服务器分项记录](../../../exports/visual-steering-1202/public/usage-two-hours-1206.json) · [官方计价](https://learn.chatgpt.com/docs/pricing)

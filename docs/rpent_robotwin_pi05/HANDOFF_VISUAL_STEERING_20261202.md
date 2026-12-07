@@ -2,7 +2,7 @@
 
 当前单任务选定按尺寸排三块积木。[基线、监视、数据池和两阶段提示的统一索引](visual_steering_20261202/47_SIZE_RANKING_INDEX.md)
 
-八项排序训练各 5,000 步。5、6 卡先从 Sidney 训练普通动作专家，再评 96×2、回收失败、准备三池，随后训练指导专家和六项软提示。动作专家最新和最低 loss 放 Data，每 1,000 步长期存档放 Data2。[训练实测、分盘与恢复](visual_steering_20261202/59_SIZE_ACTION_EXPERT.md)
+第一阶段从 Sidney 多任务 π0.5 独立训练排序动作专家和三档排序软提示，各用相同的 50 条 clean。5、6 卡先完成这四项，再评测和回收。第二阶段四种指导训练共用同一批三池数据。八项各 5,000 步、B32。动作专家的最新和最低 loss 放 Data，每 1,000 步归档 Data2。[现行队列](visual_steering_20261202/59_SIZE_ACTION_EXPERT.md) · [恢复现场与模型实测](visual_steering_20261202/60_SIZE_RECOVERY_AND_MODEL_CHOICE.md)
 
 基座两组各 96 局已完成，普通专家 2,000 步已训完。仅裸跑成功的 16 局已对齐动作和画面，其中 9 个真实首次纠正现场完成了有无指导的双分支仿真重放。[当前复盘与训练库存](visual_steering_20261202/57_PAIRED_HARNESS_REVIEW.md)
 

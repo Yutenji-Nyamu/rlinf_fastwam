@@ -39,8 +39,33 @@ def check(failures, physical_failure=False):
         return passed,calls,len(read(out/"pool.json")["recovery"])
 
 
+def check_earlier_state(physical_success):
+    from size_dev_recovery import read, recover_one, save
+    with tempfile.TemporaryDirectory() as scratch:
+        root=Path(scratch)
+        source=root/'rollout'
+        save(source/'result.json',{'seed':1})
+        calls=[]
+        def worker(cmd,**kwargs):
+            mode=cmd[cmd.index('--worker')+1];attempt=Path(cmd[-1]);prefix=read(attempt/'entry.json')['prefix']
+            calls.append((mode,prefix))
+            if mode=='native' and (prefix==450 or not physical_success):
+                save(attempt/'case-review.json',{'stage':{'stage':'place_actor','block':'middle'},'reason':'IK_FAIL'})
+                raise subprocess.CalledProcessError(1,cmd)
+            if mode=='native':save(attempt/'native-success.json',{'seed':1,'native_success':True,'source':str(source)})
+            if mode=='case':save(attempt/'agent-review.json',dict(retry=True,arm='left',block='middle',contact_id=-1,use_seeded_slots=False))
+            if mode=='pack':save(attempt/'admitted.json',{'scene':'case'})
+        earlier=dict(prefix=419,original_prefix=450,block='middle',arm='right',reason='before_misplacement')
+        with (patch('size_dev_recovery.earlier_grasp_entry',return_value=earlier),patch('size_runtime.environment',return_value={}),
+              patch('size_runtime.setting',return_value='fake'),patch('subprocess.run',side_effect=worker)):
+            answer=recover_one(source,root/'case',{'prefix':450},5)
+        return answer['status'],calls
+
+
 if __name__=="__main__":
     assert check(1)==(True,["native","pack","pack"],1)
     assert check(2)==(False,["native","pack","pack"],0)
     assert check(0,True)==(True,["native","case"],0)
-    print("3/3: pack retries skip physics; persistent encoding returns error; unresolved physical case recorded.")
+    assert check_earlier_state(True)==('recovered',[('native',450),('native',419),('pack',419)])
+    assert check_earlier_state(False)==('teacher_unsolved',[('native',450),('native',419),('case',419)])
+    print('5/5 recovery checks passed, including earlier-stage success without Codex and deduplicated retries.')

@@ -1,5 +1,6 @@
 """Official size-ranking stages and their per-action semantic labels, for offline teacher use."""
 import json
+from copy import copy
 from pathlib import Path
 
 import numpy as np
@@ -27,6 +28,27 @@ class _CountTicks:
 
 class StageFailure(Exception):
     """The native teacher attempted a stage and failed its motion/contact/goal predicate."""
+
+
+def cube_grasp_frame(actor):
+    """Re-index a resting cube's equivalent faces for the official grasp and place routines."""
+    local_up = actor.get_pose().to_transformation_matrix()[2, :3]
+    axis = int(np.argmax(np.abs(local_up)))
+    if abs(local_up[axis]) < .94 or (axis == 2 and local_up[axis] > 0):
+        return actor
+    z = np.eye(3)[axis] * np.sign(local_up[axis])
+    x = np.eye(3)[1 if axis == 0 else 0]
+    symmetry = np.column_stack((x, np.cross(z, x), z))
+    # A shallow wrapper shares the real rigid body. Only its lookup tables change.
+    view = copy(actor)
+    view.config = dict(actor.config)
+    scale = np.asarray(view.config['scale'], dtype=float)
+    for field in ('contact_points_pose', 'functional_matrix'):
+        points = np.asarray(actor.config[field], dtype=float).copy()
+        points[:, :3, :3] = symmetry @ points[:, :3, :3]
+        points[:, :3, 3] = ((points[:, :3, 3] * scale) @ symmetry.T) / scale
+        view.config[field] = points.tolist()
+    return view
 
 
 def choose_layout(xyz, original, goals):
@@ -82,6 +104,7 @@ class SizeTeacher:
         self.targets=None
         self.active=None
         self.override=override or {}
+        self.cube_frames={}
 
     def xyz(self):
         return np.stack([getattr(self.task,f"block{i}").get_pose().p.copy() for i in range(1,4)])
@@ -156,7 +179,7 @@ class SizeTeacher:
             options=dict(kwargs.get("options",{}))
             if "target_pose" in kwargs:
                 options["target_pose"]=kwargs["target_pose"]
-            actor=[getattr(self.task,kwargs["actor"])] if "actor" in kwargs else []
+            actor=[self.cube_frames[kwargs['actor']]] if 'actor' in kwargs else []
             command=getattr(self.task,action)(*actor,arm_tag=ArmTag(arm),**options)
             if not command[1]:
                 raise StageFailure(f"No official actions for {name}/{arm}/{action}")
@@ -229,6 +252,7 @@ class SizeTeacher:
             i,self.current_goal,self.temporary=next_move
             name=NAMES[i]
             actor=f"block{i+1}"
+            self.cube_frames[actor] = cube_grasp_frame(getattr(self.task, actor))
             arm=held.get(i,"left" if xyz[i,0]<0 else "right")
             if name==preferred and i not in held and self.override.get("arm") in ARMS:
                 arm=self.override["arm"]
@@ -240,7 +264,14 @@ class SizeTeacher:
                 check_lift=not native_finger_contacts(self.task,actor,arm)["holding_contact"]
             height=self.xyz()[i,2]
             if check_lift or height-original[i,2]<.055:
-                self.run_stage(arm,name,"move_by_displacement",options={"z":.07})
+                already_lifted=max(0.,float(height-original[i,2])) if i in held else 0.
+                try:
+                    steps=self.task.take_action_cnt
+                    self.run_stage(arm,name,"move_by_displacement",options={"z":max(.02,.07-already_lifted)})
+                except StageFailure:
+                    # A confirmed, elevated grasp can go straight to the official pre-place approach.
+                    if self.task.take_action_cnt!=steps or already_lifted<.04:
+                        raise
                 if self.task.eval_success:return
                 rise=self.xyz()[i,2]-height
                 if check_lift and rise<.02:
