@@ -56,11 +56,11 @@ def trace_entry(rows, initial):
     return None
 
 
-def source_data(source):
+def source_data(source, expected_success=False):
     native = read(source / "result.json")
     initial = read(source / "initial.json")
-    if native["native_success"] is not False or initial["task"] != TASK or native["seed"] != initial["seed"]:
-        raise ValueError("Expected a completed native failure of the size task")
+    if native["native_success"] is not expected_success or initial["task"] != TASK or native["seed"] != initial["seed"]:
+        raise ValueError("Expected a completed size-ranking trajectory with the specified native outcome")
     with np.load(source / "scorer.npz", allow_pickle=False) as z:
         rows = z["step_xyz_tcp_grip_qpos"]
     actions, step = [], 0
@@ -188,8 +188,86 @@ def plan_case(directory):
     save(directory/"agent-review.json",{**value,"model":model})
 
 
-def driver(args):
+def recover_one(source, case, entry, gpu, timeout=2400):
     from size_runtime import environment, AP, B, setting
+    seed=read(source/"result.json")["seed"]
+    resumed=None
+    resume_mode=None
+    if (case/"outcome.json").exists():
+        old=read(case/"outcome.json")
+        if old["status"] not in ("infrastructure_error","pack_error","diagnosis_deferred"):
+            return old
+        previous=Path(old.get("retry_attempt",old["attempt"]))
+        if (previous/"native-success.json").exists():
+            resumed,resume_mode=previous,"pack"
+        elif old.get("failed_phase")=="case" and (previous/"case-review.json").exists():
+            resumed,resume_mode=previous,"case"
+    attempt=resumed or (case/f"attempt-{time.time_ns()}")
+    if resumed is None:
+        attempt.mkdir(parents=True)
+        save(attempt/"entry.json", entry)
+    outcome = dict(seed=seed, source=str(source), attempt=str(attempt))
+    def run(mode,folder):
+        python=setting("--pi05-python") if mode=="pack" else AP
+        env=environment(gpu) if mode!="pack" else dict(os.environ,CUDA_VISIBLE_DEVICES="")
+        if mode=="case":
+            env.update(CUDA_VISIBLE_DEVICES="")
+        with (folder/f"{mode}.log").open("w") as log:
+            subprocess.run([python,"-uB",__file__,"--worker",mode,"--dev",str(source),"--output",str(folder)],
+                           cwd=B/"rpent",env=env,check=True,stdout=log,stderr=subprocess.STDOUT,timeout=timeout)
+    try:
+        mode="native"
+        try:
+            if resume_mode=="case":
+                raise subprocess.CalledProcessError(1,"resume previously diagnosed teacher")
+            if resume_mode!="pack":
+                run(mode,attempt)
+        except subprocess.CalledProcessError:
+            if not (attempt/"case-review.json").exists():raise
+            mode="case"
+            cooldown=case.parent/".case-service-last-error"
+            try:
+                if cooldown.exists() and time.time()-cooldown.stat().st_mtime<120:
+                    raise subprocess.TimeoutExpired("case service cooldown",0)
+                run(mode,attempt)
+                proposal=read(attempt/"agent-review.json")
+            except (subprocess.CalledProcessError,subprocess.TimeoutExpired) as exc:
+                if not (cooldown.exists() and time.time()-cooldown.stat().st_mtime<120):
+                    cooldown.touch()
+                review=read(attempt/"case-review.json")
+                stage=review.get("stage") or {}
+                name,arm=stage.get("block"),stage.get("arm")
+                ids=review.get("contacts",{}).get(name,[])
+                save(attempt/"case-deferred.json",dict(reason=type(exc).__name__,stage=stage))
+                if name not in NAMES or arm not in ARMS or not ids or stage.get("stage")!="grasp_actor":
+                    raise
+                proposal=dict(retry=True,block=name,arm=arm,contact_id=ids[0],use_seeded_slots=False,
+                              source="official_contact_fallback_after_unavailable_review")
+                outcome["diagnosis_deferred"]=True
+            if not proposal["retry"]:
+                raise RuntimeError("Case review declined a second physical attempt")
+            mode="native"
+            attempt=case/f"attempt-{time.time_ns()}"
+            attempt.mkdir()
+            save(attempt/"entry.json",entry)
+            save(attempt/"case-plan.json",proposal)
+            outcome["retry_attempt"]=str(attempt)
+            run(mode,attempt)
+        mode="pack"
+        run(mode,attempt)
+        outcome["status"] = "recovered"
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired, RuntimeError) as error:
+        status=("pack_error" if mode=="pack" else "teacher_unsolved" if
+                ((attempt/"case-review.json").exists() and (mode=="native" or isinstance(error,RuntimeError)))
+                else "infrastructure_error")
+        if mode=="case" and not isinstance(error,RuntimeError):
+            status="diagnosis_deferred"
+        outcome.update(status=status,failed_phase=mode,error=str(error),log=str(attempt/f"{mode}.log"))
+    save(case/"outcome.json",outcome)
+    return outcome
+
+
+def driver(args):
     import fcntl
     dev, out = args.dev.resolve(), args.output.resolve()
     if dev.name != "A" or dev.parent.name != "teacher" or not dev.is_dir():
@@ -224,62 +302,7 @@ def driver(args):
         for source, entry in selected:
             seed = read(source/"result.json")["seed"]
             case = round_dir/f"seed-{seed}"
-            resumed=None
-            resume_mode=None
-            if (case/"outcome.json").exists():
-                old=read(case/"outcome.json")
-                if old["status"] not in ("infrastructure_error","pack_error"):
-                    report["results"].append(old)
-                    continue
-                previous=Path(old.get("retry_attempt",old["attempt"]))
-                if (previous/"native-success.json").exists():
-                    resumed,resume_mode=previous,"pack"
-                elif old.get("failed_phase")=="case" and (previous/"case-review.json").exists():
-                    resumed,resume_mode=previous,"case"
-            attempt=resumed or (case/f"attempt-{time.time_ns()}")
-            if resumed is None:
-                attempt.mkdir(parents=True)
-                save(attempt/"entry.json", entry)
-            outcome = dict(seed=seed, source=str(source), attempt=str(attempt))
-            def run(mode,folder):
-                python=setting("--pi05-python") if mode=="pack" else AP
-                env=environment(args.gpu) if mode!="pack" else dict(os.environ,CUDA_VISIBLE_DEVICES="")
-                if mode=="case":
-                    env.update(CUDA_VISIBLE_DEVICES="")
-                with (folder/f"{mode}.log").open("w") as log:
-                    subprocess.run([python,"-uB",__file__,"--worker",mode,"--dev",str(source),"--output",str(folder)],
-                                   cwd=B/"rpent",env=env,check=True,stdout=log,stderr=subprocess.STDOUT,timeout=args.timeout)
-            try:
-                mode="native"
-                try:
-                    if resume_mode=="case":
-                        raise subprocess.CalledProcessError(1,"resume previously diagnosed teacher")
-                    if resume_mode!="pack":
-                        run(mode,attempt)
-                except subprocess.CalledProcessError:
-                    if not (attempt/"case-review.json").exists():raise
-                    mode="case"
-                    run(mode,attempt)
-                    proposal=read(attempt/"agent-review.json")
-                    if not proposal["retry"]:
-                        raise RuntimeError("Case review declined a second physical attempt")
-                    mode="native"
-                    attempt=case/f"attempt-{time.time_ns()}"
-                    attempt.mkdir()
-                    save(attempt/"entry.json",entry)
-                    save(attempt/"case-plan.json",proposal)
-                    outcome["retry_attempt"]=str(attempt)
-                    run(mode,attempt)
-                mode="pack"
-                run(mode,attempt)
-                outcome["status"] = "recovered"
-            except (subprocess.CalledProcessError, subprocess.TimeoutExpired, RuntimeError) as error:
-                status=("pack_error" if mode=="pack" else "teacher_unsolved" if
-                        ((attempt/"case-review.json").exists() and (mode=="native" or isinstance(error,RuntimeError)))
-                        else "infrastructure_error")
-                outcome.update(status=status,failed_phase=mode,error=str(error),log=str(attempt/f"{mode}.log"))
-            save(case/"outcome.json",outcome)
-            report["results"].append(outcome)
+            report["results"].append(recover_one(source,case,entry,args.gpu,args.timeout))
         entries = {}
         for file in sorted(out.glob("*/seed-*/attempt-*/admitted.json")):
             entry = read(file)

@@ -65,7 +65,7 @@ def teacher_start(review, length):
     return teacher["start_frame"]
 
 
-def build_manifest(marked, extra_reviews=()):
+def build_manifest(marked, extra_reviews=(), feedback=()):
     raw = raw_root()
     pools = {"raw": [], "marked": [], "recovery": []}
     official = episodes(raw)
@@ -125,6 +125,22 @@ def build_manifest(marked, extra_reviews=()):
                 end = b
             pools["recovery"].append(row)
             scenes.add(row["scene"])
+    seen_by_pool={k:{row["scene"] for row in rows} for k,rows in pools.items()}
+    for folder in feedback:
+        if not (folder/"round-complete.json").is_file():
+            raise ValueError(f"Feedback round is still changing: {folder}")
+        extra=read(folder/"pool.json")
+        if extra["schema"]!="size-eval-feedback-v1":
+            raise ValueError(f"Unknown feedback manifest in {folder}")
+        for key in pools:
+            for row in extra[key]:
+                if row["scene"] in seen_by_pool[key]:
+                    continue
+                episode,=episodes(Path(row["root"]))
+                if not row["spans"] or not all(0<=a<b<=episode["length"] for a,b in row["spans"]):
+                    raise ValueError(f"Invalid {key} action windows for {row['scene']}")
+                pools[key].append(row)
+                seen_by_pool[key].add(row["scene"])
     return pools
 
 

@@ -6,7 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 
-from size_runtime import B, OUT
+from size_runtime import B, OUT, EVALUATION
 
 
 def read(path):
@@ -16,8 +16,16 @@ def read(path):
 def main():
     state=B/"size-ranking-1207"
     runs=[]
-    for cohort in sorted((OUT/"evaluation").glob("*/*/[AB]")):
+    for cohort in sorted(EVALUATION.glob("*/*/[AB]")):
         results=[read(f) for f in cohort.glob("seed-*/result.json")]
+        all_results=len(results)
+        label,split=cohort.parents[1].name,cohort.parent.name
+        bank=("formal" if label=="base" else "formal-guidance" if label=="guided" or label.startswith("prompt-guide-")
+              else "formal-sorting") if split=="formal" else split
+        file=EVALUATION/f"seeds-{bank}.json"
+        chosen=set(read(file)["seeds"]) if file.exists() else None
+        in_bank=lambda seed: chosen is None or seed in chosen
+        results=[r for r in results if in_bank(r["seed"])]
         stats=Counter(x["native_success"] for x in results)
         batches=Counter()
         for f in cohort.glob("batches-g*.jsonl"):
@@ -26,7 +34,10 @@ def main():
                     batches[json.loads(line)["batch_size"]]+=1
         runs.append(dict(run=str(cohort.relative_to(OUT)), completed=len(results),
                          native_success=stats[True],interventions=sum(x["interventions"] for x in results),
-                         initialized=sum(1 for _ in cohort.glob("seed-*/initial.json")),
+                         target=len(chosen) if chosen is not None else None,
+                         archived_extra_completed=all_results-len(results),
+                         agent_errors=sum(x.get("agent_unavailable",0) for x in results),
+                         initialized=sum(in_bank(int(f.parent.name[5:])) for f in cohort.glob("seed-*/initial.json")),
                          model_batches=sum(batches.values()),max_batch=max(batches,default=0)))
     cards=subprocess.check_output(["nvidia-smi","-i","5,6",
        "--query-gpu=index,memory.used,memory.total,utilization.gpu","--format=csv,noheader,nounits"],text=True)

@@ -126,3 +126,7 @@ if __name__=="__main__":
     tmp=a.root/"paired.partial"
     tmp.write_text(json.dumps(result,indent=2))
     tmp.replace(a.root/"paired.json")
+    from size_queue_handoff import yield_after_pair
+    if yield_after_pair(a.root):
+        # The waiting owner resumes from this committed pair, before any new GPU allocation.
+        raise SystemExit(75)

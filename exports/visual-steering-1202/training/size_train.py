@@ -24,6 +24,8 @@ def main():
     p.add_argument("--length", type=int, choices=[8,16,32], default=16)
     p.add_argument("--output", type=Path, help="Job and checkpoints directory")
     p.add_argument("--marked", type=Path, default=OUTPUT / "marked")
+    p.add_argument("--feedback",type=Path,action="append",default=[],
+                   help="Completed evaluation feedback round to include in the guidance pools")
     p.add_argument("--extra-review", type=Path, action="append", default=[],
                    help="Append a reviewed round with native-success trajectories and fresh seeds")
     p.add_argument("--steps", type=int, default=2000)
@@ -58,7 +60,7 @@ def main():
         manifest = output / previous["manifest"]
         pools = json.loads(manifest.read_bytes())
     else:
-        pools = build_manifest(a.marked, a.extra_review) if guided else raw_manifest()
+        pools = build_manifest(a.marked, a.extra_review, a.feedback) if guided else raw_manifest()
         payload = json.dumps(pools, ensure_ascii=False, separators=(",",":")).encode()
         manifest = output / ("training-pools-" + hashlib.sha256(payload).hexdigest()[:16] + ".json")
         if not manifest.exists():

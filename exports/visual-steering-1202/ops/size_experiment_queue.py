@@ -10,7 +10,7 @@ import subprocess
 import sys
 import time
 
-from size_runtime import B, OUT, setting
+from size_runtime import B, OUT, EVALUATION, setting
 
 OPS = B / "ops"
 BASE = Path("/data/chenyiteng/models/rlinf-native/sidney-pi05-robotwin-e49e2ab")
@@ -18,6 +18,7 @@ PY = "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/bin/python"
 STATE = B / "size-ranking-1207"
 CARDS = (5, 6)
 STEPS = 2000
+FORMAL_SCENES = 96
 
 
 def read(path):
@@ -71,11 +72,27 @@ def wait_services(services):
             time.sleep(1)
 
 
-def cohort(name):
-    initial, count = {"formal": (380000, 128), "dev": (371000, 8), "teacher": (372000, 8)}[name]
-    path = OUT / f"seeds-{name}.json"
+def cohort(name,label=None):
+    if name=="formal" and label not in (None,"base"):
+        guided=label=="guided" or label.startswith("prompt-guide-")
+        name="formal-guidance" if guided else "formal-sorting"
+    path = EVALUATION / f"seeds-{name}.json"
     if not path.exists():
-        save(path, {"seeds": list(range(initial, initial + count)), "rejected": []})
+        if name in ("formal-guidance","formal-sorting"):
+            branch="B" if name=="formal-guidance" else "A"
+            width=read(OUT/f"capacity-{branch}.json")["chosen"]
+            wave=len(CARDS)*width
+            n=FORMAL_SCENES
+            if branch=="A":
+                base=cohort("formal","base")[1]["seeds"]
+                seeds=base[:n]+list(range(max(base)+1,max(base)+1+max(0,n-len(base))))
+            else:
+                seeds=list(range(385000,385000+n))
+            save(path,dict(seeds=seeds,rejected=[],environments_per_card=width,
+                           planned_valid_episodes=n,full_waves=n//wave,remainder=n%wave))
+        else:
+            initial,count={"formal":(384000,FORMAL_SCENES),"dev":(371000,8)}[name]
+            save(path, {"seeds": list(range(initial, initial + count)), "rejected": []})
     return path, read(path)
 
 
@@ -140,17 +157,30 @@ def wave(card, condition, seeds, out, model, policy_port, sam_port):
     return receipt
 
 
+def summarize(out,group,label,model):
+    rows=[read(out/f"seed-{s}/result.json") for s in group["seeds"]]
+    summary=dict(label=label,checkpoint=str(model),n=len(rows),success=sum(x["native_success"] for x in rows),
+                 callbacks=sum(x["callbacks"] for x in rows),interventions=sum(x["interventions"] for x in rows),
+                 agent_errors=sum(x.get("agent_unavailable",0) for x in rows),
+                 unassisted_success=sum(x["native_success"] and not x["interventions"] for x in rows))
+    save(out/"summary.json",summary)
+    return summary
+
+
 def evaluate(label, model, condition, split):
-    out = OUT / "evaluation" / label / split / condition
+    out = EVALUATION / label / split / condition
     out.mkdir(parents=True, exist_ok=True)
+    path, group = cohort(split,label)
     if (out/"summary.json").exists():
-        return read(out/"summary.json")
-    path, group = cohort(split)
-    master = label == "base" and condition == "A"
+        previous=read(out/"summary.json")
+        if previous["n"]==len(group["seeds"]):
+            return previous
+        save(out/f"summary-original{previous['n']}.json",previous)
+    if all((out/f"seed-{s}/result.json").exists() for s in group["seeds"]):
+        return summarize(out,group,label,model)
+    master = (label,condition) in (("base","A"),("guided","B"))
     if split == "dev":
         master = label == "raw-step-500" and condition == "A"
-    if split == "teacher":
-        master = label == "single-task" and condition == "A"
     caps = {"A": 48, "B": 16}
     # In the first full-size wave, try two widths side by side; compare fresh equivalent
     # seed slices, include simulator initialization and discard infrastructure failures.
@@ -210,12 +240,7 @@ def evaluate(label, model, condition, split):
                         raise RuntimeError(f"Repeated episode infrastructure failure for {s} in {out}")
                 if r["code"]:
                     widths[i] = max(1, widths[i]//2)
-    rows = [read(out/f"seed-{s}/result.json") for s in group["seeds"]]
-    summary = dict(label=label, checkpoint=str(model), n=len(rows), success=sum(x["native_success"] for x in rows),
-                   callbacks=sum(x["callbacks"] for x in rows), interventions=sum(x["interventions"] for x in rows),
-                   unassisted_success=sum(x["native_success"] and not x["interventions"] for x in rows))
-    save(out/"summary.json", summary)
-    return summary
+    return summarize(out,group,label,model)
 
 
 def train(stage, length=16, source=None, first_prompt=None):
@@ -232,6 +257,8 @@ def train(stage, length=16, source=None, first_prompt=None):
         cmd += ["--model-path", str(source)]
     if first_prompt:
         cmd += ["--task-prompt", str(first_prompt)]
+    if stage in ("guide","prompt-guide"):
+        cmd += ["--feedback",str(OUT/"feedback/single-task")]
     with (folder/"owner.log").open("ab") as log:
         subprocess.run(cmd, cwd=B, stdout=log, stderr=subprocess.STDOUT, check=True)
     if not last.exists():
@@ -251,14 +278,26 @@ def select(folder, condition):
         candidates.append(dict(step=step, checkpoint=str(ckpt), **{k:score[k] for k in ("n","success")}))
     best = max(candidates, key=lambda x:(x["success"],-x["step"]))
     save(path, dict(**best, candidates=candidates))
+    subprocess.run([PY,"-uB",str(OPS/"size_fit_curve.py"),str(folder)],cwd=B,check=True)
     return Path(best["checkpoint"])
 
 
 def both(label, model):
-    formal = OUT/"evaluation"/label/"formal"
+    formal = EVALUATION/label/"formal"
     for condition in ("A","B"):
         evaluate(label, model, condition, "formal")
-    subprocess.run([PY,"-uB",str(OPS/"size_eval_report.py"),str(formal),str(cohort("formal")[0])],check=True)
+    if not (formal/"paired.json").exists():
+        subprocess.run([PY,"-uB",str(OPS/"size_eval_report.py"),str(formal),str(cohort("formal",label)[0])],check=True)
+
+
+def feedback(label,*conditions):
+    target=OUT/"feedback"/label
+    if (target/"round-complete.json").is_file():
+        return
+    status("evaluation_feedback",label=label,branches=conditions,scenes=len(cohort("formal",label)[1]["seeds"]),
+           directory=str(target))
+    subprocess.run([PY,"-uB",str(OPS/"size_feedback_round.py"),label,str(cohort("formal",label)[0]),*conditions],
+                   cwd=B,check=True)
 
 
 def run():
@@ -269,23 +308,23 @@ def run():
     both("base", BASE)
     raw = select(train("raw"), "A")
     both("single-task", raw)
-    evaluate("single-task", raw, "A", "teacher")
-    status("expert_failure_recovery", split="teacher", scenes=8)
-    subprocess.run([PY, "-uB", str(OPS/"size_dev_recovery.py"),
-                    "--dev", str(OUT/"evaluation/single-task/teacher/A"),
-                    "--output", str(OUT/"dev-recovery")], cwd=B,check=True)
+    feedback("single-task","A","B")
     guide = select(train("guide", source=raw), "B")
     evaluate("guided", guide, "B", "formal")
+    feedback("guided","B")
     finalists = []
     for length in (8,16,32):
         task_folder = train("prompt-task", length)
         first = select(task_folder, "A")
+        evaluate(task_folder.name, first, "A", "formal")
+        feedback(task_folder.name,"A")
         guide_folder = train("prompt-guide", length, first_prompt=first)
         guided = select(guide_folder, "B")
+        evaluate(guide_folder.name, guided, "B", "formal")
+        feedback(guide_folder.name,"B")
         finalists.append((length, guided, read(guide_folder/"selected.json")["success"]))
     length, guided, _ = max(finalists, key=lambda x:(x[2],-x[0]))
     save(OUT/"selected-prompts.json", {"candidates":[[a,str(b),c] for a,b,c in finalists], "length":length})
-    evaluate(f"prompts-{length}", guided, "B", "formal")
     save(STATE/"complete.json", {"complete":True,"time":time.time(),"output":str(OUT)})
     subprocess.run([PY,"-uB",str(OPS/"size_gpu_handoff.py"),"resume"], cwd=B, check=True)
     status("complete", output=str(OUT))

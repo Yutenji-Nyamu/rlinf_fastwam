@@ -23,16 +23,17 @@ VECTOR_KEYS = ("observation.state", "action")
 INDEX_KEYS = ("timestamp", "frame_index", "episode_index", "index", "task_index")
 
 
-def convert(source_root: Path, template_root: Path, output: Path) -> dict:
+def convert(source_root: Path, template_root: Path, output: Path, *, supervision="teacher_only", load_rgb=None) -> dict:
     episode = json.loads((source_root / "episode.json").read_text(encoding="utf-8"))
     samples_file = source_root / episode.get("samples", "samples.jsonl")
     samples = read_jsonl(samples_file)
-    if episode.get("native_success") is not True or episode.get("supervision") != "teacher_only":
-        raise ValueError("Expected a successful teacher_only export from export_recovery_example.py")
+    if supervision not in ("teacher_only", "policy_success") or episode.get("native_success") is not True or episode.get("supervision") != supervision:
+        raise ValueError(f"Expected a native-success {supervision} export")
     if not samples or len(samples) != int(episode["frames"]):
         raise ValueError("Recovery episode frame count mismatch")
-    if any(row.get("phase") != "teacher" for row in samples):
-        raise ValueError("Recovery supervision must contain only the actual teacher segment")
+    phase = "teacher" if supervision == "teacher_only" else "policy"
+    if any(row.get("phase") != phase for row in samples):
+        raise ValueError(f"Expected actual {phase} actions throughout the export")
     if samples[-1]["episode_status_after_action"].get("eval_success") is not True:
         raise ValueError("Final recorded action must have native eval_success=true")
     if [int(row["frame_index"]) for row in samples] != list(range(len(samples))):
@@ -81,10 +82,15 @@ def convert(source_root: Path, template_root: Path, output: Path) -> dict:
             raise ValueError(f"Expected embedded image feature: {key}")
         accumulator, encoded = ImageStats(), []
         for sample in samples:
-            with Image.open(source_root / sample[key]) as image:
-                if image.mode != "RGB":
-                    raise ValueError(f"Expected actual RGB export: {sample[key]}")
-                rgb = np.asarray(image)
+            if load_rgb is None:
+                with Image.open(source_root / sample[key]) as image:
+                    if image.mode != "RGB":
+                        raise ValueError(f"Expected actual RGB export: {sample[key]}")
+                    rgb = np.asarray(image)
+            else:
+                rgb = load_rgb(sample,key)
+                if rgb.ndim != 3 or rgb.shape[2] != 3 or rgb.dtype != np.uint8:
+                    raise ValueError(f"Expected uint8 RGB: {key}")
             shape = [3, int(rgb.shape[0]), int(rgb.shape[1])]
             if key in image_shapes and image_shapes[key] != shape:
                 raise ValueError(f"Image shape changes within the recovery episode: {key}")
@@ -126,10 +132,10 @@ def convert(source_root: Path, template_root: Path, output: Path) -> dict:
     shutil.copyfile(samples_file, output / "samples.jsonl")
     shutil.copyfile(source_root / "episode.json", output / "episode.json")
     summary = {
-        "format": "recovery-teacher-only-lerobot-v2.1-sample",
+        "format": ("recovery-teacher-only-lerobot-v2.1-sample" if phase=="teacher" else "size-policy-success-lerobot-v2.1"),
         "source_export": str(source_root.resolve()), "canonical_template": str(template_root.resolve()),
         "output": str(output.resolve()), "task_name": episode["task_name"], "native_success": True,
-        "supervision": "teacher_only", "episodes": 1, "frames": frame_count, "text_entries": len(tasks),
+        "supervision": supervision, "episodes": 1, "frames": frame_count, "text_entries": len(tasks),
         "fps": fps, "image_shapes_chw": image_shapes, "numeric_cast": cast_report,
         "original_samples_sha256": hashlib.sha256(samples_file.read_bytes()).hexdigest(),
         "action_alignment": "recorded pre-action state/image paired with that executed action14",

@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import time
+import zipfile
 
 import numpy as np
 from PIL import Image
@@ -49,13 +50,16 @@ def correction(head, goal, decision, previous):
     uv={"type":"array","items":{"type":"integer"}}
     fields={"choice":{"type":"string","enum":["continue","correct"]},
             "instruction":{"type":"string"},"arm":{"type":"string","enum":list(ARMS)},
-            "object":{"type":"string","enum":list(BLOCKS)},"box_xyxy":uv,"grasp_uv":uv,"target_uv":uv}
+            "object":{"type":"string","enum":list(BLOCKS)},"box_xyxy":uv,"grasp_uv":uv,"target_uv":uv,
+            "point_method":{"type":"string","enum":["direct","sam_box"]}}
     prompt=(f"The robot was trying to {goal} The resident visual monitor reports {decision}. "
             f"Previous correction: {previous}. Inspect this current {w}x{h} head camera RGB. "
             "If the robot is proceeding normally, choose continue, set the arrays empty and give no command. "
             "Otherwise choose correct and give one executable corrective step, its arm and block. Report original image pixel x,y "
             "for the intended contact (empty if already held), a tight box around it if visible, "
             "and/or its intended destination (empty if unnecessary). A table placement is a destination. "
+            "Choose direct for a specific contact or visible subpart; choose sam_box for the interior of "
+            "a whole block that your box isolates. Always give your own pixel when proposing a grasp. "
             "Choose a reachable placement consistent with the final row. Any pick order is allowed.")
     reply=run_probe_turn(cfg,prompt=prompt,model=model["model"],timeout_s=150,image_bytes=[image.getvalue()],
         output_schema={"type":"object","properties":fields,"required":list(fields),"additionalProperties":False})
@@ -133,7 +137,15 @@ class Episode:
         if not result["trigger"]:
             return False
         Image.fromarray(head).save(self.out/f"alarm-{self.step}.png")
-        response,model=correction(head,GOAL,result,self.command)
+        try:
+            response,model=correction(head,GOAL,result,self.command)
+        except Exception as exc:
+            # run_probe_turn propagates SDK-specific transport exceptions unchanged.
+            # The callback is optional; keep the current command and score the native rollout.
+            self.decisions.append(dict(step=self.step, monitor=result, delivered=None,
+                                       status="agent_unavailable", error_type=type(exc).__name__))
+            save(self.out/"interventions.json",self.decisions)
+            return False
         if response["choice"]=="continue":
             self.decisions.append(dict(step=self.step,monitor=result,direct=response,model=model,delivered=None))
             save(self.out/"interventions.json",self.decisions)
@@ -141,11 +153,16 @@ class Episode:
         # Preserve agent intent, its raw click, and the point actually sent to pi0.5.
         uv=response["grasp_uv"]
         refined=None
-        if uv and response["box_xyxy"] and self.args.refine:
-            refined=self.sam.refine(head,response["box_xyxy"],direct_uv=uv)
-            candidate=refined["point"]
-            if candidate.get("visible") and candidate.get("uv") is not None:
+        method="direct"
+        if uv and response["box_xyxy"]:
+            try:
+                refined=self.sam.refine(head,response["box_xyxy"],direct_uv=uv)
+            except (OSError, RuntimeError, ValueError) as exc:
+                refined={"error_type":type(exc).__name__}
+            candidate=refined.get("point",{})
+            if (self.args.refine or response["point_method"]=="sam_box") and candidate.get("visible") and candidate.get("uv") is not None:
                 uv=candidate["uv"]
+                method="sam_box"
         arm=response["arm"]
         events=[dict(arm=arm,kind=kind,uv=coords) for kind,coords in
                 (("source",uv),("target",response["target_uv"])) if coords]
@@ -153,12 +170,28 @@ class Episode:
         self.instruction=GOAL+"\nCurrent instruction: "+response["instruction"]
         self.command=dict(id=self.step,object=response["object"],arm=arm,source_uv=uv or None,
                           target_uv=response["target_uv"] or None,image_width=head.shape[1])
-        self.decisions.append(dict(step=self.step,monitor=result,direct=response,refined=refined,model=model,
+        self.decisions.append(dict(step=self.step,monitor=result,direct=response,refined=refined,point_method_used=method,model=model,
                                    delivered=self.guidance,instruction=self.instruction))
         save(self.out/"interventions.json",self.decisions)
         return True
 
     def run(self):
+        # Training-round rollouts keep the actual pre-action pixels. Initial base A/B
+        # is the common benchmark of the original weights, already in flight.
+        collect = self.out.parents[1].name.startswith("formal") and self.out.parents[2].name != "base"
+        if not collect:
+            return self._execute(None)
+        pending = self.out/"observations.partial.zip"
+        with zipfile.ZipFile(pending,"w",allowZip64=True) as stream:
+            self._execute(stream)
+        if self.task.eval_success:
+            pending.replace(self.out/"observations.zip")
+        else:
+            pending.unlink()
+        # result.json is the scheduler's completion marker and comes last.
+        (self.out/"rollout-result.json").replace(self.out/"result.json")
+
+    def _execute(self, stream):
         while True:
             observation,depth=self.observe(depth=self.monitor is not None)
             head=observation["views"]["head"]["rgb"]
@@ -186,6 +219,11 @@ class Episode:
             issued=self.guidance
             terminal=False
             for action in actions:
+                if stream is not None:
+                    views=observation["views"] if self.step==start else self.observe()[0]["views"]
+                    for name,view in views.items():
+                        with stream.open(f"{self.step}/{name}.png","w") as image:
+                            Image.fromarray(view["rgb"]).save(image,format="PNG",compress_level=1)
                 self.task.take_action(action.astype(np.float64),action_type="qpos")
                 if self.task.take_action_cnt!=self.step+1:
                     raise RuntimeError("Native action counter did not advance")
@@ -228,9 +266,12 @@ class Episode:
         final,_=self.observe()
         Image.fromarray(final["views"]["head"]["rgb"]).save(self.out/"final.png")
         np.savez_compressed(self.out/"scorer.npz",step_xyz_tcp_grip_qpos=np.asarray(self.geometry))
-        save(self.out/"result.json",dict(seed=self.seed,condition=self.args.condition,native_success=bool(self.task.eval_success),
+        name="rollout-result.json" if stream is not None else "result.json"
+        save(self.out/name,dict(seed=self.seed,condition=self.args.condition,native_success=bool(self.task.eval_success),
              steps=self.step,calls=self.calls,callbacks=len(self.decisions),
-             interventions=sum(d["delivered"] is not None for d in self.decisions),seconds=time.monotonic()-self.started))
+             interventions=sum(d["delivered"] is not None for d in self.decisions),
+             agent_unavailable=sum(d.get("status")=="agent_unavailable" for d in self.decisions),
+             seconds=time.monotonic()-self.started))
 
 
 if __name__=="__main__":

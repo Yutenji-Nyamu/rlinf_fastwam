@@ -1,6 +1,6 @@
 # 尺寸排序训练怎样运行和复现
 
-先用原模型和调通的 harness 在相同的 128 个初景上评估。下面的训练入口接在这项评估后。GPU 短测单独保存。[实验索引](47_SIZE_RANKING_INDEX.md) · [训练验收数据](../../../exports/visual-steering-1202/public/size-training-acceptance-1207.json)
+先用原模型和调通的 harness 在相同的 96 个初景上评估。下面的训练入口接在这项评估后。GPU 短测单独保存。[实验索引](47_SIZE_RANKING_INDEX.md) · [训练验收数据](../../../exports/visual-steering-1202/public/size-training-acceptance-1207.json)
 
 | 阶段 | 输入和更新 | 队列调用 |
 |---|---|---|
@@ -9,7 +9,7 @@
 | 排序软提示 | 原始 50 条。冻结多任务 π0.5，仅训练选定长度的两张排序表。 | `size_train.py prompt-task --length 16` |
 | 指导软提示 | 冻结多任务 π0.5及选中的排序表。三池等权，更新新的指导表。 | `size_train.py prompt-guide --length 16 --task-prompt <排序提示检查点>` |
 
-所有入口均接受 `--output <目录>`、`--steps`、`--save-every`。目前采用 2,000 次更新，在 500、1,000、1,500、2,000 步保存候选权重。开发初景是与训练示教、正式 128 局都分开的固定仿真场景，用其成功数选权重。正式评测由同一 `SizePolicy` 载入所选检查点。各长度的数表位置、学习率及来源见[软提示依据](50_SIZE_SOFT_PROMPTS.md)。
+所有入口均接受 `--output <目录>`、`--steps`、`--save-every`。目前采用 2,000 次更新，在 500、1,000、1,500、2,000 步保存候选权重。开发初景是与训练示教、正式 96 局都分开的固定仿真场景，用其成功数选权重。每 100 个更新汇总实际训练损失，和四个存档的开发成功数一同写入 `fit-curve.json`。正式评测由同一 `SizePolicy` 载入所选检查点。各长度的数表位置、学习率及来源见[软提示依据](50_SIZE_SOFT_PROMPTS.md)。
 
 ## 数据实际进来了多少
 

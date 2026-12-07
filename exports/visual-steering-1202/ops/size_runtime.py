@@ -6,6 +6,7 @@ import sys
 
 B = Path("/data/chenyiteng/deployment-20261202/visual-steering56")
 OUT = Path("/data2/chenyiteng/results/size-ranking-1207")
+EVALUATION = OUT / "evaluation96"
 AP = "/data/chenyiteng/projects/rpent_robotwin_lingbotvla/.venv-robotwin/bin/python"
 TASK = "blocks_ranking_size"
 TEMPLATE = B / "inference/agent_monitor_smoke_argv.json"
@@ -54,6 +55,11 @@ if __name__ == "__main__":
     if kind=="policy":
         cmd = [setting("--pi05-python"),"-uB",str(B/"inference/size_policy_service.py"),*args]
     elif kind=="episode":
+        from size_queue_handoff import retiring_parent
+        if retiring_parent():
+            # Already-running episodes finish. Decline further allocations from the
+            # retiring owner so its bounded retry releases all of its services.
+            raise SystemExit(75)
         # The SSH login soft limit is 1024. Concurrent SAPIEN scenes each open
         # their own render assets and sockets; lift only this worker's soft limit.
         import resource

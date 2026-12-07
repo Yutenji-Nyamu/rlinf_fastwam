@@ -32,7 +32,9 @@
 
 每 25 个动作取一次观测。一个 HTTP 请求含同帧三块，9 次真客户端调用的端到端耗时中位为 62.7 ms，冷启动后第一次为 592.3 ms。GPU 6 的一个共享模型处理多个独立回合，回合结束清理该局缓存。[实际 RPC 输入输出摘要](../../../exports/visual-steering-1202/public/size-sam-rpc.json) · [观测实现](../../../exports/visual-steering-1202/inference/size_block_vision.py)
 
-## 运行
+## 正式运行
+
+监视器持续用 SAM 观察三块积木。需要纠正时，agent 可以直接指定接触像素，或圈框请 SAM 返回可见物体掩码内部的点。每次记录直接点、框、可用的 SAM 候选、实际采用的方法及像素；掩码不可用时采用直接点。落点由 agent 结合当前指令给出。
 
 RPent 的 SAM3 组件提供文本和单点接口。本次深圳 1 机没有运行中的 SAM3 服务和本地权重。实测使用 Meta 官方可接受像素框的 SAM2.1；源码固定在 `2b90b9f5ceec907a1c18123530e92e794ad901a4`，权重 SHA256 为 `7402e0d864fa82708a20fbd15bc84245c2f26dff0eb43a4b5b93452deb34be69`。[官方代码与图像预测器](https://github.com/facebookresearch/sam2/tree/2b90b9f5ceec907a1c18123530e92e794ad901a4) · [官方 Hiera Tiny 权重](https://dl.fbaipublicfiles.com/segment_anything_2/092824/sam2.1_hiera_tiny.pt)
 
