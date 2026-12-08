@@ -26,7 +26,7 @@ NOTES = {
 }
 FAIL = {"order":"大小顺序错", "gap":"左右间隔过大", "row":"前后没对齐", "grip":"夹爪未全开"}
 METHOD = {"stage":"临时让位再归位", "side":"换手重抓", "face":"按当前朝上面取抓姿",
-          "earlier":"提前介入", "ticks":"修正路点执行", "direct":"从当前阶段续做"}
+          "earlier":"提前介入", "ticks":"修正路点执行", "approach":"接近时达到终局", "direct":"从当前阶段续做"}
 STATUS = {"partial":"部分执行记录", "infra":"设施中断", "new":"尚未开跑",
           "tried":"教师执行后仍未排对", "pack":"已排对待入池"}
 ALARM = {"dropped_before_release":"释放前物体掉落", "final_unsorted":"首试终局未排好",
@@ -51,6 +51,8 @@ def figure(image, title, detail):
 
 
 def action(row):
+    if row["instruction"].startswith("Withdraw"):
+        return ARMS[row["arm"]]+"撤回"
     return ARMS.get(row["arm"], "") + STAGES.get(row["stage"], row["stage"]) + BLOCKS.get(row["block"], "")
 
 
@@ -66,7 +68,8 @@ def middle_row(rows, seed, branch):
                    and r["stage"] == "place_actor" and i < len(rows) // 2]
         if choices:
             return choices[-1]
-    choices = [i for i, r in enumerate(rows[1:-1], 1) if r["stage"] in ("move_by_displacement", "place_actor")]
+    choices = [i for i, r in enumerate(rows[1:-1], 1) if r["stage"] in ("move_by_displacement", "place_actor")
+               and not r["instruction"].startswith("Withdraw")]
     return min(choices or range(1, len(rows)-1), key=lambda i: abs(i - len(rows)*.52))
 
 
@@ -85,6 +88,8 @@ def panel(item, receipt, moves, audit):
     start = rows[0]["before_action_count"]
     if start != success["prefix"] or rows[-1]["before_action_count"] + 1 != start + len(rows):
         raise ValueError(f"Discontinuous correction for {source}")
+    one=moves.get("single_grasp",{})
+    only_approach=bool(one and one["minimum_open"]>.8 and one["height_range_mm"]<2)
     indices = [0, middle_row(rows, seed, branch), len(rows)-1]
     with Image.open(source / "final.png") as img:
         images = [figure(img, "首试失败", f'原策略终局 · 第 {initial_result["steps"]} 步')]
@@ -93,6 +98,8 @@ def panel(item, receipt, moves, audit):
         with np.load(trace / row["arrays"], allow_pickle=False) as arrays:
             img = Image.fromarray(arrays["head"])
             detail = f'第 {row["before_action_count"]} 步 · ' + action(row)
+            if only_approach:
+                detail=f'第 {row["before_action_count"]} 步 · {ARMS[row["arm"]]}开爪接近{BLOCKS[row["block"]]}'
             if idx == len(rows)-1:
                 detail = f'第 {row["before_action_count"]} 步 · 下一动作通过官方判定'
             images.append(figure(img, label, detail))
@@ -114,6 +121,10 @@ def panel(item, receipt, moves, audit):
         methods.append("face")
     if (branch,seed)==("A",384082):
         methods.append("ticks")
+    if only_approach:
+        methods.append("approach")
+        note=(f'{ARMS[one["arm"]]}接近{BLOCKS[one["block"]]}时触发了官方终局。'
+              f'全程夹爪保持张开，目标块高度变化 {one["height_range_mm"]:.1f} 毫米。')
     methods=methods or ["direct"]
     title = f'{seed} · ' + ("裸策略" if branch == "A" else "RPent")
     key = f"{branch}-{seed}"

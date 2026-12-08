@@ -24,7 +24,18 @@ def confirmed_moves(entry):
         if key[2] in ("grasp_actor","place_actor"):
             groups.append(dict(arm=key[0],block=key[1],stage=key[2],temporary="temporary" in key[3],
                                start=seq[0]["before_action_count"],end=seq[-1]["before_action_count"]+1))
-    return dict(prefix=witness["prefix"],actions=len(rows),stages=groups,
+    single_grasp={}
+    if all(r["stage"]=="grasp_actor" and (r["arm"],r["block"])==(rows[0]["arm"],rows[0]["block"]) for r in rows):
+        arm,block=rows[0]["arm"],rows[0]["block"]
+        name="block"+str(("large","middle","small").index(block)+1)
+        openings,heights=[],[]
+        for r in rows:
+            with np.load(trial/"native_steps/teacher"/r["arrays"],allow_pickle=False) as f:
+                openings.extend((float(f[arm+"_gripper"]),float(f["after_"+arm+"_gripper"])))
+                heights.append(json.loads(f["scene_points_json"].tobytes())[name]["pose_wxyz"][2])
+        single_grasp=dict(arm=arm,block=block,minimum_open=min(openings),
+                          height_range_mm=round(1000*(max(heights)-min(heights)),2))
+    return dict(prefix=witness["prefix"],actions=len(rows),stages=groups,single_grasp=single_grasp,
                 failed_lifts=[json.loads(s) for s in (trial/"failed-lifts.jsonl").read_bytes().splitlines()]
                 if (trial/"failed-lifts.jsonl").exists() else [])
 
