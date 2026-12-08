@@ -55,18 +55,22 @@ def status_panel(path, failure_summary=None):
     chart=path.parent/"training-review.png"
     if review.is_file() and chart.is_file():
         data=json.loads(review.read_bytes())
-        lines.append('<h3 id="loss-review">四个单任务专家 · 逐步 loss</h3>')
+        lines.append('<h3 id="loss-review">尺寸排序训练 · 逐步 loss</h3>')
         image=base64.b64encode(chart.read_bytes()).decode()
         lines.append(f'<img style="max-width:1080px" alt="四项训练的逐步动作 loss 及 100 步滑动均值" src="data:image/png;base64,{image}">')
         lines.append('<p>左列灰线是每步 loss，绿线是最近 100 步均值。右列放大最后 2,000 步，棕点是相邻 500 步的均值。各图单独标纵轴。</p>')
-        names={"action-expert-raw":"动作专家","prompt-task-8":"8 行","prompt-task-16":"16 行","prompt-task-32":"32 行"}
+        names={"action-expert-raw":"动作专家","action-expert-guide":"指导动作专家"}
+        names.update({f"prompt-{stage}-{n}":f"{text} {n} 行" for stage,text in (("task","排序"),("guide","指导")) for n in (8,16,32)})
         rows=[]
         for key,label in names.items():
             job=data["training"].get(key,{})
-            if job.get("steps"):
-                rows.append(f'<tr><td>{label}</td><td>{job["mean_per_500"][-2]:.5f}</td>'
-                            f'<td>{job["mean_per_500"][-1]:.5f}</td><td>{job["selected"]:,}</td></tr>')
-        lines.append('<table><tr><th>更新对象</th><th>4,001–4,500</th><th>4,501–5,000</th><th>评测存档</th></tr>'
+            if len(job.get("mean_per_500",[]))>=2:
+                duration=job.get("timing",{}).get("mean_seconds")
+                speed=f"{duration:.2f}" if duration else "—"
+                selected=f'{job["selected"]:,}' if job.get("selected") else "待选"
+                rows.append(f'<tr><td>{label}</td><td>{job["steps"]:,}</td><td>{job["mean_per_500"][-2]:.5f}</td>'
+                            f'<td>{job["mean_per_500"][-1]:.5f}</td><td>{selected}</td><td>{speed}</td></tr>')
+        lines.append('<table><tr><th>更新对象</th><th>已训步数</th><th>前一窗口 · 500步</th><th>末窗口 · 500步</th><th>评测存档</th><th>平均秒/步</th></tr>'
                      +''.join(rows)+'</table>')
         for key,res in data["evaluations"].items():
             if key.startswith("single-task-action-expert") or key.startswith("prompt-task"):
@@ -82,6 +86,15 @@ def status_panel(path, failure_summary=None):
         lines.append(f'<h3 id="teacher-review">真实失败恢复 · 基座 {base["failed_trajectories"]} 条</h3>'
                      f'<p>{tried} 条已有教师执行结论，其中 {totals.get("admitted",0)} 条成功入池。'
                      f'{totals.get("started_without_verdict",0)} 条只留下部分运行记录，{totals.get("unstarted",0)} 条尚未开跑。</p>')
+        witness=path.parent/"size-384065-recovery.json"
+        strip=path.parent/"size-384065-recovery.jpg"
+        if witness.is_file() and strip.is_file():
+            rec=json.loads(witness.read_bytes())
+            image=base64.b64encode(strip.read_bytes()).decode()
+            frames="、".join(map(str,rec["view_frames"]))
+            lines.append(f'<p><b>384065</b>　右手暂放中块 → 左手移开大块 → 中块归位。第 {frames} 帧，'
+                         f'共 {rec["actual_corrections"]} 个纠正动作，已通过终局并入池。</p>'
+                         f'<img style="max-width:100%;height:auto" alt="384065 实际纠正的四个头相机画面" src="data:image/jpeg;base64,{image}">')
         rows=[]
         for case in base["cases"]:
             attempts=[a for a in case["attempts"] if a["physical_verdict"]]

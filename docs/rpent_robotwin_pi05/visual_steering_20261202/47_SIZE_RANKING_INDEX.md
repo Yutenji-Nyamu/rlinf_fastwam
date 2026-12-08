@@ -1,6 +1,6 @@
 # 尺寸排序实验 · 从监视到训练
 
-12 月 8 日的两个入口：[逐案恢复记录、阶段判断与特权动作](61_SIZE_RECOVERY_CASEBOOK.md) · [四个单任务专家的 5,000 步曲线与正式成绩](62_SIZE_TRAINING_LOSS.md)。
+12 月 8 日更新了[队列和两盘留档](63_SIZE_QUEUE_AND_STORAGE.md)、[逐案恢复记录、阶段判断与特权动作](61_SIZE_RECOVERY_CASEBOOK.md) · [四个单任务专家的曲线、实测速度和一万步接续](62_SIZE_TRAINING_LOSS.md)。
 
 目标是让机器人把三个积木排对。它自己做得顺利时，全程保持原策略。出现可定位的异常时，视觉监视器才唤回 agent，看新图、给新的阶段指令和操作点。
 
@@ -8,7 +8,7 @@
 |---|---|---|
 | 1 | 官方成功条件、进度判断、何时唤回。真实失败和成功分别回放，再做在线召回 | [监视器逻辑与实测](52_SIZE_STAGE_MONITOR.md) · [直接点与 SAM 同图实测](52A_SIZE_SAM.md) |
 | 2 | 同一批新建的 96 个初景，原多任务 π0.5 裸跑和开启 harness 各一次。成功多少、哪些局救回、哪些局受干预后反而失败 | [执行队列、参数与原始证据](55_SIZE_EVALUATION_QUEUE.md) |
-| 3 | 单任务专家。共用 Sidney 和官方 50 条 clean，分别只训动作专家或只训双端 8、16、32 行排序提示。各 5,000 步，按 loss 选存档并评测 | [队列与参数](59_SIZE_ACTION_EXPERT.md) · [训练入口](55_SIZE_TRAINING_RUNBOOK.md) |
+| 3 | 单任务专家。共用 Sidney 和官方 50 条 clean，分别只训动作专家或只训双端 8、16、32 行排序提示。四项各续至 10,000 步，按 loss 选存档并评测 | [队列与参数](59_SIZE_ACTION_EXPERT.md) · [训练入口](55_SIZE_TRAINING_RUNBOOK.md) |
 | 4 | 基座及训练后的正式评测都回收。失败优先接官方特权纠正，成功轨迹制作原图与标记两版。下一阶段按三池等比例训练 | [回收实现](56_SIZE_FEEDBACK_AND_FIT.md) · [采样及入训边界](51_SIZE_DATA_POOL.md) |
 | 5 | 指导训练。动作专家从第一阶段的动作权重继续。三档指导软提示分别冻结第一阶段同长度的排序提示，四种训练共用首轮三池，再评测回收 | [三池](51_SIZE_DATA_POOL.md) · [提示实现与先例](50_SIZE_SOFT_PROMPTS.md) · [恢复实测](60_SIZE_RECOVERY_AND_MODEL_CHOICE.md) |
 
@@ -18,4 +18,4 @@
 
 前期 [选题与已有成绩](44_SINGLE_TASK_PILOT.md)、[旧工具和首抓回放](48_SIZE_MONITOR_EVIDENCE.md) 保留作对照。终局允许任意合法取块顺序，只有 agent 明确点名某块时才评分这次指令遵循。
 
-全参数 2,000 步留作历史实验。正式训练两卡合计 B32，每项 5,000 步。基座 192 次执行去重为 54 个恢复入口、137 条自然成功，第一阶段四种专家评测后的数据汇入同一轮。[首轮回收](58_RAW_LOSS_AND_BASE_FEEDBACK.md) · [纠正发生前后](57_PAIRED_HARNESS_REVIEW.md)
+全参数 2,000 步留作历史实验。正式训练两卡合计 B32，每项 10,000 步。基座 192 次执行去重为 54 个恢复入口、137 条自然成功，第一阶段四种专家评测后的数据汇入同一轮。[首轮回收](58_RAW_LOSS_AND_BASE_FEEDBACK.md) · [纠正发生前后](57_PAIRED_HARNESS_REVIEW.md)

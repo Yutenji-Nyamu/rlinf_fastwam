@@ -207,6 +207,8 @@ def evaluate(label, model, condition, split):
     path, group = cohort(split,label)
     if (out/"summary.json").exists():
         previous=read(out/"summary.json")
+        if Path(previous["checkpoint"]).resolve()!=Path(model).resolve():
+            raise ValueError(f"Evaluation {out} already belongs to {previous['checkpoint']}")
         if previous["n"]==len(group["seeds"]):
             return previous
         save(out/f"summary-original{previous['n']}.json",previous)
@@ -312,10 +314,10 @@ def train(stage, length=16, source=None, first_prompt=None, steps=STEPS, feedbac
     if last.exists():
         return folder
     folder.mkdir(parents=True, exist_ok=True)
-    status("training", job=name, directory=str(folder))
+    status("training", job=name, directory=str(folder), target=steps)
     cmd = [PY, "-uB", str(B/"training/size_train.py"), stage, "--length", str(length),
            "--steps", str(steps), "--save-every", str(PROMPT_SAVE_INTERVAL if stage.startswith("prompt") else FULL_SAVE_INTERVAL),
-           "--output", str(folder)]
+           "--output", str(folder), "--extend"]
     if source:
         cmd += ["--model-path", str(source)]
     if first_prompt:
@@ -339,6 +341,26 @@ def select_by_loss(folder):
     save(folder/"selected-by-loss.json",dict(**best,candidates=candidates,
                                              metric="mean train/loss over preceding 500 updates"))
     return Path(best["checkpoint"])
+
+
+def previous_sorting_evaluations():
+    """Keep the exact 5k policies and their rollout namespaces across a restart."""
+    saved = {}
+    for name in ("action-expert-raw","prompt-task-8","prompt-task-16","prompt-task-32"):
+        folder = OUT/"training"/name
+        archive = folder/"selected-through-5000.json"
+        if not archive.exists():
+            selection = folder/"selected-by-loss.json"
+            if not selection.exists():
+                continue
+            candidates = [row for row in read(selection)["candidates"] if row["step"]<=5000]
+            if not candidates or max(row["step"] for row in candidates)!=5000:
+                continue
+            best = min(candidates,key=lambda row:(row["mean_loss_500"],row["step"]))
+            save(archive,dict(**best,through=5000))
+        saved[name] = Path(read(archive)["checkpoint"])
+    return saved
+
 
 def both(label, model):
     formal = EVALUATION/label/"formal"
@@ -373,23 +395,38 @@ def run():
         status("harness_debug", receipt=str(accept))
         time.sleep(15)
     both("base", BASE)
+    previous = previous_sorting_evaluations()
     raw = select_by_loss(train("raw"))
     raw_label = f"single-task-action-expert-{raw.name.removeprefix('global_step_')}"
     task_prompts = []
     for length in (8, 16, 32):
         folder = train("prompt-task", length)
-        task_prompts.append((length, folder.name, select_by_loss(folder)))
+        model = select_by_loss(folder)
+        label = folder.name if previous.get(folder.name)==model else f"{folder.name}-through-{STEPS}"
+        task_prompts.append((length, label, model))
 
     # All four sorting experts learn from the same original 50 demonstrations.
     # Only after evaluating those policies can their rollouts enter the next round.
-    both(raw_label, raw)
+    policies = {}
+    if "action-expert-raw" in previous:
+        old = previous["action-expert-raw"]
+        policies[f"single-task-action-expert-{old.name.removeprefix('global_step_')}"] = (old,("A","B"))
+    for length in (8,16,32):
+        label = f"prompt-task-{length}"
+        if label in previous:
+            policies[label] = (previous[label],("A",))
+    policies[raw_label] = (raw,("A","B"))
     for _, label, model in task_prompts:
-        evaluate(label, model, "A", "formal")
+        policies[label] = (model,("A",))
+    for label, (model,conditions) in policies.items():
+        if len(conditions)==2:
+            both(label,model)
+        else:
+            evaluate(label, model, "A", "formal")
     feedback("base","A","B")
-    feedback(raw_label,"A","B")
-    for _, label, _ in task_prompts:
-        feedback(label,"A")
-    rounds=("base",raw_label,*(label for _,label,_ in task_prompts))
+    for label, (_,conditions) in policies.items():
+        feedback(label,*conditions)
+    rounds=("base",*policies)
     save(OUT/"feedback"/"round-1-sources.json",dict(round=1,feedback_labels=rounds))
 
     # The four guided experts must see the same round of data. New successes

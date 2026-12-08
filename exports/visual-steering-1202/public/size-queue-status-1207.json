@@ -1,39 +1,32 @@
 {
-  "time": "2026-12-08T12:07:32+08:00",
+  "time": "2026-12-08T13:16:57+08:00",
   "queue": {
-    "pid": 3107664,
-    "time": 1796695646.2014155,
-    "stage": "evaluation",
-    "label": "prompt-task-8",
-    "condition": "A",
-    "split": "formal",
-    "complete": 0,
-    "target": 96,
-    "directory": "/data2/chenyiteng/results/size-ranking-1207/evaluation96/prompt-task-8/formal/A",
-    "widths": [
-      48,
-      48
-    ]
+    "pid": 914614,
+    "time": 1796705620.7781918,
+    "stage": "training",
+    "job": "action-expert-raw",
+    "directory": "/data2/chenyiteng/results/size-ranking-1207/training/action-expert-raw",
+    "target": 10000
   },
   "grpo": "/data2/chenyiteng/results/bottle-terminal-fp32-56/bottles-stage-grpo/checkpoints/global_step_10",
   "cards": [
     {
       "physical": 5,
-      "used_mib": 69448,
+      "used_mib": 51000,
       "total_mib": 81559,
-      "active_percent": 100
+      "active_percent": 56
     },
     {
       "physical": 6,
-      "used_mib": 78584,
+      "used_mib": 52984,
       "total_mib": 81559,
-      "active_percent": 100
+      "active_percent": 99
     }
   ],
   "available_gib": {
     "/home": 387,
     "/data": 309,
-    "/data2": 4589
+    "/data2": 4509
   },
   "runs": [
     {
@@ -61,15 +54,27 @@
       "max_batch": 5
     },
     {
+      "run": "evaluation96/prompt-task-16/formal/A",
+      "completed": 0,
+      "native_success": 0,
+      "interventions": 0,
+      "target": 96,
+      "archived_extra_completed": 0,
+      "agent_errors": 0,
+      "initialized": 0,
+      "model_batches": 0,
+      "max_batch": 0
+    },
+    {
       "run": "evaluation96/prompt-task-8/formal/A",
-      "completed": 62,
-      "native_success": 61,
+      "completed": 96,
+      "native_success": 70,
       "interventions": 0,
       "target": 96,
       "archived_extra_completed": 0,
       "agent_errors": 0,
       "initialized": 96,
-      "model_batches": 935,
+      "model_batches": 1219,
       "max_batch": 12
     },
     {
@@ -157,56 +162,88 @@
       "max_batch": 6
     }
   ],
+  "host": {
+    "cpu_threads": 128,
+    "load_average": [
+      36.22509765625,
+      31.57763671875,
+      29.8759765625
+    ],
+    "memory_gib": {
+      "MemTotal": 2015.51322555542,
+      "MemAvailable": 1732.4925117492676,
+      "SwapTotal": 5.972652435302734,
+      "SwapFree": 1.6964111328125
+    },
+    "disk_percent": {
+      "/home": 85.8,
+      "/data": 91.2,
+      "/data2": 75.7
+    }
+  },
   "training": [
     {
       "job": "action-expert-raw",
-      "target": 5000,
-      "last_complete": 5000,
+      "target": 10000,
+      "last_complete": 6000,
       "save_every": 500
     },
     {
       "job": "prompt-task-8",
-      "target": 5000,
+      "target": 10000,
       "last_complete": 5000,
       "save_every": 100
     },
     {
       "job": "prompt-task-16",
-      "target": 5000,
+      "target": 10000,
       "last_complete": 5000,
       "save_every": 100
     },
     {
       "job": "prompt-task-32",
-      "target": 5000,
+      "target": 10000,
       "last_complete": 5000,
       "save_every": 100
     },
     {
       "job": "action-expert-guide",
-      "target": 5000,
+      "target": 10000,
       "last_complete": 0,
       "save_every": 500
     },
     {
       "job": "prompt-guide-8",
-      "target": 5000,
+      "target": 10000,
       "last_complete": 0,
       "save_every": 100
     },
     {
       "job": "prompt-guide-16",
-      "target": 5000,
+      "target": 10000,
       "last_complete": 0,
       "save_every": 100
     },
     {
       "job": "prompt-guide-32",
-      "target": 5000,
+      "target": 10000,
       "last_complete": 0,
       "save_every": 100
     }
   ],
+  "action_expert_archives": {
+    "sample_full_bytes": 55269592120,
+    "sample_inference_bytes": 16573944856,
+    "full_every": 1000,
+    "evaluation_every": 500,
+    "intermediate_weights": [
+      {
+        "step": 5500,
+        "bytes": 16573944856,
+        "shared_with_full": null
+      }
+    ]
+  },
   "capacity_A": {
     "chosen": 48,
     "trials": [

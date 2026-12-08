@@ -19,7 +19,7 @@ def attempt(folder):
     status = (review.get("stage") or {})
     steps = review.get("actual_steps")
     if success:
-        steps = sum(b - a for a, b in success["spans"])
+        steps = success.get("executed_actions",sum(b - a for a, b in success["spans"]))
     spans = []
     trace = folder / "native_steps/teacher/steps.jsonl"
     last_row={}
@@ -52,11 +52,16 @@ def attempt(folder):
                         geometry=dict(frame_before=int(last_row["before_action_count"]),block_xyz=pos.tolist(),
                                       local_up=local_up,nearest_other_xy_m=min(other),hand_to_block_m=float(np.linalg.norm(tcp-pos)),
                                       hand_open=float(z[status["arm"]+"_gripper"]))
+    entry=read(folder/"entry.json")
+    failed_lifts=folder/"failed-lifts.jsonl"
     return dict(label=folder.parent.name if folder.parent.parent.name.startswith("teacher-comparison") else folder.name,
-                prefix=read(folder / "entry.json").get("prefix", replay.get("prefix")),
+                prefix=entry.get("prefix", replay.get("prefix")),entry_reason=entry.get("reason"),
+                original_prefix=entry.get("original_prefix"),
+                failed_lifts=[json.loads(line) for line in failed_lifts.read_bytes().splitlines()] if failed_lifts.is_file() else [],
                 replay_verified=bool(replay and replay["max_block_drift_m"] <= .015 and replay["max_qpos_error"] <= .025),
                 stage=status.get("stage"), arm=status.get("arm"), block=status.get("block"),
                 reason=review.get("reason", "")[:200], native_success=bool(success), actions=steps,
+                supervised_actions=sum(b-a for a,b in success["spans"]) if success else None,
                 physical_verdict=bool(success or review), proposal=(folder / "agent-review.json").is_file(),
                 executed_stages=spans,last_recorded_geometry=geometry)
 

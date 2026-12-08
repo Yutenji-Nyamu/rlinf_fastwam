@@ -11,11 +11,18 @@ from size_pools import OUTPUT, build_manifest, read
 
 def inventory():
     first = OUTPUT/"feedback/base"
-    selected = OUTPUT/"training/action-expert-raw/selected-by-loss.json"
+    sort = OUTPUT/"training/action-expert-raw"
+    selected = sort/"selected-through-5000.json"
+    if not selected.exists():
+        selected=sort/"selected-by-loss.json"
     label = f"single-task-action-expert-{read(selected)['step']}" if selected.exists() else "single-task-action-expert"
     feedback = OUTPUT/"feedback"/label
     rounds=OUTPUT/'feedback'
     labels=['base',label,*(f'prompt-task-{n}' for n in (8,16,32))]
+    for result in (OUTPUT/'evaluation96').glob('*/formal/A'):
+        candidate=result.parents[1].name
+        if candidate.startswith(('single-task-action-expert-', 'prompt-task-')) and candidate not in labels:
+            labels.append(candidate)
     for stage in (2,1):
         manifest=rounds/f'round-{stage}-sources.json'
         if manifest.is_file():

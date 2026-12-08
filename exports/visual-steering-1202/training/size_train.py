@@ -33,6 +33,8 @@ def main():
     p.add_argument("--steps", type=int, default=SFT_STEPS)
     p.add_argument("--extend-raw", action="store_true",
                    help="Continue the same ordinary expert and optimizer from its complete checkpoint")
+    p.add_argument("--extend", action="store_true",
+                   help="Raise only the update budget after the previous final checkpoint")
     p.add_argument("--save-every", type=int)
     p.add_argument("--workers", type=int, default=4)
     p.add_argument("--prepare-only", action="store_true")
@@ -94,10 +96,11 @@ def main():
         transformer_layer_cls_to_wrap=["GemmaMLP","SiglipVisionEmbeddings","GemmaRMSNorm","GemmaRotaryEmbedding"],
         no_split_names=["action_in_proj","action_out_proj","time_mlp_in","time_mlp_out"])
     if prompts:
+        schedule_steps = (previous.get("schedule_steps", previous["steps"]) if previous else a.steps)
         config.actor.optim.lr = 0.2
         config.actor.optim.min_lr = 0.02
-        config.actor.optim.lr_warmup_steps = min(50,max(1,a.steps//20))
-        config.actor.optim.total_training_steps = max(2,a.steps)
+        config.actor.optim.lr_warmup_steps = min(50,max(1,schedule_steps//20))
+        config.actor.optim.total_training_steps = max(2,schedule_steps)
         config.actor.optim.weight_decay = 0
     path = str(TRAINING) + ":" + str(RUNTIME)
     group = config.cluster.node_groups[0].env_configs[0]
@@ -109,12 +112,19 @@ def main():
                      model=str(base), frozen=config.actor.frozen_prompt,
                      rows=config.actor.prompt_length, manifest=manifest.name, steps=a.steps,
                      save_every=a.save_every)
-    if previous and previous != signature:
+    if prompts:
+        signature["schedule_steps"] = schedule_steps
+    comparable = dict(previous) if previous else {}
+    if previous and prompts:
+        comparable.setdefault("schedule_steps", previous["steps"])
+    if previous and comparable != signature:
         prior_steps = previous["steps"]
-        same_recipe = dict(previous, steps=a.steps) == signature
+        same_recipe = dict(comparable, steps=a.steps) == signature
         saved = [m for m in (output/"checkpoints").glob("global_step_*/size_complete.json")
                  if 0 < int(m.parent.name.removeprefix("global_step_")) <= prior_steps]
-        if not (a.extend_raw and a.stage=="raw" and same_recipe and prior_steps<a.steps and saved):
+        prior_final = output/"checkpoints"/f"global_step_{prior_steps}"/"size_complete.json"
+        allowed = (a.extend and prior_final.is_file()) or (a.extend_raw and a.stage=="raw" and saved)
+        if not (allowed and same_recipe and prior_steps<a.steps):
             p.error("Output is already assigned to a different recipe; choose a fresh --output")
     pending = sig.with_suffix(".partial")
     pending.write_text(json.dumps(signature,indent=2))
@@ -131,7 +141,7 @@ def main():
         if not prompts and output==OUTPUT/"training"/job:
             with (output/"storage.log").open("ab") as log:
                 subprocess.Popen([sys.executable,"-uB",str(TRAINING.parent/"ops/size_checkpoint_storage.py"),
-                                  job,"--parent",str(os.getpid())],stdin=subprocess.DEVNULL,stdout=log,stderr=log,
+                                  job,"--parent",str(os.getpid()),"--target",str(a.steps)],stdin=subprocess.DEVNULL,stdout=log,stderr=log,
                                  start_new_session=True,env=dict(os.environ,CUDA_VISIBLE_DEVICES=""))
         subprocess.run(command,env=env,check=True)
         checkpoint = output / "checkpoints" / f"global_step_{a.steps}"

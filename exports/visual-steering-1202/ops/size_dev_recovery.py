@@ -83,8 +83,12 @@ def source_data(source, expected_success=False):
 
 def earlier_grasp_entry(source, entry, review):
     """Identify an observed held or supported state before an infeasible corrective re-grasp."""
-    exhausted=review.get('reason','').startswith('No reachable official grasp:')
-    if (review.get('stage') or {}).get('stage')!='grasp_actor':
+    active=review.get('stage') or {}
+    reason=review.get('reason','')
+    failed_lift=(active.get('stage')=='move_by_displacement' and
+                 active.get('instruction','').startswith('Lift ') and reason.startswith('Planning failed at '))
+    exhausted=reason.startswith('No reachable official grasp:') or failed_lift
+    if active.get('stage')!='grasp_actor' and not failed_lift:
         return None
     block=(review.get('stage') or {}).get('block')
     if block not in NAMES:
@@ -175,7 +179,8 @@ def native_attempt(source, attempt, entry):
         if not teacher.spans:
             raise ValueError("Success had zero corrective actions")
         save(attempt/"native-success.json", {"native_success": True, "teacher_version":TEACHER_VERSION, "seed": seed, "prefix": prefix,
-             "source": str(source), "initial": initial, "spans": teacher.spans})
+             "source": str(source), "initial": initial, "spans": teacher.spans,
+             "executed_actions":int(task.take_action_cnt)-prefix})
     finally:
         env.offload(clear_cache=True)
 
@@ -190,7 +195,7 @@ def prepare(source, attempt):
     export_labels(attempt, preview, meta)
     output = packing/"joint"
     converted = convert(preview, raw_root(), output)
-    if converted["frames"] != meta["spans"][-1][1]:
+    if converted["frames"] != meta.get("executed_actions",meta["spans"][-1][1]):
         raise ValueError("Written trajectory length differs from executed action count")
     import pyarrow.parquet as pq
     from io import BytesIO

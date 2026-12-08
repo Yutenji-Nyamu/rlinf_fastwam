@@ -281,6 +281,7 @@ class SizeTeacher:
         ordered=([NAMES.index(preferred)] if preferred in NAMES else [])+[2,1,0]
         order=list(dict.fromkeys([*held,*ordered]))
         prev=None
+        failed_lifts={}
         for arm in ARMS:
             if arm not in held.values() and self.env._robot_state(self.sub)[f"{arm}_gripper"]<.8:
                 self.run_stage(arm,NAMES[order[0]],"open_gripper")
@@ -296,10 +297,15 @@ class SizeTeacher:
             arm=held.get(i,"left" if xyz[i,0]<0 else "right")
             if name==preferred and i not in held and self.override.get("arm") in ARMS:
                 arm=self.override["arm"]
+            failed_side=failed_lifts.get(i)
+            if i not in held and failed_side:
+                arm=next(side for side in ARMS if side!=failed_side)
             check_lift=False
+            first_span=len(self.spans)
             if i not in held:
                 contact=self.override.get("contact_id",-1) if name==preferred else -1
-                arm=self.grasp(name,actor,arm,contact,held.values(),clear=prev if prev not in held.values() else None)
+                unavailable=set(held.values()) | ({failed_side} if failed_side else set())
+                arm=self.grasp(name,actor,arm,contact,unavailable,clear=prev if prev not in held.values() else None)
                 if self.task.eval_success:return
                 check_lift=not native_finger_contacts(self.task,actor,arm)["holding_contact"]
             height=self.xyz()[i,2]
@@ -314,8 +320,18 @@ class SizeTeacher:
                         raise
                 if self.task.eval_success:return
                 rise=self.xyz()[i,2]-height
-                if check_lift and rise<.02:
-                    raise StageFailure(f"{name}/{arm}: cube rose only {rise:.3f} m during the official 0.07 m lift")
+                if i not in held and rise<.02 and (check_lift or abs(self.xyz()[i,2]-original[i,2])<.016):
+                    other=next(side for side in ARMS if side!=arm)
+                    if failed_side or other in held.values() or abs(self.xyz()[i,2]-original[i,2])>=.016:
+                        raise StageFailure(f"{name}/{arm}: cube rose only {rise:.3f} m during the official lift")
+                    self.run_stage(arm,name,"open_gripper")
+                    if self.task.eval_success:return
+                    del self.spans[first_span:]
+                    with (self.attempt/"failed-lifts.jsonl").open("a") as stream:
+                        stream.write(json.dumps(dict(block=name,arm=arm,rise_m=float(rise),retry_arm=other))+"\n")
+                    failed_lifts[i]=arm
+                    prev=arm
+                    continue
             self.place(i,actor,arm,original)
             if self.task.eval_success:return
             held.pop(i,None)

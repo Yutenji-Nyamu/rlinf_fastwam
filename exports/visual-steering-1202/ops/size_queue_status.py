@@ -2,6 +2,7 @@
 from collections import Counter
 from datetime import datetime, timezone, timedelta
 import json
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -47,6 +48,20 @@ def main():
                 cards=[dict(zip(("physical","used_mib","total_mib","active_percent"),row)) for row in samples],
                 available_gib={p:round(shutil.disk_usage(p).free/2**30) for p in ("/home","/data","/data2")},
                 runs=runs)
+    active=report["queue"]
+    if active.get("stage") in ("evaluation","loading_policy"):
+        label="/".join(("evaluation96",active["label"],active["split"],active["condition"]))
+        row=next((r for r in runs if r["run"]==label),None)
+        if row:
+            active["complete"]=row["completed"]
+            active["success"]=row["native_success"]
+    if (state/"owner-upgrade.json").is_file():
+        report["queue_upgrade"]=read(state/"owner-upgrade.json")
+    memory={row.split(":")[0]:int(row.split()[1])/2**20 for row in Path("/proc/meminfo").read_text().splitlines()
+            if row.startswith(("MemTotal:","MemAvailable:","SwapTotal:","SwapFree:"))}
+    report["host"]=dict(cpu_threads=os.cpu_count(),load_average=os.getloadavg(),memory_gib=memory,
+                        disk_percent={p:round(100*(u.total-u.free)/u.total,1)
+                                      for p in ("/home","/data","/data2") for u in [shutil.disk_usage(p)]})
     jobs=['action-expert-raw',*(f'prompt-task-{n}' for n in (8,16,32)),
           'action-expert-guide',*(f'prompt-guide-{n}' for n in (8,16,32))]
     report["training"]=[]
@@ -55,6 +70,19 @@ def main():
         saved=[int(m.parent.name.removeprefix("global_step_")) for m in (job_dir/"checkpoints").glob("global_step_*/size_complete.json")]
         report["training"].append(dict(job=job,target=SFT_STEPS,last_complete=max(saved,default=0),
                                   save_every=PROMPT_SAVE_INTERVAL if job.startswith("prompt-") else FULL_SAVE_INTERVAL))
+    raw=OUT/"training/action-expert-raw"
+    sample=raw/"checkpoints/global_step_5000/actor"
+    weights=Path("actor/model_state_dict/full_weights.pt")
+    if (sample.parent/weights).is_file():
+        mids=[]
+        for marker in sorted((raw/"evaluation-weights").glob("global_step_*/inference-only.json")):
+            archive=read(marker)
+            full=raw/"checkpoints"/marker.parent.name/weights
+            mids.append(dict(step=archive["step"],bytes=archive["bytes"],
+                             shared_with_full=(marker.parent/weights).samefile(full) if full.exists() else None))
+        report["action_expert_archives"]=dict(sample_full_bytes=sum(p.stat().st_size for p in sample.parent.rglob("*") if p.is_file()),
+                sample_inference_bytes=(sample.parent/weights).stat().st_size,full_every=1000,
+                evaluation_every=500,intermediate_weights=mids)
     for c in ("A","B"):
         path=OUT/f"capacity-{c}.json"
         if path.exists():

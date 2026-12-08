@@ -3,6 +3,8 @@ from collections import defaultdict
 from datetime import datetime, timezone, timedelta
 from pathlib import Path
 from statistics import mean
+import json
+import sys
 
 import numpy as np
 from PIL import Image
@@ -69,7 +71,44 @@ def pictures(root):
     return [steps[0]['before_action_count'], None, mid['before_action_count'], steps[-1]['before_action_count']]
 
 
-if __name__=='__main__':
+def reachable_staging(root):
+    trial=root/'reachable-staging-v1/A-384065'
+    native=read(trial/'native-success.json')
+    admitted=read(trial/'admitted.json')
+    replay=read(trial/'replay.json')
+    steps=trial/'native_steps/teacher'
+    trace=[json.loads(line) for line in (steps/'steps.jsonl').read_bytes().splitlines()]
+    if not native["native_success"] or not admitted["native_success"]:
+        raise ValueError("The staging example requires the admitted native recovery")
+    stages=[]
+    for i,row in enumerate(trace):
+        key=[row['arm'],row['block'],row['stage']]
+        if not stages or key!=stages[-1]['stage']:
+            stages.append(dict(stage=key,first=i,count=0))
+        stages[-1]['count']+=1
+    temporary=next(s for s in stages if s['stage']==['right','middle','place_actor'])
+    large=next(s for s in stages if s['stage']==['left','large','place_actor'])
+    indices=[0,temporary['first']+temporary['count']-1,large['first']+large['count']-1,len(trace)-1]
+    frames=[]
+    for i in indices:
+        with np.load(steps/trace[i]['arrays'],allow_pickle=False) as raw:
+            frames.append(Image.fromarray(raw['head']).convert('RGB'))
+    w,h=frames[0].size
+    strip=Image.new('RGB',(4*w+12,h),'white')
+    for j,im in enumerate(frames):
+        strip.paste(im,(j*(w+4),0))
+    strip.save(OUT/'size-384065-recovery.jpg',quality=89)
+    record=dict(seed=native['seed'],prefix=native['prefix'],actual_corrections=len(trace),
+                native_success=native['native_success'],packed=bool(admitted['native_success']),
+                max_block_drift_m=replay['max_block_drift_m'],max_qpos_error=replay['max_qpos_error'],
+                stages=stages,view_frames=[trace[i]['before_action_count'] for i in indices])
+    save(OUT/'size-384065-recovery.json',record)
+    print(json.dumps(record))
+
+
+if __name__=='__main__' and sys.argv[1:]==['--reachable-staging']:
+    reachable_staging(OUT/'teacher-comparison-1208')
+elif __name__=='__main__':
     folder=OUT/'teacher-comparison-1208'
     feasible={}
     for f in folder.glob('feasibility-*.json'):

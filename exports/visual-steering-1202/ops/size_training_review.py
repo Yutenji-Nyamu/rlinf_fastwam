@@ -9,6 +9,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 from size_runtime import OUT
+from size_fit_curve import loss_events, update_timing
 
 
 def read(path):
@@ -21,17 +22,19 @@ def main():
     series, training = {}, {}
     for name in names:
         folder = OUT / "training" / name
-        fit = read(folder / "fit-curve.json")
-        logged = dict(fit.get("step_losses", []))
-        if not logged or len(logged) != fit.get("last_update"):
-            training[name] = {"state": "no complete curve available"}
+        runs = list(loss_events(folder))
+        logged = {event.step+1:event.value for run in runs for event in run}
+        if not logged:
+            training[name] = {"state": "no optimizer update logged"}
             continue
         steps = sorted(logged)
         if steps != list(range(1, steps[-1] + 1)):
             raise ValueError(f"Missing optimizer losses for {name}")
         windows = [mean(logged[i] for i in range(end-499, end+1)) for end in range(500,steps[-1]+1,500)]
         chosen = read(folder / "selected-by-loss.json")
-        training[name] = dict(steps=steps[-1], mean_per_500=windows, selected=chosen.get("step"),
+        timing = update_timing(runs)
+        training[name] = dict(steps=steps[-1], mean_per_500=windows, selected=chosen.get("step"), timing=timing,
+                              completed_through=max((r["step"] for r in chosen.get("candidates",[])),default=0),
                               final_two_change_pct=100 * (windows[-1]/windows[-2] - 1) if len(windows)>1 else None)
         series[name] = np.array([logged[i] for i in steps])
     evalu = {}
@@ -46,13 +49,14 @@ def main():
     fig, axes = plt.subplots(len(series), 2, figsize=(10, 2.05*len(series)+.6), squeeze=False, constrained_layout=True)
     for (name, values), pair in zip(series.items(),axes):
         steps = np.arange(1,len(values)+1)
-        curve = np.convolve(values,np.ones(100)/100,mode="valid")
+        width = min(100,len(values))
+        curve = np.convolve(values,np.ones(width)/width,mode="valid")
         for col,(ax,first) in enumerate(zip(pair,(1,max(1,len(values)-1999)))):
             at = steps>=first
             if col==0:
                 ax.plot(steps[at],values[at],color="#bac6ce",lw=.45)
-            keep = steps[99:]>=first
-            ax.plot(steps[99:][keep],curve[keep],color="#096453",lw=1.5)
+            keep = steps[width-1:]>=first
+            ax.plot(steps[width-1:][keep],curve[keep],color="#096453",lw=1.5)
             if col==1:
                 ends=np.arange(500,len(values)+1,500)
                 means=[values[k-500:k].mean() for k in ends]

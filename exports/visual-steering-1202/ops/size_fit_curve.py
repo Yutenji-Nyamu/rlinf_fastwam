@@ -38,11 +38,14 @@ def loss_selection(folder, windows):
     """Compare equal trailing windows at complete checkpoints of this training run."""
     by_end = {w["last"]: w for w in windows if w["n"] == 100}
     candidates = []
-    for receipt in folder.glob("checkpoints/global_step_*/size_complete.json"):
-        step = int(receipt.parent.name.removeprefix("global_step_"))
+    sources = {}
+    for pattern in ("evaluation-weights/global_step_*/inference-only.json",
+                    "checkpoints/global_step_*/size_complete.json"):
+        sources.update((int(p.parent.name.removeprefix("global_step_")),p.parent) for p in folder.glob(pattern))
+    for step, checkpoint in sources.items():
         ends = list(range(step-400, step+1, 100))
         if all(end in by_end for end in ends):
-            candidates.append(dict(step=step, checkpoint=str(receipt.parent),
+            candidates.append(dict(step=step, checkpoint=str(checkpoint),
                                    mean_loss_500=mean(by_end[e]["mean_loss"] for e in ends)))
     return sorted(candidates, key=lambda x:x["step"])
 
@@ -106,17 +109,33 @@ def draw(folder, data):
     plt.close(fig)
 
 
-def collect(folder):
-    points={}
+def loss_events(folder):
     for identity in sorted(folder.glob("launches/*/driver-identity.json")):
         pid=json.loads(identity.read_bytes())["pid"]
         for file in sorted((folder.parent/"tensorboard").glob(f"events.out.tfevents.*.{pid}.*")):
             events=EventAccumulator(str(file),size_guidance={SCALARS:0}).Reload()
             if "train/loss" not in events.Tags()["scalars"]:
                 continue
-            for e in events.Scalars("train/loss"):
-                # RLinf logs the zero-based loop index after the optimizer update.
-                points[e.step+1]=e.value
+            yield events.Scalars("train/loss")
+
+
+def update_timing(runs):
+    intervals = {}
+    for run in runs:
+        for earlier,later in zip(run,run[1:]):
+            if later.step==earlier.step+1 and later.wall_time>=earlier.wall_time:
+                intervals[later.step+1] = later.wall_time-earlier.wall_time
+    if not intervals:
+        return {}
+    average = mean(intervals.values())
+    return dict(timed_updates=len(intervals), mean_seconds=average, windows_per_second=32/average,
+                five_thousand_hours=5000*average/3600)
+
+
+def collect(folder):
+    runs = list(loss_events(folder))
+    # RLinf logs the zero-based loop index after the optimizer update.
+    points = {e.step+1:e.value for run in runs for e in run}
     by_window={}
     for step,value in sorted(points.items()):
         by_window.setdefault((step-1)//100,[]).append((step,value))
@@ -133,7 +152,7 @@ def collect(folder):
             if Path(score["checkpoint"])==folder/"checkpoints"/f"global_step_{step}":
                 scores.append(dict(step=step,n=score["n"],success=score["success"]))
         scores.sort(key=lambda row:row["step"])
-    data=dict(updates_logged=len(points),last_update=max(points,default=0),
+    data=dict(updates_logged=len(points),last_update=max(points,default=0),timing=update_timing(runs),
               windows=[dict(first=v[0][0],last=v[-1][0],n=len(v),mean_loss=mean(x[1] for x in v))
                        for v in by_window.values()],
               dev_success=[{k:s[k] for k in ("step","n","success")} for s in scores])

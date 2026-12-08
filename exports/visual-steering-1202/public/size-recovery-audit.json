@@ -1,18 +1,17 @@
 {
-  "time": "2026-12-08T12:02:55+08:00",
+  "time": "2026-12-08T13:21:50+08:00",
   "rounds": {
     "base": {
       "failed_trajectories": 54,
       "by_status": {
         "started_without_verdict": 12,
-        "teacher_tried": 8,
-        "admitted": 5,
+        "admitted": 13,
         "unstarted": 29
       },
       "failed_attempts_by_stage": {
         "grasp_actor": 23,
+        "move_by_displacement": 5,
         "place_actor": 5,
-        "move_by_displacement": 3,
         "back_to_origin": 1
       },
       "cases": [
@@ -61,6 +60,9 @@
             {
               "label": "attempt-1796647819330824123",
               "prefix": 450,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": null,
               "arm": null,
@@ -68,6 +70,7 @@
               "reason": "",
               "native_success": false,
               "actions": null,
+              "supervised_actions": null,
               "physical_verdict": false,
               "proposal": false,
               "executed_stages": [
@@ -163,12 +166,15 @@
               }
             }
           },
-          "status": "teacher_tried",
-          "queue_status": "teacher_unsolved",
+          "status": "admitted",
+          "queue_status": "recovered",
           "attempts": [
             {
               "label": "attempt-1796647819332424194",
               "prefix": 550,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "grasp_actor",
               "arm": "left",
@@ -176,6 +182,7 @@
               "reason": "Planning failed at middle/left/grasp_actor: Fail",
               "native_success": false,
               "actions": 623,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": true,
               "executed_stages": [
@@ -208,6 +215,9 @@
             {
               "label": "attempt-1796648361183293812",
               "prefix": 550,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": null,
               "arm": null,
@@ -215,6 +225,7 @@
               "reason": "",
               "native_success": false,
               "actions": null,
+              "supervised_actions": null,
               "physical_verdict": false,
               "proposal": false,
               "executed_stages": [],
@@ -223,6 +234,9 @@
             {
               "label": "attempt-1796649438259793961",
               "prefix": 550,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "grasp_actor",
               "arm": "left",
@@ -230,6 +244,7 @@
               "reason": "Planning failed at middle/left/grasp_actor: Fail",
               "native_success": false,
               "actions": 623,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": true,
               "executed_stages": [
@@ -262,6 +277,9 @@
             {
               "label": "attempt-1796650307395431450",
               "prefix": 550,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "grasp_actor",
               "arm": "right",
@@ -269,6 +287,7 @@
               "reason": "No reachable official grasp before movement: left/-1: middle/left/grasp_actor: target_pose cannot be None for move action. | left/0: middle/left/grasp_actor: target_pose cannot be None for move action",
               "native_success": false,
               "actions": 1981,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [
@@ -329,6 +348,372 @@
                 "hand_to_block_m": 0.49641768645754575,
                 "hand_open": 1.0
               }
+            },
+            {
+              "label": "reachable-staging-v1",
+              "prefix": 550,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
+              "replay_verified": true,
+              "stage": "move_by_displacement",
+              "arm": "left",
+              "block": "large",
+              "reason": "Official stages finished but RoboTwin check_success is false",
+              "native_success": false,
+              "actions": 916,
+              "supervised_actions": null,
+              "physical_verdict": true,
+              "proposal": false,
+              "executed_stages": [
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "grasp_actor"
+                  ],
+                  "count": 66
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "move_by_displacement"
+                  ],
+                  "count": 13
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "place_actor"
+                  ],
+                  "count": 73
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "grasp_actor"
+                  ],
+                  "count": 77
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 18
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "place_actor"
+                  ],
+                  "count": 65
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 19
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "grasp_actor"
+                  ],
+                  "count": 56
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 14
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "place_actor"
+                  ],
+                  "count": 57
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 16
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "grasp_actor"
+                  ],
+                  "count": 52
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 16
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "place_actor"
+                  ],
+                  "count": 60
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 16
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "grasp_actor"
+                  ],
+                  "count": 54
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 15
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "place_actor"
+                  ],
+                  "count": 58
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 16
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "grasp_actor"
+                  ],
+                  "count": 54
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 15
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "place_actor"
+                  ],
+                  "count": 58
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 16
+                }
+              ],
+              "last_recorded_geometry": {
+                "frame_before": 1465,
+                "block_xyz": [
+                  -0.016917534172534943,
+                  -0.11074522882699966,
+                  0.7717307209968567
+                ],
+                "local_up": [
+                  -1.5360689264335127e-05,
+                  -4.6222194288661405e-06,
+                  0.9999999998713421
+                ],
+                "nearest_other_xy_m": 0.09820858959297858,
+                "hand_to_block_m": 0.21239492820060268,
+                "hand_open": 1.0
+              }
+            },
+            {
+              "label": "verified-lift-v1",
+              "prefix": 550,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [
+                {
+                  "block": "large",
+                  "arm": "left",
+                  "rise_m": 0.004333078861236572,
+                  "retry_arm": "right"
+                }
+              ],
+              "replay_verified": true,
+              "stage": null,
+              "arm": null,
+              "block": null,
+              "reason": "",
+              "native_success": true,
+              "actions": 559,
+              "supervised_actions": 443,
+              "physical_verdict": true,
+              "proposal": false,
+              "executed_stages": [
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "grasp_actor"
+                  ],
+                  "count": 66
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "move_by_displacement"
+                  ],
+                  "count": 13
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "place_actor"
+                  ],
+                  "count": 74
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "grasp_actor"
+                  ],
+                  "count": 77
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 18
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "open_gripper"
+                  ],
+                  "count": 21
+                },
+                {
+                  "state": [
+                    "right",
+                    "large",
+                    "grasp_actor"
+                  ],
+                  "count": 72
+                },
+                {
+                  "state": [
+                    "right",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 13
+                },
+                {
+                  "state": [
+                    "right",
+                    "large",
+                    "place_actor"
+                  ],
+                  "count": 52
+                },
+                {
+                  "state": [
+                    "right",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 14
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "grasp_actor"
+                  ],
+                  "count": 73
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "place_actor"
+                  ],
+                  "count": 42
+                }
+              ],
+              "last_recorded_geometry": {}
             }
           ]
         },
@@ -377,6 +762,9 @@
             {
               "label": "attempt-1796647819332652997",
               "prefix": 475,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": null,
               "arm": null,
@@ -384,6 +772,7 @@
               "reason": "",
               "native_success": false,
               "actions": null,
+              "supervised_actions": null,
               "physical_verdict": false,
               "proposal": false,
               "executed_stages": [
@@ -501,6 +890,9 @@
             {
               "label": "attempt-1796647819332513199",
               "prefix": 450,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": null,
               "arm": null,
@@ -508,6 +900,7 @@
               "reason": "",
               "native_success": false,
               "actions": null,
+              "supervised_actions": null,
               "physical_verdict": false,
               "proposal": false,
               "executed_stages": [
@@ -607,12 +1000,15 @@
             "observed_step": 1200,
             "reason": "final_unsorted"
           },
-          "status": "teacher_tried",
-          "queue_status": "infrastructure_error",
+          "status": "admitted",
+          "queue_status": "recovered",
           "attempts": [
             {
               "label": "attempt-1796647819333378559",
               "prefix": 1150,
+              "entry_reason": "final_unsorted",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "grasp_actor",
               "arm": "right",
@@ -620,6 +1016,7 @@
               "reason": "Planning failed at middle/right/grasp_actor: Fail",
               "native_success": false,
               "actions": 2272,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": true,
               "executed_stages": [
@@ -676,6 +1073,9 @@
             {
               "label": "attempt-1796649936252302558",
               "prefix": 1150,
+              "entry_reason": "final_unsorted",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": null,
               "arm": null,
@@ -683,6 +1083,7 @@
               "reason": "",
               "native_success": false,
               "actions": null,
+              "supervised_actions": null,
               "physical_verdict": false,
               "proposal": false,
               "executed_stages": [
@@ -725,6 +1126,106 @@
                     "grasp_actor"
                   ],
                   "count": 43
+                }
+              ],
+              "last_recorded_geometry": {}
+            },
+            {
+              "label": "reachable-staging-v1",
+              "prefix": 1150,
+              "entry_reason": "final_unsorted",
+              "original_prefix": null,
+              "failed_lifts": [],
+              "replay_verified": true,
+              "stage": null,
+              "arm": null,
+              "block": null,
+              "reason": "",
+              "native_success": true,
+              "actions": 343,
+              "supervised_actions": 343,
+              "physical_verdict": true,
+              "proposal": false,
+              "executed_stages": [
+                {
+                  "state": [
+                    "right",
+                    "small",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "right",
+                    "small",
+                    "place_actor"
+                  ],
+                  "count": 62
+                },
+                {
+                  "state": [
+                    "right",
+                    "small",
+                    "move_by_displacement"
+                  ],
+                  "count": 13
+                },
+                {
+                  "state": [
+                    "right",
+                    "middle",
+                    "grasp_actor"
+                  ],
+                  "count": 49
+                },
+                {
+                  "state": [
+                    "right",
+                    "middle",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "right",
+                    "middle",
+                    "place_actor"
+                  ],
+                  "count": 58
+                },
+                {
+                  "state": [
+                    "right",
+                    "middle",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "grasp_actor"
+                  ],
+                  "count": 73
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "place_actor"
+                  ],
+                  "count": 40
                 }
               ],
               "last_recorded_geometry": {}
@@ -776,6 +1277,9 @@
             {
               "label": "attempt-1796647819336716304",
               "prefix": 500,
+              "entry_reason": "sustained_stall",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": null,
               "arm": null,
@@ -783,6 +1287,7 @@
               "reason": "",
               "native_success": true,
               "actions": 367,
+              "supervised_actions": 367,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [
@@ -844,6 +1349,9 @@
             {
               "label": "attempt-1796650219896634720",
               "prefix": 450,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": null,
               "arm": null,
@@ -851,6 +1359,7 @@
               "reason": "",
               "native_success": false,
               "actions": null,
+              "supervised_actions": null,
               "physical_verdict": false,
               "proposal": false,
               "executed_stages": [
@@ -954,12 +1463,15 @@
               }
             }
           },
-          "status": "teacher_tried",
-          "queue_status": "teacher_unsolved",
+          "status": "admitted",
+          "queue_status": "recovered",
           "attempts": [
             {
               "label": "attempt-1796648257015610159",
               "prefix": 375,
+              "entry_reason": "dropped_before_release",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "grasp_actor",
               "arm": "right",
@@ -967,6 +1479,7 @@
               "reason": "Planning failed at large/right/grasp_actor: Fail",
               "native_success": false,
               "actions": 1776,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": true,
               "executed_stages": [
@@ -1039,6 +1552,9 @@
             {
               "label": "attempt-1796649702278661666",
               "prefix": 375,
+              "entry_reason": "dropped_before_release",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "grasp_actor",
               "arm": "left",
@@ -1046,6 +1562,7 @@
               "reason": "Planning failed at large/left/grasp_actor: Fail",
               "native_success": false,
               "actions": 598,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [
@@ -1082,6 +1599,90 @@
                 "hand_to_block_m": 0.13581098615271653,
                 "hand_open": 1.0
               }
+            },
+            {
+              "label": "reachable-staging-v1",
+              "prefix": 375,
+              "entry_reason": "dropped_before_release",
+              "original_prefix": null,
+              "failed_lifts": [],
+              "replay_verified": true,
+              "stage": null,
+              "arm": null,
+              "block": null,
+              "reason": "",
+              "native_success": true,
+              "actions": 266,
+              "supervised_actions": 266,
+              "physical_verdict": true,
+              "proposal": false,
+              "executed_stages": [
+                {
+                  "state": [
+                    "right",
+                    "small",
+                    "open_gripper"
+                  ],
+                  "count": 21
+                },
+                {
+                  "state": [
+                    "right",
+                    "middle",
+                    "grasp_actor"
+                  ],
+                  "count": 47
+                },
+                {
+                  "state": [
+                    "right",
+                    "middle",
+                    "move_by_displacement"
+                  ],
+                  "count": 13
+                },
+                {
+                  "state": [
+                    "right",
+                    "middle",
+                    "place_actor"
+                  ],
+                  "count": 53
+                },
+                {
+                  "state": [
+                    "right",
+                    "middle",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "right",
+                    "large",
+                    "grasp_actor"
+                  ],
+                  "count": 63
+                },
+                {
+                  "state": [
+                    "right",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "right",
+                    "large",
+                    "place_actor"
+                  ],
+                  "count": 45
+                }
+              ],
+              "last_recorded_geometry": {}
             }
           ]
         },
@@ -1130,6 +1731,9 @@
             {
               "label": "attempt-1796650220128445391",
               "prefix": 600,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "grasp_actor",
               "arm": "left",
@@ -1137,6 +1741,7 @@
               "reason": "Planning failed at middle/left/grasp_actor: Fail",
               "native_success": false,
               "actions": 484,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": true,
               "executed_stages": [
@@ -1169,6 +1774,9 @@
             {
               "label": "attempt-1796650960460653258",
               "prefix": 600,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "grasp_actor",
               "arm": "right",
@@ -1176,6 +1784,7 @@
               "reason": "Official grasp did not establish bilateral contact on large",
               "native_success": false,
               "actions": 672,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [
@@ -1208,6 +1817,9 @@
             {
               "label": "cleared-hands-v4",
               "prefix": 600,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": null,
               "arm": null,
@@ -1215,6 +1827,7 @@
               "reason": "",
               "native_success": true,
               "actions": 603,
+              "supervised_actions": 603,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [
@@ -1360,6 +1973,9 @@
             {
               "label": "cube-faces-v3",
               "prefix": 600,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": null,
               "arm": null,
@@ -1367,6 +1983,7 @@
               "reason": "",
               "native_success": true,
               "actions": 549,
+              "supervised_actions": 549,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [
@@ -1496,6 +2113,9 @@
             {
               "label": "original-v2",
               "prefix": 600,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "grasp_actor",
               "arm": "left",
@@ -1503,6 +2123,7 @@
               "reason": "Planning failed at middle/left/grasp_actor",
               "native_success": false,
               "actions": 34,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [
@@ -1579,6 +2200,9 @@
             {
               "label": "attempt-1796648541930968958",
               "prefix": 475,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": null,
               "arm": null,
@@ -1586,6 +2210,7 @@
               "reason": "",
               "native_success": false,
               "actions": null,
+              "supervised_actions": null,
               "physical_verdict": false,
               "proposal": false,
               "executed_stages": [
@@ -1711,6 +2336,9 @@
             {
               "label": "attempt-1796652031514633113",
               "prefix": 450,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": null,
               "arm": null,
@@ -1718,6 +2346,7 @@
               "reason": "",
               "native_success": false,
               "actions": null,
+              "supervised_actions": null,
               "physical_verdict": false,
               "proposal": false,
               "executed_stages": [
@@ -1851,6 +2480,9 @@
             {
               "label": "attempt-1796650220354826731",
               "prefix": 450,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": null,
               "arm": null,
@@ -1858,6 +2490,7 @@
               "reason": "",
               "native_success": false,
               "actions": null,
+              "supervised_actions": null,
               "physical_verdict": false,
               "proposal": false,
               "executed_stages": [
@@ -1991,6 +2624,9 @@
             {
               "label": "attempt-1796652336731936839",
               "prefix": 400,
+              "entry_reason": "dropped_before_release",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "grasp_actor",
               "arm": "right",
@@ -1998,6 +2634,7 @@
               "reason": "Planning failed at large/right/grasp_actor: Fail",
               "native_success": false,
               "actions": 689,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": true,
               "executed_stages": [
@@ -2038,6 +2675,9 @@
             {
               "label": "attempt-1796653098815980211",
               "prefix": 400,
+              "entry_reason": "dropped_before_release",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "grasp_actor",
               "arm": "right",
@@ -2045,6 +2685,7 @@
               "reason": "Planning failed at large/right/grasp_actor: Fail",
               "native_success": false,
               "actions": 689,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [
@@ -2085,6 +2726,9 @@
             {
               "label": "cube-faces-v3",
               "prefix": 400,
+              "entry_reason": "dropped_before_release",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": null,
               "arm": null,
@@ -2092,6 +2736,7 @@
               "reason": "",
               "native_success": true,
               "actions": 140,
+              "supervised_actions": 140,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [
@@ -2171,12 +2816,15 @@
               }
             }
           },
-          "status": "teacher_tried",
-          "queue_status": "teacher_unsolved",
+          "status": "admitted",
+          "queue_status": "recovered",
           "attempts": [
             {
               "label": "attempt-1796650458107101538",
               "prefix": 450,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "grasp_actor",
               "arm": "left",
@@ -2184,6 +2832,7 @@
               "reason": "Planning failed at middle/left/grasp_actor: Fail",
               "native_success": false,
               "actions": 465,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": true,
               "executed_stages": [
@@ -2216,6 +2865,9 @@
             {
               "label": "attempt-1796651069041803311",
               "prefix": 450,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "place_actor",
               "arm": "right",
@@ -2223,6 +2875,7 @@
               "reason": "Planning failed at middle/right/place_actor: Fail",
               "native_success": false,
               "actions": 474,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [
@@ -2263,6 +2916,9 @@
             {
               "label": "carried-translation",
               "prefix": 419,
+              "entry_reason": "before_misplacement",
+              "original_prefix": 450,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "move_by_displacement",
               "arm": "right",
@@ -2270,6 +2926,7 @@
               "reason": "Planning failed at middle/right/move_by_displacement",
               "native_success": false,
               "actions": 9,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [
@@ -2302,6 +2959,9 @@
             {
               "label": "cleared-hands-v4",
               "prefix": 450,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "move_by_displacement",
               "arm": "right",
@@ -2309,6 +2969,7 @@
               "reason": "Planning failed at middle/right/move_by_displacement",
               "native_success": false,
               "actions": 0,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [],
@@ -2317,6 +2978,9 @@
             {
               "label": "cube-faces-v3",
               "prefix": 450,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "grasp_actor",
               "arm": "left",
@@ -2324,6 +2988,7 @@
               "reason": "Planning failed at middle/left/grasp_actor",
               "native_success": false,
               "actions": 32,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [
@@ -2356,6 +3021,9 @@
             {
               "label": "free-yaw-placement",
               "prefix": 419,
+              "entry_reason": "before_misplacement",
+              "original_prefix": 450,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "place_actor",
               "arm": "right",
@@ -2363,6 +3031,7 @@
               "reason": "Planning failed at middle/right/place_actor",
               "native_success": false,
               "actions": 9,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [
@@ -2395,6 +3064,9 @@
             {
               "label": "original-v2",
               "prefix": 450,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "grasp_actor",
               "arm": "left",
@@ -2402,6 +3074,7 @@
               "reason": "Planning failed at middle/left/grasp_actor",
               "native_success": false,
               "actions": 32,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [
@@ -2434,6 +3107,9 @@
             {
               "label": "planner-verdict",
               "prefix": 419,
+              "entry_reason": "before_misplacement",
+              "original_prefix": 450,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "place_actor",
               "arm": "right",
@@ -2441,6 +3117,7 @@
               "reason": "Planning failed at middle/right/place_actor",
               "native_success": false,
               "actions": 9,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [
@@ -2471,8 +3148,111 @@
               }
             },
             {
+              "label": "reachable-staging-v1",
+              "prefix": 419,
+              "entry_reason": "before_misplacement",
+              "original_prefix": 450,
+              "failed_lifts": [],
+              "replay_verified": true,
+              "stage": null,
+              "arm": null,
+              "block": null,
+              "reason": "",
+              "native_success": true,
+              "actions": 357,
+              "supervised_actions": 357,
+              "physical_verdict": true,
+              "proposal": false,
+              "executed_stages": [
+                {
+                  "state": [
+                    "right",
+                    "middle",
+                    "move_by_displacement"
+                  ],
+                  "count": 9
+                },
+                {
+                  "state": [
+                    "right",
+                    "middle",
+                    "place_actor"
+                  ],
+                  "count": 49
+                },
+                {
+                  "state": [
+                    "right",
+                    "middle",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "grasp_actor"
+                  ],
+                  "count": 72
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "place_actor"
+                  ],
+                  "count": 65
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "grasp_actor"
+                  ],
+                  "count": 68
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "move_by_displacement"
+                  ],
+                  "count": 13
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "place_actor"
+                  ],
+                  "count": 45
+                }
+              ],
+              "last_recorded_geometry": {}
+            },
+            {
               "label": "recorded-hold-v3.1",
               "prefix": 419,
+              "entry_reason": "before_misplacement",
+              "original_prefix": 450,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "move_by_displacement",
               "arm": "right",
@@ -2480,6 +3260,7 @@
               "reason": "Planning failed at middle/right/move_by_displacement",
               "native_success": false,
               "actions": 0,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [],
@@ -2488,6 +3269,9 @@
             {
               "label": "remaining-lift",
               "prefix": 419,
+              "entry_reason": "before_misplacement",
+              "original_prefix": 450,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "place_actor",
               "arm": "right",
@@ -2495,6 +3279,7 @@
               "reason": "Planning failed at middle/right/place_actor",
               "native_success": false,
               "actions": 9,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": true,
               "executed_stages": [
@@ -2527,6 +3312,9 @@
             {
               "label": "selected-model",
               "prefix": 419,
+              "entry_reason": "before_misplacement",
+              "original_prefix": 450,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "place_actor",
               "arm": "right",
@@ -2534,6 +3322,7 @@
               "reason": "Planning failed at middle/right/place_actor",
               "native_success": false,
               "actions": 9,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [
@@ -2610,6 +3399,9 @@
             {
               "label": "attempt-1796652620486205748",
               "prefix": 450,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": null,
               "arm": null,
@@ -2617,6 +3409,7 @@
               "reason": "",
               "native_success": false,
               "actions": null,
+              "supervised_actions": null,
               "physical_verdict": false,
               "proposal": false,
               "executed_stages": [
@@ -2728,12 +3521,15 @@
               }
             }
           },
-          "status": "teacher_tried",
-          "queue_status": "teacher_unsolved",
+          "status": "admitted",
+          "queue_status": "recovered",
           "attempts": [
             {
               "label": "attempt-1796650942393217092",
               "prefix": 475,
+              "entry_reason": "dropped_before_release",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "grasp_actor",
               "arm": "right",
@@ -2741,6 +3537,7 @@
               "reason": "Planning failed at large/right/grasp_actor: Fail",
               "native_success": false,
               "actions": 889,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": true,
               "executed_stages": [
@@ -2781,6 +3578,9 @@
             {
               "label": "attempt-1796651762234716514",
               "prefix": 475,
+              "entry_reason": "dropped_before_release",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "grasp_actor",
               "arm": "right",
@@ -2788,6 +3588,7 @@
               "reason": "Planning failed at large/right/grasp_actor: Fail",
               "native_success": false,
               "actions": 889,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [
@@ -2824,6 +3625,58 @@
                 "hand_to_block_m": 0.1380782736397197,
                 "hand_open": 1.0
               }
+            },
+            {
+              "label": "reachable-staging-v1",
+              "prefix": 475,
+              "entry_reason": "dropped_before_release",
+              "original_prefix": null,
+              "failed_lifts": [],
+              "replay_verified": true,
+              "stage": null,
+              "arm": null,
+              "block": null,
+              "reason": "",
+              "native_success": true,
+              "actions": 166,
+              "supervised_actions": 166,
+              "physical_verdict": true,
+              "proposal": false,
+              "executed_stages": [
+                {
+                  "state": [
+                    "left",
+                    "small",
+                    "open_gripper"
+                  ],
+                  "count": 21
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "grasp_actor"
+                  ],
+                  "count": 63
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "place_actor"
+                  ],
+                  "count": 70
+                }
+              ],
+              "last_recorded_geometry": {}
             }
           ]
         },
@@ -2872,6 +3725,9 @@
             {
               "label": "attempt-1796653836148984374",
               "prefix": 450,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": null,
               "arm": null,
@@ -2879,6 +3735,7 @@
               "reason": "",
               "native_success": false,
               "actions": null,
+              "supervised_actions": null,
               "physical_verdict": false,
               "proposal": false,
               "executed_stages": [
@@ -2956,6 +3813,9 @@
             {
               "label": "attempt-1796651602001139151",
               "prefix": 400,
+              "entry_reason": "dropped_before_release",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "grasp_actor",
               "arm": "left",
@@ -2963,6 +3823,7 @@
               "reason": "No reachable official grasp before movement: right/-1: large/right/grasp_actor: target_pose cannot be None for move action. | right/0: large/right/grasp_actor: target_pose cannot be None for move acti",
               "native_success": false,
               "actions": 10,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [
@@ -2995,6 +3856,9 @@
             {
               "label": "attempt-1796651916350545006",
               "prefix": 400,
+              "entry_reason": "dropped_before_release",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "grasp_actor",
               "arm": "right",
@@ -3002,6 +3866,7 @@
               "reason": "No reachable official grasp before movement: left/0: large/left/grasp_actor: target_pose cannot be None for move action. | left/-1: large/left/grasp_actor: target_pose cannot be None for move action. ",
               "native_success": false,
               "actions": 10,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [
@@ -3034,6 +3899,9 @@
             {
               "label": "cube-faces-v3",
               "prefix": 400,
+              "entry_reason": "dropped_before_release",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": null,
               "arm": null,
@@ -3041,6 +3909,7 @@
               "reason": "",
               "native_success": true,
               "actions": 132,
+              "supervised_actions": 132,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [
@@ -3082,6 +3951,9 @@
             {
               "label": "original-v2",
               "prefix": 400,
+              "entry_reason": "dropped_before_release",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "grasp_actor",
               "arm": "left",
@@ -3089,6 +3961,7 @@
               "reason": "No reachable official grasp: right/-1: large/right/grasp_actor: target_pose cannot be None for move action. | right/0: large/right/grasp_actor: target_pose cannot be None for move action. | right/1: l",
               "native_success": false,
               "actions": 21,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [
@@ -3165,6 +4038,9 @@
             {
               "label": "attempt-1796654432023174207",
               "prefix": 650,
+              "entry_reason": "dropped_before_release",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": false,
               "stage": null,
               "arm": null,
@@ -3172,6 +4048,7 @@
               "reason": "",
               "native_success": false,
               "actions": null,
+              "supervised_actions": null,
               "physical_verdict": false,
               "proposal": false,
               "executed_stages": [],
@@ -3218,12 +4095,15 @@
               }
             }
           },
-          "status": "teacher_tried",
-          "queue_status": "teacher_unsolved",
+          "status": "admitted",
+          "queue_status": "recovered",
           "attempts": [
             {
               "label": "attempt-1796652176860737484",
               "prefix": 600,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "back_to_origin",
               "arm": "right",
@@ -3231,6 +4111,7 @@
               "reason": "Native task reached its 4000-action limit before completing the row",
               "native_success": false,
               "actions": 3400,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": true,
               "executed_stages": [
@@ -3331,6 +4212,146 @@
                 "hand_to_block_m": 0.42537129078253716,
                 "hand_open": 1.0
               }
+            },
+            {
+              "label": "reachable-staging-v1",
+              "prefix": 600,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
+              "replay_verified": true,
+              "stage": null,
+              "arm": null,
+              "block": null,
+              "reason": "",
+              "native_success": true,
+              "actions": 574,
+              "supervised_actions": 574,
+              "physical_verdict": true,
+              "proposal": false,
+              "executed_stages": [
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "grasp_actor"
+                  ],
+                  "count": 47
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "place_actor"
+                  ],
+                  "count": 53
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "right",
+                    "large",
+                    "grasp_actor"
+                  ],
+                  "count": 71
+                },
+                {
+                  "state": [
+                    "right",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "right",
+                    "large",
+                    "place_actor"
+                  ],
+                  "count": 59
+                },
+                {
+                  "state": [
+                    "right",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 16
+                },
+                {
+                  "state": [
+                    "right",
+                    "small",
+                    "grasp_actor"
+                  ],
+                  "count": 68
+                },
+                {
+                  "state": [
+                    "right",
+                    "small",
+                    "move_by_displacement"
+                  ],
+                  "count": 13
+                },
+                {
+                  "state": [
+                    "right",
+                    "small",
+                    "place_actor"
+                  ],
+                  "count": 78
+                },
+                {
+                  "state": [
+                    "right",
+                    "small",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "grasp_actor"
+                  ],
+                  "count": 70
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "place_actor"
+                  ],
+                  "count": 39
+                }
+              ],
+              "last_recorded_geometry": {}
             }
           ]
         },
@@ -3422,6 +4443,9 @@
             {
               "label": "attempt-1796652461938559704",
               "prefix": 475,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "grasp_actor",
               "arm": "left",
@@ -3429,6 +4453,7 @@
               "reason": "Planning failed at middle/left/grasp_actor: Fail",
               "native_success": false,
               "actions": 733,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": true,
               "executed_stages": [
@@ -3461,6 +4486,9 @@
             {
               "label": "cube-faces-v3",
               "prefix": 475,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": null,
               "arm": null,
@@ -3468,6 +4496,7 @@
               "reason": "",
               "native_success": true,
               "actions": 293,
+              "supervised_actions": 293,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [
@@ -3614,12 +4643,15 @@
               }
             }
           },
-          "status": "teacher_tried",
-          "queue_status": null,
+          "status": "admitted",
+          "queue_status": "recovered",
           "attempts": [
             {
               "label": "attempt-1796652472107009977",
               "prefix": 450,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "grasp_actor",
               "arm": "right",
@@ -3627,6 +4659,7 @@
               "reason": "Planning failed at middle/right/grasp_actor: Fail",
               "native_success": false,
               "actions": 1612,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": true,
               "executed_stages": [
@@ -3691,6 +4724,9 @@
             {
               "label": "attempt-1796653821584346789",
               "prefix": 450,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": null,
               "arm": null,
@@ -3698,6 +4734,7 @@
               "reason": "",
               "native_success": false,
               "actions": null,
+              "supervised_actions": null,
               "physical_verdict": false,
               "proposal": false,
               "executed_stages": [
@@ -3727,6 +4764,157 @@
                 }
               ],
               "last_recorded_geometry": {}
+            },
+            {
+              "label": "before-displacement-v1",
+              "prefix": 191,
+              "entry_reason": "before_unreachable_displacement",
+              "original_prefix": 450,
+              "failed_lifts": [],
+              "replay_verified": true,
+              "stage": null,
+              "arm": null,
+              "block": null,
+              "reason": "",
+              "native_success": true,
+              "actions": 260,
+              "supervised_actions": 260,
+              "physical_verdict": true,
+              "proposal": false,
+              "executed_stages": [
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "grasp_actor"
+                  ],
+                  "count": 44
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "place_actor"
+                  ],
+                  "count": 57
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "right",
+                    "large",
+                    "grasp_actor"
+                  ],
+                  "count": 70
+                },
+                {
+                  "state": [
+                    "right",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 13
+                },
+                {
+                  "state": [
+                    "right",
+                    "large",
+                    "place_actor"
+                  ],
+                  "count": 52
+                }
+              ],
+              "last_recorded_geometry": {}
+            },
+            {
+              "label": "reachable-staging-v1",
+              "prefix": 450,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
+              "replay_verified": true,
+              "stage": "move_by_displacement",
+              "arm": "right",
+              "block": "middle",
+              "reason": "Planning failed at middle/right/move_by_displacement",
+              "native_success": false,
+              "actions": 184,
+              "supervised_actions": null,
+              "physical_verdict": true,
+              "proposal": false,
+              "executed_stages": [
+                {
+                  "state": [
+                    "right",
+                    "large",
+                    "grasp_actor"
+                  ],
+                  "count": 47
+                },
+                {
+                  "state": [
+                    "right",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "right",
+                    "large",
+                    "place_actor"
+                  ],
+                  "count": 52
+                },
+                {
+                  "state": [
+                    "right",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "right",
+                    "middle",
+                    "grasp_actor"
+                  ],
+                  "count": 61
+                }
+              ],
+              "last_recorded_geometry": {
+                "frame_before": 633,
+                "block_xyz": [
+                  0.03158191964030266,
+                  0.11864518374204636,
+                  0.7669175863265991
+                ],
+                "local_up": [
+                  0.0031514254562701183,
+                  0.9999821332821641,
+                  -0.0050681451531051636
+                ],
+                "nearest_other_xy_m": 0.2893628345670471,
+                "hand_to_block_m": 0.008362675240234494,
+                "hand_open": 0.0
+              }
             }
           ]
         },
@@ -3812,12 +5000,15 @@
               }
             }
           },
-          "status": "teacher_tried",
-          "queue_status": "teacher_unsolved",
+          "status": "admitted",
+          "queue_status": "recovered",
           "attempts": [
             {
               "label": "attempt-1796653180454228446",
               "prefix": 450,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "grasp_actor",
               "arm": "right",
@@ -3825,6 +5016,7 @@
               "reason": "Planning failed at large/right/grasp_actor: Fail",
               "native_success": false,
               "actions": 497,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": true,
               "executed_stages": [
@@ -3857,6 +5049,9 @@
             {
               "label": "attempt-1796653820532880312",
               "prefix": 450,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": true,
               "stage": "grasp_actor",
               "arm": "right",
@@ -3864,6 +5059,7 @@
               "reason": "Planning failed at large/right/grasp_actor: Fail",
               "native_success": false,
               "actions": 497,
+              "supervised_actions": null,
               "physical_verdict": true,
               "proposal": false,
               "executed_stages": [
@@ -3892,6 +5088,50 @@
                 "hand_to_block_m": 0.13694222444124668,
                 "hand_open": 1.0
               }
+            },
+            {
+              "label": "reachable-staging-v1",
+              "prefix": 450,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
+              "replay_verified": true,
+              "stage": null,
+              "arm": null,
+              "block": null,
+              "reason": "",
+              "native_success": true,
+              "actions": 117,
+              "supervised_actions": 117,
+              "physical_verdict": true,
+              "proposal": false,
+              "executed_stages": [
+                {
+                  "state": [
+                    "right",
+                    "large",
+                    "grasp_actor"
+                  ],
+                  "count": 60
+                },
+                {
+                  "state": [
+                    "right",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 13
+                },
+                {
+                  "state": [
+                    "right",
+                    "large",
+                    "place_actor"
+                  ],
+                  "count": 44
+                }
+              ],
+              "last_recorded_geometry": {}
             }
           ]
         },
@@ -3983,6 +5223,9 @@
             {
               "label": "attempt-1796654449587738442",
               "prefix": 450,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": false,
               "stage": null,
               "arm": null,
@@ -3990,6 +5233,7 @@
               "reason": "",
               "native_success": false,
               "actions": null,
+              "supervised_actions": null,
               "physical_verdict": false,
               "proposal": false,
               "executed_stages": [],
@@ -4085,6 +5329,9 @@
             {
               "label": "attempt-1796654458052141471",
               "prefix": 600,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
               "replay_verified": false,
               "stage": null,
               "arm": null,
@@ -4092,6 +5339,7 @@
               "reason": "",
               "native_success": false,
               "actions": null,
+              "supervised_actions": null,
               "physical_verdict": false,
               "proposal": false,
               "executed_stages": [],

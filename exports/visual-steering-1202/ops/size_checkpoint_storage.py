@@ -9,7 +9,7 @@ import subprocess
 import time
 from statistics import mean
 
-from size_runtime import OUT
+from size_runtime import OUT, SFT_STEPS
 
 HOT=Path("/data/chenyiteng/models/size-ranking-1207")
 JOBS=("action-expert-raw","action-expert-guide")
@@ -39,6 +39,24 @@ def link(folder, name, target):
     pending.unlink(missing_ok=True)
     pending.symlink_to(target,target_is_directory=True)
     pending.replace(folder/name)
+
+
+def preserve_evaluation_weights(folder, source, step):
+    """Keep inference files on Data2 without duplicating a live checkpoint's weight blocks."""
+    dest=folder/"evaluation-weights"/source.name
+    marker=dest/"inference-only.json"
+    weights=Path("actor/model_state_dict/full_weights.pt")
+    if marker.is_file():
+        if json.loads(marker.read_bytes())["step"]!=step or not (dest/weights).is_file():
+            raise ValueError(f"Incomplete inference archive at {dest}")
+        return
+    (dest/weights.parent).mkdir(parents=True,exist_ok=True)
+    for part in (weights,Path("size_policy.json")):
+        if not (dest/part).exists():
+            os.link(source/part,dest/part)
+        elif not os.path.samefile(source/part,dest/part):
+            raise ValueError(f"Conflicting inference weights in {dest}")
+    write(marker,dict(step=step,bytes=(dest/weights).stat().st_size))
 
 
 def rotate(folder, hot, checkpoints, values):
@@ -80,7 +98,7 @@ def rotate(folder, hot, checkpoints, values):
     # cannot break resume. Retire a non-milestone only after both slots commit.
     if complete:
         for step,source in checkpoints.items():
-            if step in keep or step%ARCHIVE_EVERY==0:
+            if step%ARCHIVE_EVERY==0:
                 continue
             if (folder.name not in JOBS or source!=folder/"checkpoints"/f"global_step_{step}"
                     or source.is_symlink() or step<=0 or step%500!=0):
@@ -89,15 +107,19 @@ def rotate(folder, hot, checkpoints, values):
             policy=json.loads((source/"size_policy.json").read_bytes())
             if meta.get("stage")!=folder.name or meta.get("step")!=step or policy.get("update_scope")!="action_expert":
                 raise ValueError("Only checkpoints from this action-expert run may rotate")
+            preserve_evaluation_weights(folder,source,step)
+            if step in keep:
+                continue
             retired=source.with_name("."+source.name+".retired")
             source.rename(retired)
             shutil.rmtree(retired)
     write(hot/"retention.json",dict(archive=str(folder/"checkpoints"),latest=latest,best=best,
-          mean_loss_500=scores.get(best),compare_every=500,archive_every=ARCHIVE_EVERY,updated=time.time()))
+          mean_loss_500=scores.get(best),compare_every=500,archive_every=ARCHIVE_EVERY,
+          evaluation_weights_every=500,updated=time.time()))
     return complete
 
 
-def follow(job, parent=None):
+def follow(job, parent=None, target=SFT_STEPS):
     folder=OUT/"training"/job
     hot=HOT/job
     hot.mkdir(parents=True,exist_ok=True)
@@ -120,7 +142,7 @@ def follow(job, parent=None):
                     raise
                 print(f"Hot copy pending for {job}: {exc}",flush=True)
                 time.sleep(40)
-        if parent is None or not Path(f"/proc/{parent}").exists() or (5000 in checkpoints and now==seen):
+        if parent is None or not Path(f"/proc/{parent}").exists() or (target in checkpoints and now==seen):
             return
         time.sleep(20)
 
@@ -129,5 +151,6 @@ if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument("job",choices=JOBS)
     p.add_argument("--parent",type=int)
+    p.add_argument("--target", type=int, default=SFT_STEPS)
     args=p.parse_args()
-    follow(args.job,args.parent)
+    follow(args.job,args.parent,args.target)
