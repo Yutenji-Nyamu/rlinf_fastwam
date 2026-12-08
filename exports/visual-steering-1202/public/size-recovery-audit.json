@@ -1,15 +1,15 @@
 {
-  "time": "2026-12-08T15:12:34+08:00",
+  "time": "2026-12-08T17:12:40+08:00",
   "rounds": {
     "base": {
       "failed_trajectories": 54,
       "by_status": {
-        "started_without_verdict": 12,
-        "admitted": 13,
-        "unstarted": 29
+        "admitted": 17,
+        "started_without_verdict": 10,
+        "unstarted": 27
       },
       "failed_attempts_by_stage": {
-        "grasp_actor": 23,
+        "grasp_actor": 25,
         "move_by_displacement": 5,
         "place_actor": 5,
         "back_to_origin": 1
@@ -54,8 +54,8 @@
               }
             }
           },
-          "status": "started_without_verdict",
-          "queue_status": "infrastructure_error",
+          "status": "admitted",
+          "queue_status": "recovered",
           "attempts": [
             {
               "label": "attempt-1796647819330824123",
@@ -121,6 +121,149 @@
                     "grasp_actor"
                   ],
                   "count": 50
+                }
+              ],
+              "last_recorded_geometry": {}
+            },
+            {
+              "label": "attempt-1796719373772381059",
+              "prefix": 450,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
+              "replay_verified": true,
+              "stage": "grasp_actor",
+              "arm": "left",
+              "block": "middle",
+              "reason": "Planning failed at middle/left/grasp_actor",
+              "native_success": false,
+              "actions": 31,
+              "supervised_actions": null,
+              "physical_verdict": true,
+              "proposal": false,
+              "executed_stages": [
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "grasp_actor"
+                  ],
+                  "count": 31
+                }
+              ],
+              "last_recorded_geometry": {
+                "frame_before": 480,
+                "block_xyz": [
+                  -0.09425417333841324,
+                  -0.1203039139509201,
+                  0.765372097492218
+                ],
+                "local_up": [
+                  3.7463643111989366e-05,
+                  1.4407819197578776e-05,
+                  0.9999999991944452
+                ],
+                "nearest_other_xy_m": 0.10717137374655845,
+                "hand_to_block_m": 0.14608551492808727,
+                "hand_open": 1.0
+              }
+            },
+            {
+              "label": "attempt-1796719492736849584",
+              "prefix": 420,
+              "entry_reason": "before_misplacement",
+              "original_prefix": 450,
+              "failed_lifts": [],
+              "replay_verified": true,
+              "stage": null,
+              "arm": null,
+              "block": null,
+              "reason": "",
+              "native_success": true,
+              "actions": 332,
+              "supervised_actions": 332,
+              "physical_verdict": true,
+              "proposal": false,
+              "executed_stages": [
+                {
+                  "state": [
+                    "right",
+                    "middle",
+                    "move_by_displacement"
+                  ],
+                  "count": 8
+                },
+                {
+                  "state": [
+                    "right",
+                    "middle",
+                    "place_actor"
+                  ],
+                  "count": 51
+                },
+                {
+                  "state": [
+                    "right",
+                    "middle",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "grasp_actor"
+                  ],
+                  "count": 68
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "place_actor"
+                  ],
+                  "count": 49
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 13
+                },
+                {
+                  "state": [
+                    "right",
+                    "middle",
+                    "grasp_actor"
+                  ],
+                  "count": 68
+                },
+                {
+                  "state": [
+                    "right",
+                    "middle",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "right",
+                    "middle",
+                    "place_actor"
+                  ],
+                  "count": 39
                 }
               ],
               "last_recorded_geometry": {}
@@ -4032,8 +4175,8 @@
               }
             }
           },
-          "status": "started_without_verdict",
-          "queue_status": null,
+          "status": "admitted",
+          "queue_status": "recovered",
           "attempts": [
             {
               "label": "attempt-1796654432023174207",
@@ -4052,6 +4195,90 @@
               "physical_verdict": false,
               "proposal": false,
               "executed_stages": [],
+              "last_recorded_geometry": {}
+            },
+            {
+              "label": "attempt-1796719807172879038",
+              "prefix": 650,
+              "entry_reason": "dropped_before_release",
+              "original_prefix": null,
+              "failed_lifts": [],
+              "replay_verified": true,
+              "stage": null,
+              "arm": null,
+              "block": null,
+              "reason": "",
+              "native_success": true,
+              "actions": 260,
+              "supervised_actions": 260,
+              "physical_verdict": true,
+              "proposal": false,
+              "executed_stages": [
+                {
+                  "state": [
+                    "left",
+                    "small",
+                    "open_gripper"
+                  ],
+                  "count": 21
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "grasp_actor"
+                  ],
+                  "count": 61
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "place_actor"
+                  ],
+                  "count": 47
+                },
+                {
+                  "state": [
+                    "left",
+                    "middle",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "grasp_actor"
+                  ],
+                  "count": 53
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "place_actor"
+                  ],
+                  "count": 42
+                }
+              ],
               "last_recorded_geometry": {}
             }
           ]
@@ -5174,9 +5401,129 @@
               }
             }
           },
-          "status": "unstarted",
-          "queue_status": null,
-          "attempts": []
+          "status": "admitted",
+          "queue_status": "recovered",
+          "attempts": [
+            {
+              "label": "attempt-1796719842839511602",
+              "prefix": 450,
+              "entry_reason": "settled_neighbor_order_wrong",
+              "original_prefix": null,
+              "failed_lifts": [],
+              "replay_verified": true,
+              "stage": "grasp_actor",
+              "arm": "right",
+              "block": "large",
+              "reason": "No reachable official grasp: left/-1: Planning failed at large/left/grasp_actor | left/0: Planning failed at large/left/grasp_actor | left/1: Planning failed at large/left/grasp_actor | left/2: Planni",
+              "native_success": false,
+              "actions": 139,
+              "supervised_actions": null,
+              "physical_verdict": true,
+              "proposal": false,
+              "executed_stages": [
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "grasp_actor"
+                  ],
+                  "count": 139
+                }
+              ],
+              "last_recorded_geometry": {
+                "frame_before": 588,
+                "block_xyz": [
+                  -0.10195199400186539,
+                  0.3568324148654938,
+                  0.7724012732505798
+                ],
+                "local_up": [
+                  0.005872514705165699,
+                  0.9139803963424423,
+                  0.40571591864168766
+                ],
+                "nearest_other_xy_m": 0.49064195481581024,
+                "hand_to_block_m": 0.4803189066398909,
+                "hand_open": 1.0
+              }
+            },
+            {
+              "label": "attempt-1796720045520912724",
+              "prefix": 170,
+              "entry_reason": "before_unreachable_displacement",
+              "original_prefix": 450,
+              "failed_lifts": [],
+              "replay_verified": true,
+              "stage": null,
+              "arm": null,
+              "block": null,
+              "reason": "",
+              "native_success": true,
+              "actions": 251,
+              "supervised_actions": 251,
+              "physical_verdict": true,
+              "proposal": false,
+              "executed_stages": [
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "grasp_actor"
+                  ],
+                  "count": 42
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 13
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "place_actor"
+                  ],
+                  "count": 53
+                },
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "move_by_displacement"
+                  ],
+                  "count": 13
+                },
+                {
+                  "state": [
+                    "right",
+                    "middle",
+                    "grasp_actor"
+                  ],
+                  "count": 70
+                },
+                {
+                  "state": [
+                    "right",
+                    "middle",
+                    "move_by_displacement"
+                  ],
+                  "count": 12
+                },
+                {
+                  "state": [
+                    "right",
+                    "middle",
+                    "place_actor"
+                  ],
+                  "count": 48
+                }
+              ],
+              "last_recorded_geometry": {}
+            }
+          ]
         },
         {
           "scene": "size-384016-18ec3d239e94dfa6d9dd4e7c",
@@ -6074,9 +6421,38 @@
               }
             }
           },
-          "status": "unstarted",
-          "queue_status": null,
-          "attempts": []
+          "status": "admitted",
+          "queue_status": "recovered",
+          "attempts": [
+            {
+              "label": "attempt-1796719373818994187",
+              "prefix": 1200,
+              "entry_reason": "held_at_policy_endpoint",
+              "original_prefix": null,
+              "failed_lifts": [],
+              "replay_verified": true,
+              "stage": null,
+              "arm": null,
+              "block": null,
+              "reason": "",
+              "native_success": true,
+              "actions": 31,
+              "supervised_actions": 31,
+              "physical_verdict": true,
+              "proposal": false,
+              "executed_stages": [
+                {
+                  "state": [
+                    "left",
+                    "large",
+                    "place_actor"
+                  ],
+                  "count": 31
+                }
+              ],
+              "last_recorded_geometry": {}
+            }
+          ]
         },
         {
           "scene": "size-384082-dd0de20a86b587e5d2f0ec39",

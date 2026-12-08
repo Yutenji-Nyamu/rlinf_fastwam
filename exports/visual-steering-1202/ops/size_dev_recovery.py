@@ -331,6 +331,10 @@ def recover_one(source, case, entry, gpu, timeout=None):
     try:
         mode="native"
         success=resume_mode=="pack" or (resume_mode!="case" and native(attempt))
+        if not success and resume_mode!="case" and entry.get("reason")=="held_at_policy_endpoint" and entry.get("monitor_entry"):
+            entry=entry["monitor_entry"]
+            attempt=retry_folder(entry,dict(retry=True,source="return_to_recorded_monitor_stage"))
+            success=native(attempt)
         if not success and resume_mode!="case" and "original_prefix" not in entry:
             alternative=earlier_grasp_entry(source,entry,read(attempt/"case-review.json"))
             if alternative:

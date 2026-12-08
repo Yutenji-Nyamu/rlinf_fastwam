@@ -93,6 +93,18 @@ def release_evidence(source):
                 grip_latest=rows[-1,16:18].tolist())
 
 
+def held_release_entry(source, entry):
+    """Prefer the recorded final hold only when row geometry is already correct."""
+    if entry.get("reason") == "held_at_policy_endpoint" or terminal_tests(source) != ["grip"]:
+        return entry
+    evidence = release_evidence(source)
+    if max(evidence["height_above_reset_mm"]) < 25 or min(evidence["grip_latest"]) >= .65:
+        return entry
+    step = evidence["last_step"]
+    return dict(prefix=step, observed_step=step, reason="held_at_policy_endpoint",
+                original_monitor_prefix=entry["prefix"], monitor_entry=entry)
+
+
 def main():
     a=argparse.ArgumentParser(description=__doc__)
     a.add_argument("round",type=Path)

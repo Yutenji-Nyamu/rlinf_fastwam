@@ -77,6 +77,17 @@ def status_panel(path, failure_summary=None):
                 name=html.escape(key.rsplit("/",1)[0])
                 mode="裸跑" if key.endswith("/A") else "RPent"
                 lines.append(f'<p>{name} · {mode}　已完成 {res["n"]}/96，其中排对 {res["success"]} 局。</p>')
+    comparison=path.parent/"recompute-comparison.json"
+    if comparison.is_file():
+        measured=json.loads(comparison.read_bytes())["modes"]
+        rows=[]
+        for number, row in measured.items():
+            rows.append(f'<tr><td>{number}</td><td>{row["median_s"]:.3f}</td><td>{row["max_reserved_gib"]:.1f} GiB</td>'
+                        f'<td>{row["max_loss_difference"]:.2g} / {row["max_gradient_difference"]:.2g} / '
+                        f'{row["max_adam_prompt_difference"]:.2g}</td></tr>')
+        lines.append('<h3 id="recompute">32 行软提示 · 减少反向重算</h3><p>同一存档、图像、动作和噪声。每项记录 20 个计时步，在两批数据上核对全部提示参数。</p>'
+                     '<table><tr><th>保留层数</th><th>秒/步 · 中位数</th><th>每卡峰值显存预留</th>'
+                     '<th>最大差 · loss / 梯度 / 更新后参数</th></tr>'+''.join(rows)+'</table>')
     audit=path.parent/"recovery-audit.json"
     if audit.is_file():
         data=json.loads(audit.read_bytes())
@@ -87,7 +98,7 @@ def status_panel(path, failure_summary=None):
                      f'<p>{tried} 条已有教师执行结论，其中 {totals.get("admitted",0)} 条成功入池。'
                      f'{totals.get("started_without_verdict",0)} 条只留下部分运行记录，{totals.get("unstarted",0)} 条尚未开跑。</p>')
         if (path.parent/"size-recoveries.html").is_file():
-            lines.append('<p><a href="size-recoveries.html">逐条看已救回的轨迹 · 每条四帧实图</a></p>')
+            lines.append('<p><a href="size-recoveries.html">已恢复轨迹</a> · <a href="size-recovery-pending.html">待恢复现场</a> · 每条四帧实图</p>')
         witness=path.parent/"size-384065-recovery.json"
         strip=path.parent/"size-384065-recovery.jpg"
         if witness.is_file() and strip.is_file():

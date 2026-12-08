@@ -18,6 +18,30 @@ sys.path.insert(0,str(TRAINING.parent/"ops"))
 from size_runtime import FULL_SAVE_INTERVAL, PROMPT_SAVE_INTERVAL, SFT_STEPS
 
 
+def requested_recompute_trial(output, config, env):
+    request = output / "recompute-request.json"
+    if not request.is_file():
+        return
+    dest = OUTPUT / "checks" / f"recompute-{time.time_ns()}"
+    dest.mkdir(parents=True)
+    request.replace(dest / "request.json")
+    job = json.loads((dest / "request.json").read_bytes())
+    checkpoint = output / "checkpoints" / f"global_step_{int(job['step'])}"
+    trial = OmegaConf.create(OmegaConf.to_container(config, resolve=True))
+    trial.runner.logger.log_path = str(dest)
+    trial.runner.logger.experiment_name = "scratch"
+    trial.runner.resume_dir = None
+    trial.actor.group_name = "SizeRecomputeTrial"
+    trial.actor.size_recompute = dict(checkpoint=str(checkpoint), output=str(dest))
+    OmegaConf.save(trial, dest / "size_ranking.yaml")
+    command = [sys.executable, "-uB", str(TRAINING / "acceptance_driver.py"),
+               "--config-dir", str(dest), "--config-name", "size_ranking", "--runtime", str(RUNTIME),
+               "--receipt-dir", str(dest), "--namespace", "VisualSteeringSftSizeRecompute"]
+    with (dest / "trial.log").open("a") as log:
+        result = subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT)
+    print(f"Isolated recompute trial returned {result.returncode} in {dest}", flush=True)
+
+
 def main():
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("stage", choices=["raw", "guide", "prompt-task", "prompt-guide"])
@@ -138,6 +162,8 @@ def main():
         command = [sys.executable,"-uB",str(TRAINING / "acceptance_driver.py"),
                    "--config-dir",str(run),"--config-name","size_ranking","--runtime",str(RUNTIME),
                    "--receipt-dir",str(run),"--namespace","VisualSteeringSftSize"]
+        if prompts and not guided:
+            requested_recompute_trial(output, config, env)
         if not prompts and output==OUTPUT/"training"/job:
             with (output/"storage.log").open("ab") as log:
                 subprocess.Popen([sys.executable,"-uB",str(TRAINING.parent/"ops/size_checkpoint_storage.py"),

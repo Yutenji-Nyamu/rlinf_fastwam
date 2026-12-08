@@ -9,6 +9,7 @@ import subprocess
 
 import numpy as np
 from size_dev_recovery import read, recover_one, save, source_data, trace_entry
+from size_recovery_moves import held_release_entry
 from size_runtime import AP, B, OUT, EVALUATION, TEACHER_VERSION, environment, setting
 
 
@@ -49,7 +50,8 @@ def process(item,folder,card):
     case.mkdir(parents=True,exist_ok=True)
     source=Path(item["origins"][0])
     if not item["success"]:
-        outcome=recover_one(source,case,item["entry"],card)
+        entry=held_release_entry(source,item["entry"])
+        outcome=recover_one(source,case,entry,card)
         if outcome["status"]!="recovered":
             return dict(status=outcome["status"],case=str(case),teacher_version=outcome.get("teacher_version"))
         p=Path(outcome.get("retry_attempt",outcome["attempt"]))

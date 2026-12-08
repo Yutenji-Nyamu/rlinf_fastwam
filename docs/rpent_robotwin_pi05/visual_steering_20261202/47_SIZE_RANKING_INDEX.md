@@ -2,6 +2,8 @@
 
 12 月 8 日更新了[两轮交付与剩余工作](65_SIZE_DELIVERY_AND_QUEUE.md)、[每步 SFT 耗时与优化依据](64_SIZE_SFT_TIMING.md)、[逐案恢复与教师代码](61_SIZE_RECOVERY_CASEBOOK.md)、[队列和两盘留档](63_SIZE_QUEUE_AND_STORAGE.md)与[逐步 loss 和尾段曲线](62_SIZE_TRAINING_LOSS.md)。
 
+最新专题给出[四类新现场如何救回](61_SIZE_RECOVERY_CASEBOOK.md#12-月-8-日把已有做法用于四个新现场)和[整任务、子任务、遵循、恢复四层软提示的训练与切换](66_SIZE_PROMPT_SLOTS.md)。
+
 目标是让机器人把三个积木排对。它自己做得顺利时，全程保持原策略。出现可定位的异常时，视觉监视器才唤回 agent，看新图、给新的阶段指令和操作点。
 
 | 顺序 | 看什么 | 记录 |

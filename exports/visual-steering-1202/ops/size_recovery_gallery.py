@@ -17,6 +17,10 @@ BLOCKS = {"small": "小块", "middle": "中块", "large": "大块"}
 STAGES = {"grasp_actor": "抓取", "place_actor": "放置", "move_by_displacement": "移动",
           "open_gripper": "松爪", "back_to_origin": "撤回"}
 NOTES = {
+    ("B",384077): "第 1200 步左手仍持大块。直接放置 31 步，随后在没有新动作的 180 个物理步内，大块落稳在桌面，排序持续通过。",
+    ("A",384006): "第 450 步左手抓中块规划失败。回到第 420 步的真实抓持，右手暂放中块，左手摆正大块，再抓回中块归位。",
+    ("B",384013): "原场景前后未对齐。回到第 170 步，依次调整大块和中块的位置，251 个纠正动作后排好。",
+    ("A",384078): "第 650 步的释放前掉落报警触发接手。教师重新抓放中块，再将大块归位，260 个动作后排好。",
     ("A",384065): "右手已经握住中块。改用可达的临时落点，先让左手摆正大块，再把中块放回中槽。",
     ("A",384016): "左手闭合后大块只抬起 4.3 毫米。教师放开并改用右手，前一次抓空的动作单独保留。",
     ("A",384091): "第 450 步时中块已被推远。回到第 191 步、两只手尚未干扰中块的真实状态后接手。",
@@ -26,7 +30,8 @@ NOTES = {
 }
 FAIL = {"order":"大小顺序错", "gap":"左右间隔过大", "row":"前后没对齐", "grip":"夹爪未全开"}
 METHOD = {"stage":"临时让位再归位", "side":"换手重抓", "face":"按当前朝上面取抓姿",
-          "earlier":"提前介入", "ticks":"修正路点执行", "approach":"接近时达到终局", "direct":"从当前阶段续做"}
+          "earlier":"提前介入", "ticks":"修正路点执行", "approach":"接近时达到终局", "direct":"从当前阶段续做",
+          "held":"从已有抓持直接放置","drop":"掉落报警后重新抓放"}
 STATUS = {"partial":"部分执行记录", "infra":"设施中断", "new":"尚未开跑",
           "tried":"教师执行后仍未排对", "pack":"已排对待入池"}
 ALARM = {"dropped_before_release":"释放前物体掉落", "final_unsorted":"首试终局未排好",
@@ -110,11 +115,18 @@ def panel(item, receipt, moves, audit):
                          if r["stage"] in ("grasp_actor","place_actor") and r["block"] in BLOCKS))
     note = NOTES.get((branch, seed), "教师依次处理" + "、".join(first_blocks) + "，直至三块通过官方排序判定。")
     methods=[]
-    if any(r["temporary"] and r["stage"]=="place_actor" for r in moves["stages"]):
+    operations=moves["stages"]
+    if any(p["temporary"] and p["stage"]=="place_actor" and
+           any(g["stage"]=="grasp_actor" and g["block"]==p["block"] for g in operations[i+1:])
+           for i,p in enumerate(operations)):
         methods.append("stage")
+    if len(operations)==1 and operations[0]["stage"]=="place_actor" and read(trial/"entry.json").get("reason")=="held_at_policy_endpoint":
+        methods.append("held")
+    if item["entry"].get("reason")=="dropped_before_release" and any(r["stage"]=="grasp_actor" for r in operations):
+        methods.append("drop")
     if moves["failed_lifts"]:
         methods.append("side")
-    if any(a["native_success"] and a["prefix"]==start and a["original_prefix"] is not None
+    if start < item["entry"]["prefix"] or any(a["native_success"] and a["prefix"]==start and a["original_prefix"] is not None
            and a["original_prefix"]>start for a in audit["attempts"]):
         methods.append("earlier")
     if (branch,seed) in {("A",n) for n in (384037,384043,384047,384062,384071,384073,384089)}|{("B",384011)}:

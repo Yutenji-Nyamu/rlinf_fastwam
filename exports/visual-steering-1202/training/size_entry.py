@@ -13,10 +13,17 @@ def main(cfg):
     cfg = validate_cfg(cfg)
     cluster = Cluster(cluster_cfg=cfg.cluster)
     placement = HybridComponentPlacement(cfg, cluster).get_strategy("actor")
-    actor = SizeWorker.create_group(cfg).launch(cluster, name=cfg.actor.group_name, placement_strategy=placement)
+    worker = SizeWorker
+    if cfg.actor.get("size_recompute"):
+        from size_recompute_probe import SizeRecomputeWorker
+        worker = SizeRecomputeWorker
+    actor = worker.create_group(cfg).launch(cluster, name=cfg.actor.group_name, placement_strategy=placement)
     runner = SFTRunner(cfg=cfg, actor=actor)
     runner.init_workers()
-    runner.run()
+    if cfg.actor.get("size_recompute"):
+        actor.measure_recompute().wait()
+    else:
+        runner.run()
 
 
 if __name__ == "__main__":
