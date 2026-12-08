@@ -1,5 +1,7 @@
 # 交接：用 RPent 指挥 RoboTwin 的多任务 π0.5
 
+12 月 8 日晚，[交接决定](visual_steering_20261202/70_SORTING_REVIEW_AND_ARCHIVES.md)已改成处理评测数据后将双卡交还瓶子 GRPO，排序训练停在人工选择点。已封存[150 段官方示教](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-Blocks-Ranking-Size-Subtasks)和[原作者权重与推理环境](visual_steering_20261202/71_SIDNEY_INFERENCE_BACKUP.md)。
+
 当前以[四个 20k 排序专家](visual_steering_20261202/67_SIZE_SORTING_20K.md)为准。先训完四路，再跑八组正式评测，再登记及回收全部来源。指导训练待议。[三段数据与提示切换实测](visual_steering_20261202/68_SIZE_SUBTASK_SWITCH.md) · [正式训练提速及主存用途](visual_steering_20261202/69_SIZE_TRAINING_MEMORY.md)
 
 12 月 8 日 17:22，四个排序专家中三个完成 10k，32 行已从 5k 续训。四类失败各新增一条真实恢复，累计 17/54；重算实测和四层软提示方案均已归档。[实验总索引](visual_steering_20261202/47_SIZE_RANKING_INDEX.md) · [交付与断点](visual_steering_20261202/65_SIZE_DELIVERY_AND_QUEUE.md)

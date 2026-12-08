@@ -1,5 +1,7 @@
 # 尺寸排序实验 · 从监视到训练
 
+**12 月 8 日晚更新**　四项 20k → 八组 96 局 → 回收数据 → 瓶子 GRPO 续跑。后续槽位等用户看数据和成绩后选择。[评后交接](70_SORTING_REVIEW_AND_ARCHIVES.md) · [多任务权重与代码](71_SIDNEY_INFERENCE_BACKUP.md) · [成本比较](73_SIDNEY_50K_COMPARISON.md)
+
 **当前执行**　[四个专家均训到 20k，再统一评 8×96 局与回收数据](67_SIZE_SORTING_20K.md)。[50 条如何切成 150 个物体段，四槽推理怎么切](68_SIZE_SUBTASK_SWITCH.md) · [正式训练的速度和显存](69_SIZE_TRAINING_MEMORY.md) · [分段实图](http://127.0.0.1:9045/size-subtask-gallery.html)
 
 12 月 8 日更新了[两轮交付与剩余工作](65_SIZE_DELIVERY_AND_QUEUE.md)、[每步 SFT 耗时与优化依据](64_SIZE_SFT_TIMING.md)、[逐案恢复与教师代码](61_SIZE_RECOVERY_CASEBOOK.md)、[队列和两盘留档](63_SIZE_QUEUE_AND_STORAGE.md)与[逐步 loss 和尾段曲线](62_SIZE_TRAINING_LOSS.md)。

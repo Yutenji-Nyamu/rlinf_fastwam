@@ -1,5 +1,7 @@
 # 按尺寸排序 · 示教分段、各槽训练数据和在线切换
 
+完整的[50 条三相机示教及 150 段公开包](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-Blocks-Ranking-Size-Subtasks)已保留原图与标记版。用户将在四项 20k 评测及数据处理结束后审阅，再选排序提示。[执行顺序](70_SORTING_REVIEW_AND_ARCHIVES.md)
+
 ## 四个槽怎样训练和使用
 
 | 槽 | 本槽如何训练 | 推理时如何选 |

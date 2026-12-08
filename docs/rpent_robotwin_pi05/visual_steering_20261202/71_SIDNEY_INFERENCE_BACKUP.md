@@ -1,0 +1,11 @@
+# 多任务 π0.5 的来源与可运行备份
+
+原作者 **SidneyXie** 在 LeRobot π0.5 base 上训练 RoboTwin 多任务策略，发布第 50,000 步权重。我们使用的是作者固定 revision `e49e2ab6c11f07511573b67261bd129e88d0a416`。ModelScope 上由 yutenjiNyamu 维护镜像，保留原始作者卡、训练配置、归一化、处理器及 Apache-2.0 许可。[作者的模型与源码版本](https://huggingface.co/SidneyXie/pi05_robotwin/tree/e49e2ab6c11f07511573b67261bd129e88d0a416) · [公开镜像](https://www.modelscope.cn/models/yutenjiNyamu/SidneyXie-pi05_robotwin-backup)
+
+公开模型仓共 12 个文件、9,354,098,243 字节。已用无需登录的接口核到公开文件树和权重 SHA-256。[ModelScope 核验结果](../../../exports/visual-steering-1202/public/sidney-original-modelscope.json)
+
+原始 safetensors 为 9,354,050,752 字节，SHA-256 为 `9a5381c3260fc58fdb4b90d17b93f9090bcbfbcd8e0287f9bf2acea2477a2bc3`。从作者快照重建时对 9 个上游文件逐个比对 Git 对象或 LFS 哈希。用于 GPU 评测的 RLinf 格式从该原始权重转换，去掉一个 tensor 名称前缀，保留 813 个张量的值和数据类型，再导出 OpenPI 可读的归一化数据。已直接逐字节比对原权重与实际推理权重中全部 813 个同名映射张量，对应形状、dtype 和 9,353,911,360 字节张量数据一致。公开包里的转换器可复现此步骤。[张量对照结果](../../../exports/visual-steering-1202/public/sidney-native-tensors.json)
+
+既有大仓中另设独立推理分支。分支保存实际用到的 RLinf、RPent、RoboTwin、OpenPI 与 LeRobot 的源码、副本所对应的原作者或项目、模型转换、策略服务及环境分开运行的命令。依赖记录分成策略和模拟器两份，另附图像、腕图、14 维状态、50×14 的真实动作和固定场景输入。大型仿真资产按官方入口安装。[推理分支与运行说明](https://github.com/Yutenji-Nyamu/rlinf_fastwam/tree/codex/sidney-pi05-robotwin-inference-backup) · [原始 LeRobot](https://github.com/huggingface/lerobot) · [原始 OpenPI](https://github.com/Physical-Intelligence/openpi) · [原始 RLinf](https://github.com/RLinf/RLinf) · [原始 RPent](https://github.com/RLinf/RPent) · [原始 RoboTwin](https://github.com/RoboTwin-Platform/RoboTwin)
+
+在备份代码上，用正式裸跑 seed 384000 的第一组观测运行一次 CPU 推理，实际产生 50×14 个有限动作。历史 GPU 成绩来自原部署的同一多任务权重，裸跑 72/96，RPent 66/96。还用备份里的模拟器 RLinf 0.4.0 和 rlinf-robotwin-runtime 0.1.1 加载 clean 配置、验证正式使用的资产目录及正常评测入口。推理和模拟器使用不同版本的 RLinf，运行说明分别指定了源码与 Python 路径。CPU 检查、模拟器入口及历史 GPU 评测均有独立记录。[分支提交与验证](../../../exports/visual-steering-1202/public/sidney-inference-git.json)

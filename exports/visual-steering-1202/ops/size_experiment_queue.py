@@ -384,7 +384,8 @@ def run():
         updates=SORTING_STEPS, global_batch=32, cards=list(CARDS),
         checkpoints={label: str(path) for label, path in plan.items()},
         evaluation=dict(seeds=FORMAL_SCENES, conditions=["A","B"], after_all_training=True),
-        feedback=["register_all", "pack_successes", "recover_failures"], guidance="awaiting_decision"))
+        feedback=["register_all", "pack_successes", "recover_failures"],
+        after_feedback="resume_bottle_grpo", guidance="awaiting_decision"))
     for (stage, length), final in zip(SORTING_EXPERTS, plan.values()):
         folder = train(stage, length, steps=SORTING_STEPS)
         select_by_loss(folder)
@@ -409,6 +410,7 @@ def run():
             subprocess.run([*command, "--"+phase], cwd=B, check=True)
     save(OUT/"feedback"/"sorting-20k-sources.json", dict(labels=[label for label,_ in rounds]))
     status("sorting_complete", guidance="awaiting_decision", output=str(OUT))
+    subprocess.run([PY, "-uB", str(OPS/"size_after_feedback.py")], cwd=B, check=True)
 
 
 if __name__ == "__main__":
