@@ -17,11 +17,16 @@ def main(cfg):
     if cfg.actor.get("size_recompute"):
         from size_recompute_probe import SizeRecomputeWorker
         worker = SizeRecomputeWorker
+    elif cfg.actor.get("size_checkpoint_trial"):
+        from size_checkpoint_trial import SizeCheckpointTrial
+        worker = SizeCheckpointTrial
     actor = worker.create_group(cfg).launch(cluster, name=cfg.actor.group_name, placement_strategy=placement)
     runner = SFTRunner(cfg=cfg, actor=actor)
     runner.init_workers()
     if cfg.actor.get("size_recompute"):
         actor.measure_recompute().wait()
+    elif cfg.actor.get("size_checkpoint_trial"):
+        actor.measure_snapshot().wait()
     else:
         runner.run()
 

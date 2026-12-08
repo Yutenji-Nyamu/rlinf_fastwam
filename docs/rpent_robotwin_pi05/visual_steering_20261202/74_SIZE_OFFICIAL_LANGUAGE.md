@@ -12,7 +12,7 @@
 
 96 局共抽出 36 个模板、49 种填好物体和手臂的句子，其中 52 局的完整措辞曾在这 50 条示教出现。RNG 在离线生成表时独立使用。推理只拿到本局文字，原图模式、纠正提示、回放首帧与成败回执都登记同一句。旧固定句成绩 72/96 和 66/96 保存在原目录。[冻结的 96 句对应表](../../../exports/visual-steering-1202/public/size-instructions-clean-seen-v2.json) · [生成入口](../../../exports/visual-steering-1202/ops/size_instruction_protocol.py)
 
-四个 20k 模型都训练结束后，先跑原基座裸跑和 RPent 各 96 场，再跑四个专家的两种条件，共 960 次执行。完整评测先登记，随后整理成功与恢复数据，数据轮结束后 GPU 交回瓶子 GRPO。槽 2–4 等用户看数据、loss 和成绩再选。[队列](../../../exports/visual-steering-1202/ops/size_experiment_queue.py) · [终局汇总](../../../exports/visual-steering-1202/ops/size_after_feedback.py)
+四个最新目标为 30k 的模型都训练结束后，先跑原基座裸跑和 RPent 各 96 场，再跑四个专家的两种条件，共 960 次执行。完整评测先登记，随后整理成功与恢复数据，数据轮结束后 GPU 交回瓶子 GRPO。槽 2–4 等用户看数据、loss 和成绩再选。[队列](../../../exports/visual-steering-1202/ops/size_experiment_queue.py) · [终局汇总](../../../exports/visual-steering-1202/ops/size_after_feedback.py)
 
 ## 公开包里的字节
 

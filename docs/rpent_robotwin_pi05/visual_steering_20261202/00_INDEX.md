@@ -1,10 +1,10 @@
 # Agent＋VLA：当前入口
 
-当前尺寸排序先训四个 20k，再按同一张官方 clean 指令表评原基座和四个专家。[评测与 50 条原指令审计](74_SIZE_OFFICIAL_LANGUAGE.md) · [软提示学习率与论文](75_SIZE_PROMPT_LR.md) · [训练耗时和已用优化](76_SIZE_STEP_PROFILE.md) · [四路 loss 多尺度曲线](http://127.0.0.1:9045/size-loss-scales.html)
+当前尺寸排序四路统一 30,000 步。正式评测仍为基座和四个专家各跑裸模型、RPent 两组。[队列与五条官方指令](77_SORTING_30K_AND_LANGUAGE.md) · [学习率、参数量及 98.4% 的旧实验](78_SORTING_LR_AND_DISTILLATION.md) · [实测后台存档](79_SIZE_HOST_CHECKPOINT.md) · [四路 loss](http://127.0.0.1:9045/size-loss-scales.html)
 
 评后留给用户的决定见[评后交接与分段数据](70_SORTING_REVIEW_AND_ARCHIVES.md)。[多任务权重与推理代码备份](71_SIDNEY_INFERENCE_BACKUP.md) · [一步训练怎样耗时](72_SFT_STEP_AND_COST.md) · [与作者 5 万步的比较](73_SIDNEY_50K_COMPARISON.md)
 
-现行入口为[四个两万步专家及评后回收](67_SIZE_SORTING_20K.md)、[50 条示教分段和四层推理切换](68_SIZE_SUBTASK_SWITCH.md)、[正式训练提速与主存实测](69_SIZE_TRAINING_MEMORY.md)。[50 条分段实图](http://127.0.0.1:9045/size-subtask-gallery.html)
+前次预算见[四路专家及评后回收](67_SIZE_SORTING_20K.md)、[50 条示教分段和四层推理切换](68_SIZE_SUBTASK_SWITCH.md)、[正式训练提速与主存实测](69_SIZE_TRAINING_MEMORY.md)。[50 条分段实图](http://127.0.0.1:9045/size-subtask-gallery.html)
 
 尺寸排序的[恢复阶段与成败记录](61_SIZE_RECOVERY_CASEBOOK.md)、[四项训练的逐步 loss](62_SIZE_TRAINING_LOSS.md)、[一万步队列与存储](63_SIZE_QUEUE_AND_STORAGE.md)和[整条实验索引](47_SIZE_RANKING_INDEX.md)。
 

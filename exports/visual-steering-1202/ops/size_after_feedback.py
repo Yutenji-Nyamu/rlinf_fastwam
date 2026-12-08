@@ -26,7 +26,7 @@ def save(p,value):
 
 
 def review():
-    roster=read(OUT/"feedback/sorting-20k-sources.json")["labels"]
+    roster=read(OUT/"feedback"/f"sorting-{SORTING_STEPS}-sources.json")["labels"]
     if not {seen_label("base"),*(seen_label(f"{n}-step-{SORTING_STEPS}") for n in JOBS)}<=set(roster):
         raise ValueError("Expected all four completed experts in the feedback inventory")
     cases={}
@@ -38,19 +38,20 @@ def review():
         if done["handled"]!=done["unique"]:raise ValueError(f"Feedback still running for {label}")
         cases.update(read(folder/"progress.json")["results"])
     condition={}
+    ends = [SORTING_STEPS - 1000, SORTING_STEPS - 500, SORTING_STEPS]
     for name in JOBS:
         folder=OUT/"training"/name
         if read(folder/f"checkpoints/global_step_{SORTING_STEPS}/size_complete.json")["step"]!=SORTING_STEPS:
             raise ValueError(f"Missing final checkpoint {name}")
         curve=read(folder/"fit-curve.json"); values=dict(curve["step_losses"])
-        losses=[mean(values[i] for i in range(stop-499,stop+1)) for stop in (19000,19500,20000)]
+        losses=[mean(values[i] for i in range(stop-499,stop+1)) for stop in ends]
         base=EVALUATION/seen_label(f"{name}-step-{SORTING_STEPS}")/"formal"
         scores={}
         for branch in ("A","B"):
             sm=read(base/branch/"summary.json")
             if sm["n"]!=96:raise ValueError(f"Incomplete {name}/{branch}")
             scores[branch]=sm["success"]
-        condition[name]=dict(loss_500_windows_ending_at=[19000,19500,20000],mean_losses=losses,n=96,
+        condition[name]=dict(loss_500_windows_ending_at=ends,mean_losses=losses,n=96,
                              bare_success=scores["A"],rpent_success=scores["B"],
                              full_loss=str(folder/"fit-curve.json"),tail_plot=str(folder/"fit-curve.png"))
     pending={k:v for k,v in cases.items() if v not in ("natural_success","recovered","teacher_unsolved")}
@@ -58,7 +59,7 @@ def review():
     report=dict(variable_language_baseline=baseline,decision=DECISION,slots_2_to_4="await_user",experts=condition,feedback_groups=roster,
                 outcomes=dict(Counter(cases.values())),review_needed=pending)
     save(OUT/"feedback/decision-review.json",report)
-    text=["# 尺寸排序 · 选择下一阶段提示","","每项均为 20,000 步最终权重，裸跑与 RPent 使用同一批 96 个初景。","","| 专家 | 18.5–19k loss | 19–19.5k loss | 19.5–20k loss | 裸跑 | RPent |","|---|---:|---:|---:|---:|---:|"]
+    text=["# 尺寸排序 · 选择下一阶段提示","",f"每项均为 {SORTING_STEPS:,} 步最终权重，裸跑与 RPent 使用同一批 96 个初景。","","| 专家 | "+" | ".join(f"{(n-500)/1000:g}–{n/1000:g}k loss" for n in ends)+" | 裸跑 | RPent |","|---|---:|---:|---:|---:|---:|"]
     text.append(f"| 原始基座 | — | — | — | {baseline['A']}/96 | {baseline['B']}/96 |")
     for n,row in condition.items():
         text.append("| "+n+" | "+" | ".join(f"{x:.6f}" for x in row["mean_losses"])+f" | {row['bare_success']}/96 | {row['rpent_success']}/96 |")
@@ -93,7 +94,7 @@ def follow():
     with (STATE/"sorting-review-wait.lock").open("a") as watcher:
         fcntl.flock(watcher,fcntl.LOCK_EX|fcntl.LOCK_NB)
         save(STATE/"sorting-review-armed.json",dict(pid=os.getpid(),decision=DECISION,
-             after="all_final_20k_evaluations_and_feedback",next="resume_bottle_grpo",slots_2_to_4="await_user"))
+             after=f"all_final_{SORTING_STEPS}_evaluations_and_feedback",next="resume_bottle_grpo",slots_2_to_4="await_user"))
         with (STATE/"owner.lock").open("a") as owner:
             fcntl.flock(owner,fcntl.LOCK_EX)
             return handoff()

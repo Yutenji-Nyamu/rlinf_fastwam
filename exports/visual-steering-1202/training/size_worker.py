@@ -94,12 +94,18 @@ class SizeWorker(FSDPVlaSftWorker):
         started=time.monotonic()
         folder = Path(save_path).parent
         if not self.cfg.actor.get("prompt_length", 0):
+            policy = {"kind":"full", "update_scope":"action_expert" if self.cfg.actor.model.openpi.train_expert_only else "full",
+                      "base_model":self.cfg.actor.size_original_model, "step":step,
+                      "trained_from":str(self.cfg.actor.model.model_path)}
+            if self.cfg.actor.get("size_async_checkpoint", False):
+                from size_async_checkpoint import HostCheckpointWriter
+                if not hasattr(self, "_size_writer"):
+                    self._size_writer = HostCheckpointWriter(self)
+                if self._size_writer.save(save_path, step, self.cfg, super().save_checkpoint, policy):
+                    return
             super().save_checkpoint(save_path, step)
             if self._rank == 0:
-                (folder / "size_policy.json").write_text(json.dumps({
-                    "kind":"full", "update_scope":"action_expert" if self.cfg.actor.model.openpi.train_expert_only else "full",
-                    "base_model":self.cfg.actor.size_original_model, "step":step,
-                    "trained_from":str(self.cfg.actor.model.model_path)}))
+                (folder / "size_policy.json").write_text(json.dumps(policy))
         else:
             with FSDP.summon_full_params(self.model, recurse=False, writeback=False):
                 if self._rank == 0:

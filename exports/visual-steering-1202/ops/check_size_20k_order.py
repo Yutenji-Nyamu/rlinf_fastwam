@@ -18,10 +18,10 @@ def main():
             ctx.enter_context(patch.object(q,key,value))
 
         def train(stage,length,steps):
-            assert steps==20000
+            assert steps==q.SORTING_STEPS==30_000
             name="action-expert-raw" if stage=="raw" else f"prompt-task-{length}"
             folder=root/"training"/name
-            q.save(folder/"checkpoints/global_step_20000/size_complete.json",{"step":steps})
+            q.save(folder/f"checkpoints/global_step_{steps}/size_complete.json",{"step":steps})
             calls.append(("train",name))
             return folder
 
@@ -47,14 +47,14 @@ def main():
             ctx.enter_context(patch.object(after,key,value))
         seeds=list(range(384000,384096))
         q.save(evaluation/"seeds-formal-sorting.json",{"seeds":seeds})
-        roster=q.read(root/"feedback/sorting-20k-sources.json")["labels"]
+        roster=q.read(root/"feedback"/f"sorting-{q.SORTING_STEPS}-sources.json")["labels"]
         for label in roster:
             q.save(root/"feedback"/label/"round-complete.json",dict(unique=1,handled=1))
             q.save(root/"feedback"/label/"progress.json",dict(results={label:"natural_success"}))
         for job in after.JOBS:
-            q.save(root/"training"/job/"fit-curve.json",dict(step_losses=[[i,1/i] for i in range(18501,20001)]))
+            q.save(root/"training"/job/"fit-curve.json",dict(step_losses=[[i,1/i] for i in range(q.SORTING_STEPS-1499,q.SORTING_STEPS+1)]))
             for branch in ("A","B"):
-                q.save(evaluation/q.seen_label(f"{job}-step-20000")/"formal"/branch/"summary.json",dict(n=96,success=72))
+                q.save(evaluation/q.seen_label(f"{job}-step-{q.SORTING_STEPS}")/"formal"/branch/"summary.json",dict(n=96,success=72))
         from unittest.mock import Mock
         resume=Mock(return_value=dict(state="resumed",checkpoint="global_step_10"))
         ctx.enter_context(patch("size_gpu_handoff.resume",resume))

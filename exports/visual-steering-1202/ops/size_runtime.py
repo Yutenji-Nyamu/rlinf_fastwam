@@ -15,7 +15,7 @@ def seen_label(name):
     return name + SEEN_PROTOCOL
 TEACHER_VERSION = "official-displaced-lift-v3.4"
 SFT_STEPS = 10000  # Historical guidance budget. Guidance launch awaits a separate decision.
-SORTING_STEPS = 20_000
+SORTING_STEPS = 30_000
 FULL_SAVE_INTERVAL = 500
 PROMPT_SAVE_INTERVAL = 100
 TEMPLATE = B / "inference/agent_monitor_smoke_argv.json"

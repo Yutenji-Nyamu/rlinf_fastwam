@@ -377,7 +377,7 @@ def feedback(label,*conditions):
         save(review,dict(retried=retry,remaining=read(complete).get("pending",{}),teacher_version=TEACHER_VERSION))
 
 
-SORTING_EXPERTS = (("prompt-task", 32), ("raw", 16), ("prompt-task", 8), ("prompt-task", 16))
+SORTING_EXPERTS = (("raw", 16), ("prompt-task", 32), ("prompt-task", 8), ("prompt-task", 16))
 
 
 def run():
@@ -417,7 +417,7 @@ def run():
         for label, command in rounds:
             status("feedback", phase=phase, label=label)
             subprocess.run([*command, "--"+phase], cwd=B, check=True)
-    save(OUT/"feedback"/"sorting-20k-sources.json", dict(labels=[label for label,_ in rounds]))
+    save(OUT/"feedback"/f"sorting-{SORTING_STEPS}-sources.json", dict(labels=[label for label,_ in rounds]))
     status("sorting_complete", guidance="awaiting_decision", output=str(OUT))
     subprocess.run([PY, "-uB", str(OPS/"size_after_feedback.py")], cwd=B, check=True)
 
