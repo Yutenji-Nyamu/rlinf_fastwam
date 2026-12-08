@@ -1,6 +1,8 @@
 # Agent＋VLA：当前入口
 
-最新执行顺序与留给用户的决定见[评后交接与分段数据](70_SORTING_REVIEW_AND_ARCHIVES.md)。[多任务权重与推理代码备份](71_SIDNEY_INFERENCE_BACKUP.md) · [一步训练怎样耗时](72_SFT_STEP_AND_COST.md) · [与作者 5 万步的比较](73_SIDNEY_50K_COMPARISON.md)
+当前尺寸排序先训四个 20k，再按同一张官方 clean 指令表评原基座和四个专家。[评测与 50 条原指令审计](74_SIZE_OFFICIAL_LANGUAGE.md) · [软提示学习率与论文](75_SIZE_PROMPT_LR.md) · [训练耗时和已用优化](76_SIZE_STEP_PROFILE.md) · [四路 loss 多尺度曲线](http://127.0.0.1:9045/size-loss-scales.html)
+
+评后留给用户的决定见[评后交接与分段数据](70_SORTING_REVIEW_AND_ARCHIVES.md)。[多任务权重与推理代码备份](71_SIDNEY_INFERENCE_BACKUP.md) · [一步训练怎样耗时](72_SFT_STEP_AND_COST.md) · [与作者 5 万步的比较](73_SIDNEY_50K_COMPARISON.md)
 
 现行入口为[四个两万步专家及评后回收](67_SIZE_SORTING_20K.md)、[50 条示教分段和四层推理切换](68_SIZE_SUBTASK_SWITCH.md)、[正式训练提速与主存实测](69_SIZE_TRAINING_MEMORY.md)。[50 条分段实图](http://127.0.0.1:9045/size-subtask-gallery.html)
 

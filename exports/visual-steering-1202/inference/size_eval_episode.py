@@ -19,7 +19,7 @@ from robots.robotwin.agent_tools import retire_executed_points
 from rpent.utils.rpc.http_rpc import HttpRpcClient
 
 TASK = "blocks_ranking_size"
-GOAL = "Place large block, medium block, and small block at the center and sort them from largest to smallest."
+LEGACY_GOAL = "Place large block, medium block, and small block at the center and sort them from largest to smallest."
 ARMS = ("left", "right")
 BLOCKS = ("large", "middle", "small")
 
@@ -95,7 +95,17 @@ class Episode:
         if status["actual_seed"]!=seed:
             self.env.offload(clear_cache=True)
             raise ValueError(f"Exact reset failed: {status}")
-        self.env.set_task_language(GOAL)
+        bank_file=getattr(args,"instruction_manifest",None)
+        if bank_file:
+            bank=json.loads(Path(bank_file).read_bytes())
+            if bank["sha256"]!=hashlib.sha256(json.dumps(bank["by_seed"],sort_keys=True).encode()).hexdigest():
+                raise ValueError("Invalid evaluation instruction manifest")
+            self.goal=bank["by_seed"][str(seed)]["text"]
+            self.language_protocol=bank["sha256"]
+        else:
+            self.goal=LEGACY_GOAL
+            self.language_protocol="legacy-fixed"
+        self.env.set_task_language(self.goal)
         self.step=0
         self.calls=0
         self.decisions=[]
@@ -122,7 +132,7 @@ class Episode:
         self.started=time.monotonic()
         self.geometry=[]
         state=self.env._robot_state(self.sub)
-        save(self.out/"initial.json",dict(seed=seed,goal=GOAL,task=TASK,camera=self.meta,
+        save(self.out/"initial.json",dict(seed=seed,goal=self.goal,language_protocol=self.language_protocol,task=TASK,camera=self.meta,
              tcp={a:state[f"{a}_tcp_pose"][:3] for a in ARMS},
              initial_qpos=state["qpos_target14"],xyz=points(self.task),condition=args.condition,
              checkpoint=args.checkpoint,horizon=50,denoising_steps=10,limit=1200,
@@ -132,7 +142,7 @@ class Episode:
         obs=self.task.get_obs()["observation"]
         views={k:{"rgb":obs[key]["rgb"]} for k,key in
                (("head","head_camera"),("left_wrist","left_camera"),("right_wrist","right_camera"))}
-        observation=dict(views=views,robot_state=self.env._robot_state(self.sub),task_language=GOAL)
+        observation=dict(views=views,robot_state=self.env._robot_state(self.sub),task_language=self.goal)
         return observation, (_camera_depth(self.camera) if depth else None)
 
     def check(self,observation,depth,terminal):
@@ -165,7 +175,7 @@ class Episode:
             return switched
         Image.fromarray(head).save(self.out/f"alarm-{self.step}.png")
         try:
-            response,model=correction(head,GOAL,result,self.command)
+            response,model=correction(head,self.goal,result,self.command)
         except Exception as exc:
             # run_probe_turn propagates SDK-specific transport exceptions unchanged.
             # The callback is optional; keep the current command and score the native rollout.
@@ -203,7 +213,7 @@ class Episode:
         events=[dict(arm=arm,kind=kind,uv=coords) for kind,coords in
                 (("source",uv),("target",response["target_uv"])) if coords]
         self.guidance=dict(schema="gr00t2-points-v1",event_points=events,frame_id=self.step)
-        self.instruction=GOAL+"\nCurrent instruction: "+response["instruction"]
+        self.instruction=self.goal+"\nCurrent instruction: "+response["instruction"]
         self.command=dict(id=self.step,object=response["object"],arm=arm,source_uv=uv or None,
                           target_uv=response["target_uv"] or None,image_width=head.shape[1])
         self.decisions.append(dict(step=self.step,monitor=result,direct=response,refined=refined,point_method_used=method,model=model,
@@ -256,7 +266,7 @@ class Episode:
             start=self.step
             np.savez_compressed(self.out/f"input-{start:04}.npz",head=head,model_head=packed["main_images"][0],
                 wrists=packed["wrist_images"][0],state=packed["states"][0],actions=actions)
-            instruction=self.instruction or GOAL
+            instruction=self.instruction or self.goal
             issued=self.guidance
             terminal=False
             for action in actions:
@@ -314,7 +324,7 @@ class Episode:
         Image.fromarray(final["views"]["head"]["rgb"]).save(self.out/"final.png")
         np.savez_compressed(self.out/"scorer.npz",step_xyz_tcp_grip_qpos=np.asarray(self.geometry))
         name="rollout-result.json" if stream is not None else "result.json"
-        save(self.out/name,dict(seed=self.seed,condition=self.args.condition,native_success=bool(self.task.eval_success),
+        save(self.out/name,dict(seed=self.seed,condition=self.args.condition,goal=self.goal,language_protocol=self.language_protocol,native_success=bool(self.task.eval_success),
              steps=self.step,calls=self.calls,callbacks=len(self.decisions),
              interventions=sum(d["delivered"] is not None for d in self.decisions),
              agent_unavailable=sum(d.get("status")=="agent_unavailable" for d in self.decisions),
@@ -330,6 +340,7 @@ if __name__=="__main__":
     p.add_argument("--policy-endpoint",required=True)
     p.add_argument("--sam-endpoint")
     p.add_argument("--checkpoint",required=True)
+    p.add_argument("--instruction-manifest",type=Path)
     p.add_argument("--refine",action="store_true")
     p.add_argument("--named-source",action="store_true",help="Reconcile a correction's source with the named block's current visible mask.")
     p.add_argument("--command-progress",action="store_true",help="Recall when an active grasp fails to approach its named block.")

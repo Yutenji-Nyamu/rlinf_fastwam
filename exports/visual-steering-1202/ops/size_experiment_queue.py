@@ -10,7 +10,7 @@ import subprocess
 import sys
 import time
 
-from size_runtime import B, OUT, EVALUATION, FULL_SAVE_INTERVAL, PROMPT_SAVE_INTERVAL, SFT_STEPS, SORTING_STEPS, setting
+from size_runtime import B, OUT, EVALUATION, FULL_SAVE_INTERVAL, PROMPT_SAVE_INTERVAL, SFT_STEPS, SORTING_STEPS, LANGUAGE_BANK, SEEN_PROTOCOL, seen_label, setting
 
 OPS = B / "ops"
 BASE = Path("/data/chenyiteng/models/rlinf-native/sidney-pi05-robotwin-e49e2ab")
@@ -144,6 +144,8 @@ def wave(card, condition, seeds, out, model, policy_port, sam_port):
     cmd = [sys.executable, str(OPS/"size_runtime.py"), str(card), "episode",
            "--condition", condition, "--checkpoint", str(model),
            "--policy-endpoint", f"http://127.0.0.1:{policy_port}", "--output", str(out)]
+    if out.parents[1].name.endswith(SEEN_PROTOCOL):
+        cmd += ["--instruction-manifest",str(LANGUAGE_BANK)]
     if condition == "B":
         cmd += ["--sam-endpoint", f"http://127.0.0.1:{sam_port}"]
     wave_id = f"{time.time_ns()}-g{card}"
@@ -197,6 +199,11 @@ def summarize(out,group,label,model):
                  callbacks=sum(x["callbacks"] for x in rows),interventions=sum(x["interventions"] for x in rows),
                  agent_errors=sum(x.get("agent_unavailable",0) for x in rows),
                  unassisted_success=sum(x["native_success"] and not x["interventions"] for x in rows))
+    if label.endswith(SEEN_PROTOCOL):
+        bank=read(LANGUAGE_BANK)
+        if any(row.get("language_protocol")!=bank["sha256"] or row.get("goal")!=bank["by_seed"][str(row["seed"])]["text"] for row in rows):
+            raise ValueError("A formal episode used a different scene instruction")
+        summary["language_protocol"]=bank["sha256"]
     save(out/"summary.json",summary)
     return summary
 
@@ -378,12 +385,13 @@ def run():
     plan = {}
     for stage, length in SORTING_EXPERTS:
         name = "action-expert-raw" if stage == "raw" else f"prompt-task-{length}"
-        label = f"{name}-step-{SORTING_STEPS}"
+        label = seen_label(f"{name}-step-{SORTING_STEPS}")
         plan[label] = OUT / "training" / name / "checkpoints" / checkpoint_name
     save(STATE / "sorting-plan.json", dict(
         updates=SORTING_STEPS, global_batch=32, cards=list(CARDS),
         checkpoints={label: str(path) for label, path in plan.items()},
-        evaluation=dict(seeds=FORMAL_SCENES, conditions=["A","B"], after_all_training=True),
+        evaluation=dict(seeds=FORMAL_SCENES, conditions=["A","B"], after_all_training=True,
+                        order=[seen_label("base"),*plan],instruction_manifest=str(LANGUAGE_BANK)),
         feedback=["register_all", "pack_successes", "recover_failures"],
         after_feedback="resume_bottle_grpo", guidance="awaiting_decision"))
     for (stage, length), final in zip(SORTING_EXPERTS, plan.values()):
@@ -391,6 +399,7 @@ def run():
         select_by_loss(folder)
         if read(final / "size_complete.json")["step"] != SORTING_STEPS:
             raise RuntimeError(f"Incomplete sorting expert: {final}")
+    both(seen_label("base"), BASE)
     for label, model in plan.items():
         both(label, model)
     rounds = []

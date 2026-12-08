@@ -1,0 +1,99 @@
+{
+  "time": "2026-12-08T23:16:42+08:00",
+  "resume": 16000,
+  "first": 16001,
+  "last": 16719,
+  "updates": 719,
+  "median_step_s": 0.8488308191299438,
+  "latest_loss": 0.0014213800895959139,
+  "checkpoints": [
+    1000,
+    2000,
+    3000,
+    4000,
+    5000,
+    6000,
+    7000,
+    8000,
+    9000,
+    10000,
+    11000,
+    12000,
+    13000,
+    14000,
+    15000,
+    16000,
+    16500
+  ],
+  "ranks": [
+    {
+      "retained": [
+        2,
+        5,
+        8,
+        11,
+        14,
+        17
+      ],
+      "joint_layers": 18,
+      "rank": 0,
+      "micro_batch": 16,
+      "accumulation": 1
+    },
+    {
+      "retained": [
+        2,
+        5,
+        8,
+        11,
+        14,
+        17
+      ],
+      "joint_layers": 18,
+      "rank": 1,
+      "micro_batch": 16,
+      "accumulation": 1
+    }
+  ],
+  "gpu": [
+    "5, 64651 MiB, 57 %",
+    "6, 66151 MiB, 97 %"
+  ],
+  "plan": {
+    "updates": 20000,
+    "global_batch": 32,
+    "cards": [
+      5,
+      6
+    ],
+    "checkpoints": {
+      "prompt-task-32-step-20000-clean-seen-v2": "/data2/chenyiteng/results/size-ranking-1207/training/prompt-task-32/checkpoints/global_step_20000",
+      "action-expert-raw-step-20000-clean-seen-v2": "/data2/chenyiteng/results/size-ranking-1207/training/action-expert-raw/checkpoints/global_step_20000",
+      "prompt-task-8-step-20000-clean-seen-v2": "/data2/chenyiteng/results/size-ranking-1207/training/prompt-task-8/checkpoints/global_step_20000",
+      "prompt-task-16-step-20000-clean-seen-v2": "/data2/chenyiteng/results/size-ranking-1207/training/prompt-task-16/checkpoints/global_step_20000"
+    },
+    "evaluation": {
+      "seeds": 96,
+      "conditions": [
+        "A",
+        "B"
+      ],
+      "after_all_training": true,
+      "order": [
+        "base-clean-seen-v2",
+        "prompt-task-32-step-20000-clean-seen-v2",
+        "action-expert-raw-step-20000-clean-seen-v2",
+        "prompt-task-8-step-20000-clean-seen-v2",
+        "prompt-task-16-step-20000-clean-seen-v2"
+      ],
+      "instruction_manifest": "/data2/chenyiteng/results/size-ranking-1207/evaluation96/instructions-clean-seen-v2.json"
+    },
+    "feedback": [
+      "register_all",
+      "pack_successes",
+      "recover_failures"
+    ],
+    "after_feedback": "resume_bottle_grpo",
+    "guidance": "awaiting_decision"
+  }
+}

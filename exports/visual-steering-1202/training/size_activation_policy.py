@@ -1,4 +1,4 @@
-"""Keep selected joint-layer forward activations for the two-rank prompt update."""
+"""Keep selected joint-layer forward activations for the two-rank size-task update."""
 from collections import Counter
 from contextlib import contextmanager
 from unittest.mock import patch

@@ -26,10 +26,10 @@ def main():
             return folder
 
         def both(label,model):
-            assert (model/"size_complete.json").is_file()
+            assert model==q.BASE if label==q.seen_label("base") else (model/"size_complete.json").is_file()
             for branch in ("A","B"):
                 calls.append(("evaluate",label,branch))
-                q.save(evaluation/label/"formal"/branch/"summary.json",dict(n=96))
+                q.save(evaluation/label/"formal"/branch/"summary.json",dict(n=96,success=72))
         ctx.enter_context(patch.object(q,"train",train))
         ctx.enter_context(patch.object(q,"select_by_loss",lambda folder:None))
         ctx.enter_context(patch.object(q,"both",both))
@@ -39,7 +39,8 @@ def main():
         q.save(evaluation/"partial"/"formal"/"A"/"summary.json",dict(n=5))
         q.run()
         assert [row[0] for row in calls] == (
-            ["train"]*4+["evaluate"]*8+["--index-only"]*5+["--success-only"]*5+["--recover-remaining"]*5+["size_after_feedback.py"])
+            ["train"]*4+["evaluate"]*10+["--index-only"]*6+["--success-only"]*6+["--recover-remaining"]*6+["size_after_feedback.py"])
+        assert calls[4:6]==[("evaluate",q.seen_label("base"),b) for b in ("A","B")]
         assert all("partial" not in row for row in calls)
         assert q.read(state/"queue.json")["guidance"]=="awaiting_decision"
         for key,value in (("STATE",state),("OUT",root),("EVALUATION",evaluation)):
@@ -53,7 +54,7 @@ def main():
         for job in after.JOBS:
             q.save(root/"training"/job/"fit-curve.json",dict(step_losses=[[i,1/i] for i in range(18501,20001)]))
             for branch in ("A","B"):
-                q.save(evaluation/f"{job}-step-20000"/"formal"/branch/"summary.json",dict(n=96,success=72))
+                q.save(evaluation/q.seen_label(f"{job}-step-20000")/"formal"/branch/"summary.json",dict(n=96,success=72))
         from unittest.mock import Mock
         resume=Mock(return_value=dict(state="resumed",checkpoint="global_step_10"))
         ctx.enter_context(patch("size_gpu_handoff.resume",resume))
@@ -62,7 +63,7 @@ def main():
         result=q.read(root/"feedback/decision-review.json")
         assert result["slots_2_to_4"]=="await_user" and len(result["experts"])==4
         assert result["experts"]["prompt-task-32"]["mean_losses"][0] > result["experts"]["prompt-task-32"]["mean_losses"][-1]
-        print("4 final checkpoints -> 8 evaluations of 96 -> 5 sealed cohorts -> three loss windows -> one GRPO handoff; slots 2-4 wait")
+        print("4 final checkpoints -> 10 evaluations of 96 -> 6 sealed cohorts -> three loss windows -> one GRPO handoff; slots 2-4 wait")
 
 
 if __name__=="__main__":

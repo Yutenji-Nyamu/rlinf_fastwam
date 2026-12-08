@@ -18,6 +18,13 @@ sys.path.insert(0,str(TRAINING.parent/"ops"))
 from size_runtime import FULL_SAVE_INTERVAL, PROMPT_SAVE_INTERVAL, SFT_STEPS, SORTING_STEPS
 
 
+def action_retention():
+    path = OUTPUT/"checks/action-expert-activation.json"
+    if path.is_file():
+        return json.loads(path.read_bytes())["layers"]
+    from size_activation_policy import SIX_JOINT_LAYERS
+    return list(SIX_JOINT_LAYERS)
+
 def requested_recompute_trial(output, config, env):
     request = output / "recompute-request.json"
     if not request.is_file():
@@ -30,6 +37,7 @@ def requested_recompute_trial(output, config, env):
     trial = OmegaConf.create(OmegaConf.to_container(config, resolve=True))
     trial.runner.logger.log_path = str(dest)
     trial.runner.logger.experiment_name = "scratch"
+    (dest / "scratch").mkdir()
     trial.runner.resume_dir = None
     trial.actor.group_name = "SizeRecomputeTrial"
     trial.actor.size_retained_layers = []
@@ -41,6 +49,13 @@ def requested_recompute_trial(output, config, env):
     with (dest / "trial.log").open("a") as log:
         result = subprocess.run(command, env=env, stdout=log, stderr=subprocess.STDOUT)
     print(f"Isolated recompute trial returned {result.returncode} in {dest}", flush=True)
+    if result.returncode == 0 and not config.actor.prompt_length:
+        from size_action_trial import summarize
+        evidence = summarize(dest)
+        policy = OUTPUT/"checks/action-expert-activation.json"
+        temp = policy.with_suffix(".pending")
+        temp.write_text(json.dumps(evidence,indent=2))
+        temp.replace(policy)
 
 
 def main():
@@ -114,7 +129,7 @@ def main():
     config.data.size_guided = guided
     config.data.num_workers = a.workers
     from size_activation_policy import SIX_JOINT_LAYERS
-    config.actor.size_retained_layers = list(SIX_JOINT_LAYERS) if prompts else []
+    config.actor.size_retained_layers = list(SIX_JOINT_LAYERS) if prompts else action_retention()
     config.actor.prompt_length = a.length if prompts else 0
     config.actor.frozen_prompt = str(a.task_prompt / "size_prompt.pt") if a.task_prompt else None
     config.actor.group_name = "SizeRankingSFT"
@@ -167,8 +182,11 @@ def main():
         command = [sys.executable,"-uB",str(TRAINING / "acceptance_driver.py"),
                    "--config-dir",str(run),"--config-name","size_ranking","--runtime",str(RUNTIME),
                    "--receipt-dir",str(run),"--namespace","VisualSteeringSftSize"]
-        if prompts and not guided:
+        if not guided:
             requested_recompute_trial(output, config, env)
+            if not prompts:
+                config.actor.size_retained_layers = action_retention()
+                OmegaConf.save(config,run / "size_ranking.yaml")
         if not prompts and output==OUTPUT/"training"/job:
             with (output/"storage.log").open("ab") as log:
                 subprocess.Popen([sys.executable,"-uB",str(TRAINING.parent/"ops/size_checkpoint_storage.py"),

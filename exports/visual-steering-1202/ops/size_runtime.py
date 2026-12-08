@@ -9,6 +9,10 @@ OUT = Path("/data2/chenyiteng/results/size-ranking-1207")
 EVALUATION = OUT / "evaluation96"
 AP = "/data/chenyiteng/projects/rpent_robotwin_lingbotvla/.venv-robotwin/bin/python"
 TASK = "blocks_ranking_size"
+SEEN_PROTOCOL = "-clean-seen-v2"
+LANGUAGE_BANK = EVALUATION / "instructions-clean-seen-v2.json"
+def seen_label(name):
+    return name + SEEN_PROTOCOL
 TEACHER_VERSION = "official-displaced-lift-v3.4"
 SFT_STEPS = 10000  # Historical guidance budget. Guidance launch awaits a separate decision.
 SORTING_STEPS = 20_000

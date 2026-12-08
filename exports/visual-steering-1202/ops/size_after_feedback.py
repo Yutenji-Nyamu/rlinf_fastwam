@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 from statistics import mean
 
-from size_runtime import B, OUT, EVALUATION, SORTING_STEPS
+from size_runtime import B, OUT, EVALUATION, SORTING_STEPS, seen_label
 
 STATE=B/"size-ranking-1207"
 JOBS=("action-expert-raw","prompt-task-8","prompt-task-16","prompt-task-32")
@@ -27,7 +27,7 @@ def save(p,value):
 
 def review():
     roster=read(OUT/"feedback/sorting-20k-sources.json")["labels"]
-    if not set(f"{n}-step-{SORTING_STEPS}" for n in JOBS)<=set(roster):
+    if not {seen_label("base"),*(seen_label(f"{n}-step-{SORTING_STEPS}") for n in JOBS)}<=set(roster):
         raise ValueError("Expected all four completed experts in the feedback inventory")
     cases={}
     all_seeds=read(EVALUATION/"seeds-formal-sorting.json")["seeds"]
@@ -44,7 +44,7 @@ def review():
             raise ValueError(f"Missing final checkpoint {name}")
         curve=read(folder/"fit-curve.json"); values=dict(curve["step_losses"])
         losses=[mean(values[i] for i in range(stop-499,stop+1)) for stop in (19000,19500,20000)]
-        base=EVALUATION/f"{name}-step-{SORTING_STEPS}"/"formal"
+        base=EVALUATION/seen_label(f"{name}-step-{SORTING_STEPS}")/"formal"
         scores={}
         for branch in ("A","B"):
             sm=read(base/branch/"summary.json")
@@ -54,10 +54,12 @@ def review():
                              bare_success=scores["A"],rpent_success=scores["B"],
                              full_loss=str(folder/"fit-curve.json"),tail_plot=str(folder/"fit-curve.png"))
     pending={k:v for k,v in cases.items() if v not in ("natural_success","recovered","teacher_unsolved")}
-    report=dict(decision=DECISION,slots_2_to_4="await_user",experts=condition,feedback_groups=roster,
+    baseline={c:read(EVALUATION/seen_label("base")/"formal"/c/"summary.json")["success"] for c in ("A","B")}
+    report=dict(variable_language_baseline=baseline,decision=DECISION,slots_2_to_4="await_user",experts=condition,feedback_groups=roster,
                 outcomes=dict(Counter(cases.values())),review_needed=pending)
     save(OUT/"feedback/decision-review.json",report)
     text=["# 尺寸排序 · 选择下一阶段提示","","每项均为 20,000 步最终权重，裸跑与 RPent 使用同一批 96 个初景。","","| 专家 | 18.5–19k loss | 19–19.5k loss | 19.5–20k loss | 裸跑 | RPent |","|---|---:|---:|---:|---:|---:|"]
+    text.append(f"| 原始基座 | — | — | — | {baseline['A']}/96 | {baseline['B']}/96 |")
     for n,row in condition.items():
         text.append("| "+n+" | "+" | ".join(f"{x:.6f}" for x in row["mean_losses"])+f" | {row['bare_success']}/96 | {row['rpent_success']}/96 |")
     text+=["","各组数据已登记，按物理执行去重。处理结果如下。","",*(f"- {k} · {v}" for k,v in report["outcomes"].items()),"",
