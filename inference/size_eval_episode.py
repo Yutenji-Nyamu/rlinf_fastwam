@@ -1,0 +1,375 @@
+"""Paired native/RPent size-ranking rollouts. Simulator truth is written only to the scorer."""
+import argparse
+import hashlib
+import io
+import json
+import os
+from pathlib import Path
+import time
+import zipfile
+
+import numpy as np
+from PIL import Image
+
+from robots.robotwin.env_server import make_env
+from robots.robotwin.rlinf_env import _camera_depth, _camera_meta
+from robots.robotwin.pi05 import Pi05VLAClient, policy_input
+from robots.robotwin.visual_guidance import attach_guidance
+from robots.robotwin.agent_tools import retire_executed_points
+from rpent.utils.rpc.http_rpc import HttpRpcClient
+
+TASK = "blocks_ranking_size"
+GOAL = "Place large block, medium block, and small block at the center and sort them from largest to smallest."
+ARMS = ("left", "right")
+BLOCKS = ("large", "middle", "small")
+
+
+def plain(value):
+    if isinstance(value,(np.ndarray,np.generic)):
+        return value.tolist()
+    raise TypeError(type(value).__name__)
+
+
+def save(path, value):
+    tmp = path.with_suffix(".tmp")
+    tmp.write_text(json.dumps(value,default=plain,allow_nan=False))
+    tmp.replace(path)
+
+
+def points(task):
+    return np.asarray([getattr(task,f"block{i}").get_pose().p for i in range(1,4)])
+
+
+def correction(head, goal, decision, previous):
+    from model_budget import probe_config
+    from rpent.planner.codex import run_probe_turn
+    cfg, model = probe_config("online")
+    image=io.BytesIO()
+    Image.fromarray(head).save(image,format="PNG")
+    h,w=head.shape[:2]
+    uv={"type":"array","items":{"type":"integer"}}
+    fields={"choice":{"type":"string","enum":["continue","correct"]},
+            "instruction":{"type":"string"},"arm":{"type":"string","enum":list(ARMS)},
+            "object":{"type":"string","enum":list(BLOCKS)},"box_xyxy":uv,"grasp_uv":uv,"target_uv":uv,
+            "point_method":{"type":"string","enum":["direct","sam_box"]}}
+    prompt=(f"The robot was trying to {goal} The resident visual monitor reports {decision}. "
+            f"Previous correction: {previous}. Inspect this current {w}x{h} head camera RGB. "
+            "If the robot is proceeding normally, choose continue, set the arrays empty and give no command. "
+            "Otherwise choose correct and give one executable corrective step, its arm and block. Report original image pixel x,y "
+            "for the intended contact (empty if already held), a tight box around it if visible, "
+            "and/or its intended destination (empty if unnecessary). A table placement is a destination. "
+            "Choose direct for a specific contact or visible subpart; choose sam_box for the interior of "
+            "a whole block that your box isolates. Always give your own pixel when proposing a grasp. "
+            "Choose a reachable placement consistent with the final row. Any pick order is allowed.")
+    reply=run_probe_turn(cfg,prompt=prompt,model=model["model"],timeout_s=150,image_bytes=[image.getvalue()],
+        output_schema={"type":"object","properties":fields,"required":list(fields),"additionalProperties":False})
+    out=json.loads(reply)
+    if out["choice"]=="continue":
+        return out,model
+    for name,length in (("grasp_uv",2),("target_uv",2),("box_xyxy",4)):
+        values=out[name]
+        if len(values) not in (0,length) or any(type(v) is not int for v in values):
+            raise ValueError(f"Malformed agent coordinates: {name}")
+        if any(not 0<=v<(w if i%2==0 else h) for i,v in enumerate(values)):
+            raise ValueError(f"Agent coordinate outside head RGB: {name}")
+    if not out["instruction"].strip() or not (out["grasp_uv"] or out["target_uv"]):
+        raise ValueError("Empty correction")
+    return out,model
+
+
+class Episode:
+    def __init__(self,args,seed):
+        self.args,self.seed=args,seed
+        self.use_named_source=bool(getattr(args,"named_source",False))
+        self.command_progress=None
+        if getattr(args,"command_progress",False) and args.condition=="B":
+            from size_stage_monitor import CommandApproachMonitor
+            self.command_progress=CommandApproachMonitor()
+        self.out=args.output/f"seed-{seed}"
+        self.out.mkdir(parents=True,exist_ok=True)
+        self.env=make_env(TASK,"demo_clean",seed,os.environ["ROBOTWIN_ASSETS_PATH"],1200)
+        self.env.reset(env_idx=[0],env_seeds=[seed])
+        self.sub=self.env._sub_env(0)
+        self.task=self.sub.task
+        status=self.env._episode_status(self.sub)
+        if status["actual_seed"]!=seed:
+            self.env.offload(clear_cache=True)
+            raise ValueError(f"Exact reset failed: {status}")
+        self.env.set_task_language(GOAL)
+        self.step=0
+        self.calls=0
+        self.decisions=[]
+        self.closures=[]
+        self.guidance=self.instruction=self.command=None
+        self.slots = None
+        order = getattr(args,"slot_order",None)
+        if order:
+            if args.condition != "B":
+                raise ValueError("Visual prompt routing requires the observation monitor")
+            from size_slot_routes import VisualSlotSchedule
+            self.slots = VisualSlotSchedule(order)
+        self.monitor=self.sam=None
+        self.id=f"{args.output.name}/{seed}/{os.getpid()}"
+        if args.condition=="B":
+            from size_stage_monitor import SizeStageMonitor
+            from size_sam_client import SizeSAMClient
+            self.monitor=SizeStageMonitor()
+            self.sam=SizeSAMClient(args.sam_endpoint)
+        self.policy=Pi05VLAClient(HttpRpcClient(args.policy_endpoint))
+        self.policy.validate_contract()
+        self.camera=self.env._get_camera(self.sub,"head")
+        self.meta=_camera_meta(self.camera)
+        self.started=time.monotonic()
+        self.geometry=[]
+        state=self.env._robot_state(self.sub)
+        save(self.out/"initial.json",dict(seed=seed,goal=GOAL,task=TASK,camera=self.meta,
+             tcp={a:state[f"{a}_tcp_pose"][:3] for a in ARMS},
+             initial_qpos=state["qpos_target14"],xyz=points(self.task),condition=args.condition,
+             checkpoint=args.checkpoint,horizon=50,denoising_steps=10,limit=1200,
+             named_source_check=self.use_named_source,command_progress_check=self.command_progress is not None))
+
+    def observe(self,depth=False):
+        obs=self.task.get_obs()["observation"]
+        views={k:{"rgb":obs[key]["rgb"]} for k,key in
+               (("head","head_camera"),("left_wrist","left_camera"),("right_wrist","right_camera"))}
+        observation=dict(views=views,robot_state=self.env._robot_state(self.sub),task_language=GOAL)
+        return observation, (_camera_depth(self.camera) if depth else None)
+
+    def check(self,observation,depth,terminal):
+        state=observation["robot_state"]
+        head=observation["views"]["head"]["rgb"]
+        blocks=self.sam.observe(self.id,head,depth,self.meta["intrinsic_K"],self.meta["extrinsic_cv"])
+        grip={a:state[f"{a}_gripper"] for a in ARMS}
+        tcp={a:state[f"{a}_tcp_pose"][:3] for a in ARMS}
+        result=self.monitor.observe(self.step,blocks,grip,tcp,self.command,terminal=terminal,closures=self.closures)
+        if self.command_progress and self.command and not terminal and not result["complete"]:
+            active=any(p["kind"]=="source" and p["arm"]==self.command["arm"]
+                       for p in (self.guidance or {}).get("event_points",[]))
+            evidence=self.command_progress.observe(self.step,self.command if active else None,blocks,tcp)
+            if evidence and not result["trigger"]:
+                result.update(trigger=True,reason=evidence["reason"],arm=evidence["arm"])
+                result["evidence"]["command_approach"]=evidence
+        switched = False
+        if self.slots is not None:
+            switched = self.slots.visual_step(self.step,blocks,result["evidence"]["held"],grip)
+            if switched:
+                self.command = self.guidance = self.instruction = None
+            result["prompt_route"] = self.slots.keys()
+            result["finished_objects"] = list(self.slots.done)
+        event={"step":self.step,"blocks":blocks,"monitor":result,"command":self.command,"closures":self.closures}
+        self.closures=[]
+        np.savez_compressed(self.out/f"observer-{self.step:04}.npz",rgb=head,depth=depth)
+        with (self.out/"monitor.jsonl").open("a") as f:
+            f.write(json.dumps(event,default=plain)+"\n")
+        if switched or not result["trigger"]:
+            return switched
+        Image.fromarray(head).save(self.out/f"alarm-{self.step}.png")
+        try:
+            response,model=correction(head,GOAL,result,self.command)
+        except Exception as exc:
+            # run_probe_turn propagates SDK-specific transport exceptions unchanged.
+            # The callback is optional; keep the current command and score the native rollout.
+            self.decisions.append(dict(step=self.step, monitor=result, delivered=None,
+                                       status="agent_unavailable", error_type=type(exc).__name__))
+            save(self.out/"interventions.json",self.decisions)
+            return False
+        if response["choice"]=="continue":
+            self.decisions.append(dict(step=self.step,monitor=result,direct=response,model=model,delivered=None))
+            save(self.out/"interventions.json",self.decisions)
+            return False
+        # Preserve agent intent, its raw click, and the point actually sent to pi0.5.
+        uv=response["grasp_uv"]
+        refined=None
+        method="direct"
+        if uv and response["box_xyxy"]:
+            try:
+                refined=self.sam.refine(head,response["box_xyxy"],direct_uv=uv)
+            except (OSError, RuntimeError, ValueError) as exc:
+                refined={"error_type":type(exc).__name__}
+            candidate=refined.get("point",{})
+            if (self.args.refine or response["point_method"]=="sam_box") and candidate.get("visible") and candidate.get("uv") is not None:
+                uv=candidate["uv"]
+                method="sam_box"
+        if self.slots is not None and response["object"] not in self.slots.done:
+            self.slots.select_object(response["object"])
+        arm=response["arm"]
+        proposal_method=method
+        source_check=None
+        if self.use_named_source and uv:
+            from size_named_source import named_source
+            uv,source_check=named_source(uv,blocks.get(response["object"]))
+            if source_check=="replaced_with_named_mask":
+                method="named_sam_mask"
+        events=[dict(arm=arm,kind=kind,uv=coords) for kind,coords in
+                (("source",uv),("target",response["target_uv"])) if coords]
+        self.guidance=dict(schema="gr00t2-points-v1",event_points=events,frame_id=self.step)
+        self.instruction=GOAL+"\nCurrent instruction: "+response["instruction"]
+        self.command=dict(id=self.step,object=response["object"],arm=arm,source_uv=uv or None,
+                          target_uv=response["target_uv"] or None,image_width=head.shape[1])
+        self.decisions.append(dict(step=self.step,monitor=result,direct=response,refined=refined,point_method_used=method,model=model,
+                                   delivered=self.guidance,instruction=self.instruction,source_check=source_check,
+                                   proposed_source_method=proposal_method))
+        save(self.out/"interventions.json",self.decisions)
+        return True
+
+    def run(self):
+        # Training-round rollouts keep the actual pre-action pixels. Initial base A/B
+        # is the common benchmark of the original weights, already in flight.
+        collect = self.out.parents[1].name.startswith("formal") and self.out.parents[2].name != "base"
+        if not collect:
+            return self._execute(None)
+        pending = self.out/"observations.partial.zip"
+        with zipfile.ZipFile(pending,"w",allowZip64=True) as stream:
+            self._execute(stream)
+        if self.task.eval_success:
+            pending.replace(self.out/"observations.zip")
+        else:
+            pending.unlink()
+        # result.json is the scheduler's completion marker and comes last.
+        (self.out/"rollout-result.json").replace(self.out/"result.json")
+
+    def _execute(self, stream):
+        while True:
+            observation,depth=self.observe(depth=self.monitor is not None)
+            head=observation["views"]["head"]["rgb"]
+            if self.step==0:
+                Image.fromarray(head).save(self.out/"initial.png")
+                if self.monitor:
+                    self.check(observation,depth,False)
+            self.calls+=1
+            input_obs=attach_guidance(observation,instruction=self.instruction,guidance=self.guidance)
+            packed=policy_input(input_obs)
+            noise=int.from_bytes(hashlib.sha256(f"{TASK}:{self.seed}:{self.calls}".encode()).digest()[:8],"big")%(2**63-1)
+            req=dict(task=TASK,seed=self.seed,call=self.calls,noise_seed=noise)
+            if self.slots is not None:
+                self.slots.guidance((self.command or {}).get("object"),
+                                    bool((self.guidance or {}).get("event_points")))
+                req["prompt_route"] = list(self.slots.keys())
+            packed["_collection_request"]=req
+            result=self.policy.predict(packed)
+            actions=np.asarray(result["action"])
+            if result["request"]!=req or actions.shape!=(50,14) or not np.isfinite(actions).all():
+                raise RuntimeError("Mismatched or invalid policy response")
+            before=observation["robot_state"]
+            previous=before
+            states=[]
+            start=self.step
+            np.savez_compressed(self.out/f"input-{start:04}.npz",head=head,model_head=packed["main_images"][0],
+                wrists=packed["wrist_images"][0],state=packed["states"][0],actions=actions)
+            instruction=self.instruction or GOAL
+            issued=self.guidance
+            terminal=False
+            for action in actions:
+                if stream is not None:
+                    views=observation["views"] if self.step==start else self.observe()[0]["views"]
+                    for name,view in views.items():
+                        with stream.open(f"{self.step}/{name}.png","w") as image:
+                            Image.fromarray(view["rgb"]).save(image,format="PNG",compress_level=1)
+                self.task.take_action(action.astype(np.float64),action_type="qpos")
+                if self.task.take_action_cnt!=self.step+1:
+                    raise RuntimeError("Native action counter did not advance")
+                self.step+=1
+                state=self.env._robot_state(self.sub)
+                if self.monitor and self.command:
+                    for arm in ARMS:
+                        if previous[f"{arm}_gripper"]>.5>=state[f"{arm}_gripper"]:
+                            camera=np.asarray(self.meta["extrinsic_cv"])[:3] @ np.r_[state[f"{arm}_tcp_pose"][:3],1.]
+                            proj=np.asarray(self.meta["intrinsic_K"]) @ camera
+                            self.closures.append(dict(arm=arm,uv=(proj[:2]/proj[2]).tolist() if proj[2]>0 else None,
+                                                       head_width=head.shape[1],step=self.step))
+                if self.slots is not None:
+                    self.slots.gripper_step(self.step, {a:previous[f"{a}_gripper"] for a in ARMS},
+                                            {a:state[f"{a}_gripper"] for a in ARMS},
+                                            {a:state[f"{a}_tcp_pose"][:3] for a in ARMS})
+                previous=state
+                states.append(dict(qpos_target14=state["qpos_target14"]))
+                # Only the post-hoc scorer reads this trace. Neither policy nor monitor sees it.
+                self.geometry.append([self.step,*points(self.task).ravel(),*state["left_tcp_pose"][:3],
+                    *state["right_tcp_pose"][:3],state["left_gripper"],state["right_gripper"],*state["qpos_target14"]])
+                terminal=bool(self.task.eval_success or self.step>=1200)
+                interrupted=False
+                slot_check = (self.slots is not None and self.slots.pending is not None and
+                              (self.step-self.slots.pending[1])%3 == 0)
+                if self.monitor and (self.step%25==0 or terminal or slot_check):
+                    consumed=False
+                    if self.guidance:
+                        self.guidance,_=retire_executed_points(self.guidance,before,states)
+                        if not self.guidance["event_points"]:
+                            self.instruction=self.guidance=None
+                            consumed=True
+                    before=state
+                    states=[]
+                    current,depth=self.observe(depth=True)
+                    interrupted=self.check(current,depth,terminal)
+                    if consumed and not interrupted:
+                        self.command=None
+                if terminal or interrupted:
+                    break
+            with (self.out/"chunks.jsonl").open("a") as f:
+                f.write(json.dumps(dict(start=start,end=self.step,instruction=instruction,guidance=issued,
+                          noise_seed=noise,batch=result["batch_id"]),default=plain)+"\n")
+            if terminal:
+                break
+        final,_=self.observe()
+        Image.fromarray(final["views"]["head"]["rgb"]).save(self.out/"final.png")
+        np.savez_compressed(self.out/"scorer.npz",step_xyz_tcp_grip_qpos=np.asarray(self.geometry))
+        name="rollout-result.json" if stream is not None else "result.json"
+        save(self.out/name,dict(seed=self.seed,condition=self.args.condition,native_success=bool(self.task.eval_success),
+             steps=self.step,calls=self.calls,callbacks=len(self.decisions),
+             interventions=sum(d["delivered"] is not None for d in self.decisions),
+             agent_unavailable=sum(d.get("status")=="agent_unavailable" for d in self.decisions),
+             seconds=time.monotonic()-self.started))
+
+
+if __name__=="__main__":
+    p=argparse.ArgumentParser()
+    p.add_argument("--slot-order",nargs=3,choices=("small","middle","large"),
+                   help="Enable a trained switchable bank for this episode, in the supplied object order")
+    p.add_argument("--seeds",type=int,nargs="+",required=True)
+    p.add_argument("--condition",choices=("A","B"),required=True)
+    p.add_argument("--policy-endpoint",required=True)
+    p.add_argument("--sam-endpoint")
+    p.add_argument("--checkpoint",required=True)
+    p.add_argument("--refine",action="store_true")
+    p.add_argument("--named-source",action="store_true",help="Reconcile a correction's source with the named block's current visible mask.")
+    p.add_argument("--command-progress",action="store_true",help="Recall when an active grasp fails to approach its named block.")
+    p.add_argument("--output",type=Path,required=True)
+    args=p.parse_args()
+    # Native scenes share one CUDA context. Initialize sequentially because RoboTwin
+    # seeds global RNGs on reset. No seeds are selected by expert/policy success.
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    import subprocess
+    import traceback
+    active=[]
+    for seed in args.seeds:
+        if active:
+            card=os.environ["CUDA_VISIBLE_DEVICES"]
+            free=int(subprocess.check_output(["nvidia-smi","-i",card,"--query-gpu=memory.free",
+                     "--format=csv,noheader,nounits"],text=True).strip())
+            if free<8000:
+                break
+        try:
+            active.append(Episode(args,seed))
+        except ValueError as exc:
+            if not str(exc).startswith("Exact reset failed"):
+                raise
+            save(args.output/f"seed-{seed}"/"reset-rejected.json",dict(seed=seed,error=str(exc)))
+    errors=[]
+    with ThreadPoolExecutor(max_workers=max(1,len(active))) as pool:
+        futures={pool.submit(ep.run):ep for ep in active}
+        for future in as_completed(futures):
+            ep=futures[future]
+            try:
+                future.result()
+            except Exception:
+                message=traceback.format_exc()
+                save(ep.out/"error.json",dict(seed=ep.seed,error=message))
+                errors.append(ep.seed)
+            finally:
+                if ep.sam:
+                    ep.sam.reset(ep.id)
+    for ep in active:
+        ep.env.offload(clear_cache=True)
+    print(json.dumps(dict(started=len(active),requested=len(args.seeds),failed=errors)),flush=True)
+    if errors:
+        raise SystemExit(1)
