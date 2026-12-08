@@ -1,6 +1,6 @@
 # 尺寸排序实验 · 从监视到训练
 
-12 月 8 日更新了[队列和两盘留档](63_SIZE_QUEUE_AND_STORAGE.md)、[逐案恢复记录、阶段判断与特权动作](61_SIZE_RECOVERY_CASEBOOK.md) · [四个单任务专家的曲线、实测速度和一万步接续](62_SIZE_TRAINING_LOSS.md)。
+12 月 8 日更新了[两轮交付与剩余工作](65_SIZE_DELIVERY_AND_QUEUE.md)、[每步 SFT 耗时与优化依据](64_SIZE_SFT_TIMING.md)、[逐案恢复与教师代码](61_SIZE_RECOVERY_CASEBOOK.md)、[队列和两盘留档](63_SIZE_QUEUE_AND_STORAGE.md)与[逐步 loss 和尾段曲线](62_SIZE_TRAINING_LOSS.md)。
 
 目标是让机器人把三个积木排对。它自己做得顺利时，全程保持原策略。出现可定位的异常时，视觉监视器才唤回 agent，看新图、给新的阶段指令和操作点。
 

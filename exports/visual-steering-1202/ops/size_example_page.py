@@ -86,6 +86,8 @@ def status_panel(path, failure_summary=None):
         lines.append(f'<h3 id="teacher-review">真实失败恢复 · 基座 {base["failed_trajectories"]} 条</h3>'
                      f'<p>{tried} 条已有教师执行结论，其中 {totals.get("admitted",0)} 条成功入池。'
                      f'{totals.get("started_without_verdict",0)} 条只留下部分运行记录，{totals.get("unstarted",0)} 条尚未开跑。</p>')
+        if (path.parent/"size-recoveries.html").is_file():
+            lines.append('<p><a href="size-recoveries.html">逐条看已救回的轨迹 · 每条四帧实图</a></p>')
         witness=path.parent/"size-384065-recovery.json"
         strip=path.parent/"size-384065-recovery.jpg"
         if witness.is_file() and strip.is_file():
@@ -282,7 +284,8 @@ def main():
     a.output.write_text('''<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>尺寸排序 · 监视器实跑</title>
 <style>*{box-sizing:border-box}body{max-width:1450px;margin:24px auto;background:#f7f7f3;color:#172e2b;padding:0 24px;font:16px system-ui,sans-serif}h1{font-size:27px}h2{font-size:20px}section{background:white;border:1px solid #ced6ce;border-radius:8px;margin:16px 0;padding:14px 18px}p{line-height:1.6;margin:8px 0}.frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}figure{margin:0}img{width:100%;display:block;border-radius:4px}figcaption{margin:5px 0;color:#39564f;font-size:14px}@media(max-width:800px){.frames{grid-template-columns:repeat(2,minmax(0,1fr))}body{padding:0 10px}}</style>
-<h1>尺寸排序 · 评测与监视器实跑</h1>''' + ('<p><a href="size-96-a-only-review.html">仅裸跑成功的 16 局 · 同初景逐局对照实图</a></p>'
+<h1>尺寸排序 · 评测与监视器实跑</h1>''' + ('<p><a href="size-recoveries.html">真实失败恢复 · 全部已入池轨迹</a></p>'
+        if (a.output.parent/"size-recoveries.html").is_file() else "") + ('<p><a href="size-96-a-only-review.html">仅裸跑成功的 16 局 · 同初景逐局对照实图</a></p>'
         if (a.output.parent/"size-96-a-only-review.html").is_file() else "") + status_panel(a.status, a.failure_summary)
                         +"<p>下面是两条开发轨迹。四张图从左到右按实际执行顺序排列。</p>"
                         +panels+"<p>各取一条满足条件且种子编号最小的轨迹。</p></html>",encoding="utf-8")
