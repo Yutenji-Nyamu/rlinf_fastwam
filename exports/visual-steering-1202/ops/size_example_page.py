@@ -51,6 +51,49 @@ def status_panel(path, failure_summary=None):
     runs = {r["run"].split("/")[-1]: r for r in snapshot["runs"]
             if r["run"].startswith("evaluation96/base/formal/")}
     lines = []
+    review=path.parent/"training-review.json"
+    chart=path.parent/"training-review.png"
+    if review.is_file() and chart.is_file():
+        data=json.loads(review.read_bytes())
+        lines.append('<h3 id="loss-review">四个单任务专家 · 逐步 loss</h3>')
+        image=base64.b64encode(chart.read_bytes()).decode()
+        lines.append(f'<img style="max-width:1080px" alt="四项训练的逐步动作 loss 及 100 步滑动均值" src="data:image/png;base64,{image}">')
+        lines.append('<p>左列灰线是每步 loss，绿线是最近 100 步均值。右列放大最后 2,000 步，棕点是相邻 500 步的均值。各图单独标纵轴。</p>')
+        names={"action-expert-raw":"动作专家","prompt-task-8":"8 行","prompt-task-16":"16 行","prompt-task-32":"32 行"}
+        rows=[]
+        for key,label in names.items():
+            job=data["training"].get(key,{})
+            if job.get("steps"):
+                rows.append(f'<tr><td>{label}</td><td>{job["mean_per_500"][-2]:.5f}</td>'
+                            f'<td>{job["mean_per_500"][-1]:.5f}</td><td>{job["selected"]:,}</td></tr>')
+        lines.append('<table><tr><th>更新对象</th><th>4,001–4,500</th><th>4,501–5,000</th><th>评测存档</th></tr>'
+                     +''.join(rows)+'</table>')
+        for key,res in data["evaluations"].items():
+            if key.startswith("single-task-action-expert") or key.startswith("prompt-task"):
+                name=html.escape(key.rsplit("/",1)[0])
+                mode="裸跑" if key.endswith("/A") else "RPent"
+                lines.append(f'<p>{name} · {mode}　已完成 {res["n"]}/96，其中排对 {res["success"]} 局。</p>')
+    audit=path.parent/"recovery-audit.json"
+    if audit.is_file():
+        data=json.loads(audit.read_bytes())
+        base=data["rounds"]["base"]
+        totals=base["by_status"]
+        tried=sum(totals.get(key,0) for key in ("teacher_tried","admitted","native_success_pending_pack"))
+        lines.append(f'<h3 id="teacher-review">真实失败恢复 · 基座 {base["failed_trajectories"]} 条</h3>'
+                     f'<p>{tried} 条已有教师执行结论，其中 {totals.get("admitted",0)} 条成功入池。'
+                     f'{totals.get("started_without_verdict",0)} 条只留下部分运行记录，{totals.get("unstarted",0)} 条尚未开跑。</p>')
+        rows=[]
+        for case in base["cases"]:
+            attempts=[a for a in case["attempts"] if a["physical_verdict"]]
+            if not attempts:continue
+            wins=[a for a in attempts if a["native_success"]]
+            stages=list(dict.fromkeys(a["stage"] for a in attempts if a["stage"]))
+            detail="、".join({"grasp_actor":"抓取","place_actor":"放置","move_by_displacement":"移动","back_to_origin":"撤臂"}.get(s,s) for s in stages)
+            outcome=(f'已入池 · {wins[0]["actions"]} 个纠正动作' if wins and case["status"]=="admitted" else "原生成功，等待打包" if wins else "尚未救回")
+            rows.append(f'<tr><td>{case["seed"]} · {"/".join(case["branches"])}</td><td>{len(attempts)}</td>'
+                        f'<td>{html.escape(detail or "首试成功")}</td><td>{outcome}</td></tr>')
+        lines.append('<details><summary>查看每条有执行结论的失败轨迹</summary><table><tr><th>种子与组别</th>'
+                     '<th>有结论的尝试</th><th>曾卡住的阶段</th><th>结果</th></tr>'+''.join(rows)+'</table></details>')
     for key, name in (("A", "裸 π0.5"), ("B", "π0.5＋harness")):
         run = runs.get(key)
         if run:

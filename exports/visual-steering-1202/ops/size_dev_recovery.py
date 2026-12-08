@@ -263,11 +263,14 @@ def recover_one(source, case, entry, gpu, timeout=None):
     seed=read(source/"result.json")["seed"]
     resumed=None
     resume_mode=None
+    current_unsolved=None
     if (case/"outcome.json").exists():
         old=read(case/"outcome.json")
         stale=old.get("teacher_version")!=TEACHER_VERSION
-        if (old["status"]=="recovered" or (old["status"]=="teacher_unsolved" and not stale)):
+        if old["status"]=="recovered":
             return old
+        if old["status"]=="teacher_unsolved" and not stale:
+            current_unsolved=old
         previous=Path(old.get("retry_attempt",old["attempt"]))
         if (previous/"native-success.json").exists():
             resumed,resume_mode=previous,"pack"
@@ -280,6 +283,8 @@ def recover_one(source, case, entry, gpu, timeout=None):
             if meta.get("seed")==seed and meta.get("source")==str(source) and meta.get("native_success"):
                 resumed,resume_mode=receipt.parent,"pack"
                 break
+    if current_unsolved and resume_mode!="pack":
+        return current_unsolved
     attempt=resumed or (case/f"attempt-{time.time_ns()}")
     if resumed is None:
         attempt.mkdir(parents=True)

@@ -72,26 +72,44 @@ def choose_layout(xyz, original, goals):
     return max(candidates,key=score)[0]
 
 
-def next_placement(xyz, original, targets, order, held=()):
-    """An occupied final slot creates a dependency. Break a complete cycle with a free table slot."""
+def temporary_slots(i, xyz, original, targets, arm):
+    """Clear table positions for breaking an occupied-slot cycle, including the holding arm's side."""
     radii=np.clip(original[:,2]-targets[:,2],.016,.035)
-    def free(i,xy,points):
-        return all(j==i or np.linalg.norm(point[:2]-xy)>radii[i]+radii[j]+.008
-                   for j,point in enumerate(points))
+    x=float(xyz[i,0])
+    row_y=float(np.mean(targets[:,1]))
+    preferred_x=.105 if arm=="right" else -.105
+    # Preserve the established slot first, then consider the other side of the row
+    # and the workspace on the same side as the arm that is actually holding the cube.
+    for stage_x in dict.fromkeys((x,preferred_x,(x+preferred_x)/2)):
+        for offset in (.115,-.115,.15,-.15):
+            xy=np.array([stage_x,row_y+offset])
+            if not (-.26 < xy[1] < .065 and -.25 < xy[0] < .25):
+                continue
+            others_clear=all(j==i or np.linalg.norm(point[:2]-xy)>radii[i]+radii[j]+.008
+                             for j,point in enumerate(xyz))
+            goals_clear=all(np.linalg.norm(point[:2]-xy)>radii[i]+radii[j]+.008
+                            for j,point in enumerate(targets))
+            if others_clear and goals_clear:
+                slot=targets[i].copy()
+                slot[:2]=xy
+                yield slot
+
+
+def next_placement(xyz, original, targets, order, held=()):
+    """Finish the held cube first. If its final slot is occupied, use a free table position."""
+    radii=np.clip(original[:,2]-targets[:,2],.016,.035)
     pending=[i for i in order if i in held or np.linalg.norm(xyz[i,:2]-targets[i,:2])>=.022 or
              abs(xyz[i,2]-original[i,2])>=.016]
     if not pending:return None
     options=[i for i in pending if i in held] or pending
     for i in options:
-        if free(i,targets[i,:2],xyz):
+        if all(j==i or np.linalg.norm(point[:2]-targets[i,:2])>radii[i]+radii[j]+.008
+               for j,point in enumerate(xyz)):
             return i,targets[i].copy(),False
     i=options[0]
-    for side in (1,-1):
-        for dy in (.115,.15):
-            slot=targets[i].copy()
-            slot[:2]=[xyz[i,0],np.mean(targets[:,1])+dy*side]
-            if -.26<slot[1]<.065 and free(i,slot[:2],xyz) and free(i,slot[:2],targets):
-                return i,slot,True
+    arm=held.get(i) if i in held else ("left" if xyz[i,0]<0 else "right")
+    for slot in temporary_slots(i,xyz,original,targets,arm):
+        return i,slot,True
     raise StageFailure("Every remaining goal is occupied and no clear temporary slot was found")
 
 
@@ -221,6 +239,28 @@ class SizeTeacher:
                     tried.append(f"{side}/{index}: {error}")
         raise StageFailure("No reachable official grasp: "+" | ".join(tried))
 
+    def place(self, i, actor, arm, original):
+        from robots.robotwin.expert_stages import native_finger_contacts
+        options={"functional_point_id":0,"pre_dis":.09,"dis":.02,"constrain":"align"}
+        candidates=[self.current_goal]
+        if self.temporary:
+            candidates.extend(slot for slot in temporary_slots(i,self.xyz(),original,self.targets,arm)
+                              if not np.allclose(slot,self.current_goal))
+        for goal in candidates:
+            self.current_goal=goal
+            start=int(self.task.take_action_cnt)
+            try:
+                self.run_stage(arm,NAMES[i],"place_actor",actor=actor,target_pose=goal.tolist(),options=options)
+                return
+            except StageFailure:
+                if not self.temporary or self.task.take_action_cnt!=start:
+                    raise
+                if not native_finger_contacts(self.task,actor,arm)["holding_contact"]:
+                    raise
+                with (self.attempt/"unreachable-slots.jsonl").open("a") as stream:
+                    stream.write(json.dumps(dict(step=start,arm=arm,block=NAMES[i],xyz=goal[:3].tolist()))+"\n")
+        raise StageFailure(f"No reachable clear temporary slot for {NAMES[i]}/{arm}")
+
     def complete(self):
         from robots.robotwin.expert_stages import native_finger_contacts
         self.start=int(self.task.take_action_cnt)
@@ -276,8 +316,7 @@ class SizeTeacher:
                 rise=self.xyz()[i,2]-height
                 if check_lift and rise<.02:
                     raise StageFailure(f"{name}/{arm}: cube rose only {rise:.3f} m during the official 0.07 m lift")
-            self.run_stage(arm,name,"place_actor",actor=actor,target_pose=self.current_goal.tolist(),
-                           options={"functional_point_id":0,"pre_dis":.09,"dis":.02,"constrain":"align"})
+            self.place(i,actor,arm,original)
             if self.task.eval_success:return
             held.pop(i,None)
             self.run_stage(arm,name,"move_by_displacement",options={"z":.07,"move_axis":"arm"})

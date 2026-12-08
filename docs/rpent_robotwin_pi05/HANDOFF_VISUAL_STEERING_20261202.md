@@ -1,5 +1,7 @@
 # 交接：用 RPent 指挥 RoboTwin 的多任务 π0.5
 
+12 月 8 日四个排序专家均完成 5,000 步。逐项曲线与 96 局结果见[训练记录](visual_steering_20261202/62_SIZE_TRAINING_LOSS.md)。教师的真实介入步、首次失效动作、有效修改及打包情况见[恢复案例簿](visual_steering_20261202/61_SIZE_RECOVERY_CASEBOOK.md)。
+
 当前单任务选定按尺寸排三块积木。[基线、监视、数据池和两阶段提示的统一索引](visual_steering_20261202/47_SIZE_RANKING_INDEX.md)
 
 第一阶段从 Sidney 多任务 π0.5 独立训练排序动作专家和三档排序软提示，各用相同的 50 条 clean。5、6 卡先完成这四项，再评测和回收。第二阶段四种指导训练共用同一批三池数据。八项各 5,000 步、B32。动作专家的最新和最低 loss 放 Data，每 1,000 步归档 Data2。[现行队列](visual_steering_20261202/59_SIZE_ACTION_EXPERT.md) · [恢复现场与模型实测](visual_steering_20261202/60_SIZE_RECOVERY_AND_MODEL_CHOICE.md)

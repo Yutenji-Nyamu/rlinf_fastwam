@@ -62,10 +62,33 @@ def check_earlier_state(physical_success):
         return answer['status'],calls
 
 
+def check_new_witness():
+    from size_dev_recovery import recover_one
+    from size_runtime import TEACHER_VERSION
+    with tempfile.TemporaryDirectory() as temp:
+        root=Path(temp)
+        case=root/"case"
+        source=root/"rollout"
+        save(source/"result.json",dict(seed=17))
+        save(case/"outcome.json",dict(status="teacher_unsolved",teacher_version=TEACHER_VERSION,
+                                      attempt=str(case/"attempt-old")))
+        verified=case/"attempt-witness"
+        save(verified/"entry.json",dict(prefix=55))
+        save(verified/"native-success.json",dict(seed=17,source=str(source),native_success=True))
+        calls=[]
+        def worker(cmd,**kwargs):
+            calls.append(cmd[cmd.index("--worker")+1])
+            save(verified/"admitted.json",dict(seed=17))
+        with patch("size_runtime.setting",return_value="python"),patch("subprocess.run",side_effect=worker):
+            result=recover_one(source,case,dict(prefix=100),5)
+        assert result["status"]=="recovered" and calls==["pack"] and result["attempt"]==str(verified)
+
+
 if __name__=="__main__":
     assert check(1)==(True,["native","pack","pack"],1)
     assert check(2)==(False,["native","pack","pack"],0)
     assert check(0,True)==(True,["native","case"],0)
     assert check_earlier_state(True)==('recovered',[('native',450),('native',419),('pack',419)])
     assert check_earlier_state(False)==('teacher_unsolved',[('native',450),('native',419),('case',419)])
-    print('5/5 recovery checks passed, including earlier-stage success without Codex and deduplicated retries.')
+    check_new_witness()
+    print('6/6 recovery checks passed, including packing a later verified success after an unsolved verdict.')
