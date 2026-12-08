@@ -1,4 +1,4 @@
-"""Size-ranking owner. Results live on Data2; GRPO is last and resumes its saved run."""
+"""Train the four sorting experts, evaluate the final checkpoints, then collect feedback."""
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 import fcntl
@@ -10,7 +10,7 @@ import subprocess
 import sys
 import time
 
-from size_runtime import B, OUT, EVALUATION, FULL_SAVE_INTERVAL, PROMPT_SAVE_INTERVAL, SFT_STEPS, setting
+from size_runtime import B, OUT, EVALUATION, FULL_SAVE_INTERVAL, PROMPT_SAVE_INTERVAL, SFT_STEPS, SORTING_STEPS, setting
 
 OPS = B / "ops"
 BASE = Path("/data/chenyiteng/models/rlinf-native/sidney-pi05-robotwin-e49e2ab")
@@ -343,25 +343,6 @@ def select_by_loss(folder):
     return Path(best["checkpoint"])
 
 
-def previous_sorting_evaluations():
-    """Keep the exact 5k policies and their rollout namespaces across a restart."""
-    saved = {}
-    for name in ("action-expert-raw","prompt-task-8","prompt-task-16","prompt-task-32"):
-        folder = OUT/"training"/name
-        archive = folder/"selected-through-5000.json"
-        if not archive.exists():
-            selection = folder/"selected-by-loss.json"
-            if not selection.exists():
-                continue
-            candidates = [row for row in read(selection)["candidates"] if row["step"]<=5000]
-            if not candidates or max(row["step"] for row in candidates)!=5000:
-                continue
-            best = min(candidates,key=lambda row:(row["mean_loss_500"],row["step"]))
-            save(archive,dict(**best,through=5000))
-        saved[name] = Path(read(archive)["checkpoint"])
-    return saved
-
-
 def both(label, model):
     formal = EVALUATION/label/"formal"
     for condition in ("A","B"):
@@ -389,68 +370,45 @@ def feedback(label,*conditions):
         save(review,dict(retried=retry,remaining=read(complete).get("pending",{}),teacher_version=TEACHER_VERSION))
 
 
+SORTING_EXPERTS = (("prompt-task", 32), ("raw", 16), ("prompt-task", 8), ("prompt-task", 16))
+
+
 def run():
-    accept = OUT/"harness-acceptance.json"
-    while not accept.exists() or not read(accept).get("ready"):
-        status("harness_debug", receipt=str(accept))
-        time.sleep(15)
-    both("base", BASE)
-    previous = previous_sorting_evaluations()
-    raw = select_by_loss(train("raw"))
-    raw_label = f"single-task-action-expert-{raw.name.removeprefix('global_step_')}"
-    task_prompts = []
-    for length in (8, 16, 32):
-        folder = train("prompt-task", length)
-        model = select_by_loss(folder)
-        label = folder.name if previous.get(folder.name)==model else f"{folder.name}-through-{STEPS}"
-        task_prompts.append((length, label, model))
-
-    # All four sorting experts learn from the same original 50 demonstrations.
-    # Only after evaluating those policies can their rollouts enter the next round.
-    policies = {}
-    if "action-expert-raw" in previous:
-        old = previous["action-expert-raw"]
-        policies[f"single-task-action-expert-{old.name.removeprefix('global_step_')}"] = (old,("A","B"))
-    for length in (8,16,32):
-        label = f"prompt-task-{length}"
-        if label in previous:
-            policies[label] = (previous[label],("A",))
-    policies[raw_label] = (raw,("A","B"))
-    for _, label, model in task_prompts:
-        policies[label] = (model,("A",))
-    for label, (model,conditions) in policies.items():
-        if len(conditions)==2:
-            both(label,model)
-        else:
-            evaluate(label, model, "A", "formal")
-    feedback("base","A","B")
-    for label, (_,conditions) in policies.items():
-        feedback(label,*conditions)
-    rounds=("base",*policies)
-    save(OUT/"feedback"/"round-1-sources.json",dict(round=1,feedback_labels=rounds))
-
-    # The four guided experts must see the same round of data. New successes
-    # and corrections from their evaluations go into the following round.
-    guide = select_by_loss(train("guide", source=raw, feedback_labels=rounds))
-    evaluate("guided", guide, "B", "formal")
-    finalists = []
-    guided_labels = ["guided"]
-    for length, _, first in task_prompts:
-        guide_folder = train("prompt-guide", length, first_prompt=first, feedback_labels=rounds)
-        guided = select_by_loss(guide_folder)
-        evaluate(guide_folder.name, guided, "B", "formal")
-        guided_labels.append(guide_folder.name)
-        # Compare prompt lengths once each on the same development scenes.
-        dev=evaluate(f"{guide_folder.name}-length-choice",guided,"B","dev")
-        finalists.append((length,guided,dev["success"]))
-    length, guided, _ = max(finalists, key=lambda x:(x[2],-x[0]))
-    save(OUT/"selected-prompts.json", {"candidates":[[a,str(b),c] for a,b,c in finalists], "length":length})
-    for label in guided_labels:
-        feedback(label,"B")
-    save(OUT/"feedback"/"round-2-sources.json",dict(round=2,feedback_labels=[*rounds,*guided_labels]))
-    save(STATE/"complete.json", {"complete":True,"time":time.time(),"output":str(OUT)})
-    subprocess.run([PY,"-uB",str(OPS/"size_gpu_handoff.py"),"resume"], cwd=B, check=True)
-    status("complete", output=str(OUT))
+    checkpoint_name = f"global_step_{SORTING_STEPS}"
+    plan = {}
+    for stage, length in SORTING_EXPERTS:
+        name = "action-expert-raw" if stage == "raw" else f"prompt-task-{length}"
+        label = f"{name}-step-{SORTING_STEPS}"
+        plan[label] = OUT / "training" / name / "checkpoints" / checkpoint_name
+    save(STATE / "sorting-plan.json", dict(
+        updates=SORTING_STEPS, global_batch=32, cards=list(CARDS),
+        checkpoints={label: str(path) for label, path in plan.items()},
+        evaluation=dict(seeds=FORMAL_SCENES, conditions=["A","B"], after_all_training=True),
+        feedback=["register_all", "pack_successes", "recover_failures"], guidance="awaiting_decision"))
+    for (stage, length), final in zip(SORTING_EXPERTS, plan.values()):
+        folder = train(stage, length, steps=SORTING_STEPS)
+        select_by_loss(folder)
+        if read(final / "size_complete.json")["step"] != SORTING_STEPS:
+            raise RuntimeError(f"Incomplete sorting expert: {final}")
+    for label, model in plan.items():
+        both(label, model)
+    rounds = []
+    # Register older completed evaluations too, without scheduling their missing branches.
+    for folder in sorted(EVALUATION.iterdir()):
+        if not folder.is_dir():
+            continue
+        branches = [b for b in ("A","B") if (folder/"formal"/b/"summary.json").is_file()
+                    and read(folder/"formal"/b/"summary.json")["n"] == FORMAL_SCENES]
+        if branches:
+            bank, _ = cohort("formal", folder.name)
+            command = [PY,"-uB",str(OPS/"size_feedback_round.py"),folder.name,str(bank),*branches]
+            rounds.append((folder.name, command))
+    for phase in ("index-only", "success-only", "recover-remaining"):
+        for label, command in rounds:
+            status("feedback", phase=phase, label=label)
+            subprocess.run([*command, "--"+phase], cwd=B, check=True)
+    save(OUT/"feedback"/"sorting-20k-sources.json", dict(labels=[label for label,_ in rounds]))
+    status("sorting_complete", guidance="awaiting_decision", output=str(OUT))
 
 
 if __name__ == "__main__":

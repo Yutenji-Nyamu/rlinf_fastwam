@@ -1,5 +1,7 @@
 # 交接：用 RPent 指挥 RoboTwin 的多任务 π0.5
 
+当前以[四个 20k 排序专家](visual_steering_20261202/67_SIZE_SORTING_20K.md)为准。先训完四路，再跑八组正式评测，再登记及回收全部来源。指导训练待议。[三段数据与提示切换实测](visual_steering_20261202/68_SIZE_SUBTASK_SWITCH.md) · [正式训练提速及主存用途](visual_steering_20261202/69_SIZE_TRAINING_MEMORY.md)
+
 12 月 8 日 17:22，四个排序专家中三个完成 10k，32 行已从 5k 续训。四类失败各新增一条真实恢复，累计 17/54；重算实测和四层软提示方案均已归档。[实验总索引](visual_steering_20261202/47_SIZE_RANKING_INDEX.md) · [交付与断点](visual_steering_20261202/65_SIZE_DELIVERY_AND_QUEUE.md)
 
 12 月 8 日四个排序专家均完成 5,000 步，八项训练统一排至 10,000 步。动作专家已接续更新。[当前排期和存储](visual_steering_20261202/63_SIZE_QUEUE_AND_STORAGE.md)逐项曲线与 96 局结果见[训练记录](visual_steering_20261202/62_SIZE_TRAINING_LOSS.md)。教师的真实介入步、首次失效动作、有效修改及打包情况见[恢复案例簿](visual_steering_20261202/61_SIZE_RECOVERY_CASEBOOK.md)。

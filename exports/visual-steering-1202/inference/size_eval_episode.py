@@ -101,6 +101,13 @@ class Episode:
         self.decisions=[]
         self.closures=[]
         self.guidance=self.instruction=self.command=None
+        self.slots = None
+        order = getattr(args,"slot_order",None)
+        if order:
+            if args.condition != "B":
+                raise ValueError("Visual prompt routing requires the observation monitor")
+            from size_slot_routes import VisualSlotSchedule
+            self.slots = VisualSlotSchedule(order)
         self.monitor=self.sam=None
         self.id=f"{args.output.name}/{seed}/{os.getpid()}"
         if args.condition=="B":
@@ -142,13 +149,20 @@ class Episode:
             if evidence and not result["trigger"]:
                 result.update(trigger=True,reason=evidence["reason"],arm=evidence["arm"])
                 result["evidence"]["command_approach"]=evidence
+        switched = False
+        if self.slots is not None:
+            switched = self.slots.visual_step(self.step,blocks,result["evidence"]["held"],grip)
+            if switched:
+                self.command = self.guidance = self.instruction = None
+            result["prompt_route"] = self.slots.keys()
+            result["finished_objects"] = list(self.slots.done)
         event={"step":self.step,"blocks":blocks,"monitor":result,"command":self.command,"closures":self.closures}
         self.closures=[]
         np.savez_compressed(self.out/f"observer-{self.step:04}.npz",rgb=head,depth=depth)
         with (self.out/"monitor.jsonl").open("a") as f:
             f.write(json.dumps(event,default=plain)+"\n")
-        if not result["trigger"]:
-            return False
+        if switched or not result["trigger"]:
+            return switched
         Image.fromarray(head).save(self.out/f"alarm-{self.step}.png")
         try:
             response,model=correction(head,GOAL,result,self.command)
@@ -176,6 +190,8 @@ class Episode:
             if (self.args.refine or response["point_method"]=="sam_box") and candidate.get("visible") and candidate.get("uv") is not None:
                 uv=candidate["uv"]
                 method="sam_box"
+        if self.slots is not None and response["object"] not in self.slots.done:
+            self.slots.select_object(response["object"])
         arm=response["arm"]
         proposal_method=method
         source_check=None
@@ -225,6 +241,10 @@ class Episode:
             packed=policy_input(input_obs)
             noise=int.from_bytes(hashlib.sha256(f"{TASK}:{self.seed}:{self.calls}".encode()).digest()[:8],"big")%(2**63-1)
             req=dict(task=TASK,seed=self.seed,call=self.calls,noise_seed=noise)
+            if self.slots is not None:
+                self.slots.guidance((self.command or {}).get("object"),
+                                    bool((self.guidance or {}).get("event_points")))
+                req["prompt_route"] = list(self.slots.keys())
             packed["_collection_request"]=req
             result=self.policy.predict(packed)
             actions=np.asarray(result["action"])
@@ -257,6 +277,10 @@ class Episode:
                             proj=np.asarray(self.meta["intrinsic_K"]) @ camera
                             self.closures.append(dict(arm=arm,uv=(proj[:2]/proj[2]).tolist() if proj[2]>0 else None,
                                                        head_width=head.shape[1],step=self.step))
+                if self.slots is not None:
+                    self.slots.gripper_step(self.step, {a:previous[f"{a}_gripper"] for a in ARMS},
+                                            {a:state[f"{a}_gripper"] for a in ARMS},
+                                            {a:state[f"{a}_tcp_pose"][:3] for a in ARMS})
                 previous=state
                 states.append(dict(qpos_target14=state["qpos_target14"]))
                 # Only the post-hoc scorer reads this trace. Neither policy nor monitor sees it.
@@ -264,7 +288,9 @@ class Episode:
                     *state["right_tcp_pose"][:3],state["left_gripper"],state["right_gripper"],*state["qpos_target14"]])
                 terminal=bool(self.task.eval_success or self.step>=1200)
                 interrupted=False
-                if self.monitor and (self.step%25==0 or terminal):
+                slot_check = (self.slots is not None and self.slots.pending is not None and
+                              (self.step-self.slots.pending[1])%3 == 0)
+                if self.monitor and (self.step%25==0 or terminal or slot_check):
                     consumed=False
                     if self.guidance:
                         self.guidance,_=retire_executed_points(self.guidance,before,states)
@@ -297,6 +323,8 @@ class Episode:
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
+    p.add_argument("--slot-order",nargs=3,choices=("small","middle","large"),
+                   help="Enable a trained switchable bank for this episode, in the supplied object order")
     p.add_argument("--seeds",type=int,nargs="+",required=True)
     p.add_argument("--condition",choices=("A","B"),required=True)
     p.add_argument("--policy-endpoint",required=True)

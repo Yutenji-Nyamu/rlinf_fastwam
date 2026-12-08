@@ -9,7 +9,7 @@ import subprocess
 
 import numpy as np
 from size_dev_recovery import read, recover_one, save, source_data, trace_entry
-from size_recovery_moves import held_release_entry
+from size_recovery_moves import held_release_entry, terminal_tests
 from size_runtime import AP, B, OUT, EVALUATION, TEACHER_VERSION, environment, setting
 
 
@@ -48,7 +48,8 @@ def process(item,folder,card):
     ident=item["scene"]
     case=folder/ident
     case.mkdir(parents=True,exist_ok=True)
-    source=Path(item["origins"][0])
+    origins = [Path(p) for p in item["origins"]]
+    source = next((p for p in origins if (p/"observations.zip").is_file()), origins[0]) if item["success"] else origins[0]
     if not item["success"]:
         entry=held_release_entry(source,item["entry"])
         outcome=recover_one(source,case,entry,card)
@@ -111,19 +112,28 @@ def seal(output,items,cache,total):
           pending=pending,pool=str(output/"pool.json")))
 
 
-def run(root,seeds,branches,output):
+def recovery_priority(item):
+    issues = terminal_tests(Path(item["origins"][0]))
+    return (issues != ["grip"], len(issues), item["seed"])
+
+
+def run(root,seeds,branches,output,phase="all"):
     items=prepare_round(root,seeds,branches,output)
     cache=output.parent/"cases"
     cache.mkdir(exist_ok=True)
-    results={}
+    results=completed_results(cache,items)
     total=len(seeds)*len(branches)
     # Independent processes isolate SAPIEN and CuRobo; dense positive packing is CPU-only.
     with ThreadPoolExecutor(max_workers=2) as packers, ThreadPoolExecutor(max_workers=3) as g5, ThreadPoolExecutor(max_workers=3) as g6:
         jobs={}
         physics=0
-        # Enqueue every true failure ahead of positive camera replays on each GPU.
-        # Already-dense successes can be encoded by the independent CPU workers.
-        for item in sorted(items,key=lambda row:row["success"]):
+        def priority(item):
+            if item["success"]:
+                dense = any((Path(p)/"observations.zip").is_file() for p in item["origins"])
+                return (0 if dense else 1, False, 0, item["seed"])
+            return (2, *recovery_priority(item))
+        eligible = [item for item in items if phase == "all" or item["success"] == (phase == "success")]
+        for item in sorted(eligible, key=priority):
             key=item["scene"]
             path=cache/key/"feedback.json"
             if path.is_file():
@@ -132,7 +142,8 @@ def run(root,seeds,branches,output):
                         saved["status"]=="teacher_unsolved" and saved.get("teacher_version")==TEACHER_VERSION):
                     results[key]=saved
                     continue
-            dense=item["success"] and (Path(item["origins"][0])/"observations.zip").exists()
+            dense=item["success"] and (any((Path(p)/"observations.zip").is_file() for p in item["origins"])
+                                       or (cache/key/"observations.zip").is_file())
             card=5+physics%2
             executor=packers if dense else (g5 if card==5 else g6)
             if not dense:
@@ -148,7 +159,8 @@ def run(root,seeds,branches,output):
             results[key]=answer
             save(cache/key/"feedback.json",answer)
             snapshot(output,items,results,total)
-    seal(output,items,cache,total)
+    if phase != "success":
+        seal(output,items,cache,total)
 
 
 if __name__=="__main__":
@@ -157,6 +169,8 @@ if __name__=="__main__":
     cli.add_argument("seeds",type=Path)
     cli.add_argument("branches",nargs="+",choices=("A","B"))
     mode=cli.add_mutually_exclusive_group()
+    mode.add_argument("--success-only",action="store_true")
+    mode.add_argument("--recover-remaining",action="store_true")
     mode.add_argument("--index-only",action="store_true",help="Prepare actual outcomes and intervention states on CPU")
     mode.add_argument("--seal",action="store_true",help="Refresh the final manifest from durable per-case outcomes")
     mode.add_argument("--retry-scene",help="Retry a reviewed infrastructure failure once its previous worker has finished")
@@ -185,4 +199,14 @@ if __name__=="__main__":
                 save(case/"feedback.json",answer)
                 print(json.dumps({"scene":item["scene"],"status":answer["status"]}),flush=True)
     else:
-        run(*params)
+        run(*params,phase="success" if args.success_only else "recovery" if args.recover_remaining else "all")
+        if args.recover_remaining:
+            folder = params[-1]
+            completion = read(folder/"round-complete.json")
+            transient = {"infrastructure_error","diagnosis_deferred","pack_error","deferred_data_or_execution_error"}
+            retry = [scene for scene,value in completion["pending"].items() if value in transient]
+            receipt = folder/"transient-retry.json"
+            if retry and (not receipt.exists() or read(receipt).get("teacher_version") != TEACHER_VERSION):
+                run(*params, phase="all")
+                save(receipt,dict(teacher_version=TEACHER_VERSION,retried=retry,
+                                  remaining=read(folder/"round-complete.json")["pending"]))

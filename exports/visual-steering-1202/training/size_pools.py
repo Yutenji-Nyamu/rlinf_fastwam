@@ -204,5 +204,5 @@ def build_loader(cfg, world, rank):
             for batch in loader:
                 valid = batch.pop("size_action_count")
                 pair = (Observation.from_dict(batch), batch["actions"])
-                yield (*pair, valid) if len(pools) > 1 else pair
+                yield (*pair, valid) if cfg.data.get("size_guided") or cfg.data.get("size_phase_clip") else pair
     return Batches(), dc

@@ -295,7 +295,7 @@ def main():
     a.output.write_text('''<!doctype html><html lang="zh-CN"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1"><title>尺寸排序 · 监视器实跑</title>
 <style>*{box-sizing:border-box}body{max-width:1450px;margin:24px auto;background:#f7f7f3;color:#172e2b;padding:0 24px;font:16px system-ui,sans-serif}h1{font-size:27px}h2{font-size:20px}section{background:white;border:1px solid #ced6ce;border-radius:8px;margin:16px 0;padding:14px 18px}p{line-height:1.6;margin:8px 0}.frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}figure{margin:0}img{width:100%;display:block;border-radius:4px}figcaption{margin:5px 0;color:#39564f;font-size:14px}@media(max-width:800px){.frames{grid-template-columns:repeat(2,minmax(0,1fr))}body{padding:0 10px}}</style>
-<h1>尺寸排序 · 评测与监视器实跑</h1>''' + ('<p><a href="size-recoveries.html">真实失败恢复 · 全部已入池轨迹</a></p>'
+<h1>尺寸排序 · 评测与监视器实跑</h1><p><a href="size-subtask-gallery.html">官方 50 条 · 每条四帧看换块边界</a></p>''' + ('<p><a href="size-recoveries.html">真实失败恢复 · 全部已入池轨迹</a></p>'
         if (a.output.parent/"size-recoveries.html").is_file() else "") + ('<p><a href="size-96-a-only-review.html">仅裸跑成功的 16 局 · 同初景逐局对照实图</a></p>'
         if (a.output.parent/"size-96-a-only-review.html").is_file() else "") + status_panel(a.status, a.failure_summary)
                         +"<p>下面是两条开发轨迹。四张图从左到右按实际执行顺序排列。</p>"

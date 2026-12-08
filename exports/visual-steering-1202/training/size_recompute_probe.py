@@ -1,36 +1,15 @@
 """Paired two-rank experiment on the normal size-task worker, in a disposable job."""
-from collections import Counter
-from contextlib import contextmanager
 import json
 import math
 from pathlib import Path
 import statistics
 import time
-from unittest.mock import patch
 
 import torch
 import torch.distributed as dist
-import torch.utils.checkpoint as checkpointing
 
+from size_activation_policy import SIX_JOINT_LAYERS, retain_joint_layers
 from size_worker import SizeWorker
-
-
-@contextmanager
-def retain_joint_layers(layers):
-    original = checkpointing.checkpoint
-    calls = Counter()
-
-    def apply(function, *args, **kwargs):
-        if (function.__module__ == "openpi.models_pytorch.gemma_pytorch" and
-                function.__name__ == "compute_layer_complete"):
-            index = args[0]
-            calls[index] += 1
-            if index in layers:
-                return function(*args)
-        return original(function, *args, **kwargs)
-
-    with patch.object(checkpointing, "checkpoint", apply):
-        yield calls
 
 
 def cpu_shards(parameters, gradient):
@@ -68,7 +47,7 @@ class SizeRecomputeWorker(SizeWorker):
         reference = {}
         reports = []
         # Two passes in reverse order reduce bias from warm-up, clock and background load.
-        selection = {0:(), 3:(2,8,14), 6:(2,5,8,11,14,17)}
+        selection = {0:(), 3:(2,8,14), 6:SIX_JOINT_LAYERS}
         skip_six = False
         for count in (0,3,6,6,3,0):
             if count == 6 and skip_six:

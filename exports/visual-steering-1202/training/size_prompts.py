@@ -1,6 +1,8 @@
 """Two small tables per skill, shared by the actual OpenPI train and inference calls."""
 import json
 import math
+from contextlib import contextmanager
+from contextvars import ContextVar
 from pathlib import Path
 from types import MethodType
 
@@ -41,6 +43,24 @@ def _insert(emb, valid, block, tables, at, *, suffix=False):
             insert(block, new_block))
 
 
+_active_route = ContextVar("size_active_prompt_route", default=None)
+
+
+@contextmanager
+def use_prompt_route(names):
+    token = _active_route.set(tuple(names))
+    try:
+        yield
+    finally:
+        _active_route.reset(token)
+
+
+def selected_pairs(model):
+    if getattr(model, "size_has_slot_bank", False):
+        return [model.size_prompts[key] for key in (_active_route.get() or ("task",))]
+    return model.size_prompts.values()
+
+
 def _install(model, pairs):
     if hasattr(model, "size_prompts") or not model.pi05:
         raise ValueError("Expected a fresh pi0.5 model")
@@ -49,12 +69,12 @@ def _install(model, pairs):
 
     def prefix(self, images, img_masks, lang_tokens, lang_masks):
         emb, valid, block = orig_prefix(images, img_masks, lang_tokens, lang_masks)
-        return _insert(emb, valid, block, [p.vision for p in self.size_prompts.values()],
+        return _insert(emb, valid, block, [p.vision for p in selected_pairs(self)],
                        emb.shape[1] - lang_tokens.shape[1])
 
     def suffix(self, state, noisy_actions, timestep):
         emb, valid, block, cond = orig_suffix(state, noisy_actions, timestep)
-        values = _insert(emb, valid, block, [p.action for p in self.size_prompts.values()],
+        values = _insert(emb, valid, block, [p.action for p in selected_pairs(self)],
                          0, suffix=True)
         return *values, cond
     model.embed_prefix = MethodType(prefix, model)
@@ -92,6 +112,26 @@ def load_policy_prompts(model, path):
     pairs = [(key, PromptPair(**saved[key], trainable=False).to(device)) for key in saved["order"]]
     _install(model, pairs)
     return model
+
+
+def load_slot_bank(model, folder, spec):
+    """Each entry names one saved table and its parent model. Load once per device."""
+    device = next(model.parameters()).device
+    pairs = []
+    for key, entry in spec["tables"].items():
+        directory = folder / entry["checkpoint"]
+        meta = json.loads((directory / "size_policy.json").read_text())
+        if meta.get("kind") != "prompt" or Path(meta["base_model"]).resolve() != Path(spec["base_model"]).resolve():
+            raise ValueError(f"Prompt bank base checkpoint mismatch for {key}")
+        saved = _read(directory / "size_prompt.pt")
+        name = entry["table"]
+        if name not in saved["order"]:
+            raise ValueError(f"Missing {name!r} table in {directory}")
+        pairs.append((key, PromptPair(**saved[name], trainable=False).to(device)))
+    if "task" not in dict(pairs):
+        raise ValueError("A prompt bank requires a sorting task table")
+    _install(model, pairs)
+    model.size_has_slot_bank = True
 
 
 def train_prompt(model, length, task_prompt=None):

@@ -1,0 +1,205 @@
+{
+  "time": "2026-12-08T19:26:36+08:00",
+  "active": {
+    "pid": 161396,
+    "time": 1796726274.0881352,
+    "stage": "training",
+    "job": "prompt-task-32",
+    "directory": "/data2/chenyiteng/results/size-ranking-1207/training/prompt-task-32",
+    "target": 20000
+  },
+  "plan": {
+    "updates": 20000,
+    "global_batch": 32,
+    "cards": [
+      5,
+      6
+    ],
+    "checkpoints": {
+      "prompt-task-32-step-20000": "/data2/chenyiteng/results/size-ranking-1207/training/prompt-task-32/checkpoints/global_step_20000",
+      "action-expert-raw-step-20000": "/data2/chenyiteng/results/size-ranking-1207/training/action-expert-raw/checkpoints/global_step_20000",
+      "prompt-task-8-step-20000": "/data2/chenyiteng/results/size-ranking-1207/training/prompt-task-8/checkpoints/global_step_20000",
+      "prompt-task-16-step-20000": "/data2/chenyiteng/results/size-ranking-1207/training/prompt-task-16/checkpoints/global_step_20000"
+    },
+    "evaluation": {
+      "seeds": 96,
+      "conditions": [
+        "A",
+        "B"
+      ],
+      "after_all_training": true
+    },
+    "feedback": [
+      "register_all",
+      "pack_successes",
+      "recover_failures"
+    ],
+    "guidance": "awaiting_decision"
+  },
+  "experts": {
+    "action-expert-raw": {
+      "last_durable": 10000,
+      "target": 20000,
+      "active_recipe_budget": 10000,
+      "manifest_sha256": "810bf5bff92f12821a1b6d640da7196d197c282e29a1b0c6460a1bd9435803dc",
+      "parameters": "action_expert"
+    },
+    "prompt-task-8": {
+      "last_durable": 10000,
+      "target": 20000,
+      "active_recipe_budget": 10000,
+      "manifest_sha256": "810bf5bff92f12821a1b6d640da7196d197c282e29a1b0c6460a1bd9435803dc",
+      "parameters": "soft_prompt"
+    },
+    "prompt-task-16": {
+      "last_durable": 10000,
+      "target": 20000,
+      "active_recipe_budget": 10000,
+      "manifest_sha256": "810bf5bff92f12821a1b6d640da7196d197c282e29a1b0c6460a1bd9435803dc",
+      "parameters": "soft_prompt"
+    },
+    "prompt-task-32": {
+      "last_durable": 13100,
+      "target": 20000,
+      "active_recipe_budget": 20000,
+      "manifest_sha256": "810bf5bff92f12821a1b6d640da7196d197c282e29a1b0c6460a1bd9435803dc",
+      "parameters": "soft_prompt"
+    }
+  },
+  "data": {
+    "formal": {
+      "base": {
+        "A": {
+          "runs": 96,
+          "success": 72,
+          "complete": true
+        },
+        "B": {
+          "runs": 96,
+          "success": 66,
+          "complete": true
+        }
+      },
+      "prompt-task-8": {
+        "A": {
+          "runs": 96,
+          "success": 70,
+          "complete": true
+        }
+      },
+      "single-task-action-expert-5000": {
+        "A": {
+          "runs": 96,
+          "success": 71,
+          "complete": true
+        },
+        "B": {
+          "runs": 96,
+          "success": 74,
+          "complete": true
+        }
+      }
+    },
+    "base_unique_success": 137,
+    "base_unique_failures": 54,
+    "shared_feedback_status": {
+      "infrastructure_error": 6,
+      "recovered": 17,
+      "natural_success": 1
+    },
+    "views": {
+      "raw": {
+        "official": 50,
+        "earlier_online": 0,
+        "evaluation_materialized": 1
+      },
+      "marked": {
+        "official": 50,
+        "earlier_online": 11,
+        "evaluation_materialized": 1
+      },
+      "recovery": {
+        "official": 0,
+        "earlier_online": 2,
+        "evaluation_materialized": 17
+      }
+    }
+  },
+  "timing": {
+    "prior": {
+      "first": 9500,
+      "last": 9999,
+      "n": 495,
+      "wall_median": 0.939645528793335,
+      "training_median": 0.9342828392982483,
+      "windows_per_second": 34.05539537988698
+    },
+    "six_layers": {
+      "first": 12692,
+      "last": 13191,
+      "n": 495,
+      "wall_median": 0.8640542030334473,
+      "training_median": 0.8587068915367126,
+      "windows_per_second": 37.03471366455617
+    }
+  },
+  "sample": {
+    "samples": 1102,
+    "phases": {
+      "forward_and_loss": 399,
+      "other": 25,
+      "input": 33,
+      "optimizer_and_clip": 52,
+      "backward": 593
+    },
+    "forward_detail": {
+      "other_forward": 71,
+      "joint_gemma_layers": 129,
+      "image_text_embedding": 64,
+      "loss_scalar_read": 135
+    },
+    "other_thread_observations": {
+      "gemma_unpacked_recompute": 121
+    }
+  },
+  "gpu_mib": [
+    "5, 69888, 81559, 99",
+    "6, 69814, 81559, 62"
+  ],
+  "host_available_gib": 1716.6,
+  "disk_free_gib": {
+    "/home": 375.5,
+    "/data": 308.2,
+    "/data2": 4169.7
+  },
+  "retention": [
+    {
+      "retained": [
+        2,
+        5,
+        8,
+        11,
+        14,
+        17
+      ],
+      "joint_layers": 18,
+      "rank": 0,
+      "micro_batch": 16,
+      "accumulation": 1
+    },
+    {
+      "retained": [
+        2,
+        5,
+        8,
+        11,
+        14,
+        17
+      ],
+      "joint_layers": 18,
+      "rank": 1,
+      "micro_batch": 16,
+      "accumulation": 1
+    }
+  ]
+}

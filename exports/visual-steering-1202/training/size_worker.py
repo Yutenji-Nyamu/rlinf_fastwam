@@ -13,6 +13,7 @@ from rlinf.utils.pytree import register_pytree_dataclasses
 from rlinf.utils.utils import get_rng_state, set_rng_state
 from rlinf.workers.sft.fsdp_vla_sft_worker import FSDPVlaSftWorker
 
+from size_activation_policy import retain_joint_layers
 from size_pools import build_loader
 from size_prompts import portable_weights, train_prompt
 
@@ -45,7 +46,7 @@ def save_atomic(value, path):
 class SizeWorker(FSDPVlaSftWorker):
     def model_provider_func(self):
         model = super().model_provider_func()
-        if self.cfg.data.get("size_guided"):
+        if self.cfg.data.get("size_guided") or self.cfg.data.get("size_phase_clip"):
             model.sft_forward = MethodType(phase_loss, model)
         if self.cfg.actor.get("prompt_length", 0):
             train_prompt(model, self.cfg.actor.prompt_length, self.cfg.actor.get("frozen_prompt"))
@@ -62,6 +63,22 @@ class SizeWorker(FSDPVlaSftWorker):
                            vlm_frozen=all(not p.requires_grad for p in model.paligemma_with_expert.paligemma.parameters()))
                 (job/"trainable-scope.json").write_text(json.dumps(scope,indent=2))
         return model
+
+    def get_train_model_output(self, batch):
+        layers = self.cfg.actor.get("size_retained_layers", ())
+        if not layers:
+            return super().get_train_model_output(batch)
+        with retain_joint_layers(layers) as calls:
+            result = super().get_train_model_output(batch)
+        if not getattr(self, "_retention_recorded", False):
+            if set(calls) != set(range(18)) or set(calls.values()) != {1}:
+                raise RuntimeError(f"Unexpected joint-layer forward calls: {calls}")
+            job = Path(self.cfg.runner.logger.log_path) / self.cfg.runner.logger.experiment_name
+            receipt = dict(retained=list(layers), joint_layers=len(calls), rank=self._rank,
+                           micro_batch=self.micro_batch_size, accumulation=self.gradient_accumulation)
+            (job / f"activation-policy-rank-{self._rank}.json").write_text(json.dumps(receipt))
+            self._retention_recorded = True
+        return result
 
     def build_dataloader(self, data_paths, eval_dataset=False):
         if self.cfg.data.get("size_manifest") and not eval_dataset:

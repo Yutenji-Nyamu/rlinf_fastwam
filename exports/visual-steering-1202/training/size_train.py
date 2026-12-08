@@ -15,7 +15,7 @@ BASE = Path("/data/chenyiteng/models/rlinf-native/sidney-pi05-robotwin-e49e2ab")
 TRAINING = Path(__file__).resolve().parent
 RUNTIME = TRAINING.parent / "rlinf"
 sys.path.insert(0,str(TRAINING.parent/"ops"))
-from size_runtime import FULL_SAVE_INTERVAL, PROMPT_SAVE_INTERVAL, SFT_STEPS
+from size_runtime import FULL_SAVE_INTERVAL, PROMPT_SAVE_INTERVAL, SFT_STEPS, SORTING_STEPS
 
 
 def requested_recompute_trial(output, config, env):
@@ -32,6 +32,7 @@ def requested_recompute_trial(output, config, env):
     trial.runner.logger.experiment_name = "scratch"
     trial.runner.resume_dir = None
     trial.actor.group_name = "SizeRecomputeTrial"
+    trial.actor.size_retained_layers = []
     trial.actor.size_recompute = dict(checkpoint=str(checkpoint), output=str(dest))
     OmegaConf.save(trial, dest / "size_ranking.yaml")
     command = [sys.executable, "-uB", str(TRAINING / "acceptance_driver.py"),
@@ -54,7 +55,7 @@ def main():
                    help="Completed evaluation feedback round to include in the guidance pools")
     p.add_argument("--extra-review", type=Path, action="append", default=[],
                    help="Append a reviewed round with native-success trajectories and fresh seeds")
-    p.add_argument("--steps", type=int, default=SFT_STEPS)
+    p.add_argument("--steps", type=int)
     p.add_argument("--extend-raw", action="store_true",
                    help="Continue the same ordinary expert and optimizer from its complete checkpoint")
     p.add_argument("--extend", action="store_true",
@@ -65,6 +66,8 @@ def main():
     a = p.parse_args()
     guided = a.stage in ("guide", "prompt-guide")
     prompts = a.stage.startswith("prompt-")
+    if a.steps is None:
+        a.steps = SFT_STEPS if guided else SORTING_STEPS
     if a.save_every is None:
         a.save_every = PROMPT_SAVE_INTERVAL if prompts else FULL_SAVE_INTERVAL
     if a.steps < 1 or a.save_every < 1 or a.workers < 0:
@@ -110,6 +113,8 @@ def main():
     config.data.size_manifest = str(manifest)
     config.data.size_guided = guided
     config.data.num_workers = a.workers
+    from size_activation_policy import SIX_JOINT_LAYERS
+    config.actor.size_retained_layers = list(SIX_JOINT_LAYERS) if prompts else []
     config.actor.prompt_length = a.length if prompts else 0
     config.actor.frozen_prompt = str(a.task_prompt / "size_prompt.pt") if a.task_prompt else None
     config.actor.group_name = "SizeRankingSFT"
