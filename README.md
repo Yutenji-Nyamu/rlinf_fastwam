@@ -21,6 +21,7 @@ export PYTHONPATH="$PWD/vendor/rlinf:$PWD/vendor/openpi:$PWD/vendor/rpent:$PWD/i
 python -m rlinf.utils.ckpt_convertor.openpi.convert lerobot_pi05_to_openpi_rlinf \
   --input-model original --output-model native \
   --source-revision e49e2ab6c11f07511573b67261bd129e88d0a416
+python tools/check_tensor_copy.py original/model.safetensors native/model.safetensors
 python tools/replay_input.py --native-model native --device cuda
 ```
 
