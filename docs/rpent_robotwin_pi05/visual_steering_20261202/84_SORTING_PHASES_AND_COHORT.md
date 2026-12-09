@@ -18,9 +18,11 @@
 
 12 月 9 日已冻结 96 局。候选从 100000 到 100104，9 个未通过。训练示教使用 0–50 之间的 50 个种子。本轮 96 句都能追溯到训练原句，实际抽到其中 28 种。逐种子的文字、训练示教编号、初始姿态和专家判定见[冻结清单](../../../exports/visual-steering-1202/public/size-official96-training-seen-v1.json)。分配哈希为 `fe7248adbae11fc61a4e6e4f11414f4f4028d123ecd884a9c3448c834771a1bc`。
 
+又通过实际策略评测环境重置了 100000 和 100004。这两局的三块积木分别对应左／右／左和右／左／右，重新得到的种子均与分配表相同。六个物体的初始中心坐标，与专家筛查时记录值的最大差为 0。两句原文也通过正式语言设置接口载入。[逐场重置回执](../../../exports/visual-steering-1202/public/size-sorting-phases-dec09.json)
+
 ## 一行提示和两种优化器
 
-每行代表一个可训练的虚拟 token，向量宽度由它进入的网络层决定。π0.5 图文端宽 2,048，动作端宽 1,024。本项目说“256 行”指两端各 256 行。
+每行代表一个可训练的虚拟 token，向量宽度由它进入的网络层决定。训练时优化这些向量，推理时把它们和真实输入一同送入模型。π0.5 图文端宽 2,048，动作端宽 1,024。本项目说“256 行”指两端各 256 行。CSPD 的单端宽 2,880，与本项目两端相加的 3,072 接近是模型结构的结果；提示长度和插入端数都是实验选择。
 
 | 模型及设置 | 提示形状 | 可训练参数 |
 |---|---|---:|
@@ -31,4 +33,4 @@
 
 两篇工作的插入位置和模型宽度不同。既有 π0.5 论文在三项 RoboCasa 抓放或操作任务中冻结基座，每任务用十条示教训练提示。CSPD 用提示蒸馏语言专家。这里复用 CSPD 的优化器和学习率设置，两个 AdamW 长度在同样 40,000 步内做余弦下降 0.01 → 0.001，Muon 为 0.03 → 0.003。[π0.5 双端实验第七节](https://arxiv.org/html/2609.11310v1#S7) · [CSPD 来源代码](https://github.com/UCSB-AI/CSPD/blob/2fa3eac591edbeb0552b0af5e5c712d99d76a3f7/experiments/m2rl/train_sp.py) · [GPT-OSS 配置](https://huggingface.co/openai/gpt-oss-20b/blob/main/config.json)
 
-AdamW 逐参数更新。Muon 对整张二维表的动量方向做五次 Newton–Schulz 迭代。FSDP 训练需要先还原每张表的完整更新方向，再写回各卡持有的分片。64 行的两张表已用 CPU 双进程 FSDP 与 CSPD 参考实现逐步对照，含第 2 步重载，四步的最大参数差均为 0。[分片实现与验收](../../../exports/visual-steering-1202/training/check_size_prompt_optim.py) · [PyTorch Muon](https://docs.pytorch.org/docs/2.15/generated/torch.optim.Muon.html)
+AdamW 按各参数自己的梯度历史调整步长。Muon 对整张二维表的动量方向做五次 Newton–Schulz 迭代，减弱少数强方向对单步更新的支配。FSDP 训练需要先还原每张表的完整更新方向，再写回各卡持有的分片。64 行的两张表已用 CPU 双进程 FSDP 与 CSPD 参考实现逐步对照，含第 2 步重载，四步的最大参数差均为 0。两种优化器在机器人的闭环效果由最后一批 96 局对照检验。[分片实现与验收](../../../exports/visual-steering-1202/training/check_size_prompt_optim.py) · [PyTorch Muon](https://docs.pytorch.org/docs/2.15/generated/torch.optim.Muon.html)

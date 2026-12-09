@@ -122,10 +122,20 @@ def main():
             proc = subprocess.run([sys.executable, "-c", child, str(hot / "rotation.lock")],
                                   cwd=Path(__file__).parent, timeout=10)
             assert proc.returncode == 0
+        decision, report = hot / "fixture-decision.json", hot / "fixture-receipt.json"
+        settings = dict(decision=str(decision), report=str(report), trial_step_multiple=1000)
+        storage.write_json(decision, dict(enabled=True, mode="trial"))
+        assert storage.mode_for_save(settings, 4500) is None and storage.mode_for_save(settings, 5000) == "trial"
+        storage.write_json(report, dict(saved=True))
+        assert storage.mode_for_save(settings, 6000) is None
+        storage.write_json(decision, dict(enabled=True, mode="enabled"))
+        assert storage.mode_for_save(settings, 6500) == "enabled"
+        storage.write_json(decision, dict(enabled=False, mode="enabled"))
+        assert storage.mode_for_save(settings, 7000) is None
         print(json.dumps(dict(passed=True, scope="CPU filesystem fixture; native GPU reload is separate",
                               checks=["legacy resume", "publish-gap repair", "archive retry without recopy",
                                       "latest+best", "retained bytes only", "trial native-cold retention",
-                                      "capacity", "single archiver"])))
+                                      "capacity", "single archiver", "live trial promotion"])))
 
 
 if __name__ == "__main__":

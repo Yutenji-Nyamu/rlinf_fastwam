@@ -89,14 +89,19 @@ def choose(report, reviewed):
 
 
 def publish(report_path, directory, reviewed):
-    from size_activation_policy import SIX_JOINT_LAYERS
     report=json.loads(report_path.read_text())
     best=choose(report,reviewed)
     if best is None:
         return None
     key=report["recipe"]
-    evidence=dict(recipe=key, mode=best["mode"], micro=best["micro"], layers=list(
-        SIX_JOINT_LAYERS if best["retained"]==6 else range(18)), comparison=str(report_path.resolve()),
+    job=report_path.parent/best["mode"]/"scratch"
+    receipts=[json.loads((job/f"activation-policy-rank-{i}.json").read_text()) for i in range(2)]
+    layers=receipts[0]["retained"]
+    if (layers!=receipts[1]["retained"] or len(set(layers))!=best["retained"] or
+            not set(layers).issubset(range(18)) or ("layers" in best and layers!=best["layers"]) or
+            any(r["micro_batch"]!=best["micro"] or r["accumulation"]*r["micro_batch"]!=16 for r in receipts)):
+        raise ValueError(f"Published policy must reproduce the measured layer and batch choices: {job}")
+    evidence=dict(recipe=key, mode=best["mode"], micro=best["micro"], layers=layers, comparison=str(report_path.resolve()),
         windows_per_s=best["windows_per_s"], headroom_gib=best["headroom_gib"], gradient=best["gradient"],
         update=best["update"], reviewed_numerics=best["mode"] in reviewed)
     dest=policy_path(directory,key)

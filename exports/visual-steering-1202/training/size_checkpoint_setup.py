@@ -24,10 +24,8 @@ def configure_checkpoint_writer(config, output, env, runtime, experiment_root):
         storage = configure(hot, output, archive_every=selected.get("archive_every", 1000),
                             reserve_bytes=selected.get("reserve_bytes", 2 * 1024**3))
         repair(storage)
-        previous = json.loads(report.read_bytes()) if report.is_file() else {}
-        if mode == "enabled" or not previous.get("saved"):
-            config.actor.size_tiered_checkpoint = dict(hot=str(hot), mode=mode, report=str(report),
-                                                       trial_step_multiple=storage["archive_every"])
+        config.actor.size_tiered_checkpoint = dict(hot=str(hot), mode=mode, report=str(report),
+                                                   decision=str(tiered), trial_step_multiple=storage["archive_every"])
         return  # Do not run the previously slower RAM-staging trial on this route.
     decision = checks / "action-expert-host-checkpoint.json"
     if not decision.is_file():

@@ -16,6 +16,7 @@ from rlinf.workers.sft.fsdp_vla_sft_worker import FSDPVlaSftWorker
 from size_activation_policy import retain_joint_layers
 from size_pools import build_loader
 from size_prompts import portable_weights, train_prompt
+from size_prompt32_runtime import record_oom
 
 
 def phase_loss(model, data, **kwargs):
@@ -44,6 +45,7 @@ def save_atomic(value, path):
 
 
 class SizeWorker(FSDPVlaSftWorker):
+    @record_oom("train")
     def run_training(self):
         if self.gradient_accumulation == 1 or not self.cfg.actor.get("size_paired_flow_draws", False):
             return super().run_training()
@@ -112,6 +114,7 @@ class SizeWorker(FSDPVlaSftWorker):
             return self.cfg.runner.max_steps
         return super().get_max_steps_per_epoch()
 
+    @record_oom("save")
     def save_checkpoint(self, save_path, step=0):
         started=time.monotonic()
         folder = Path(save_path).parent
@@ -152,19 +155,21 @@ class SizeWorker(FSDPVlaSftWorker):
 
     def _save_tiered_checkpoint(self, save_path, step, policy, started):
         settings = self.cfg.actor.get("size_tiered_checkpoint")
-        if not settings or getattr(self, "_size_tiered_trial_used", False):
+        if not settings:
             return False
         if Path(save_path).parent.name != f"global_step_{step}":
             return False  # Keep the original runner's best_model behavior.
-        if settings["mode"] == "trial" and step % settings.get("trial_step_multiple", 1000):
-            return False  # Measure one full retained archive, not an inference-only midpoint.
         import size_tiered_checkpoint as storage
         info = [None]
         if self._rank == 0:
             try:
-                config = storage.read(Path(settings["hot"]) / storage.CONFIG)
-                stage = storage.prepare_save(config, Path(save_path).parent, step)
-                info[0] = dict(stage=str(stage), config=config)
+                mode = storage.mode_for_save(settings, step)
+                if mode:
+                    config = storage.read(Path(settings["hot"]) / storage.CONFIG)
+                    stage = storage.prepare_save(config, Path(save_path).parent, step)
+                    info[0] = dict(mode=mode, stage=str(stage), config=config)
+                else:
+                    info[0] = dict(fallback="native")
             except (OSError, ValueError) as exc:
                 info[0] = dict(fallback=str(exc))
                 try:
@@ -191,7 +196,7 @@ class SizeWorker(FSDPVlaSftWorker):
             try:
                 receipt = storage.commit_save(info[0]["config"], stage, step, started)
                 storage.write_json(Path(settings["report"]), dict(
-                    saved=True, mode=settings["mode"], checkpoint=str(Path(settings["hot"]) / f"global_step_{step}"),
+                    saved=True, mode=info[0]["mode"], checkpoint=str(Path(settings["hot"]) / f"global_step_{step}"),
                     logical_checkpoint=str(Path(save_path).parent), receipt=receipt))
             except Exception as exc:
                 result[0] = f"{type(exc).__name__}: {exc}"
@@ -204,7 +209,6 @@ class SizeWorker(FSDPVlaSftWorker):
         torch.distributed.broadcast_object_list(result, src=0)
         if result[0]:
             raise RuntimeError(f"Hot checkpoint not committed; previous complete checkpoint retained: {result[0]}")
-        self._size_tiered_trial_used = settings["mode"] == "trial"
         return True
 
     def load_checkpoint(self, load_path):

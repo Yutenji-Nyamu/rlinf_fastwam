@@ -61,7 +61,8 @@ def summarize(out, reference):
         raise ValueError("Rank retention policies differ")
     profile_errors=[json.loads(p.read_text()) for p in sorted(out.glob("oom-rank-*.json"))]
     return dict(status="ok", mode=out.name, reference=reference.name, micro=rows[0]["micro"],
-                retained=len(policies[0]["retained"]), windows_per_s=32*len(times)/sum(times),
+                retained=len(policies[0]["retained"]), layers=policies[0]["retained"],
+                windows_per_s=32*len(times)/sum(times),
                 median_update_s=statistics.median(times), elapsed_updates_s=times,
                 allocated_gib=[r["allocated_bytes"]/2**30 for r in rows],
                 reserved_gib=[r["reserved_bytes"]/2**30 for r in rows],
@@ -74,7 +75,7 @@ def summarize(out, reference):
                 gradient=shard_distance(before, after, "gradient"), update=shard_distance(before, after, "delta"))
 
 
-def launch(args, original, rows, m):
+def launch(args, original, rows, m, *, layers=None):
     case = args.output/f"retain{rows}-micro{m}"
     case.mkdir()
     cfg = OmegaConf.create(OmegaConf.to_container(original, resolve=True))
@@ -83,7 +84,11 @@ def launch(args, original, rows, m):
     (case/"scratch").mkdir()
     cfg.runner.resume_dir = None
     cfg.actor.group_name = "SizeBatch32Comparison"
-    cfg.actor.size_retained_layers = list(SIX_JOINT_LAYERS if rows == 6 else range(18))
+    if layers is None:
+        layers = {6:SIX_JOINT_LAYERS,18:range(18)}[rows]
+    if len(layers)!=rows or len(set(layers))!=rows or not set(layers).issubset(range(18)):
+        raise ValueError(f"Invalid retained layer indices: {layers}")
+    cfg.actor.size_retained_layers = list(layers)
     cfg.actor.micro_batch_size = m
     cfg.actor.global_batch_size = 32
     cfg.actor.size_paired_flow_draws = m < 16

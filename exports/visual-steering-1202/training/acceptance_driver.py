@@ -85,6 +85,11 @@ def main():
     if size_run:
         complete_dirs = [f.parent for f in checkpoint_root.glob("global_step_*/size_complete.json")]
         resume = max(complete_dirs, key=lambda f: int(f.name[12:]), default=None)
+        if cfg.actor.get("size_prompt32_fallback_resume"):
+            from size_prompt32_runtime import JOB, complete_checkpoint
+            resume=complete_checkpoint(JOB)
+            if checkpoint_root.resolve()!=JOB/"checkpoints" or resume!=Path(cfg.actor.size_prompt32_fallback_resume):
+                raise ValueError("Prompt-32 fallback checkpoint does not match this job's latest complete weights and optimizer")
     else:
         resume = None if benchmark else latest_complete(checkpoint_root)
     if resume is not None:

@@ -69,6 +69,20 @@ def read(path, default=None):
     return json.loads(path.read_bytes()) if path.is_file() else default
 
 
+def mode_for_save(settings, step):
+    """Resolve the current job's decision once, on rank zero at a save boundary."""
+    decision = read(Path(settings["decision"]), {}) if settings.get("decision") else settings
+    if not decision.get("enabled", True):
+        return None
+    mode = decision.get("mode")
+    if mode == "enabled":
+        return mode
+    if mode == "trial" and step % settings.get("trial_step_multiple", 1000) == 0:
+        if not read(Path(settings["report"]), {}).get("saved"):
+            return mode
+    return None
+
+
 def replace_link(path, target):
     """Replace only a link or the runner's empty output-directory skeleton."""
     if path.exists() and not path.is_symlink():

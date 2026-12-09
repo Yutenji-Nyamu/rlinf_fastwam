@@ -173,6 +173,9 @@ def main():
     if prompts and not guided:
         from size_batch32_policy import apply_measured
         measured = apply_measured(config, OUTPUT/"checks")
+        if output==OUTPUT/"training"/"prompt-task-32" and a.steps==40000:
+            from size_prompt32_runtime import configure
+            measured=configure(config,output,run) or measured
         if measured:
             (run/"batch32-choice.json").write_text(json.dumps(measured,indent=2))
     path = str(TRAINING) + ":" + str(RUNTIME)
@@ -227,7 +230,11 @@ def main():
                 subprocess.Popen([sys.executable,"-uB",str(TRAINING.parent/"ops/size_checkpoint_storage.py"),
                                   job,"--parent",str(os.getpid()),"--target",str(a.steps)],stdin=subprocess.DEVNULL,stdout=log,stderr=log,
                                  start_new_session=True,env=dict(os.environ,CUDA_VISIBLE_DEVICES=""))
-        subprocess.run(command,env=env,check=True)
+        if config.actor.get("size_prompt32_oom_dir"):
+            from size_prompt32_runtime import run_with_fallback
+            run_with_fallback(command,env,config,output,run)
+        else:
+            subprocess.run(command,env=env,check=True)
         checkpoint = output / "checkpoints" / f"global_step_{a.steps}"
         if not (checkpoint / "size_complete.json").is_file():
             raise RuntimeError(f"Missing final checkpoint {checkpoint}")
