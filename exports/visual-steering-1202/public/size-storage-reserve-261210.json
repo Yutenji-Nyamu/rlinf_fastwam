@@ -1,0 +1,84 @@
+{
+  "updated": "2026-12-10 00:09:27",
+  "scope": "blocks_ranking_size, existing archives and the remaining three prompt runs",
+  "archive_policy": {
+    "data2_floor_gib": 200,
+    "ongoing_eval_allowance_gib": 4,
+    "before_copy_floor_gib_including_allowance": 204,
+    "training_save_interval": 100,
+    "archive_interval": 1000,
+    "fast": [
+      "latest",
+      "lowest trailing 100-step mean loss for soft prompts"
+    ],
+    "current_ae_final_best_step": 50000
+  },
+  "parameter_storage": {
+    "prompt_width_sum": 3072,
+    "remaining_updates_per_run": 40000,
+    "approx_metadata_bytes_per_ckpt": 36000,
+    "estimates": [
+      {
+        "rows": 256,
+        "optimizer": "AdamW",
+        "bytes_per_parameter": 12,
+        "approx_checkpoint_mib": 9.034
+      },
+      {
+        "rows": 64,
+        "optimizer": "AdamW",
+        "bytes_per_parameter": 12,
+        "approx_checkpoint_mib": 2.284
+      },
+      {
+        "rows": 64,
+        "optimizer": "Muon",
+        "bytes_per_parameter": 8,
+        "approx_checkpoint_mib": 1.534
+      }
+    ],
+    "estimated_120_milestones_gib": 0.502
+  },
+  "ready_groups": {
+    "base": 96,
+    "action-expert-raw": 96,
+    "prompt-task-32": 96,
+    "prompt-task-16": 0
+  },
+  "evaluation_budget": {
+    "measured_complete_group_bytes": {
+      "action-expert-raw-step-50000-official96-training-seen-v2": 371257344,
+      "base-official96-training-seen-v2": 380833792
+    },
+    "still_to_finish": 5
+  },
+  "hot_weight_dedup": [
+    {
+      "step": 41500,
+      "bytes": 16573944856,
+      "sha256": "d64a883cd9f53c045c6ef8d360de560127421cdcbf13db933358535b562d8011",
+      "retained_resumable": true,
+      "restored_path": true
+    },
+    {
+      "step": 46500,
+      "bytes": 16573944856,
+      "sha256": "f408cc9e929358ba4992257b9c30c500382e93e631af575bb2d1630e17cf6b76",
+      "retained_resumable": true,
+      "restored_path": true
+    }
+  ],
+  "cold_unpublished_duplicate": {
+    "step": 47000,
+    "identical": true,
+    "kept_native_weight": true,
+    "released_bytes": 16573944856,
+    "sha256": "1b4b4be9c3aacde5aaf216302db254458b101286173293b7afb5f4bc889f0cda"
+  },
+  "available_gib": {
+    "/home": 340.41,
+    "/data": 209.03,
+    "/data2": 1037.33
+  },
+  "validation": "production checkout passed latest and best retention, incomplete checkpoints, deferral under a full disk and a subsequent retry"
+}

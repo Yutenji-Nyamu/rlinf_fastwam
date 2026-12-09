@@ -1,6 +1,7 @@
 """Bounded fast working sets for the sorting jobs; optional prompt archives run outside SFT."""
 import argparse
 import ctypes
+import errno
 import fcntl
 import json
 import os
@@ -13,6 +14,8 @@ from size_tiered_checkpoint import read, replace_link, sync_dir, write_json
 
 FAST = Path("/data/chenyiteng/models/size-ranking-1207/working")
 POLICY = "fast-working-v1.json"
+# 200 GiB available to users, plus 4 GiB for this queue's small evaluation outputs.
+ARCHIVE_FLOOR_GIB = 204
 SORTING_JOBS = ("action-expert-raw","prompt-task-32","prompt-task-256-cspd-adamw",
                 "prompt-task-64-cspd-adamw","prompt-task-64-cspd-muon")
 
@@ -130,11 +133,39 @@ def enable_job(job):
             if not target.exists() and not target.is_symlink():
                 target.symlink_to(legacy/"checkpoints"/source.name,target_is_directory=True)
         write_json(dest/POLICY,dict(job=job.name,cutover=latest,previous_best=best,
-                   archive=str(job.parent.parent/"prompt-milestones"/job.name),reserve_gib=config["reserve_gib"]))
+                   archive=str(job.parent.parent/"prompt-milestones"/job.name),reserve_gib=config["reserve_gib"],
+                   archive_floor_gib=config.get("archive_floor_gib", ARCHIVE_FLOOR_GIB)))
         if not legacy.is_symlink():
             legacy.symlink_to(dest,target_is_directory=True)
         exchange(job,legacy)
         return True
+
+
+def archive_prompt_milestone(source, dest, floor_gib):
+    """Leave the committed milestone on fast storage when the archive volume is low."""
+    parent = dest.parent
+    while not parent.exists():
+        parent = parent.parent
+    fs = os.statvfs(parent)
+    block = fs.f_frsize or fs.f_bsize
+    # Round files up to filesystem blocks and allow one metadata block per entry.
+    required = 2 * block
+    for entry in source.rglob("*"):
+        required += block
+        if entry.is_file():
+            required += ((entry.stat().st_size + block - 1) // block) * block
+    if fs.f_bavail * block - required < floor_gib * 2**30:
+        return False
+    try:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        copy_complete(source, dest)
+    except OSError as error:
+        # copytree may wrap a concurrent ENOSPC in shutil.Error without an errno.
+        if (error.errno not in (errno.ENOSPC, errno.EDQUOT)
+                and not (isinstance(error, shutil.Error) and shutil.disk_usage(parent).free < required + floor_gib * 2**30)):
+            raise
+        return False
+    return True
 
 
 def roll(job, cfg, scores):
@@ -159,14 +190,17 @@ def roll(job, cfg, scores):
         old_root=FAST.parent/job.name
         if not is_prompt and old_root.is_dir():
             replace_link(old_root/name,complete[step])
+    deferred = []
+    floor_gib = cfg.get("archive_floor_gib", ARCHIVE_FLOOR_GIB)
     for step,source in complete.items():
         if source.is_symlink() or step<=cfg["cutover"]:
             continue
         milestone=is_prompt and step%1000==0
         archival=Path(cfg["archive"])/source.name
         if milestone and not (archival/"size_complete.json").is_file():
-            archival.parent.mkdir(parents=True,exist_ok=True)
-            copy_complete(source,archival)
+            if not archive_prompt_milestone(source, archival, floor_gib):
+                deferred.append(step)
+                continue
         if step in (latest,best) or best is None or str(step) not in scores:
             continue
         meta=read(source/"size_complete.json",{})
@@ -191,7 +225,8 @@ def roll(job, cfg, scores):
             link.symlink_to(legacy,target_is_directory=True)
             exchange(source,link)
             shutil.rmtree(link)
-    state=dict(latest=latest,best=best,mean_loss=scores.get(str(best)),free_gib=round(shutil.disk_usage(job).free/2**30,1))
+    state=dict(latest=latest,best=best,mean_loss=scores.get(str(best)),free_gib=round(shutil.disk_usage(job).free/2**30,1),
+               archive_floor_gib=floor_gib, archive_deferred_steps=sorted(deferred))
     write_json(job/"fast-retention.json",state)
     return state
 
