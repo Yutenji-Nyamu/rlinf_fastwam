@@ -113,8 +113,12 @@ def main():
     job = f"{a.stage}-{a.length}" if prompts else f"action-expert-{a.stage}"
     if a.prompt_recipe:
         job += "-" + a.prompt_recipe
-    output = (a.output or OUTPUT / "training" / job).resolve()
+    output = (a.output or OUTPUT / "training" / job).absolute()
     output.mkdir(exist_ok=True, parents=True)
+    fast_working = False
+    if output == OUTPUT / "training" / job and not a.prepare_only:
+        from size_fast_storage import enable_job
+        fast_working = enable_job(output)
     run = output / "launches" / f"{time.time_ns()}-{os.getpid()}"
     run.mkdir(parents=True)
     sig = output / "recipe.json"
@@ -224,8 +228,15 @@ def main():
             from size_vision_experiment import try_requested, configure as configure_vision
             try_requested(output, env)
             configure_vision(config, output)
+            from size_rope_trial import configure as configure_rope
+            configure_rope(config, output)
             OmegaConf.save(config,run / "size_ranking.yaml")
-        if not prompts and output==OUTPUT/"training"/job:
+        if fast_working:
+            with (output/"storage.log").open("ab") as log:
+                subprocess.Popen([sys.executable,"-uB",str(TRAINING/"size_fast_storage.py"),str(output),
+                                  str(os.getpid()),str(a.steps)],stdin=subprocess.DEVNULL,stdout=log,stderr=log,
+                                 start_new_session=True,env=dict(os.environ,CUDA_VISIBLE_DEVICES=""))
+        elif not prompts and output==OUTPUT/"training"/job:
             from size_checkpoint_setup import configure_checkpoint_writer
             configure_checkpoint_writer(config, output, env, RUNTIME, OUTPUT)
             OmegaConf.save(config,run / "size_ranking.yaml")

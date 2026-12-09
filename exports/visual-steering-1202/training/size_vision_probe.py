@@ -103,5 +103,41 @@ def measure(worker, args):
             report['seconds'].append(elapsed)
     report.update(cache=cache.stats() if cache else None, allocated_gib=torch.cuda.max_memory_allocated()/2**30,
                   reserved_gib=torch.cuda.max_memory_reserved()/2**30)
+    if root.name in {"native", "shared-angles"}:
+        # CUDA events are on the training stream. Profile after the independent wall-clock sample.
+        from contextlib import ExitStack
+        def timed(fn, events):
+            def measured(*a, **kw):
+                begin, end = torch.cuda.Event(enable_timing=True), torch.cuda.Event(enable_timing=True)
+                begin.record()
+                try:
+                    return fn(*a,**kw)
+                finally:
+                    end.record()
+                    events.append((begin,end))
+            return measured
+        report["phase_ms"] = []
+        for offset in range(4):
+            step = 2 + args.warmup + args.steps + offset
+            phases = {k:[] for k in ("forward","backward","optimizer")}
+            with ExitStack() as hooks:
+                for obj, name, key in ((worker,"get_train_model_output","forward"),
+                                       (torch.autograd,"backward","backward"),(worker,"optimizer_step","optimizer")):
+                    hooks.enter_context(patch.object(obj,name,new=timed(getattr(obj,name),phases[key])))
+                run_update(worker,data[step%2],step)
+            torch.cuda.synchronize()
+            report["phase_ms"].append({k:sum(a.elapsed_time(b) for a,b in v) for k,v in phases.items()})
+    if root.name == "native" and not worker.cfg.actor.get("prompt_length"):
+        from torch.profiler import profile, ProfilerActivity
+        with profile(activities=[ProfilerActivity.CPU,ProfilerActivity.CUDA], record_shapes=True) as profiler:
+            run_update(worker,data[0],args.warmup+args.steps+10)
+        rows = []
+        for event in profiler.key_averages(group_by_input_shape=True):
+            if not event.key.startswith("aten::"):
+                continue
+            device_us = getattr(event,"self_device_time_total",0)
+            if device_us:
+                rows.append(dict(op=event.key, shapes=event.input_shapes, ms=device_us/1000, calls=event.count))
+        report["device_ops"] = sorted(rows,key=lambda r:r["ms"],reverse=True)[:24]
     (root/f'rank-{rank}.json').write_text(json.dumps(report,indent=2))
     return {'rank':rank,'timed_updates':len(report['seconds'])}

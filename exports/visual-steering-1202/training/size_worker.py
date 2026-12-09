@@ -70,6 +70,10 @@ class SizeWorker(FSDPVlaSftWorker):
 
     def model_provider_func(self):
         model = super().model_provider_func()
+        if self.cfg.actor.get("size_share_joint_angles", False):
+            from upstream.openpi.models_pytorch.gemma_pytorch import PaliGemmaWithExpertModel
+            tower = model.paligemma_with_expert
+            tower.forward = MethodType(PaliGemmaWithExpertModel.forward, tower)
         if self.cfg.data.get("size_guided") or self.cfg.data.get("size_phase_clip"):
             model.sft_forward = MethodType(phase_loss, model)
         if self.cfg.actor.get("prompt_length", 0):
@@ -162,6 +166,14 @@ class SizeWorker(FSDPVlaSftWorker):
                     self._size_writer = HostCheckpointWriter(self)
                 if self._size_writer.save(save_path, step, self.cfg, super().save_checkpoint, policy):
                     return
+            fast_job = folder.parents[1]
+            fast_policy = fast_job/"fast-working-v1.json"
+            if self._rank == 0 and fast_policy.is_file():
+                import shutil
+                limits = json.loads(fast_policy.read_bytes())
+                free_gib = shutil.disk_usage(fast_job).free / 2**30
+                if free_gib < 51.5 + limits["reserve_gib"]:
+                    print(f"Checkpoint free space {free_gib:.1f} GiB; using the fast working volume",flush=True)
             super().save_checkpoint(save_path, step)
             if self._rank == 0:
                 (folder / "size_policy.json").write_text(json.dumps(policy))
@@ -177,6 +189,26 @@ class SizeWorker(FSDPVlaSftWorker):
                     "stage": "guide" if self.cfg.actor.get("frozen_prompt") else "task",
                     "rows": self.cfg.actor.prompt_length}))
         torch.distributed.barrier()
+        if folder.name == f"global_step_{step}" and (folder.parents[1]/"fast-working-v1.json").is_file():
+            error = [None]
+            if self._rank == 0:
+                from size_tiered_checkpoint import sync_dir, write_json
+                try:
+                    for payload in folder.rglob("*"):
+                        if payload.is_file():
+                            with payload.open("rb") as stream:
+                                os.fsync(stream.fileno())
+                    for directory in sorted((p for p in folder.rglob("*") if p.is_dir()),key=lambda p:-len(p.parts)):
+                        sync_dir(directory)
+                    write_json(folder/"size_complete.json",dict(step=step,stage=self.cfg.runner.logger.experiment_name,
+                               save_seconds=time.monotonic()-started,storage="fast-working-v1"))
+                    sync_dir(folder.parent)
+                except OSError as exc:
+                    error[0]=str(exc)
+            torch.distributed.broadcast_object_list(error,src=0)
+            if error[0]:
+                raise OSError(f"Could not commit the fast checkpoint: {error[0]}")
+            return
         if self._rank == 0:
             marker = Path(save_path).parent / "size_complete.json"
             tmp = marker.with_suffix(".partial")

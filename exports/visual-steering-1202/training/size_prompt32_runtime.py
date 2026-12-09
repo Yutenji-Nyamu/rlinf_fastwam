@@ -38,7 +38,7 @@ def complete_checkpoint(job):
 
 def activate(report_path):
     report=json.loads(report_path.read_text())
-    if Path(report["job"]).resolve()!=JOB or Path(report["checkpoint"]).resolve()!=JOB/"checkpoints/global_step_30000":
+    if Path(report["job"]).resolve()!=JOB.resolve() or Path(report["checkpoint"]).resolve()!=(JOB/"checkpoints/global_step_30000").resolve():
         raise ValueError("Expected this job's original 30k reference")
     if complete_checkpoint(JOB) is None:
         raise ValueError("A complete 32-row task prompt checkpoint is required")
@@ -66,7 +66,7 @@ def activate(report_path):
 
 
 def configure(cfg, job, run):
-    if job.resolve()!=JOB or cfg.runner.max_steps!=40000 or not (job/PLAN).is_file():
+    if job.resolve()!=JOB.resolve() or cfg.runner.max_steps!=40000 or not (job/PLAN).is_file():
         return None
     from size_batch32_policy import recipe
     plan=json.loads((job/PLAN).read_text())
@@ -96,7 +96,7 @@ def record_oom(operation):
                 logger=worker.cfg.runner.logger
                 detail=str(exc).lower()
                 cuda_failure="cuda out of memory" in detail or "cuda error: out of memory" in detail
-                if directory and cuda_failure and (Path(logger.log_path)/logger.experiment_name).resolve()==JOB:
+                if directory and cuda_failure and (Path(logger.log_path)/logger.experiment_name).resolve()==JOB.resolve():
                     run=Path(directory)
                     write_json(run/f"oom-rank-{worker._rank}.json",dict(kind="cuda_oom",rank=worker._rank,
                         run=str(run.resolve()),operation=operation,step=worker.global_step,error=str(exc)))

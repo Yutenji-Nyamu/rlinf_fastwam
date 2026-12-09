@@ -14,7 +14,8 @@ def retain_joint_layers(layers):
     calls = Counter()
 
     def apply(function, *args, **kwargs):
-        if (function.__module__ == "openpi.models_pytorch.gemma_pytorch" and
+        if (function.__module__ in ("openpi.models_pytorch.gemma_pytorch",
+                                    "upstream.openpi.models_pytorch.gemma_pytorch") and
                 function.__name__ == "compute_layer_complete"):
             index = args[0]
             calls[index] += 1

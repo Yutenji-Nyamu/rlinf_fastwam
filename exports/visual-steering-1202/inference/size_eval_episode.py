@@ -235,10 +235,7 @@ class Episode:
         return True
 
     def run(self):
-        # Training-round rollouts keep the actual pre-action pixels. Initial base A/B
-        # is the common benchmark of the original weights, already in flight.
-        collect = self.out.parents[1].name.startswith("formal") and self.out.parents[2].name != "base"
-        if not collect:
+        if not self.args.collect_action_images:
             return self._execute(None)
         pending = self.out/"observations.partial.zip"
         with zipfile.ZipFile(pending,"w",allowZip64=True) as stream:
@@ -338,6 +335,7 @@ class Episode:
         name="rollout-result.json" if stream is not None else "result.json"
         save(self.out/name,dict(seed=self.seed,condition=self.args.condition,goal=self.goal,language_protocol=self.language_protocol,native_success=bool(self.task.eval_success),
              steps=self.step,calls=self.calls,callbacks=len(self.decisions),
+             recording="every-action" if stream is not None else "policy-inputs",
              interventions=sum(d["delivered"] is not None for d in self.decisions),
              agent_unavailable=sum(d.get("status")=="agent_unavailable" for d in self.decisions),
              seconds=time.monotonic()-self.started))
@@ -352,6 +350,8 @@ if __name__=="__main__":
     p.add_argument("--policy-endpoint",required=True)
     p.add_argument("--sam-endpoint")
     p.add_argument("--checkpoint",required=True)
+    p.add_argument("--collect-action-images",action="store_true",
+                   help="Also render and archive each pre-action camera view for dataset collection.")
     p.add_argument("--instruction-manifest",type=Path)
     p.add_argument("--refine",action="store_true")
     p.add_argument("--named-source",action="store_true",help="Reconcile a correction's source with the named block's current visible mask.")

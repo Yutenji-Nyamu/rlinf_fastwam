@@ -1,0 +1,720 @@
+{
+  "local_time": "2026-12-09T20:34:18+08:00",
+  "volume_free_gib": {
+    "/home": 340.5,
+    "/data": 128.4,
+    "/data2": 1047.7
+  },
+  "queue": {
+    "stage": "training",
+    "job": "action-expert-raw",
+    "target": 50000
+  },
+  "evaluation": {
+    "condition": "A",
+    "environments_per_card": 48,
+    "gpus": [
+      5,
+      6
+    ],
+    "cohort": 96,
+    "models": 8,
+    "record": "policy-inputs",
+    "paired_replay": [
+      {
+        "seed": 384094,
+        "calls": 6,
+        "exact": {
+          "head": true,
+          "model_head": true,
+          "wrists": true,
+          "state": true,
+          "actions": true,
+          "step_xyz_tcp_grip_qpos": true
+        },
+        "matching_call_schedule": true,
+        "steps": [
+          278,
+          278
+        ],
+        "success": [
+          true,
+          true
+        ],
+        "seconds": [
+          98.21,
+          12.24
+        ]
+      },
+      {
+        "seed": 384005,
+        "calls": 24,
+        "exact": {
+          "head": true,
+          "model_head": true,
+          "wrists": true,
+          "state": true,
+          "actions": true,
+          "step_xyz_tcp_grip_qpos": true
+        },
+        "matching_call_schedule": true,
+        "steps": [
+          1200,
+          1200
+        ],
+        "success": [
+          false,
+          false
+        ],
+        "seconds": [
+          412.98,
+          41.25
+        ]
+      }
+    ]
+  },
+  "jobs": {
+    "action-expert-raw": {
+      "latest_checkpoint": 48000,
+      "in_training_log": 48081,
+      "fast_working": true,
+      "active_checkpoints": [
+        46000,
+        48000
+      ],
+      "retention": {
+        "latest": 48000,
+        "best": 46000,
+        "mean_loss": 0.001112294350285083,
+        "free_gib": 128.4
+      },
+      "new_saves": [
+        {
+          "step": 48000,
+          "storage": "fast-working-v1",
+          "seconds": 61.13817914703395
+        }
+      ],
+      "storage_roots": {
+        "launches": true,
+        "checkpoints": true,
+        "recipe.json": true
+      },
+      "share_angles_enabled": false,
+      "rope_trial": {
+        "checkpoint": "global_step_47500",
+        "retained": [
+          2,
+          5,
+          8,
+          11,
+          14,
+          17
+        ],
+        "steps": 20,
+        "exact": true,
+        "differences": [],
+        "trainable": 693422112,
+        "half_savings_s": [
+          -0.0004969766014255583,
+          2.5584071408957243e-05
+        ],
+        "phase_ms": {
+          "native": {
+            "forward": 243.13955688476562,
+            "backward": 430.02357482910156,
+            "optimizer": 19.944032669067383
+          },
+          "shared-angles": {
+            "forward": 245.36724853515625,
+            "backward": 427.43959045410156,
+            "optimizer": 20.214223861694336
+          }
+        },
+        "device_ops_native": [
+          [
+            {
+              "op": "aten::mm",
+              "shapes": [
+                [
+                  15488,
+                  2048
+                ],
+                [
+                  2048,
+                  16384
+                ]
+              ],
+              "ms": 105.19987000000025,
+              "calls": 77
+            },
+            {
+              "op": "aten::mm",
+              "shapes": [
+                [
+                  15488,
+                  16384
+                ],
+                [
+                  16384,
+                  2048
+                ]
+              ],
+              "ms": 87.48919900000013,
+              "calls": 64
+            },
+            {
+              "op": "aten::mul",
+              "shapes": [
+                [
+                  16,
+                  968,
+                  16384
+                ],
+                [
+                  16,
+                  968,
+                  16384
+                ]
+              ],
+              "ms": 31.634832999999926,
+              "calls": 64
+            },
+            {
+              "op": "aten::copy_",
+              "shapes": [
+                [
+                  16,
+                  968,
+                  2048
+                ],
+                [
+                  16,
+                  968,
+                  2048
+                ],
+                []
+              ],
+              "ms": 26.683120999999883,
+              "calls": 341
+            },
+            {
+              "op": "aten::add",
+              "shapes": [
+                [
+                  16,
+                  8,
+                  1018,
+                  1018
+                ],
+                [
+                  16,
+                  1,
+                  1018,
+                  1018
+                ],
+                []
+              ],
+              "ms": 22.584397000000042,
+              "calls": 30
+            },
+            {
+              "op": "aten::copy_",
+              "shapes": [
+                [
+                  16,
+                  8,
+                  1018,
+                  1018
+                ],
+                [
+                  16,
+                  8,
+                  1018,
+                  1018
+                ],
+                []
+              ],
+              "ms": 20.02036500000024,
+              "calls": 66
+            },
+            {
+              "op": "aten::bmm",
+              "shapes": [
+                [
+                  128,
+                  1018,
+                  256
+                ],
+                [
+                  128,
+                  256,
+                  1018
+                ]
+              ],
+              "ms": 19.873391999999992,
+              "calls": 48
+            },
+            {
+              "op": "aten::bmm",
+              "shapes": [
+                [
+                  128,
+                  1018,
+                  1018
+                ],
+                [
+                  128,
+                  1018,
+                  256
+                ]
+              ],
+              "ms": 19.6675389999998,
+              "calls": 66
+            },
+            {
+              "op": "aten::mm",
+              "shapes": [
+                [
+                  15488,
+                  2048
+                ],
+                [
+                  2048,
+                  2048
+                ]
+              ],
+              "ms": 18.340641000000165,
+              "calls": 95
+            },
+            {
+              "op": "aten::cat",
+              "shapes": [
+                [],
+                []
+              ],
+              "ms": 15.63102700000038,
+              "calls": 286
+            }
+          ],
+          [
+            {
+              "op": "aten::mm",
+              "shapes": [
+                [
+                  15488,
+                  2048
+                ],
+                [
+                  2048,
+                  16384
+                ]
+              ],
+              "ms": 102.71707399999973,
+              "calls": 77
+            },
+            {
+              "op": "aten::mm",
+              "shapes": [
+                [
+                  15488,
+                  16384
+                ],
+                [
+                  16384,
+                  2048
+                ]
+              ],
+              "ms": 84.86893599999962,
+              "calls": 64
+            },
+            {
+              "op": "aten::mul",
+              "shapes": [
+                [
+                  16,
+                  968,
+                  16384
+                ],
+                [
+                  16,
+                  968,
+                  16384
+                ]
+              ],
+              "ms": 31.503622999999774,
+              "calls": 64
+            },
+            {
+              "op": "aten::copy_",
+              "shapes": [
+                [
+                  16,
+                  968,
+                  2048
+                ],
+                [
+                  16,
+                  968,
+                  2048
+                ],
+                []
+              ],
+              "ms": 26.572515000000624,
+              "calls": 341
+            },
+            {
+              "op": "aten::add",
+              "shapes": [
+                [
+                  16,
+                  8,
+                  1018,
+                  1018
+                ],
+                [
+                  16,
+                  1,
+                  1018,
+                  1018
+                ],
+                []
+              ],
+              "ms": 22.505458999999924,
+              "calls": 30
+            },
+            {
+              "op": "aten::copy_",
+              "shapes": [
+                [
+                  16,
+                  8,
+                  1018,
+                  1018
+                ],
+                [
+                  16,
+                  8,
+                  1018,
+                  1018
+                ],
+                []
+              ],
+              "ms": 20.008047000000406,
+              "calls": 66
+            },
+            {
+              "op": "aten::bmm",
+              "shapes": [
+                [
+                  128,
+                  1018,
+                  1018
+                ],
+                [
+                  128,
+                  1018,
+                  256
+                ]
+              ],
+              "ms": 19.891120999999977,
+              "calls": 66
+            },
+            {
+              "op": "aten::bmm",
+              "shapes": [
+                [
+                  128,
+                  1018,
+                  256
+                ],
+                [
+                  128,
+                  256,
+                  1018
+                ]
+              ],
+              "ms": 19.66827799999978,
+              "calls": 48
+            },
+            {
+              "op": "aten::mm",
+              "shapes": [
+                [
+                  15488,
+                  2048
+                ],
+                [
+                  2048,
+                  2048
+                ]
+              ],
+              "ms": 17.624044999999438,
+              "calls": 95
+            },
+            {
+              "op": "aten::cat",
+              "shapes": [
+                [],
+                []
+              ],
+              "ms": 15.260514999999854,
+              "calls": 286
+            }
+          ]
+        ],
+        "timings": {
+          "native": {
+            "windows_per_s": 46.02512599173061,
+            "median_update_s": 0.6940892290440388,
+            "seconds": [
+              0.6884590149857104,
+              0.7024616739945486,
+              0.7003094019601122,
+              0.7028561430051923,
+              0.6938074210193008,
+              0.6980633229250088,
+              0.6909409690415487,
+              0.6928580660605803,
+              0.7060200570849702,
+              0.6941902179969475,
+              0.6980390789685771,
+              0.6947026030393317,
+              0.6960922699654475,
+              0.6978358570486307,
+              0.6928563689580187,
+              0.6888422860065475,
+              0.6939882400911301,
+              0.6885776439448819,
+              0.6908019300317392,
+              0.693745517055504
+            ],
+            "allocated_gib": [
+              32.32121229171753,
+              34.91408061981201
+            ]
+          },
+          "shared-angles": {
+            "windows_per_s": 46.02735366345315,
+            "median_update_s": 0.6952647920697927,
+            "seconds": [
+              0.6934508120175451,
+              0.6892278919694945,
+              0.6933432560181245,
+              0.6985278959618881,
+              0.6975963501026854,
+              0.698340289061889,
+              0.701733457040973,
+              0.6982193749863654,
+              0.6953056011116132,
+              0.695651144022122,
+              0.6958149790298194,
+              0.6926908280001953,
+              0.7083872830262408,
+              0.6894805199699476,
+              0.6954344119876623,
+              0.6915243699913844,
+              0.6949917610036209,
+              0.6926868809387088,
+              0.6952239830279723,
+              0.6871439859969541
+            ],
+            "allocated_gib": [
+              32.24378538131714,
+              34.83616352081299
+            ]
+          }
+        }
+      }
+    },
+    "prompt-task-32": {
+      "latest_checkpoint": 30000,
+      "in_training_log": 30000,
+      "fast_working": true,
+      "active_checkpoints": [
+        30000
+      ],
+      "retention": {},
+      "new_saves": [],
+      "storage_roots": {
+        "launches": true,
+        "checkpoints": true,
+        "recipe.json": true
+      }
+    },
+    "prompt-task-16": {
+      "latest_checkpoint": 20300,
+      "in_training_log": 20329,
+      "fast_working": false
+    },
+    "prompt-task-8": {
+      "latest_checkpoint": 30000,
+      "in_training_log": 30000,
+      "fast_working": false
+    },
+    "prompt-task-256-cspd-adamw": {
+      "latest_checkpoint": 0,
+      "in_training_log": null,
+      "fast_working": true,
+      "active_checkpoints": [],
+      "retention": {},
+      "new_saves": [],
+      "storage_roots": {
+        "launches": true,
+        "checkpoints": true,
+        "recipe.json": true
+      }
+    },
+    "prompt-task-64-cspd-adamw": {
+      "latest_checkpoint": 0,
+      "in_training_log": null,
+      "fast_working": true,
+      "active_checkpoints": [],
+      "retention": {},
+      "new_saves": [],
+      "storage_roots": {
+        "launches": true,
+        "checkpoints": true,
+        "recipe.json": true
+      }
+    },
+    "prompt-task-64-cspd-muon": {
+      "latest_checkpoint": 0,
+      "in_training_log": null,
+      "fast_working": true,
+      "active_checkpoints": [],
+      "retention": {},
+      "new_saves": [],
+      "storage_roots": {
+        "launches": true,
+        "checkpoints": true,
+        "recipe.json": true
+      }
+    }
+  },
+  "observed_native_saves": {
+    "action-expert-raw": [
+      {
+        "step": 48000,
+        "storage": "fast-working-v1",
+        "seconds": 61.13817914703395
+      }
+    ]
+  },
+  "previous_storage": {
+    "step": 43000,
+    "free_fast_gib_at_selection": 35.7,
+    "payload_decimal_GB": 55.27,
+    "seconds": 3326.6,
+    "previous_fast_step": 43500,
+    "previous_fast_seconds": 67.8,
+    "historical_resume": "1000 steps",
+    "historical_inference_weights": "intervening 500 steps"
+  },
+  "measurements": {
+    "policy_replay_action_source": "original recorded actions, simulated a second time from the same seed",
+    "shared_feature_bank": {
+      "demonstrations": 50,
+      "frames": 23170,
+      "views_per_frame": 3,
+      "host_gib": 67.9,
+      "build_seconds": 294.6,
+      "clean_b32_throughput_gain_percent": {
+        "action_expert": 16.8,
+        "prompt_32": 16.7
+      }
+    },
+    "padding_per_rank_in_two_global_batches": [
+      {
+        "batch": "batch-0-rank-0.pt",
+        "shape": [
+          16,
+          200
+        ],
+        "valid_min": 72,
+        "valid_max": 87,
+        "last": 87,
+        "all_empty": 113
+      },
+      {
+        "batch": "batch-0-rank-1.pt",
+        "shape": [
+          16,
+          200
+        ],
+        "valid_min": 72,
+        "valid_max": 86,
+        "last": 86,
+        "all_empty": 114
+      },
+      {
+        "batch": "batch-1-rank-0.pt",
+        "shape": [
+          16,
+          200
+        ],
+        "valid_min": 70,
+        "valid_max": 85,
+        "last": 85,
+        "all_empty": 115
+      },
+      {
+        "batch": "batch-1-rank-1.pt",
+        "shape": [
+          16,
+          200
+        ],
+        "valid_min": 72,
+        "valid_max": 89,
+        "last": 89,
+        "all_empty": 111
+      }
+    ],
+    "fast_paths_prepared": {
+      "prompt-task-32": {
+        "fast": true,
+        "layers": [
+          1,
+          2,
+          4,
+          5,
+          7,
+          8,
+          10,
+          11,
+          13,
+          14,
+          16,
+          17
+        ],
+        "checkpoint": "global_step_30000",
+        "bytes": 1215207,
+        "legacy_exact": true
+      },
+      "prompt-task-256-cspd-adamw": {
+        "fast": true
+      },
+      "prompt-task-64-cspd-adamw": {
+        "fast": true
+      },
+      "prompt-task-64-cspd-muon": {
+        "fast": true
+      }
+    },
+    "duplicate_hot_42000": {
+      "step": 42000,
+      "bytes": 55269592137,
+      "path_preserved": true,
+      "archive_kind": "resume",
+      "files": 5,
+      "free_gib": 231.7
+    },
+    "duplicate_hot_46000": {
+      "step": 46000,
+      "hot_best": true,
+      "previous_path": true,
+      "free_gib": 180.1
+    },
+    "linux_storage_checks": "passed: fast cutover, old inference entries, interrupted save, latest and best, prompt archive, retries"
+  }
+}

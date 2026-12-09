@@ -22,10 +22,12 @@ def write(path, value):
     pending.replace(path)
 
 
-def losses(folder):
+def losses(folder, *, new_launches_only=False):
     from tensorboard.backend.event_processing.event_accumulator import EventAccumulator, SCALARS
     values={}
     for identity in sorted(folder.glob("launches/*/driver-identity.json")):
+        if new_launches_only and identity.parent.is_symlink():
+            continue
         pid=json.loads(identity.read_bytes())["pid"]
         for path in (folder.parent/"tensorboard").glob(f"events.out.tfevents.*.{pid}.*"):
             acc=EventAccumulator(str(path),size_guidance={SCALARS:0}).Reload()

@@ -364,6 +364,9 @@ def train(stage, length=16, source=None, first_prompt=None, steps=STEPS, feedbac
         cmd += ["--prompt-recipe", recipe]
     for label in feedback_labels:
         cmd += ["--feedback",str(OUT/"feedback"/label)]
+    sys.path.insert(0,str(B/"training"))
+    from size_fast_storage import enable_job
+    enable_job(folder)
     with (folder/"owner.log").open("ab") as log:
         subprocess.run(cmd, cwd=B, stdout=log, stderr=subprocess.STDOUT, check=True)
     if not last.exists():

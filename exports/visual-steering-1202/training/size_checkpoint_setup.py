@@ -22,7 +22,7 @@ def configure_checkpoint_writer(config, output, env, runtime, experiment_root):
         hot = Path(selected.get("hot", f"/data/chenyiteng/models/size-ranking-1207/{output.name}"))
         report = checks / f"{output.name}-tiered-checkpoint-result.json"
         previous = read(hot / CONFIG, {})
-        reserve = selected.get("reserve_bytes", previous.get("reserve_bytes", 128 * 1024**3))
+        reserve = selected.get("reserve_bytes", previous.get("reserve_bytes", 48 * 1024**3))
         storage = configure(hot, output, archive_every=selected.get("archive_every", 1000),
                             reserve_bytes=reserve)
         repair(storage)
