@@ -19,8 +19,9 @@ def main():
     preflight = []
 
     def launch(cmd, **kwargs):
-        if Path(cmd[2]).name == "size_official_cohort.py":
+        if Path(cmd[2]).name == "size_fixed_official96.py":
             assert len(calls) == 4 and not pairs
+            assert Path(cmd[3]) == queue.TRAIN_TEXT_BANK
             preflight.append(len(calls))
             return
         if Path(cmd[2]).name == "size_gpu_handoff.py":

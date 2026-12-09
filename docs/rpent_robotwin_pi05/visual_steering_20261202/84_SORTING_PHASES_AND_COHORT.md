@@ -14,9 +14,9 @@
 
 原版 RoboTwin 的默认评测从候选种子 100000 开始。专家在每个初景执行一次任务，通过规划判据及环境成功判定后，重置同一初景给被测策略。本项目取首批 96 个验收通过的种子，记录每个候选的结果。服务、渲染或执行设施异常时重试原种子。预筛只保留场景与结果回执。[官方评测源码](https://github.com/RoboTwin-Platform/RoboTwin/blob/c3ddfa8b97d5519efa828b075999bd0006778e5e/script/eval_policy.py#L144-L239) · [当前预筛程序](../../../exports/visual-steering-1202/ops/size_official_cohort.py)
 
-文字取本任务训练示教中逐字出现过的 33 种原句。对一局，先按官方返回的三个物体和手臂展开该场景合法的 seen 句式，取两者交集，再在不同候选原句间均匀抽一句。一次冻结全部种子、合法手臂、原句及来源示教编号。八个模型、两种推理方式共用同一张表，运行结果保存原句和清单哈希。旧 384000 段协议的成绩单独存放。[评测读表入口](../../../exports/visual-steering-1202/inference/size_eval_episode.py)
+文字取本任务训练示教中逐字出现过的 33 种原句。正式队列读取逐场审核的 v2 清单。八个模型、两种推理方式共用 96 对固定的种子和指令，运行结果保存原句和清单哈希。旧 384000 段协议的成绩另行存放。[现行 96 对种子、原句及来源示教](86_FIXED_EVALUATION_96.md) · [评测读表入口](../../../exports/visual-steering-1202/inference/size_eval_episode.py)
 
-12 月 9 日已冻结 96 局。候选从 100000 到 100104，9 个未通过。训练示教使用 0–50 之间的 50 个种子。本轮 96 句都能追溯到训练原句，实际抽到其中 28 种。逐种子的文字、训练示教编号、初始姿态和专家判定见[冻结清单](../../../exports/visual-steering-1202/public/size-official96-training-seen-v1.json)。分配哈希为 `fe7248adbae11fc61a4e6e4f11414f4f4028d123ecd884a9c3448c834771a1bc`。
+候选从 100000 到 100104，9 个未通过。训练示教使用 0–50 之间的 50 个种子。初版清单使用 28 种原句。审核后 7 局换成同场景有效、描述最终顺序的原句，正式版共 25 种，覆盖相同的 96 个场景。[v1 归档](../../../exports/visual-steering-1202/public/size-official96-training-seen-v1.json) · [v2 固定清单](../../../exports/visual-steering-1202/public/size-official96-training-seen-v2.json)
 
 又通过实际策略评测环境重置了 100000 和 100004。这两局的三块积木分别对应左／右／左和右／左／右，重新得到的种子均与分配表相同。六个物体的初始中心坐标，与专家筛查时记录值的最大差为 0。两句原文也通过正式语言设置接口载入。[逐场重置回执](../../../exports/visual-steering-1202/public/size-sorting-phases-dec09.json)
 

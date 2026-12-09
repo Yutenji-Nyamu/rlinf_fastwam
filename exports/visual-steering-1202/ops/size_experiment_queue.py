@@ -19,13 +19,17 @@ STATE = B / "size-ranking-1207"
 CARDS = (5, 6)
 STEPS = SFT_STEPS
 FORMAL_SCENES = 96
-TRAIN_TEXT_PROTOCOL = "-official96-training-seen-v1"
-TRAIN_TEXT_BANK = EVALUATION / "instructions-official96-training-seen-v1.json"
+TRAIN_TEXT_PROTOCOL = "-official96-training-seen-v2"
+TRAIN_TEXT_BANK = B / "public/size-official96-training-seen-v2.json"
+PREVIOUS_TRAIN_TEXT_PROTOCOL = "-official96-training-seen-v1"
+OFFICIAL_PROTOCOLS = (TRAIN_TEXT_PROTOCOL, PREVIOUS_TRAIN_TEXT_PROTOCOL)
 
 
 def instruction_file(label):
     if label.endswith(TRAIN_TEXT_PROTOCOL):
         return TRAIN_TEXT_BANK
+    if label.endswith(PREVIOUS_TRAIN_TEXT_PROTOCOL):
+        return EVALUATION / "instructions-official96-training-seen-v1.json"
     if label.endswith(SEEN_PROTOCOL):
         return LANGUAGE_BANK
     return None
@@ -94,12 +98,13 @@ def wait_services(services):
 
 
 def cohort(name,label=None):
-    if name == "formal" and label and label.endswith(TRAIN_TEXT_PROTOCOL):
-        bank = read(TRAIN_TEXT_BANK)
+    if name == "formal" and label and label.endswith(OFFICIAL_PROTOCOLS):
+        path = instruction_file(label)
+        bank = read(path)
         seeds = bank["seeds"]
         if len(set(seeds)) != FORMAL_SCENES or set(map(str, seeds)) != set(bank["by_seed"]):
             raise ValueError("Official cohort has an incomplete seed-to-instruction mapping")
-        return TRAIN_TEXT_BANK, bank
+        return path, bank
     if name=="formal" and label not in (None,"base"):
         guided=label=="guided" or label.startswith("prompt-guide-")
         name="formal-guidance" if guided else "formal-sorting"
@@ -235,7 +240,7 @@ def evaluate(label, model, condition, split):
         if Path(previous["checkpoint"]).resolve()!=Path(model).resolve():
             raise ValueError(f"Evaluation {out} already belongs to {previous['checkpoint']}")
         if (previous["n"]==len(group["seeds"])
-                and (not label.endswith(TRAIN_TEXT_PROTOCOL) or previous.get("language_protocol")==group["sha256"])):
+                and (not label.endswith(OFFICIAL_PROTOCOLS) or previous.get("language_protocol")==group["sha256"])):
             return previous
         save(out/f"summary-original{previous['n']}.json",previous)
     if all((out/f"seed-{s}/result.json").exists() for s in group["seeds"]):
@@ -315,7 +320,7 @@ def evaluate(label, model, condition, split):
                         widths = [probe["width"], min(chosen, remaining-probe["width"])]
             for i, r in enumerate(receipts):
                 for seed in r["invalid"]:
-                    if label.endswith(TRAIN_TEXT_PROTOCOL):
+                    if label.endswith(OFFICIAL_PROTOCOLS):
                         tries[seed] = tries.get(seed, 0) + 1
                         if tries[seed] >= 3:
                             raise RuntimeError(f"Frozen seed {seed} could not reset after three attempts: {out}")
@@ -465,7 +470,8 @@ def run():
                 select_by_loss(folder, job["steps"])
         if number == 1:
             status("official_cohort", target=FORMAL_SCENES, directory=str(TRAIN_TEXT_BANK.parent))
-            subprocess.run([sys.executable, "-uB", str(OPS / "size_official_cohort.py")], cwd=B, check=True)
+            subprocess.run([sys.executable, "-uB", str(B / "inference/size_fixed_official96.py"),
+                            str(TRAIN_TEXT_BANK)], cwd=B, check=True)
         for name in phase["evaluate"]:
             pair = pairs[name]
             both(pair["label"], Path(pair["checkpoint"]))

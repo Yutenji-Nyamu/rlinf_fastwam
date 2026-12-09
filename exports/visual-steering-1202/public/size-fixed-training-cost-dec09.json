@@ -1,0 +1,306 @@
+{
+  "at": "2026-12-09T14:54:45+08:00",
+  "task": "blocks_ranking_size",
+  "global_batch": 32,
+  "cards": [
+    5,
+    6
+  ],
+  "job": "action-expert-raw",
+  "optimizer_step": 34783,
+  "jobs": {
+    "prompt-task-16": [
+      20300,
+      20000
+    ],
+    "prompt-task-8": [
+      30000,
+      30000
+    ],
+    "action-expert-raw": [
+      34500,
+      50000
+    ],
+    "prompt-task-32": [
+      30000,
+      40000
+    ],
+    "prompt-task-256-cspd-adamw": [
+      0,
+      40000
+    ],
+    "prompt-task-64-cspd-adamw": [
+      0,
+      40000
+    ],
+    "prompt-task-64-cspd-muon": [
+      0,
+      40000
+    ]
+  },
+  "activation": {
+    "activation-policy-rank-0.json": {
+      "retained": [
+        2,
+        5,
+        8,
+        11,
+        14,
+        17
+      ],
+      "joint_layers": 18,
+      "rank": 0,
+      "micro_batch": 16,
+      "accumulation": 1
+    },
+    "activation-policy-rank-1.json": {
+      "retained": [
+        2,
+        5,
+        8,
+        11,
+        14,
+        17
+      ],
+      "joint_layers": 18,
+      "rank": 1,
+      "micro_batch": 16,
+      "accumulation": 1
+    }
+  },
+  "wall_accounting": {
+    "first": 32501,
+    "last": 34500,
+    "timed": 2000,
+    "wall_s": 0.991494,
+    "worker_s": 0.850901,
+    "ordinary_median_s": 0.846712,
+    "ordinary_actor_median_s": 0.836787,
+    "save_events": 4,
+    "save_overhead_total_s": 228.13272,
+    "save_overhead_median_s": 56.538862,
+    "save_amortized_s": 0.114066,
+    "other_s": 0.026527,
+    "windows_s": 32.274521,
+    "nominal_pass_min": 11.965063,
+    "mean_loss_500": [
+      0.0012335736628156155,
+      0.0011961845296900718,
+      0.0012326145368861034,
+      0.001161752521933522
+    ]
+  },
+  "nvidia_smi_columns": [
+    "index",
+    "name",
+    "used_MiB",
+    "total_MiB",
+    "utilization_percent",
+    "temperature_C"
+  ],
+  "nvidia_smi": [
+    "5, NVIDIA H100 80GB HBM3, 65260, 81559, 36, 57",
+    "6, NVIDIA H100 80GB HBM3, 67120, 81559, 99, 48"
+  ],
+  "free_storage_gib": {
+    "/home": 340.9,
+    "/data": 241.7,
+    "/data2": 2222.7
+  },
+  "available_ram_gib": 1782.9,
+  "trace": {
+    "run": "dec9-retain18-32-1048748/retain6-micro16",
+    "setting": "32-row prompt, one B32 optimizer update, retained 6",
+    "unit": "per-rank cumulative GPU milliseconds; concurrent streams can overlap",
+    "ranks": [
+      {
+        "rank_file": "trace-rank-0.json.gz",
+        "physical_events": 12865,
+        "summed_device_ms": 854.2,
+        "cpu_op_linked_ms": 854.2,
+        "explicit_backward_scope_ms": 540.6,
+        "families_ms": [
+          [
+            "other_matrix_product",
+            293.9
+          ],
+          [
+            "remaining",
+            195.4
+          ],
+          [
+            "NCCL",
+            122.7
+          ],
+          [
+            "copy_or_memset",
+            100.6
+          ],
+          [
+            "batched_matrix_product",
+            57.4
+          ],
+          [
+            "softmax",
+            38.7
+          ],
+          [
+            "activation",
+            24.5
+          ],
+          [
+            "named_norm",
+            21.0
+          ]
+        ],
+        "innermost_ops_ms": [
+          [
+            "aten::mm",
+            264.2
+          ],
+          [
+            "record_param_comms",
+            122.7
+          ],
+          [
+            "aten::copy_",
+            109.9
+          ],
+          [
+            "aten::mul",
+            104.8
+          ],
+          [
+            "aten::bmm",
+            57.4
+          ],
+          [
+            "aten::add",
+            43.0
+          ],
+          [
+            "aten::addmm",
+            16.4
+          ],
+          [
+            "aten::_softmax_backward_data",
+            15.7
+          ],
+          [
+            "aten::cat",
+            15.5
+          ],
+          [
+            "aten::sum",
+            14.5
+          ],
+          [
+            "aten::add_",
+            13.6
+          ],
+          [
+            "aten::gelu",
+            12.8
+          ]
+        ],
+        "matrix_shapes_ms": [],
+        "named_modules_ms": []
+      },
+      {
+        "rank_file": "trace-rank-1.json.gz",
+        "physical_events": 12883,
+        "summed_device_ms": 959.4,
+        "cpu_op_linked_ms": 959.4,
+        "explicit_backward_scope_ms": 531.5,
+        "families_ms": [
+          [
+            "other_matrix_product",
+            298.9
+          ],
+          [
+            "NCCL",
+            220.0
+          ],
+          [
+            "remaining",
+            197.5
+          ],
+          [
+            "copy_or_memset",
+            100.3
+          ],
+          [
+            "batched_matrix_product",
+            57.7
+          ],
+          [
+            "softmax",
+            39.1
+          ],
+          [
+            "activation",
+            24.8
+          ],
+          [
+            "named_norm",
+            21.1
+          ]
+        ],
+        "innermost_ops_ms": [
+          [
+            "aten::mm",
+            264.0
+          ],
+          [
+            "record_param_comms",
+            220.0
+          ],
+          [
+            "aten::copy_",
+            109.1
+          ],
+          [
+            "aten::mul",
+            105.5
+          ],
+          [
+            "aten::bmm",
+            57.7
+          ],
+          [
+            "aten::add",
+            44.2
+          ],
+          [
+            "aten::addmm",
+            21.5
+          ],
+          [
+            "aten::cat",
+            16.0
+          ],
+          [
+            "aten::_softmax_backward_data",
+            15.9
+          ],
+          [
+            "aten::sum",
+            14.5
+          ],
+          [
+            "aten::add_",
+            13.6
+          ],
+          [
+            "aten::gelu",
+            12.9
+          ]
+        ],
+        "matrix_shapes_ms": [],
+        "named_modules_ms": []
+      }
+    ]
+  },
+  "grpo": "paused",
+  "data_processing": "off_queue"
+}

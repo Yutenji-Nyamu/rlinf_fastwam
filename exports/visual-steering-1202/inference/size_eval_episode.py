@@ -101,7 +101,10 @@ class Episode:
             if bank["sha256"]!=hashlib.sha256(json.dumps(bank["by_seed"],sort_keys=True).encode()).hexdigest():
                 raise ValueError("Invalid evaluation instruction manifest")
             entry=bank["by_seed"][str(seed)]
-            if bank.get("protocol")=="official96-training-seen-v1":
+            from size_fixed_official96 import PROTOCOL, validate
+            if bank.get("protocol")==PROTOCOL:
+                validate(bank)
+            if bank.get("protocol") in ("official96-training-seen-v1", PROTOCOL):
                 if seed not in bank["seeds"] or not all(entry["expert"].get(k) is True
                         for k in ("play_once","plan_success","check_success")):
                     raise ValueError("Scene is absent from the frozen official expert cohort")
