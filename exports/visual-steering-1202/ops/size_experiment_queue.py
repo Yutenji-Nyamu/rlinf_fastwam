@@ -449,7 +449,7 @@ def sorting_plan():
         pairs.append(dict(model=name, label=label+TRAIN_TEXT_PROTOCOL, checkpoint=checkpoint))
     return dict(training=training, cards=list(CARDS), global_batch=32,
                 phases=[dict(train=jobs, evaluate=models) for jobs, models in PHASES],
-                evaluation=dict(seeds=FORMAL_SCENES, conditions=["A", "B"], after_all_training=False,
+                evaluation=dict(seeds=FORMAL_SCENES, conditions=["A"], after_all_training=False,
                                 pairs=pairs, instruction_manifest=str(TRAIN_TEXT_BANK)),
                 after_evaluations="resume_bottle_grpo", data_processing="off_queue", guidance="awaiting_decision")
 
@@ -474,8 +474,9 @@ def run():
                             str(TRAIN_TEXT_BANK)], cwd=B, check=True)
         for name in phase["evaluate"]:
             pair = pairs[name]
-            both(pair["label"], Path(pair["checkpoint"]))
-    save(STATE / "complete.json", dict(complete=True, paired_models=EVALUATION_ORDER,
+            for condition in plan["evaluation"]["conditions"]:
+                evaluate(pair["label"], Path(pair["checkpoint"]), condition, "formal")
+    save(STATE / "complete.json", dict(complete=True, models=EVALUATION_ORDER, conditions=plan["evaluation"]["conditions"],
                                        data_processing=plan["data_processing"], scenes=FORMAL_SCENES))
     status("sorting_evaluations_complete", guidance="awaiting_decision", output=str(OUT))
     subprocess.run([PY, "-uB", str(OPS / "size_gpu_handoff.py"), "resume"], cwd=B, check=True)

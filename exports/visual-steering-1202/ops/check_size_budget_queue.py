@@ -42,7 +42,8 @@ def main():
         calls.append(folder.name)
         queue.save(folder/"checkpoints"/f"global_step_{steps}"/"size_complete.json", {"step": steps})
 
-    def pair(label, path):
+    def pair(label, path, condition, split):
+        assert (condition,split)==("A","formal")
         name = names[len(pairs)]
         assert preflight == [4]
         assert len(calls) == (4 if len(pairs) < 5 else 5 if len(pairs) == 5 else 7)
@@ -57,14 +58,14 @@ def main():
     with tempfile.TemporaryDirectory() as scratch:
         root = Path(scratch)
         with (patch.object(queue, "OUT", root), patch.object(queue, "STATE", root/"state"),
-              patch.object(queue, "both", side_effect=pair), patch.object(queue, "select_by_loss"),
+              patch.object(queue, "evaluate", side_effect=pair), patch.object(queue, "select_by_loss"),
               patch.object(queue.subprocess, "run", side_effect=launch)):
             queue.run()
             plan = queue.read(root/"state"/"sorting-plan.json")
             assert plan["data_processing"]=="off_queue" and not (root/"feedback").exists()
-            assert plan["evaluation"]["conditions"]==["A","B"] and plan["evaluation"]["seeds"]==96
+            assert plan["evaluation"]["conditions"]==["A"] and plan["evaluation"]["seeds"]==96
             assert after == ["grpo"]
-    print(json.dumps(dict(budgets=budgets, paired_order=pairs, conditions=["A","B"], scenes=96, official_preflight=1,
+    print(json.dumps(dict(budgets=budgets, paired_order=pairs, conditions=["A"], scenes=96, official_preflight=1,
                           data_processing=False, after=after)))
 
 

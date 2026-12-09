@@ -39,6 +39,23 @@ def record_policy(job, dest, target, report):
 
 
 def try_requested(output, env):
+    shared_request = output/"shared-vision-request.json"
+    if shared_request.is_file():
+        checks = OUTPUT/"checks"
+        dest = checks/f"shared-vision-{time.time_ns()}"
+        shared_request.replace(dest.with_suffix(".request"))
+        checkpoint = max((p.parent for p in (output/"checkpoints").glob("global_step_*/size_complete.json")),
+                         key=lambda p:int(p.name[12:]))
+        cmd = [sys.executable,"-uB",str(Path(__file__).with_name("size_shared_vision_trial.py")),
+               "--job",str(output),"--checkpoint",str(checkpoint),"--output",str(dest)]
+        with dest.with_suffix(".log").open("w") as log:
+            outcome = subprocess.run(cmd, env=env, stdout=log, stderr=subprocess.STDOUT)
+        receipt = dict(output=str(dest), exit_code=outcome.returncode, approved=False)
+        if outcome.returncode == 0:
+            report = json.loads((dest/"comparison.json").read_bytes())
+            receipt.update(approved=report["exact"] and report["cached"]["windows_per_s"] > report["baseline"]["windows_per_s"],
+                           bank=report["builder"][0]["bank"])
+        write(checks/"shared-vision-policy.json",receipt)
     request = output/"vision-trial-request.json"
     if not request.is_file():
         return
@@ -75,6 +92,16 @@ def try_requested(output, env):
 
 
 def configure(cfg, job):
+    shared = OUTPUT/"checks/shared-vision-policy.json"
+    eligible_job = job.name in {"action-expert-raw","prompt-task-32","prompt-task-256-cspd-adamw",
+                                "prompt-task-64-cspd-adamw","prompt-task-64-cspd-muon"}
+    if eligible_job and shared.is_file() and not cfg.data.size_guided and not cfg.actor.model.openpi.sft_image_augmentation:
+        result = json.loads(shared.read_bytes())
+        if result["approved"]:
+            cfg.actor.size_vision_cache_gib = 144
+            cfg.actor.size_shared_vision = True
+            cfg.actor.size_shared_vision_key = result["bank"]
+            return
     path = job/"vision-cache-policy.json"
     if not path.is_file():
         return

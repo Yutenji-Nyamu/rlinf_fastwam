@@ -266,6 +266,25 @@ def repair(config):
                 shutil.rmtree(retired)
 
 
+def refresh_slots(config, scores):
+    """Keep the two fast lookup paths current while large archive copies run independently."""
+    hot, cold = Path(config["hot"]), Path(config["cold"])
+    with lock(hot / "metadata.lock"):
+        available = {int(p.parent.name[12:]):p.parent for root in (cold/"checkpoints",hot)
+                     for p in root.glob("global_step_*/size_complete.json")}
+        if not available:
+            return {}
+        selected = {"latest":max(available)}
+        scored = [s for s in available if str(s) in scores]
+        if scored:
+            selected["best-loss"] = min(scored,key=lambda s:(scores[str(s)],s))
+        for slot, step in selected.items():
+            pointer, target = hot / slot, available[step]
+            if not pointer.is_symlink() or pointer.resolve() != target.resolve():
+                replace_link(pointer, target)
+        return selected
+
+
 def reconcile(config, values):
     """Called by one independent archiver. Publish archive before removing hot data."""
     from statistics import mean
@@ -284,18 +303,7 @@ def reconcile(config, values):
         if step >= 500 and all(i in values for i in range(step - 499, step + 1)):
             scores[str(step)] = mean(values[i] for i in range(step - 499, step + 1))
     write_json(history_path, scores)
-    scored = [s for s in available if str(s) in scores]
-    selected = {max(available)}
-    if scored:
-        selected.add(min(scored, key=lambda s: (scores[str(s)], s)))
-    # Trial/space fallback returns subsequent saves to the original cold saver.
-    # Keep its latest and best as real hot files, exactly as the prior strategy.
-    for step in sorted(selected):
-        if step in candidates:
-            continue
-        source = available[step]
-        target = archive_one(config, source, True, destination=hot / source.name)
-        write_json(target / ".size-hot-copy.json", dict(archive=str(source), step=step))
+    refresh_slots(config, scores)
     index_path = cold / "archive-index.json"
     index = read(index_path, {})
     for step, source in sorted(candidates.items()):
@@ -356,6 +364,25 @@ def reconcile(config, values):
                       pending=sum(str(s) not in index for s, p in current.items()
                                   if read(p / "size_complete.json", {}).get("storage") == VERSION), updated=time.time())
         write_json(hot / "retention.json", result)
+    # Release verified old archives first. A full hot disk must never prevent
+    # rotation by making promotion of a 51 GiB cold fallback its first action.
+    for step in sorted({latest, best} - {None}):
+        source = available[step]
+        target = hot / source.name
+        if target.is_dir():
+            continue
+        if not any((hot / name).is_symlink() and (hot / name).resolve() == source.resolve()
+                   for name in ("latest", "best-loss")):
+            continue
+        archive_one(config, source, True, destination=target)
+        write_json(target / ".size-hot-copy.json", dict(archive=str(source), step=step))
+        with lock(hot / "metadata.lock"):
+            for slot in ("latest", "best-loss"):
+                pointer = hot / slot
+                if pointer.is_symlink() and pointer.resolve() == source.resolve():
+                    replace_link(pointer, target)
+                    result["latest_path" if slot == "latest" else "best_path"] = str(target)
+            write_json(hot / "retention.json", result)
     return result
 
 

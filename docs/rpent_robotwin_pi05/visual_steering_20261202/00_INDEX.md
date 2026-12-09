@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [训练加速总览、算子与跨作业缓存](92_SORTING_ACCELERATION.md) · [八组裸模型评测及用时](91_SORTING_QUEUE_FORECAST.md)
+
 - [软提示初始化](89_PROMPT_INITIALIZATION.md) · [冻结视觉特征实测](90_FROZEN_VISUAL_CACHE.md) · [排序队列时间表](91_SORTING_QUEUE_FORECAST.md)
 
 - [正式 96 局的固定种子、指令和逐局检查](86_FIXED_EVALUATION_96.md) · [π0.5 双端提示与 CSPD 的数据流](87_PROMPT_NETWORK_DATAFLOW.md) · [最新训练耗时、主要算子和提速方案](88_SORTING_OPTIMIZATION_EVIDENCE.md)

@@ -90,7 +90,18 @@ class SizeWorker(FSDPVlaSftWorker):
             from size_vision_cache import FrameFeatures
             if not self.cfg.data.get('size_manifest'):
                 raise ValueError('Frame keys require the sorting PoolWindows loader')
-            self.frame_features = FrameFeatures(model, self.cfg.actor.size_vision_cache_gib)
+            bank = None
+            production_key = self.cfg.actor.get('size_shared_vision_key')
+            if self.cfg.actor.get('size_shared_vision'):
+                from size_shared_vision import open_for_training
+                try:
+                    bank = open_for_training(self.cfg, model.paligemma_with_expert)
+                except (OSError, ValueError) as error:
+                    if not production_key:
+                        raise
+                    print(f"Shared frame bank unavailable on rank {self._rank}: {error}", flush=True)
+            self.frame_features = FrameFeatures(model, self.cfg.actor.size_vision_cache_gib, shared=bank,
+                                                agreed_shared=bool(production_key))
         return model
 
     def get_train_model_output(self, batch):
@@ -100,7 +111,10 @@ class SizeWorker(FSDPVlaSftWorker):
                 result = self._size_model_output(batch[:-1])
             if cache.batch_count and (cache.batch_count == 1 or cache.batch_count % 500 == 0) and not cache.disabled:
                 job = Path(self.cfg.runner.logger.log_path) / self.cfg.runner.logger.experiment_name
-                (job / f'vision-cache-rank-{self._rank}.json').write_text(json.dumps(cache.stats()))
+                receipt = job / f'vision-cache-rank-{self._rank}.json'
+                temporary = receipt.with_suffix(f'.{os.getpid()}.tmp')
+                temporary.write_text(json.dumps(cache.stats()))
+                temporary.replace(receipt)
             return result
         if self.cfg.actor.get('size_vision_trial_keys'):
             batch = batch[:-1]

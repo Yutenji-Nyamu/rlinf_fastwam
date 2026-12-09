@@ -62,7 +62,10 @@ def measure(worker, args):
     started = perf_counter()
     with torch.no_grad():
         for start in (0,16):
-            worker.get_train_model_output(sliced(mixed,start,start+16))
+            from size_attention_audit import inspect_attention
+            enabled = start == 0 and root.name in {"baseline","cached"} and root.parent.name.startswith("shared-vision-")
+            with inspect_attention(worker, root/"attention-audit.json", enabled):
+                worker.get_train_model_output(sliced(mixed,start,start+16))
     torch.cuda.synchronize()
     report['prime_seconds'] = perf_counter()-started
     if cache:

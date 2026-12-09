@@ -182,7 +182,22 @@ class PoolWindows:
         return item
 
 
-def build_loader(cfg, world, rank):
+class SequentialFrames:
+    """Visit each real transformed frame once; the last B32 is padded with its last frame."""
+    def __init__(self, dataset, frames, batch_size):
+        self.dataset = dataset
+        self.frames = frames
+        self.batch_size = batch_size
+
+    def __len__(self):
+        return ((self.frames + self.batch_size - 1) // self.batch_size) * self.batch_size
+
+    def __getitem__(self, ix):
+        frame = min(ix, self.frames - 1)
+        return dict(self.dataset[frame], size_action_count=np.int32(1), size_visual_frame=np.int64(frame))
+
+
+def build_loader(cfg, world, rank, *, sequential_frames=0):
     import torch
     from openpi.models.model import Observation
     from openpi.training import data_loader as dl
@@ -200,6 +215,11 @@ def build_loader(cfg, world, rank):
     start = int(Path(cfg.runner.resume_dir).name.removeprefix("global_step_")) if cfg.runner.resume_dir else 0
     vision_keys = bool(cfg.actor.get("size_vision_cache_gib") or cfg.actor.get("size_vision_trial_keys"))
     dataset = PoolWindows(pools, datasets, cfg.actor.seed, start, cfg.runner.max_steps, cfg.actor.global_batch_size, vision_keys)
+    if sequential_frames:
+        # Warm the same transformed dataset at the native per-rank batch size.
+        # Pad the final batch with its last real frame. Training samplers are independent.
+        original, = datasets.values()
+        dataset = SequentialFrames(original, sequential_frames, int(cfg.actor.global_batch_size))
     sampler = torch.utils.data.DistributedSampler(dataset, num_replicas=world, rank=rank, shuffle=False)
     loader = dl.TorchDataLoader(dataset, local_batch_size=cfg.actor.micro_batch_size,
                                 sampler=sampler, num_workers=cfg.data.num_workers, framework="pytorch")

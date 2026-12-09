@@ -35,6 +35,9 @@ def difference(reference, values):
 class SizeRecomputeWorker(SizeWorker):
     def measure_recompute(self):
         probe = self.cfg.actor.size_recompute
+        if probe.get("kind") == "shared-vision-build":
+            from size_shared_vision_trial import build
+            return build(self, probe)
         if probe.get('kind') == 'vision':
             from size_vision_probe import measure
             return measure(self, probe)
