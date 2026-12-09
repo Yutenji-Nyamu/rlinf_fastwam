@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [训练与快速评测的加速条件](94_ACCELERATION_SCOPE_AND_MEASUREMENTS.md) · [尺寸排序 261209 标记与恢复快照](95_EXISTING_POOL_SNAPSHOT_261209.md)
+
 - [快盘存档与快速评测的配对实测](93_FAST_WORKING_AND_EVAL.md) · [加速总览、算子与跨作业缓存](92_SORTING_ACCELERATION.md) · [八组裸模型评测及用时](91_SORTING_QUEUE_FORECAST.md)
 
 - [软提示初始化](89_PROMPT_INITIALIZATION.md) · [冻结视觉特征实测](90_FROZEN_VISUAL_CACHE.md) · [排序队列时间表](91_SORTING_QUEUE_FORECAST.md)

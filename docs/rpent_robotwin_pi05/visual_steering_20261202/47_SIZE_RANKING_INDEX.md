@@ -2,6 +2,8 @@
 
 ## 正在执行
 
+- [各项加速适用条件、训练时间结构与对照](94_ACCELERATION_SCOPE_AND_MEASUREMENTS.md) · [12 月 9 日现有三池与公开快照](95_EXISTING_POOL_SNAPSHOT_261209.md)
+
 - [快盘滚动存档、逐动作记录对照与完整更新计时](93_FAST_WORKING_AND_EVAL.md) · [训练加速经验](92_SORTING_ACCELERATION.md) · [八组正式评测的速度估算](91_SORTING_QUEUE_FORECAST.md)
 
 - [双端软提示从哪些数开始训练](89_PROMPT_INITIALIZATION.md) · [冻结三相机特征的双卡对照与优化次序](90_FROZEN_VISUAL_CACHE.md) · [分阶段队列与用时估算](91_SORTING_QUEUE_FORECAST.md)

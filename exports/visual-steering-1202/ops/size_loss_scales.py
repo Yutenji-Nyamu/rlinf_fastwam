@@ -15,7 +15,8 @@ from tensorboard.backend.event_processing.event_accumulator import EventAccumula
 
 JOBS = {"action-expert-raw":"Action expert", "prompt-task-8":"8-row prompt",
         "prompt-task-16":"16-row prompt", "prompt-task-32":"32-row prompt",
-        "prompt-task-64-cspd-adamw":"64-row CSPD AdamW", "prompt-task-64-cspd-muon":"64-row CSPD Muon"}
+        "prompt-task-64-cspd-adamw":"64-row CSPD AdamW", "prompt-task-64-cspd-muon":"64-row CSPD Muon",
+        "prompt-task-256-cspd-adamw":"256-row CSPD AdamW"}
 
 def series(folder):
     values = {}
@@ -39,10 +40,11 @@ def render(folder, output):
         points=values.get("train/loss", {})
         if not points:
             continue
-        x=np.array(sorted(points))
-        y=np.array([points[n][0] for n in x])
-        if np.any(np.diff(x)!=1) or not np.isfinite(y).all():
-            raise ValueError(f"Incomplete or non-finite curve: {job}")
+        if not all(np.isfinite(row[0]) for row in points.values()):
+            raise ValueError(f"Non-finite recorded loss: {job}")
+        x=np.arange(min(points), max(points)+1)
+        missing=[int(n) for n in x if n not in points]
+        y=np.array([points[n][0] if n in points else np.nan for n in x])
         fig,axes=plt.subplots(1,3,figsize=(12,3.3),layout="constrained")
         end=int(x[-1])
         for ax,width,legend in zip(axes,(len(x),5000,1000),("All updates","Latest 5,000","Latest 1,000")):
@@ -78,21 +80,24 @@ def render(folder, output):
             stats[tag]={"latest":v[last][0],"first":v[min(v)][0],
                         "max":max(r[0] for r in v.values()),"at":{str(n):v[n][0] for n in (50,500,2500,5000,5001,10000,10001,15000) if n in v}}
         def windows(k):
-            return [float(mean(a)) for a in (y[-3*k:-2*k],y[-2*k:-k],y[-k:]) if len(a)==k]
+            return [float(mean(a)) for a in (y[-3*k:-2*k],y[-2*k:-k],y[-k:]) if len(a)==k and np.isfinite(a).all()]
         def times(interval):
-            times=[points[i][1]-points[i-1][1] for i in range(max(2,end-999),end+1) if i%interval not in (0,1,2)]
+            times=[points[i][1]-points[i-1][1] for i in range(max(2,end-999),end+1) if i in points and i-1 in points and i%interval not in (0,1,2)]
             valid=[d for d in times if d>0]
             return median(valid) if valid else None
-        report["jobs"][job]=dict(logged=end,saved=max(checkpoints,default=0),last_500=windows(500),
+        report["jobs"][job]=dict(logged=end,recorded=len(points),missing=missing,saved=max(checkpoints,default=0),last_500=windows(500),
                                   last_1000=windows(1000),last_100=windows(100),
                                   regular_step_median_s=times(500 if job.startswith("action") else 100),
                                   scalars=stats,recipe=json.loads((root/"recipe.json").read_bytes()))
     from html import escape
     names={"action-expert-raw":"动作专家","prompt-task-8":"8 行软提示","prompt-task-16":"16 行软提示","prompt-task-32":"32 行软提示",
-           "prompt-task-64-cspd-adamw":"64 行 · CSPD AdamW","prompt-task-64-cspd-muon":"64 行 · CSPD Muon"}
+           "prompt-task-64-cspd-adamw":"64 行 · CSPD AdamW","prompt-task-64-cspd-muon":"64 行 · CSPD Muon",
+           "prompt-task-256-cspd-adamw":"256 行 · CSPD AdamW"}
     sections=[]
     for job,row in report["jobs"].items():
         vals=" → ".join(format(v,".5f") for v in row["last_500"]) or "首个窗口积累中"
+        if row["missing"]:
+            vals += "。日志缺第 " + "、".join(map(str,row["missing"])) + " 步，图中留空"
         sections.append(f'<section><h2>{names[job]} <small>{row["logged"]:,} 步</small></h2><p>最后三个 500 步窗口　{vals}　<a href="size-loss-{job}.csv.gz">逐步记录</a></p><a href="size-loss-{job}.png"><img src="size-loss-{job}.png" alt="{names[job]}全程和末段 loss"></a></section>')
     page='''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>尺寸排序 · 训练 loss</title>
 <style>*{box-sizing:border-box}body{max-width:1440px;margin:auto;padding:20px;background:#f6f8fa;color:#152736;font:16px/1.55 system-ui,sans-serif}h1,h2,p{margin:0 0 .4em}h1{font-size:1.6rem}h2{font-size:1.1rem}small,p{color:#415568}section{background:white;margin:14px 0;padding:14px;border:1px solid #dbe2e7;border-radius:8px}img{width:100%;height:auto;display:block}a{color:#075b9c}footer{margin:1em 0}</style>
