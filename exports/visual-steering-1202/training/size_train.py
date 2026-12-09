@@ -64,7 +64,8 @@ def main():
     p.add_argument("stage", choices=["raw", "guide", "prompt-task", "prompt-guide"])
     p.add_argument("--model-path", type=Path)
     p.add_argument("--task-prompt", type=Path)
-    p.add_argument("--length", type=int, choices=[8,16,32], default=16)
+    p.add_argument("--length", type=int, choices=[8,16,32,64], default=16)
+    p.add_argument("--prompt-recipe", choices=["cspd-adamw", "cspd-muon"])
     p.add_argument("--output", type=Path, help="Job and checkpoints directory")
     p.add_argument("--marked", type=Path, default=OUTPUT / "marked")
     p.add_argument("--feedback",type=Path,action="append",default=[],
@@ -84,6 +85,8 @@ def main():
     a = p.parse_args()
     guided = a.stage in ("guide", "prompt-guide")
     prompts = a.stage.startswith("prompt-")
+    if a.prompt_recipe and (a.stage != "prompt-task" or a.prompt_peak_lr is not None or a.prompt_decay_steps is not None):
+        p.error("A CSPD task-prompt recipe supplies its own learning-rate schedule")
     if not prompts and (a.prompt_peak_lr is not None or a.prompt_decay_steps is not None):
         p.error("Prompt learning-rate options require a prompt job")
     if a.prompt_peak_lr is not None and (not math.isfinite(a.prompt_peak_lr) or a.prompt_peak_lr <= 0):
@@ -108,6 +111,8 @@ def main():
         if Path(meta["base_model"]).resolve() != base or meta["stage"] != "task":
             p.error("The first-stage prompt must share the frozen base")
     job = f"{a.stage}-{a.length}" if prompts else f"action-expert-{a.stage}"
+    if a.prompt_recipe:
+        job += "-" + a.prompt_recipe
     output = (a.output or OUTPUT / "training" / job).resolve()
     output.mkdir(exist_ok=True, parents=True)
     run = output / "launches" / f"{time.time_ns()}-{os.getpid()}"
@@ -154,9 +159,15 @@ def main():
                           previous.get("schedule_steps", previous["steps"]) if previous else a.steps)
         peak_lr = (a.prompt_peak_lr if a.prompt_peak_lr is not None else
                    previous.get("prompt_peak_lr", 0.2) if previous else 0.2)
+        if a.prompt_recipe:
+            peak_lr = 0.03 if a.prompt_recipe == "cspd-muon" else 0.01
+            config.actor.size_prompt_recipe = a.prompt_recipe
+            config.actor.optim.adam_beta2 = 0.999
         config.actor.optim.lr = peak_lr
         config.actor.optim.min_lr = peak_lr / 10
-        config.actor.optim.lr_warmup_steps = min(50,max(1,schedule_steps//20))
+        config.actor.optim.lr_warmup_steps = 0 if a.prompt_recipe else min(50,max(1,schedule_steps//20))
+        if a.prompt_recipe:
+            config.actor.optim.lr_scheduler = "cspd_cosine"
         config.actor.optim.total_training_steps = max(2,schedule_steps)
         config.actor.optim.weight_decay = 0
     path = str(TRAINING) + ":" + str(RUNTIME)
@@ -171,6 +182,8 @@ def main():
                      save_every=a.save_every)
     if prompts:
         signature["schedule_steps"] = schedule_steps
+        if a.prompt_recipe:
+            signature["prompt_recipe"] = a.prompt_recipe
         if peak_lr != 0.2:
             signature["prompt_peak_lr"] = peak_lr
     comparable = dict(previous) if previous else {}

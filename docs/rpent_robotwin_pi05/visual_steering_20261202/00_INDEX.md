@@ -1,20 +1,14 @@
-# Agent＋VLA：当前入口
+# Agent＋VLA · 项目索引
 
-12 月 9 日上午，四路中的动作专家、8 行和 32 行已达 30k，16 行在训。[实况、容量与学习率、官方 clean 评测及图像来源](80_SIZE_CLEAN_AND_PROMPT_DECISIONS.md) · [命令失败复盘](81_COMMAND_FAILURE_REVIEW.md)
+深圳 1 机 5、6 卡先训尺寸排序六个专家，再按优先级评七个模型的裸跑和 RPent，最后接瓶子 GRPO。数据处理已移出排期。[训练、评测与 CSPD](82_SORTING_QUEUE_AND_CSPD.md) · [万步耗时与优化](83_SORTING_SPEED_AND_SAVING.md) · [逐步 loss 曲线](http://127.0.0.1:9045/size-loss-scales.html)
 
-当前尺寸排序四路统一 30,000 步。正式评测仍为基座和四个专家各跑裸模型、RPent 两组。[队列与五条官方指令](77_SORTING_30K_AND_LANGUAGE.md) · [学习率、参数量及 98.4% 的旧实验](78_SORTING_LR_AND_DISTILLATION.md) · [实测后台存档](79_SIZE_HOST_CHECKPOINT.md) · [四路 loss](http://127.0.0.1:9045/size-loss-scales.html)
+- [尺寸排序实验索引](47_SIZE_RANKING_INDEX.md) · [官方 clean 与指令、图像来源](80_SIZE_CLEAN_AND_PROMPT_DECISIONS.md) · [多任务权重及推理源码备份](71_SIDNEY_INFERENCE_BACKUP.md)
+- [公开专家与恢复数据](43_RECOVERY_PACKAGE_AND_RESUME.md) · [特权恢复案例](61_SIZE_RECOVERY_CASEBOOK.md) · [分段与四槽提示](68_SIZE_SUBTASK_SWITCH.md) · [官方 50 条分段实图](http://127.0.0.1:9045/size-subtask-gallery.html)
+- [后台存档对照](79_SIZE_HOST_CHECKPOINT.md) · [命令失败与工作方式复盘](81_COMMAND_FAILURE_REVIEW.md) · [过去的预算与评测](77_SORTING_30K_AND_LANGUAGE.md)
 
-评后留给用户的决定见[评后交接与分段数据](70_SORTING_REVIEW_AND_ARCHIVES.md)。[多任务权重与推理代码备份](71_SIDNEY_INFERENCE_BACKUP.md) · [一步训练怎样耗时](72_SFT_STEP_AND_COST.md) · [与作者 5 万步的比较](73_SIDNEY_50K_COMPARISON.md)
+## 历史断点与专题
 
-前次预算见[四路专家及评后回收](67_SIZE_SORTING_20K.md)、[50 条示教分段和四层推理切换](68_SIZE_SUBTASK_SWITCH.md)、[正式训练提速与主存实测](69_SIZE_TRAINING_MEMORY.md)。[50 条分段实图](http://127.0.0.1:9045/size-subtask-gallery.html)
-
-尺寸排序的[恢复阶段与成败记录](61_SIZE_RECOVERY_CASEBOOK.md)、[四项训练的逐步 loss](62_SIZE_TRAINING_LOSS.md)、[一万步队列与存储](63_SIZE_QUEUE_AND_STORAGE.md)和[整条实验索引](47_SIZE_RANKING_INDEX.md)。
-
-12 月 8 日新增[四类真实失败的经验复用](61_SIZE_RECOVERY_CASEBOOK.md)、[四层软提示的分段训练与切换依据](66_SIZE_PROMPT_SLOTS.md)、[双卡训练时间与重算对照](64_SIZE_SFT_TIMING.md)。[两轮需求与交付进度](65_SIZE_DELIVERY_AND_QUEUE.md)
-
-**单任务为按尺寸排列三块积木。** 同一 Sidney 起点、同一批 50 条 clean，先训练一个动作专家和 8、16、32 行三个排序软提示。四路均用 B32 训练到 30,000 步，分别评裸跑和 RPent 后回收数据。指导训练待议。[训练与排期](59_SIZE_ACTION_EXPERT.md) · [三池](51_SIZE_DATA_POOL.md) · [恢复失败实况与服务器 Codex 选择](60_SIZE_RECOVERY_AND_MODEL_CHOICE.md)
-
-**12 月 7 日已暂停造数和服务器 Codex。** 初始 3,200 场全部结束。1,912 条自然成功，真实失败救回 100 条，185 次设施跳过。当前断点、发布与接续从这三页进入。
+**12 月 7 日已暂停造数和服务器 Codex。** 初始 3,200 场全部结束。1,912 条自然成功，真实失败救回 100 条，185 次设施跳过。该次封存的数据从下列入口查看。
 
 深圳 1 机 5、6 卡在 12:43 启动了单独的瓶子任务 GRPO，从原 Dojo 权重重训，采用终点奖励。[配置与运行回执](33_EXPERT_RELEASE_AND_QUEUE.md)
 

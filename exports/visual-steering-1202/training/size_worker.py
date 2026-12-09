@@ -44,6 +44,21 @@ def save_atomic(value, path):
 
 
 class SizeWorker(FSDPVlaSftWorker):
+    def build_optimizer(self, model, enable_critic_warmup=False):
+        if self.cfg.actor.get("size_prompt_recipe") == "cspd-muon":
+            from size_prompt_optim import ShardedPromptMuon
+            pair = model.module.size_prompts["task"]
+            return ShardedPromptMuon(pair.vision, pair.action, self.cfg.actor.prompt_length,
+                                     self.cfg.actor.optim.lr, model.process_group)
+        return super().build_optimizer(model, enable_critic_warmup)
+
+    def build_lr_scheduler(self, optimizer, optim_config, last_epoch=-1):
+        if optim_config.get("lr_scheduler") == "cspd_cosine":
+            from size_prompt_optim import cspd_scheduler
+            return cspd_scheduler(optimizer, optim_config.total_training_steps,
+                                  optim_config.min_lr / optim_config.lr, last_epoch)
+        return super().build_lr_scheduler(optimizer, optim_config, last_epoch)
+
     def model_provider_func(self):
         model = super().model_provider_func()
         if self.cfg.data.get("size_guided") or self.cfg.data.get("size_phase_clip"):

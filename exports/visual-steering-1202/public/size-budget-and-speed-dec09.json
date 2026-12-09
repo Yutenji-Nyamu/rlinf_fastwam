@@ -1,0 +1,247 @@
+{
+  "queue": {
+    "time": "2026-12-09T12:30:45+08:00",
+    "active": "prompt-task-16",
+    "prepared": {
+      "action-expert-raw": {
+        "rows": 0,
+        "steps": 50000,
+        "counts": {
+          "raw": 50
+        },
+        "manifest": "training-pools-810bf5bff92f1282.json"
+      },
+      "prompt-task-32": {
+        "rows": 32,
+        "steps": 40000,
+        "counts": {
+          "raw": 50
+        },
+        "manifest": "training-pools-810bf5bff92f1282.json",
+        "schedule_steps": 5000
+      },
+      "prompt-task-64-cspd-adamw": {
+        "rows": 64,
+        "steps": 40000,
+        "counts": {
+          "raw": 50
+        },
+        "manifest": "training-pools-810bf5bff92f1282.json",
+        "schedule_steps": 40000,
+        "prompt_peak_lr": 0.01,
+        "prompt_recipe": "cspd-adamw"
+      },
+      "prompt-task-64-cspd-muon": {
+        "rows": 64,
+        "steps": 40000,
+        "counts": {
+          "raw": 50
+        },
+        "manifest": "training-pools-810bf5bff92f1282.json",
+        "schedule_steps": 40000,
+        "prompt_peak_lr": 0.03,
+        "prompt_recipe": "cspd-muon"
+      }
+    },
+    "evaluation": [
+      "base",
+      "prompt-task-64-cspd-adamw",
+      "prompt-task-64-cspd-muon",
+      "action-expert-raw",
+      "prompt-task-32",
+      "prompt-task-16",
+      "prompt-task-8"
+    ],
+    "conditions": [
+      "A",
+      "B"
+    ],
+    "per_condition": 96,
+    "processing": "off_queue",
+    "after": "resume_bottle_grpo",
+    "successor_waiting_for_current_training": true,
+    "numeric_checks": {
+      "backend": "gloo",
+      "fsdp_ranks": 2,
+      "rows": 64,
+      "results": {
+        "adamw": {
+          "first_lr": 0.01,
+          "last_lr": 0.001,
+          "max_abs_errors": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "resumed_after_step": 2
+        },
+        "muon": {
+          "first_lr": 0.03,
+          "last_lr": 0.003,
+          "max_abs_errors": [
+            0.0,
+            0.0,
+            0.0,
+            0.0
+          ],
+          "resumed_after_step": 2
+        }
+      }
+    }
+  },
+  "live": {
+    "time": "2026-12-09T12:37:34+08:00",
+    "jobs": {
+      "prompt-task-16": {
+        "logged": 18462,
+        "saved": 18400,
+        "target": 30000,
+        "measured_intervals": 9999,
+        "mean_wall_s": 0.9054440566689649,
+        "one_10k_hours": 2.5151223796360136,
+        "median_regular_s": 0.8503210544586182,
+        "save_events": 100,
+        "save_s": 0.02199500799179077,
+        "windows_s": 35.3417748609723,
+        "actor_mean_s": 0.8993718644144154,
+        "save_amortized_s": 0.000275517913243427,
+        "other_mean_s": 0.0057966743413060415,
+        "recent_first": 8463,
+        "recent_last": 18462,
+        "loss_last_1000": 0.0034112416825955736
+      },
+      "prompt-task-8": {
+        "logged": 30000,
+        "saved": 30000,
+        "target": 30000,
+        "measured_intervals": 10000,
+        "mean_wall_s": 0.8533245485067368,
+        "one_10k_hours": 2.3703459680742687,
+        "median_regular_s": 0.8376582860946655,
+        "save_events": 100,
+        "save_s": 0.021027415990829468,
+        "windows_s": 37.50038605592438,
+        "actor_mean_s": 0.8476309928953648,
+        "save_amortized_s": 0.00022697193026542664,
+        "other_mean_s": 0.005466583681106543,
+        "recent_first": 20001,
+        "recent_last": 30000,
+        "loss_last_1000": 0.0037268415538128465
+      },
+      "action-expert-raw": {
+        "logged": 30000,
+        "saved": 30000,
+        "target": 50000,
+        "measured_intervals": 9999,
+        "mean_wall_s": 1.0288403810817177,
+        "one_10k_hours": 2.857889947449216,
+        "median_regular_s": 0.8495392799377441,
+        "save_events": 20,
+        "save_s": 73.21825098991394,
+        "windows_s": 31.102978254367656,
+        "actor_mean_s": 0.856054169128556,
+        "save_amortized_s": 0.15717469178291427,
+        "other_mean_s": 0.015611520170247417,
+        "recent_first": 20001,
+        "recent_last": 30000,
+        "loss_last_1000": 0.0012335880168539005
+      },
+      "prompt-task-32": {
+        "logged": 30000,
+        "saved": 30000,
+        "target": 40000,
+        "measured_intervals": 9999,
+        "mean_wall_s": 0.8756342268023494,
+        "one_10k_hours": 2.432317296673193,
+        "median_regular_s": 0.8600118160247803,
+        "save_events": 100,
+        "save_s": 0.023019522428512573,
+        "windows_s": 36.544939679731286,
+        "actor_mean_s": 0.868113752972759,
+        "save_amortized_s": 0.000271956286843818,
+        "other_mean_s": 0.007248517542746606,
+        "recent_first": 20001,
+        "recent_last": 30000,
+        "loss_last_1000": 0.0028193809532094747
+      },
+      "prompt-task-64-cspd-adamw": {
+        "logged": 0,
+        "saved": 0,
+        "target": 40000
+      },
+      "prompt-task-64-cspd-muon": {
+        "logged": 0,
+        "saved": 0,
+        "target": 40000
+      }
+    },
+    "current": "prompt-task-16",
+    "worker_and_successor_live": true,
+    "GPUs": [
+      "5, 96, 69566, 81559",
+      "6, 99, 69612, 81559"
+    ],
+    "topology": "NV18",
+    "profile_reported_device_kernels_ms": [
+      {
+        "ncclDevKernel_AllGather_RING_LL": 622.67,
+        "ncclDevKernel_ReduceScatter_Sum_f32_RING_LL": 57.8
+      },
+      {
+        "ncclDevKernel_AllGather_RING_LL": 643.61,
+        "ncclDevKernel_ReduceScatter_Sum_f32_RING_LL": 20.05
+      }
+    ],
+    "free_GiB": {
+      "/home": 360.0,
+      "/data": 293.3,
+      "/data2": 2597.5
+    },
+    "ram_free_GiB": 1765.4,
+    "paired_evaluation_episodes": {
+      "base": {
+        "A": 0,
+        "B": 0
+      },
+      "prompt-task-64-cspd-adamw": {
+        "A": 0,
+        "B": 0
+      },
+      "prompt-task-64-cspd-muon": {
+        "A": 0,
+        "B": 0
+      },
+      "action-expert-raw": {
+        "A": 0,
+        "B": 0
+      },
+      "prompt-task-32": {
+        "A": 0,
+        "B": 0
+      },
+      "prompt-task-16": {
+        "A": 0,
+        "B": 0
+      },
+      "prompt-task-8": {
+        "A": 0,
+        "B": 0
+      }
+    },
+    "grpo": "paused",
+    "data_processing": "off_queue"
+  },
+  "archive": {
+    "step": 30000,
+    "sizes_GB": {
+      "actor/local_shard_checkpoint/checkpoint_rank_0.pt": 17.955,
+      "actor/local_shard_checkpoint/checkpoint_rank_1.pt": 20.741,
+      "actor/model_state_dict/full_weights.pt": 16.574
+    },
+    "total_GB": 55.269592122,
+    "full_weights_GB": 16.573944856,
+    "after_retention_per_1000_GB": 71.843536978,
+    "resume_target": "resume_bottle_grpo"
+  }
+}

@@ -1,4 +1,4 @@
-"""Train the four sorting experts, evaluate the final checkpoints, then collect feedback."""
+"""Train sorting experts, evaluate the paired policies, then return the cards to GRPO."""
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack
 import fcntl
@@ -314,8 +314,10 @@ def evaluate(label, model, condition, split):
     return summarize(out,group,label,model)
 
 
-def train(stage, length=16, source=None, first_prompt=None, steps=STEPS, feedback_labels=()):
+def train(stage, length=16, source=None, first_prompt=None, steps=STEPS, feedback_labels=(), recipe=None):
     name = f"action-expert-{stage}" if not stage.startswith("prompt") else f"{stage}-{length}"
+    if recipe:
+        name += "-" + recipe
     folder = OUT / "training" / name
     last = folder/"checkpoints"/f"global_step_{steps}"/"size_complete.json"
     if last.exists():
@@ -329,6 +331,8 @@ def train(stage, length=16, source=None, first_prompt=None, steps=STEPS, feedbac
         cmd += ["--model-path", str(source)]
     if first_prompt:
         cmd += ["--task-prompt", str(first_prompt)]
+    if recipe:
+        cmd += ["--prompt-recipe", recipe]
     for label in feedback_labels:
         cmd += ["--feedback",str(OUT/"feedback"/label)]
     with (folder/"owner.log").open("ab") as log:
@@ -377,53 +381,63 @@ def feedback(label,*conditions):
         save(review,dict(retried=retry,remaining=read(complete).get("pending",{}),teacher_version=TEACHER_VERSION))
 
 
-SORTING_EXPERTS = (("raw", 16), ("prompt-task", 32), ("prompt-task", 8), ("prompt-task", 16))
+# Tuple fields: stage, prompt length, optimizer recipe, final optimizer step.
+SORTING_JOBS = (
+    ("prompt-task", 16, None, 30000),
+    ("prompt-task", 8, None, 30000),
+    ("raw", 16, None, 50000),
+    ("prompt-task", 32, None, 40000),
+    ("prompt-task", 64, "cspd-adamw", 40000),
+    ("prompt-task", 64, "cspd-muon", 40000),
+)
+EVALUATION_ORDER = ("base", "prompt-task-64-cspd-adamw", "prompt-task-64-cspd-muon",
+                    "action-expert-raw", "prompt-task-32", "prompt-task-16", "prompt-task-8")
+
+
+def sorting_plan():
+    training = {}
+    for stage, length, recipe, steps in SORTING_JOBS:
+        name = "action-expert-raw" if stage == "raw" else f"{stage}-{length}"
+        if recipe:
+            name += "-" + recipe
+        folder = OUT / "training" / name
+        training[name] = dict(stage=stage, length=length, recipe=recipe, steps=steps,
+                              checkpoint=str(folder / "checkpoints" / f"global_step_{steps}"))
+    pairs = []
+    for name in EVALUATION_ORDER:
+        if name == "base":
+            label, checkpoint = seen_label("base"), str(BASE)
+        else:
+            job = training[name]
+            label, checkpoint = seen_label(f"{name}-step-{job['steps']}"), job["checkpoint"]
+        pairs.append(dict(model=name, label=label, checkpoint=checkpoint))
+    return dict(training=training, cards=list(CARDS), global_batch=32,
+                evaluation=dict(seeds=FORMAL_SCENES, conditions=["A", "B"], after_all_training=True,
+                                pairs=pairs, instruction_manifest=str(LANGUAGE_BANK)),
+                after_evaluations="resume_bottle_grpo", data_processing="off_queue", guidance="awaiting_decision")
 
 
 def run():
-    checkpoint_name = f"global_step_{SORTING_STEPS}"
-    plan = {}
-    for stage, length in SORTING_EXPERTS:
-        name = "action-expert-raw" if stage == "raw" else f"prompt-task-{length}"
-        label = seen_label(f"{name}-step-{SORTING_STEPS}")
-        plan[label] = OUT / "training" / name / "checkpoints" / checkpoint_name
-    save(STATE / "sorting-plan.json", dict(
-        updates=SORTING_STEPS, global_batch=32, cards=list(CARDS),
-        checkpoints={label: str(path) for label, path in plan.items()},
-        evaluation=dict(seeds=FORMAL_SCENES, conditions=["A","B"], after_all_training=True,
-                        order=[seen_label("base"),*plan],instruction_manifest=str(LANGUAGE_BANK)),
-        feedback=["register_all", "pack_successes", "recover_failures"],
-        after_feedback="resume_bottle_grpo", guidance="awaiting_decision"))
-    for (stage, length), final in zip(SORTING_EXPERTS, plan.values()):
-        folder = train(stage, length, steps=SORTING_STEPS)
+    plan = sorting_plan()
+    save(STATE / "sorting-plan.json", plan)
+    for job in plan["training"].values():
+        folder = train(job["stage"], job["length"], steps=job["steps"], recipe=job["recipe"])
+        if read(Path(job["checkpoint"]) / "size_complete.json")["step"] != job["steps"]:
+            raise RuntimeError(f"Incomplete sorting expert: {folder}")
         select_by_loss(folder)
-        if read(final / "size_complete.json")["step"] != SORTING_STEPS:
-            raise RuntimeError(f"Incomplete sorting expert: {final}")
-    both(seen_label("base"), BASE)
-    for label, model in plan.items():
-        both(label, model)
-    rounds = []
-    # Register older completed evaluations too, without scheduling their missing branches.
-    for folder in sorted(EVALUATION.iterdir()):
-        if not folder.is_dir():
-            continue
-        branches = [b for b in ("A","B") if (folder/"formal"/b/"summary.json").is_file()
-                    and read(folder/"formal"/b/"summary.json")["n"] == FORMAL_SCENES]
-        if branches:
-            bank, _ = cohort("formal", folder.name)
-            command = [PY,"-uB",str(OPS/"size_feedback_round.py"),folder.name,str(bank),*branches]
-            rounds.append((folder.name, command))
-    for phase in ("index-only", "success-only", "recover-remaining"):
-        for label, command in rounds:
-            status("feedback", phase=phase, label=label)
-            subprocess.run([*command, "--"+phase], cwd=B, check=True)
-    save(OUT/"feedback"/f"sorting-{SORTING_STEPS}-sources.json", dict(labels=[label for label,_ in rounds]))
-    status("sorting_complete", guidance="awaiting_decision", output=str(OUT))
-    subprocess.run([PY, "-uB", str(OPS/"size_after_feedback.py")], cwd=B, check=True)
+    for pair in plan["evaluation"]["pairs"]:
+        both(pair["label"], Path(pair["checkpoint"]))
+    save(STATE / "complete.json", dict(complete=True, paired_models=EVALUATION_ORDER,
+                                       data_processing=plan["data_processing"], scenes=FORMAL_SCENES))
+    status("sorting_evaluations_complete", guidance="awaiting_decision", output=str(OUT))
+    subprocess.run([PY, "-uB", str(OPS / "size_gpu_handoff.py"), "resume"], cwd=B, check=True)
 
 
 if __name__ == "__main__":
     STATE.mkdir(parents=True, exist_ok=True)
+    if sys.argv[1:] == ["--write-plan"]:
+        save(STATE / "sorting-plan.json", sorting_plan())
+        raise SystemExit(0)
     OUT.mkdir(parents=True, exist_ok=True)
     with (STATE/"owner.lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
