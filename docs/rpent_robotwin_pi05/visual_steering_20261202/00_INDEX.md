@@ -1,6 +1,6 @@
 # Agent＋VLA · 项目索引
 
-深圳 1 机 5、6 卡先训尺寸排序六个专家，再按优先级评七个模型的裸跑和 RPent，最后接瓶子 GRPO。数据处理已移出排期。[训练、评测与 CSPD](82_SORTING_QUEUE_AND_CSPD.md) · [万步耗时与优化](83_SORTING_SPEED_AND_SAVING.md) · [逐步 loss 曲线](http://127.0.0.1:9045/size-loss-scales.html)
+深圳 1 机 5、6 卡分三批运行尺寸排序。先评原基座、动作专家及 32／16／8 行，再训评 256 行，最后训评两组 64 行。八种模型共用一张 96 局场景与指令表。完成后接瓶子 GRPO，数据处理另排。[现行队列与场景协议](84_SORTING_PHASES_AND_COHORT.md) · [显存、通信与存档](85_SORTING_MEMORY_AND_STORAGE.md) · [逐步 loss 曲线](http://127.0.0.1:9045/size-loss-scales.html)
 
 - [尺寸排序实验索引](47_SIZE_RANKING_INDEX.md) · [官方 clean 与指令、图像来源](80_SIZE_CLEAN_AND_PROMPT_DECISIONS.md) · [多任务权重及推理源码备份](71_SIDNEY_INFERENCE_BACKUP.md)
 - [公开专家与恢复数据](43_RECOVERY_PACKAGE_AND_RESUME.md) · [特权恢复案例](61_SIZE_RECOVERY_CASEBOOK.md) · [分段与四槽提示](68_SIZE_SUBTASK_SWITCH.md) · [官方 50 条分段实图](http://127.0.0.1:9045/size-subtask-gallery.html)

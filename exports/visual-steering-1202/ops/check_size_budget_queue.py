@@ -11,12 +11,18 @@ def main():
     calls = []
     pairs = []
     budgets = {"action-expert-raw": 50000, "prompt-task-32": 40000, "prompt-task-8": 30000,
-               "prompt-task-16": 30000, "prompt-task-64-cspd-adamw": 40000, "prompt-task-64-cspd-muon": 40000}
-    names = ("base", "prompt-task-64-cspd-adamw", "prompt-task-64-cspd-muon", "action-expert-raw",
-             "prompt-task-32", "prompt-task-16", "prompt-task-8")
+               "prompt-task-16": 20000, "prompt-task-256-cspd-adamw": 40000,
+               "prompt-task-64-cspd-adamw": 40000, "prompt-task-64-cspd-muon": 40000}
+    names = ("base", "action-expert-raw", "prompt-task-32", "prompt-task-16", "prompt-task-8",
+             "prompt-task-256-cspd-adamw", "prompt-task-64-cspd-adamw", "prompt-task-64-cspd-muon")
     after = []
+    preflight = []
 
     def launch(cmd, **kwargs):
+        if Path(cmd[2]).name == "size_official_cohort.py":
+            assert len(calls) == 4 and not pairs
+            preflight.append(len(calls))
+            return
         if Path(cmd[2]).name == "size_gpu_handoff.py":
             assert cmd[-1] == "resume" and len(pairs) == len(names)
             after.append("grpo")
@@ -25,6 +31,10 @@ def main():
         folder = Path(cmd[cmd.index("--output") + 1])
         steps = int(cmd[cmd.index("--steps") + 1])
         assert steps == budgets[folder.name]
+        if "256" in folder.name:
+            assert tuple(pairs) == names[:5]
+        if "64" in folder.name:
+            assert tuple(pairs) == names[:6]
         if "-cspd-" in folder.name:
             assert folder.name.endswith(cmd[cmd.index("--prompt-recipe")+1])
         assert int(cmd[cmd.index("--save-every")+1]) == (500 if "action-expert" in folder.name else 100)
@@ -32,10 +42,11 @@ def main():
         queue.save(folder/"checkpoints"/f"global_step_{steps}"/"size_complete.json", {"step": steps})
 
     def pair(label, path):
-        assert set(calls) == set(budgets)
         name = names[len(pairs)]
+        assert preflight == [4]
+        assert len(calls) == (4 if len(pairs) < 5 else 5 if len(pairs) == 5 else 7)
         expected = "base" if name=="base" else f"{name}-step-{budgets[name]}"
-        assert label == queue.seen_label(expected)
+        assert label == expected + queue.TRAIN_TEXT_PROTOCOL
         if name == "base":
             assert path == queue.BASE
         else:
@@ -52,7 +63,7 @@ def main():
             assert plan["data_processing"]=="off_queue" and not (root/"feedback").exists()
             assert plan["evaluation"]["conditions"]==["A","B"] and plan["evaluation"]["seeds"]==96
             assert after == ["grpo"]
-    print(json.dumps(dict(budgets=budgets, paired_order=pairs, conditions=["A","B"], scenes=96,
+    print(json.dumps(dict(budgets=budgets, paired_order=pairs, conditions=["A","B"], scenes=96, official_preflight=1,
                           data_processing=False, after=after)))
 
 

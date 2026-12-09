@@ -122,6 +122,12 @@ def rotate(folder, hot, checkpoints, values):
 def follow(job, parent=None, target=SFT_STEPS):
     folder=OUT/"training"/job
     hot=HOT/job
+    decision=OUT/"checks"/f"{job}-tiered-checkpoint.json"
+    if decision.is_file():
+        selected=json.loads(decision.read_bytes())
+        hot=Path(selected.get("hot",str(hot)))
+    if (hot/"tiered-storage.json").is_file():
+        return follow_tiered(folder,hot,parent,target)
     hot.mkdir(parents=True,exist_ok=True)
     lock=(hot/"rotation.lock").open("a")
     try:
@@ -145,6 +151,32 @@ def follow(job, parent=None, target=SFT_STEPS):
         if parent is None or not Path(f"/proc/{parent}").exists() or (target in checkpoints and now==seen):
             return
         time.sleep(20)
+
+
+def follow_tiered(folder,hot,parent,target):
+    """Independent archive loop: finish queued copies even after training exits."""
+    import sys
+    sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"training"))
+    import size_tiered_checkpoint as storage
+    try:
+        with storage.lock(hot/"rotation.lock",blocking=True):
+            config=storage.read(hot/storage.CONFIG)
+            while True:
+                try:
+                    result=storage.reconcile(config,losses(folder))
+                    storage.retire_legacy_cold(config,result,preserve_evaluation_weights)
+                    storage.write_json(hot/"archive-status.json",dict(ok=True,**result))
+                    alive=parent is not None and Path(f"/proc/{parent}").exists()
+                    if result["pending"]==0 and (not alive or result.get("latest",0)>=target):
+                        return
+                except (OSError,ValueError) as exc:
+                    storage.write_json(hot/"archive-status.json",dict(ok=False,error=str(exc),updated=time.time()))
+                    print(f"Archive pending for {folder.name}: {exc}",flush=True)
+                    if parent is None:
+                        raise
+                time.sleep(20)
+    except BlockingIOError:
+        return
 
 
 if __name__=="__main__":

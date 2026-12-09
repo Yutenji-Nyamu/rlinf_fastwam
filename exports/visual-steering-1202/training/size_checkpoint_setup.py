@@ -11,6 +11,24 @@ from omegaconf import OmegaConf
 def configure_checkpoint_writer(config, output, env, runtime, experiment_root):
     config.actor.size_async_checkpoint = False
     checks = experiment_root / "checks"
+    tiered = checks / f"{output.name}-tiered-checkpoint.json"
+    config.actor.size_tiered_checkpoint = None
+    if tiered.is_file() and json.loads(tiered.read_bytes()).get("enabled"):
+        from size_tiered_checkpoint import configure, repair
+        selected = json.loads(tiered.read_bytes())
+        mode = selected.get("mode", "trial")
+        if mode not in ("trial", "enabled"):
+            raise ValueError("Tiered checkpoint mode must be trial or enabled")
+        hot = Path(selected.get("hot", f"/data/chenyiteng/models/size-ranking-1207/{output.name}"))
+        report = checks / f"{output.name}-tiered-checkpoint-result.json"
+        storage = configure(hot, output, archive_every=selected.get("archive_every", 1000),
+                            reserve_bytes=selected.get("reserve_bytes", 2 * 1024**3))
+        repair(storage)
+        previous = json.loads(report.read_bytes()) if report.is_file() else {}
+        if mode == "enabled" or not previous.get("saved"):
+            config.actor.size_tiered_checkpoint = dict(hot=str(hot), mode=mode, report=str(report),
+                                                       trial_step_multiple=storage["archive_every"])
+        return  # Do not run the previously slower RAM-staging trial on this route.
     decision = checks / "action-expert-host-checkpoint.json"
     if not decision.is_file():
         markers = (output / "checkpoints").glob("global_step_*/size_complete.json")

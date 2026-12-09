@@ -1,0 +1,237 @@
+{
+  "as_of": "2026-12-09T13:25:12+08:00",
+  "task": "blocks_ranking_size",
+  "global_batch": 32,
+  "physical_cards": [
+    5,
+    6
+  ],
+  "phases": [
+    {
+      "train": [
+        "prompt-task-16",
+        "prompt-task-8",
+        "action-expert-raw",
+        "prompt-task-32"
+      ],
+      "evaluate": [
+        "base",
+        "action-expert-raw",
+        "prompt-task-32",
+        "prompt-task-16",
+        "prompt-task-8"
+      ]
+    },
+    {
+      "train": [
+        "prompt-task-256-cspd-adamw"
+      ],
+      "evaluate": [
+        "prompt-task-256-cspd-adamw"
+      ]
+    },
+    {
+      "train": [
+        "prompt-task-64-cspd-adamw",
+        "prompt-task-64-cspd-muon"
+      ],
+      "evaluate": [
+        "prompt-task-64-cspd-adamw",
+        "prompt-task-64-cspd-muon"
+      ]
+    }
+  ],
+  "evaluation_models": [
+    "base",
+    "action-expert-raw",
+    "prompt-task-32",
+    "prompt-task-16",
+    "prompt-task-8",
+    "prompt-task-256-cspd-adamw",
+    "prompt-task-64-cspd-adamw",
+    "prompt-task-64-cspd-muon"
+  ],
+  "evaluation_conditions": [
+    "A",
+    "B"
+  ],
+  "episodes_per_condition": 96,
+  "data_processing": "off_queue",
+  "next_after_evaluations": "resume_bottle_grpo",
+  "prompt16": {
+    "evaluation_step": 20000,
+    "last_previous_save": 20300
+  },
+  "official_cohort": {
+    "seeds": [
+      100000,
+      100001,
+      100002,
+      100003,
+      100004,
+      100005,
+      100006,
+      100007,
+      100008,
+      100009,
+      100010,
+      100011,
+      100012,
+      100013,
+      100014,
+      100015,
+      100016,
+      100018,
+      100019,
+      100020,
+      100021,
+      100022,
+      100023,
+      100024,
+      100025,
+      100026,
+      100027,
+      100028,
+      100029,
+      100031,
+      100032,
+      100033,
+      100036,
+      100037,
+      100038,
+      100039,
+      100040,
+      100041,
+      100042,
+      100043,
+      100044,
+      100045,
+      100046,
+      100047,
+      100048,
+      100049,
+      100050,
+      100051,
+      100053,
+      100054,
+      100055,
+      100056,
+      100057,
+      100059,
+      100060,
+      100061,
+      100062,
+      100063,
+      100064,
+      100065,
+      100066,
+      100067,
+      100068,
+      100069,
+      100070,
+      100071,
+      100072,
+      100073,
+      100074,
+      100075,
+      100076,
+      100077,
+      100079,
+      100080,
+      100081,
+      100082,
+      100083,
+      100084,
+      100085,
+      100086,
+      100088,
+      100089,
+      100090,
+      100091,
+      100092,
+      100093,
+      100094,
+      100095,
+      100096,
+      100097,
+      100098,
+      100099,
+      100100,
+      100101,
+      100103,
+      100104
+    ],
+    "rejected": [
+      100017,
+      100030,
+      100034,
+      100035,
+      100052,
+      100058,
+      100078,
+      100087,
+      100102
+    ],
+    "manifest_sha256": "fe7248adbae11fc61a4e6e4f11414f4f4028d123ecd884a9c3448c834771a1bc",
+    "training_sentence_count": 33,
+    "used_sentences": 28,
+    "exact_matches": 96
+  },
+  "controlled_trials": {},
+  "checkpoint_trial": {},
+  "official_fixture": {
+    "training_episodes": 50,
+    "unique_sentences": 33,
+    "arm_assignments": 8
+  },
+  "storage_fixture": {
+    "passed": true,
+    "scope": "CPU filesystem fixture; native GPU reload is separate",
+    "checks": [
+      "legacy resume",
+      "publish-gap repair",
+      "archive retry without recopy",
+      "latest+best",
+      "retained bytes only",
+      "trial native-cold retention",
+      "capacity",
+      "single archiver"
+    ]
+  },
+  "muon_reference": {
+    "backend": "gloo",
+    "fsdp_ranks": 2,
+    "rows": 64,
+    "results": {
+      "adamw": {
+        "first_lr": 0.01,
+        "last_lr": 0.001,
+        "max_abs_errors": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "resumed_after_step": 2
+      },
+      "muon": {
+        "first_lr": 0.03,
+        "last_lr": 0.003,
+        "max_abs_errors": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ],
+        "resumed_after_step": 2
+      }
+    }
+  },
+  "fast_storage_selected": {
+    "enabled": true,
+    "mode": "trial",
+    "hot": "/data/chenyiteng/models/size-ranking-1207/action-expert-raw",
+    "archive_every": 1000,
+    "reserve_bytes": 34359738368
+  }
+}

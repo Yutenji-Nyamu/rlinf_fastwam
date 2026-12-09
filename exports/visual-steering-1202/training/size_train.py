@@ -64,7 +64,7 @@ def main():
     p.add_argument("stage", choices=["raw", "guide", "prompt-task", "prompt-guide"])
     p.add_argument("--model-path", type=Path)
     p.add_argument("--task-prompt", type=Path)
-    p.add_argument("--length", type=int, choices=[8,16,32,64], default=16)
+    p.add_argument("--length", type=int, choices=[8,16,32,64,256], default=16)
     p.add_argument("--prompt-recipe", choices=["cspd-adamw", "cspd-muon"])
     p.add_argument("--output", type=Path, help="Job and checkpoints directory")
     p.add_argument("--marked", type=Path, default=OUTPUT / "marked")
@@ -170,6 +170,11 @@ def main():
             config.actor.optim.lr_scheduler = "cspd_cosine"
         config.actor.optim.total_training_steps = max(2,schedule_steps)
         config.actor.optim.weight_decay = 0
+    if prompts and not guided:
+        from size_batch32_policy import apply_measured
+        measured = apply_measured(config, OUTPUT/"checks")
+        if measured:
+            (run/"batch32-choice.json").write_text(json.dumps(measured,indent=2))
     path = str(TRAINING) + ":" + str(RUNTIME)
     group = config.cluster.node_groups[0].env_configs[0]
     for entry in group.env_vars:

@@ -1,5 +1,7 @@
 # 尺寸排序的训练队列与配对评测
 
+本页记录 12 月 9 日中午版本。此后的 16 行停点、256 行对照、分批评测顺序与冻结的正式协议见[当前队列](84_SORTING_PHASES_AND_COHORT.md)。
+
 12 月 9 日在深圳 1 机登记。六个单任务专家共用 Sidney 多任务 π0.5、RoboTwin 官方尺寸排序 50 条 clean 示教和相同的训练清单。每步两张 H100 各取 16 个窗口。基础模型评测也使用同一份 Sidney 权重。[线上配置与数值验收](../../../exports/visual-steering-1202/public/size-budget-and-speed-dec09.json)
 
 | 训练 | 参数或范围 | 最终更新步 | 接续方式 |

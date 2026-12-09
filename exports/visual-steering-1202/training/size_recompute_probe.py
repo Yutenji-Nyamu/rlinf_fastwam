@@ -35,6 +35,9 @@ def difference(reference, values):
 class SizeRecomputeWorker(SizeWorker):
     def measure_recompute(self):
         probe = self.cfg.actor.size_recompute
+        if probe.get("kind") == "batch32":
+            from size_batch32_probe import measure
+            return measure(self, probe)
         dest, prior = Path(probe.output), Path(probe.checkpoint)
         if self._world_size != 2 or self.micro_batch_size != 16 or self.gradient_accumulation != 1:
             raise ValueError("Expected production B32 across two ranks")

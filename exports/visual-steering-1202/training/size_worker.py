@@ -44,6 +44,13 @@ def save_atomic(value, path):
 
 
 class SizeWorker(FSDPVlaSftWorker):
+    def run_training(self):
+        if self.gradient_accumulation == 1 or not self.cfg.actor.get("size_paired_flow_draws", False):
+            return super().run_training()
+        from size_batch32_policy import paired_flow_draws
+        with paired_flow_draws(self.model.module, self.micro_batch_size, self.gradient_accumulation):
+            return super().run_training()
+
     def build_optimizer(self, model, enable_critic_warmup=False):
         if self.cfg.actor.get("size_prompt_recipe") == "cspd-muon":
             from size_prompt_optim import ShardedPromptMuon
@@ -112,6 +119,8 @@ class SizeWorker(FSDPVlaSftWorker):
             policy = {"kind":"full", "update_scope":"action_expert" if self.cfg.actor.model.openpi.train_expert_only else "full",
                       "base_model":self.cfg.actor.size_original_model, "step":step,
                       "trained_from":str(self.cfg.actor.model.model_path)}
+            if self._save_tiered_checkpoint(save_path, step, policy, started):
+                return
             if self.cfg.actor.get("size_async_checkpoint", False):
                 from size_async_checkpoint import HostCheckpointWriter
                 if not hasattr(self, "_size_writer"):
@@ -140,6 +149,63 @@ class SizeWorker(FSDPVlaSftWorker):
                                       "save_seconds":time.monotonic()-started}))
             tmp.replace(marker)
         torch.distributed.barrier()
+
+    def _save_tiered_checkpoint(self, save_path, step, policy, started):
+        settings = self.cfg.actor.get("size_tiered_checkpoint")
+        if not settings or getattr(self, "_size_tiered_trial_used", False):
+            return False
+        if Path(save_path).parent.name != f"global_step_{step}":
+            return False  # Keep the original runner's best_model behavior.
+        if settings["mode"] == "trial" and step % settings.get("trial_step_multiple", 1000):
+            return False  # Measure one full retained archive, not an inference-only midpoint.
+        import size_tiered_checkpoint as storage
+        info = [None]
+        if self._rank == 0:
+            try:
+                config = storage.read(Path(settings["hot"]) / storage.CONFIG)
+                stage = storage.prepare_save(config, Path(save_path).parent, step)
+                info[0] = dict(stage=str(stage), config=config)
+            except (OSError, ValueError) as exc:
+                info[0] = dict(fallback=str(exc))
+                try:
+                    storage.write_json(Path(settings["report"]), dict(
+                        step=step, saved=False, fallback="native_data2", reason=str(exc)))
+                except OSError:
+                    pass
+        torch.distributed.broadcast_object_list(info, src=0)
+        if "fallback" in info[0]:
+            return False  # No native collective has run yet: all ranks take the old saver.
+        stage = Path(info[0]["stage"])
+        super().save_checkpoint(str(stage / "actor"), step)
+        policy_error = [None]
+        if self._rank == 0:
+            try:
+                storage.write_json(stage / "size_policy.json", policy)
+            except OSError as exc:
+                policy_error[0] = str(exc)
+        torch.distributed.broadcast_object_list(policy_error, src=0)
+        if policy_error[0]:
+            raise RuntimeError(f"Hot checkpoint metadata failed; previous checkpoint retained: {policy_error[0]}")
+        result = [None]
+        if self._rank == 0:
+            try:
+                receipt = storage.commit_save(info[0]["config"], stage, step, started)
+                storage.write_json(Path(settings["report"]), dict(
+                    saved=True, mode=settings["mode"], checkpoint=str(Path(settings["hot"]) / f"global_step_{step}"),
+                    logical_checkpoint=str(Path(save_path).parent), receipt=receipt))
+            except Exception as exc:
+                result[0] = f"{type(exc).__name__}: {exc}"
+                try:
+                    storage.write_json(Path(settings["report"]), dict(
+                        saved=False, step=step, fallback="resume_previous_complete",
+                        staging=str(stage), error=result[0]))
+                except OSError:
+                    pass
+        torch.distributed.broadcast_object_list(result, src=0)
+        if result[0]:
+            raise RuntimeError(f"Hot checkpoint not committed; previous complete checkpoint retained: {result[0]}")
+        self._size_tiered_trial_used = settings["mode"] == "trial"
+        return True
 
     def load_checkpoint(self, load_path):
         if not self.cfg.actor.get("prompt_length", 0):

@@ -100,7 +100,16 @@ class Episode:
             bank=json.loads(Path(bank_file).read_bytes())
             if bank["sha256"]!=hashlib.sha256(json.dumps(bank["by_seed"],sort_keys=True).encode()).hexdigest():
                 raise ValueError("Invalid evaluation instruction manifest")
-            self.goal=bank["by_seed"][str(seed)]["text"]
+            entry=bank["by_seed"][str(seed)]
+            if bank.get("protocol")=="official96-training-seen-v1":
+                if seed not in bank["seeds"] or not all(entry["expert"].get(k) is True
+                        for k in ("play_once","plan_success","check_success")):
+                    raise ValueError("Scene is absent from the frozen official expert cohort")
+                if entry["text"] not in bank["training"]["sentences"]:
+                    raise ValueError("Evaluation instruction is not an exact training sentence")
+                if not np.allclose(points(self.task),entry["initial_xyz"],rtol=0,atol=.002):
+                    raise ValueError("Evaluation reset differs from the expert-screened initial scene")
+            self.goal=entry["text"]
             self.language_protocol=bank["sha256"]
         else:
             self.goal=LEGACY_GOAL
@@ -347,7 +356,8 @@ if __name__=="__main__":
     p.add_argument("--output",type=Path,required=True)
     args=p.parse_args()
     # Native scenes share one CUDA context. Initialize sequentially because RoboTwin
-    # seeds global RNGs on reset. No seeds are selected by expert/policy success.
+    # seeds global RNGs on reset. The frozen manifest owns cohort selection;
+    # neither this policy rollout nor its monitor can replace a requested seed.
     from concurrent.futures import ThreadPoolExecutor, as_completed
     import subprocess
     import traceback

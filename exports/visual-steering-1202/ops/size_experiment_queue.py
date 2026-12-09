@@ -19,6 +19,16 @@ STATE = B / "size-ranking-1207"
 CARDS = (5, 6)
 STEPS = SFT_STEPS
 FORMAL_SCENES = 96
+TRAIN_TEXT_PROTOCOL = "-official96-training-seen-v1"
+TRAIN_TEXT_BANK = EVALUATION / "instructions-official96-training-seen-v1.json"
+
+
+def instruction_file(label):
+    if label.endswith(TRAIN_TEXT_PROTOCOL):
+        return TRAIN_TEXT_BANK
+    if label.endswith(SEEN_PROTOCOL):
+        return LANGUAGE_BANK
+    return None
 
 
 def read(path):
@@ -84,6 +94,12 @@ def wait_services(services):
 
 
 def cohort(name,label=None):
+    if name == "formal" and label and label.endswith(TRAIN_TEXT_PROTOCOL):
+        bank = read(TRAIN_TEXT_BANK)
+        seeds = bank["seeds"]
+        if len(set(seeds)) != FORMAL_SCENES or set(map(str, seeds)) != set(bank["by_seed"]):
+            raise ValueError("Official cohort has an incomplete seed-to-instruction mapping")
+        return TRAIN_TEXT_BANK, bank
     if name=="formal" and label not in (None,"base"):
         guided=label=="guided" or label.startswith("prompt-guide-")
         name="formal-guidance" if guided else "formal-sorting"
@@ -144,8 +160,9 @@ def wave(card, condition, seeds, out, model, policy_port, sam_port):
     cmd = [sys.executable, str(OPS/"size_runtime.py"), str(card), "episode",
            "--condition", condition, "--checkpoint", str(model),
            "--policy-endpoint", f"http://127.0.0.1:{policy_port}", "--output", str(out)]
-    if out.parents[1].name.endswith(SEEN_PROTOCOL):
-        cmd += ["--instruction-manifest",str(LANGUAGE_BANK)]
+    manifest = instruction_file(out.parents[1].name)
+    if manifest:
+        cmd += ["--instruction-manifest", str(manifest)]
     if condition == "B":
         cmd += ["--sam-endpoint", f"http://127.0.0.1:{sam_port}"]
     wave_id = f"{time.time_ns()}-g{card}"
@@ -199,8 +216,9 @@ def summarize(out,group,label,model):
                  callbacks=sum(x["callbacks"] for x in rows),interventions=sum(x["interventions"] for x in rows),
                  agent_errors=sum(x.get("agent_unavailable",0) for x in rows),
                  unassisted_success=sum(x["native_success"] and not x["interventions"] for x in rows))
-    if label.endswith(SEEN_PROTOCOL):
-        bank=read(LANGUAGE_BANK)
+    manifest = instruction_file(label)
+    if manifest:
+        bank=read(manifest)
         if any(row.get("language_protocol")!=bank["sha256"] or row.get("goal")!=bank["by_seed"][str(row["seed"])]["text"] for row in rows):
             raise ValueError("A formal episode used a different scene instruction")
         summary["language_protocol"]=bank["sha256"]
@@ -216,7 +234,8 @@ def evaluate(label, model, condition, split):
         previous=read(out/"summary.json")
         if Path(previous["checkpoint"]).resolve()!=Path(model).resolve():
             raise ValueError(f"Evaluation {out} already belongs to {previous['checkpoint']}")
-        if previous["n"]==len(group["seeds"]):
+        if (previous["n"]==len(group["seeds"])
+                and (not label.endswith(TRAIN_TEXT_PROTOCOL) or previous.get("language_protocol")==group["sha256"])):
             return previous
         save(out/f"summary-original{previous['n']}.json",previous)
     if all((out/f"seed-{s}/result.json").exists() for s in group["seeds"]):
@@ -296,6 +315,11 @@ def evaluate(label, model, condition, split):
                         widths = [probe["width"], min(chosen, remaining-probe["width"])]
             for i, r in enumerate(receipts):
                 for seed in r["invalid"]:
+                    if label.endswith(TRAIN_TEXT_PROTOCOL):
+                        tries[seed] = tries.get(seed, 0) + 1
+                        if tries[seed] >= 3:
+                            raise RuntimeError(f"Frozen seed {seed} could not reset after three attempts: {out}")
+                        continue
                     if not master:
                         raise RuntimeError(f"An accepted comparison seed {seed} now failed native reset: {out}")
                     group["rejected"].append(seed)
@@ -342,12 +366,12 @@ def train(stage, length=16, source=None, first_prompt=None, steps=STEPS, feedbac
     return folder
 
 
-def select_by_loss(folder):
+def select_by_loss(folder, final_step):
     subprocess.run([PY,"-uB",str(OPS/"size_fit_curve.py"),str(folder)],cwd=B,check=True)
     curve=read(folder/"fit-curve.json")
-    candidates=curve["loss_checkpoints"]
-    if not candidates or candidates[-1]["step"]!=curve["last_update"]:
-        raise RuntimeError("Missing loss for the final complete checkpoint")
+    candidates=[c for c in curve["loss_checkpoints"] if c["step"] <= final_step]
+    if not candidates or candidates[-1]["step"] != final_step:
+        raise RuntimeError(f"Missing loss for the requested completed checkpoint {final_step}")
     best=min(candidates,key=lambda row:(row["mean_loss_500"],row["step"]))
     save(folder/"selected-by-loss.json",dict(**best,candidates=candidates,
                                              metric="mean train/loss over preceding 500 updates"))
@@ -383,15 +407,22 @@ def feedback(label,*conditions):
 
 # Tuple fields: stage, prompt length, optimizer recipe, final optimizer step.
 SORTING_JOBS = (
-    ("prompt-task", 16, None, 30000),
+    ("prompt-task", 16, None, 20000),
     ("prompt-task", 8, None, 30000),
     ("raw", 16, None, 50000),
     ("prompt-task", 32, None, 40000),
+    ("prompt-task", 256, "cspd-adamw", 40000),
     ("prompt-task", 64, "cspd-adamw", 40000),
     ("prompt-task", 64, "cspd-muon", 40000),
 )
-EVALUATION_ORDER = ("base", "prompt-task-64-cspd-adamw", "prompt-task-64-cspd-muon",
-                    "action-expert-raw", "prompt-task-32", "prompt-task-16", "prompt-task-8")
+PHASES = (
+    (("prompt-task-16", "prompt-task-8", "action-expert-raw", "prompt-task-32"),
+     ("base", "action-expert-raw", "prompt-task-32", "prompt-task-16", "prompt-task-8")),
+    (("prompt-task-256-cspd-adamw",), ("prompt-task-256-cspd-adamw",)),
+    (("prompt-task-64-cspd-adamw", "prompt-task-64-cspd-muon"),
+     ("prompt-task-64-cspd-adamw", "prompt-task-64-cspd-muon")),
+)
+EVALUATION_ORDER = tuple(model for _, models in PHASES for model in models)
 
 
 def sorting_plan():
@@ -406,27 +437,38 @@ def sorting_plan():
     pairs = []
     for name in EVALUATION_ORDER:
         if name == "base":
-            label, checkpoint = seen_label("base"), str(BASE)
+            label, checkpoint = "base", str(BASE)
         else:
             job = training[name]
-            label, checkpoint = seen_label(f"{name}-step-{job['steps']}"), job["checkpoint"]
-        pairs.append(dict(model=name, label=label, checkpoint=checkpoint))
+            label, checkpoint = f"{name}-step-{job['steps']}", job["checkpoint"]
+        pairs.append(dict(model=name, label=label+TRAIN_TEXT_PROTOCOL, checkpoint=checkpoint))
     return dict(training=training, cards=list(CARDS), global_batch=32,
-                evaluation=dict(seeds=FORMAL_SCENES, conditions=["A", "B"], after_all_training=True,
-                                pairs=pairs, instruction_manifest=str(LANGUAGE_BANK)),
+                phases=[dict(train=jobs, evaluate=models) for jobs, models in PHASES],
+                evaluation=dict(seeds=FORMAL_SCENES, conditions=["A", "B"], after_all_training=False,
+                                pairs=pairs, instruction_manifest=str(TRAIN_TEXT_BANK)),
                 after_evaluations="resume_bottle_grpo", data_processing="off_queue", guidance="awaiting_decision")
 
 
 def run():
     plan = sorting_plan()
     save(STATE / "sorting-plan.json", plan)
-    for job in plan["training"].values():
-        folder = train(job["stage"], job["length"], steps=job["steps"], recipe=job["recipe"])
-        if read(Path(job["checkpoint"]) / "size_complete.json")["step"] != job["steps"]:
-            raise RuntimeError(f"Incomplete sorting expert: {folder}")
-        select_by_loss(folder)
-    for pair in plan["evaluation"]["pairs"]:
-        both(pair["label"], Path(pair["checkpoint"]))
+    pairs = {pair["model"]: pair for pair in plan["evaluation"]["pairs"]}
+    for number, phase in enumerate(plan["phases"], start=1):
+        for name in phase["train"]:
+            job = plan["training"][name]
+            folder = train(job["stage"], job["length"], steps=job["steps"], recipe=job["recipe"])
+            if read(Path(job["checkpoint"]) / "size_complete.json")["step"] != job["steps"]:
+                raise RuntimeError(f"Incomplete sorting expert: {folder}")
+            # Evaluation uses the pinned milestone. The trailing-loss summary is diagnostic.
+            selection = folder / "selected-by-loss.json"
+            if not selection.exists() or read(selection)["candidates"][-1]["step"] != job["steps"]:
+                select_by_loss(folder, job["steps"])
+        if number == 1:
+            status("official_cohort", target=FORMAL_SCENES, directory=str(TRAIN_TEXT_BANK.parent))
+            subprocess.run([sys.executable, "-uB", str(OPS / "size_official_cohort.py")], cwd=B, check=True)
+        for name in phase["evaluate"]:
+            pair = pairs[name]
+            both(pair["label"], Path(pair["checkpoint"]))
     save(STATE / "complete.json", dict(complete=True, paired_models=EVALUATION_ORDER,
                                        data_processing=plan["data_processing"], scenes=FORMAL_SCENES))
     status("sorting_evaluations_complete", guidance="awaiting_decision", output=str(OUT))

@@ -2,7 +2,8 @@
 
 ## 正在执行
 
-- [现行训练及 14 组配对评测](82_SORTING_QUEUE_AND_CSPD.md)。同一官方 clean 50 条，动作专家 50k，32 行与两种 64 行 40k，8/16 行 30k。评完续瓶子 GRPO，数据处理单独等待安排。
+- [七个专家和基座，分三批做 16 组评测](84_SORTING_PHASES_AND_COHORT.md)。首批为基座、动作专家 50k、32 行 40k、16 行 20k、8 行 30k。随后为 256 行 AdamW，最后为 64 行 AdamW 和 Muon，三者各 40k。评完续瓶子 GRPO，数据处理另排。
+- [全留激活、梯度累积与两级存档](85_SORTING_MEMORY_AND_STORAGE.md) · [上一版队列和 CSPD 对照](82_SORTING_QUEUE_AND_CSPD.md)
 - [每万步耗时、内存、通信、存档](83_SORTING_SPEED_AND_SAVING.md) · [全程与尾段曲线](http://127.0.0.1:9045/size-loss-scales.html) · [数据及官方评测口径](80_SIZE_CLEAN_AND_PROMPT_DECISIONS.md)
 
 ## 实现与证据
