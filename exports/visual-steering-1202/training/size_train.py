@@ -221,7 +221,10 @@ def main():
             requested_recompute_trial(output, config, env)
             if not prompts:
                 config.actor.size_retained_layers = action_retention()
-                OmegaConf.save(config,run / "size_ranking.yaml")
+            from size_vision_experiment import try_requested, configure as configure_vision
+            try_requested(output, env)
+            configure_vision(config, output)
+            OmegaConf.save(config,run / "size_ranking.yaml")
         if not prompts and output==OUTPUT/"training"/job:
             from size_checkpoint_setup import configure_checkpoint_writer
             configure_checkpoint_writer(config, output, env, RUNTIME, OUTPUT)

@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [软提示初始化](89_PROMPT_INITIALIZATION.md) · [冻结视觉特征实测](90_FROZEN_VISUAL_CACHE.md) · [排序队列时间表](91_SORTING_QUEUE_FORECAST.md)
+
 - [正式 96 局的固定种子、指令和逐局检查](86_FIXED_EVALUATION_96.md) · [π0.5 双端提示与 CSPD 的数据流](87_PROMPT_NETWORK_DATAFLOW.md) · [最新训练耗时、主要算子和提速方案](88_SORTING_OPTIMIZATION_EVIDENCE.md)
 
 深圳 1 机 5、6 卡分三批运行尺寸排序。先评原基座、动作专家及 32／16／8 行，再训评 256 行，最后训评两组 64 行。八种模型共用一张 96 局场景与指令表。完成后接瓶子 GRPO，数据处理另排。[现行队列与场景协议](84_SORTING_PHASES_AND_COHORT.md) · [显存、通信与存档](85_SORTING_MEMORY_AND_STORAGE.md) · [逐步 loss 曲线](http://127.0.0.1:9045/size-loss-scales.html)

@@ -29,14 +29,14 @@ def signature(tree):
     return digest.hexdigest()
 
 
-def disk_batch(worker, path):
+def disk_batch(worker, path, *, with_keys=False):
     if path.is_file():
         batch = torch.load(path, map_location="cpu", weights_only=False)
         register_pytree_dataclasses(batch[0])
         return batch
     parts = [next(worker.data_iter) for _ in range(worker.gradient_accumulation)]
     register_pytree_dataclasses(parts[0][0])
-    if len(parts[0]) != 2:
+    if len(parts[0]) != (3 if with_keys else 2):
         raise ValueError("This trial compares the raw task-prompt loss")
     batch = tree_map(lambda *xs: torch.cat([torch.as_tensor(x) for x in xs]) if xs[0] is not None else None, *parts)
     if len(batch[1]) != 16:
@@ -52,14 +52,15 @@ def sliced(tree, start, end):
 def run_update(worker, raw, step, digests=None):
     """Feed actual observations to the standard worker. Only inspect tensors outside timed updates."""
     actor = worker.model.module
-    obs, actions = raw
+    obs, actions, *extras = raw
     if getattr(actor.config, "sft_image_augmentation", True):
         raise ValueError("This controlled trial requires the native clean-task recipe with augmentation off")
     seed = 46018 + 1000 * worker._rank + step
     torch.manual_seed(seed)
     m = worker.micro_batch_size
     worker.set_global_step(step + 1)
-    worker.data_iter = ((sliced(obs, i, i+m), actions[i:i+m]) for i in range(0,len(actions),m))
+    worker.data_iter = ((sliced(obs, i, i+m), actions[i:i+m], *(v[i:i+m] for v in extras))
+                        for i in range(0,len(actions),m))
     if digests is None:
         return worker.run_training()
     captured = {}

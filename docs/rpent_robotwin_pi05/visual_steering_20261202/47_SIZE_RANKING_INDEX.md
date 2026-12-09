@@ -2,6 +2,8 @@
 
 ## 正在执行
 
+- [双端软提示从哪些数开始训练](89_PROMPT_INITIALIZATION.md) · [冻结三相机特征的双卡对照与优化次序](90_FROZEN_VISUAL_CACHE.md) · [分阶段队列与用时估算](91_SORTING_QUEUE_FORECAST.md)
+
 - [逐场固定的 96 对种子和指令](86_FIXED_EVALUATION_96.md) · [输入、软提示与动作怎样经过网络](87_PROMPT_NETWORK_DATAFLOW.md) · [训练耗时与优化取舍](88_SORTING_OPTIMIZATION_EVIDENCE.md)
 
 - [七个专家和基座，分三批做 16 组评测](84_SORTING_PHASES_AND_COHORT.md)。首批为基座、动作专家 50k、32 行 40k、16 行 20k、8 行 30k。随后为 256 行 AdamW，最后为 64 行 AdamW 和 Muon，三者各 40k。评完续瓶子 GRPO，数据处理另排。

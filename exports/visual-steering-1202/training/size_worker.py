@@ -86,9 +86,27 @@ class SizeWorker(FSDPVlaSftWorker):
                            trainable_parameters=sum(trainable.values()),total_parameters=sum(p.numel() for p in model.parameters()),
                            vlm_frozen=all(not p.requires_grad for p in model.paligemma_with_expert.paligemma.parameters()))
                 (job/"trainable-scope.json").write_text(json.dumps(scope,indent=2))
+        if self.cfg.actor.get('size_vision_cache_gib', 0):
+            from size_vision_cache import FrameFeatures
+            if not self.cfg.data.get('size_manifest'):
+                raise ValueError('Frame keys require the sorting PoolWindows loader')
+            self.frame_features = FrameFeatures(model, self.cfg.actor.size_vision_cache_gib)
         return model
 
     def get_train_model_output(self, batch):
+        cache = getattr(self, 'frame_features', None)
+        if cache is not None:
+            with cache.batch(batch[-1]):
+                result = self._size_model_output(batch[:-1])
+            if cache.batch_count and (cache.batch_count == 1 or cache.batch_count % 500 == 0) and not cache.disabled:
+                job = Path(self.cfg.runner.logger.log_path) / self.cfg.runner.logger.experiment_name
+                (job / f'vision-cache-rank-{self._rank}.json').write_text(json.dumps(cache.stats()))
+            return result
+        if self.cfg.actor.get('size_vision_trial_keys'):
+            batch = batch[:-1]
+        return self._size_model_output(batch)
+
+    def _size_model_output(self, batch):
         layers = self.cfg.actor.get("size_retained_layers", ())
         if not layers:
             return super().get_train_model_output(batch)

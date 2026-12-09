@@ -1,0 +1,202 @@
+{
+  "task": "blocks_ranking_size",
+  "data": "official clean, 50 episodes, 23170 frames",
+  "hardware": "2 x H100 80GB",
+  "global_batch": 32,
+  "micro_batch_per_rank": 16,
+  "checked_updates": 2,
+  "timed_updates": 6,
+  "each_rank_full_cache_gib": 67.88,
+  "benchmarks": {
+    "action-expert-raw": {
+      "exact": true,
+      "trainable": [
+        172581904,
+        520840208
+      ],
+      "eligible": true,
+      "checkpoint": "global_step_38000",
+      "retained": 6,
+      "global_batch": 32,
+      "speed": [
+        39.65932432230398,
+        45.93561458505576
+      ],
+      "seconds": [
+        [
+          0.8059453279711306,
+          0.8075305409729481,
+          0.8079670809675008,
+          0.8076434920076281,
+          0.8080690300557762,
+          0.8040767799830064
+        ],
+        [
+          0.6992774499813095,
+          0.6966049410402775,
+          0.7010277069639415,
+          0.6947997929528356,
+          0.6908991870004684,
+          0.697154309018515
+        ]
+      ],
+      "warm_speedup": 1.158255098138978,
+      "warm_updates": 6131,
+      "forecast_steps": 12000,
+      "estimated_saved_s": 675.9109352198237,
+      "prime_seconds": [
+        [
+          3.6651379999238998,
+          0.9317298659589142
+        ],
+        [
+          2.23354093299713,
+          0.8692802279256284
+        ]
+      ],
+      "batch_host_to_gpu_mib": 48.0,
+      "bytes_per_frame": 3145728,
+      "gradients_per_step": [
+        693422112,
+        693422112
+      ]
+    },
+    "prompt-task-32": {
+      "exact": true,
+      "trainable": [
+        0,
+        98304
+      ],
+      "eligible": true,
+      "checkpoint": "global_step_30000",
+      "retained": 12,
+      "global_batch": 32,
+      "speed": [
+        42.23844757791243,
+        50.31606279609603
+      ],
+      "seconds": [
+        [
+          0.7577754150843248,
+          0.759032814996317,
+          0.7608819979941472,
+          0.7597843690309674,
+          0.7565608950098976,
+          0.7515861159190536
+        ],
+        [
+          0.6348570830887184,
+          0.6343775260029361,
+          0.6353925160365179,
+          0.6380116040818393,
+          0.6361983469687402,
+          0.6370417770231143
+        ]
+      ],
+      "warm_speedup": 1.1912384493602362,
+      "warm_updates": 4247,
+      "forecast_steps": 10000,
+      "estimated_saved_s": 516.5362466291793,
+      "prime_seconds": [
+        [
+          1.2927887189434841,
+          1.610170308034867
+        ],
+        [
+          0.908725160988979,
+          0.9344300889642909
+        ]
+      ],
+      "batch_host_to_gpu_mib": 48.0,
+      "bytes_per_frame": 3145728,
+      "gradients_per_step": [
+        98304,
+        98304
+      ]
+    }
+  },
+  "production": {
+    "time": "2026-12-09T16:15:02+08:00",
+    "first_step": 38001,
+    "last_step": 38504,
+    "updates": 504,
+    "saved": 38500,
+    "cache_gib": 144,
+    "time/training": 0.8502,
+    "handoff_to_first_update_s": 618.9,
+    "action_expert_enabled": true,
+    "prompt32_policy_registered": true,
+    "cold_sampling_rank0": {
+      "frames": 6749,
+      "stored_bytes": 21230518272,
+      "batches": 500,
+      "warm_batches": 0,
+      "h2d_bytes": 0,
+      "disabled": false
+    }
+  },
+  "original_production_window": {
+    "first": 34501,
+    "last": 36500,
+    "wall_s": 1.103609,
+    "worker_s": 0.850133,
+    "save_amortized_s": 0.118519,
+    "other_s": 0.134957
+  },
+  "historical_evaluation_wall": [
+    {
+      "label": "base",
+      "condition": "A",
+      "episodes": 96,
+      "widths": {
+        "48": 2
+      },
+      "elapsed_s": 1093.8,
+      "callbacks": 0
+    },
+    {
+      "label": "base",
+      "condition": "B",
+      "episodes": 96,
+      "widths": {
+        "8": 4,
+        "4": 2,
+        "16": 5,
+        "32": 1
+      },
+      "elapsed_s": 2635.9,
+      "callbacks": 59
+    },
+    {
+      "label": "prompt-task-8",
+      "condition": "A",
+      "episodes": 96,
+      "widths": {
+        "48": 2
+      },
+      "elapsed_s": 10029.9,
+      "callbacks": 0
+    },
+    {
+      "label": "single-task-action-expert-5000",
+      "condition": "A",
+      "episodes": 96,
+      "widths": {
+        "48": 2
+      },
+      "elapsed_s": 9510.2,
+      "callbacks": 0
+    },
+    {
+      "label": "single-task-action-expert-5000",
+      "condition": "B",
+      "episodes": 96,
+      "widths": {
+        "16": 2,
+        "32": 2
+      },
+      "elapsed_s": 10462.8,
+      "callbacks": 57
+    }
+  ]
+}

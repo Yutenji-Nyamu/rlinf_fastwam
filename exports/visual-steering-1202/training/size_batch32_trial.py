@@ -75,8 +75,8 @@ def summarize(out, reference):
                 gradient=shard_distance(before, after, "gradient"), update=shard_distance(before, after, "delta"))
 
 
-def launch(args, original, rows, m, *, layers=None):
-    case = args.output/f"retain{rows}-micro{m}"
+def launch(args, original, rows, m, *, layers=None, case_name=None, probe_kind='batch32'):
+    case = args.output/(case_name or f"retain{rows}-micro{m}")
     case.mkdir()
     cfg = OmegaConf.create(OmegaConf.to_container(original, resolve=True))
     cfg.runner.logger.log_path = str(case)
@@ -94,7 +94,7 @@ def launch(args, original, rows, m, *, layers=None):
     cfg.actor.size_paired_flow_draws = m < 16
     if args.prompt_length:
         cfg.actor.prompt_length = args.prompt_length
-    cfg.actor.size_recompute = dict(kind="batch32", checkpoint=str(args.checkpoint) if args.checkpoint else None,
+    cfg.actor.size_recompute = dict(kind=probe_kind, checkpoint=str(args.checkpoint) if args.checkpoint else None,
                                    output=str(case), shared=str(args.output/"shared"), warmup=args.warmup,
                                    steps=args.steps, profile=args.profile)
     OmegaConf.save(cfg, case/"size_ranking.yaml")

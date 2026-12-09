@@ -1,0 +1,78 @@
+"""Rank-local deterministic SigLIP features for the immutable size-task frame pool."""
+from contextlib import contextmanager
+
+import torch
+import torch.distributed as dist
+
+
+class FrameFeatures:
+    def __init__(self, model, limit_gib):
+        if getattr(model.config, 'sft_image_augmentation', True):
+            raise ValueError('Frozen image features require disabled image augmentation')
+        tower = model.paligemma_with_expert
+        if any(p.requires_grad for p in tower.paligemma.parameters()):
+            raise ValueError('Expected frozen PaliGemma vision encoder and projector')
+        self.original = tower.embed_image
+        self.limit = int(limit_gib * 2**30)
+        self.data = {}
+        self.keys = None
+        self.batch_count = self.warm_batches = self.stored_bytes = self.h2d_bytes = 0
+        self.disabled = False
+        tower.embed_image = self.embed
+
+    @contextmanager
+    def batch(self, keys):
+        if self.disabled:
+            yield
+            return
+        self.keys = tuple(int(k) for k in torch.as_tensor(keys).tolist())
+        self.view = 0
+        try:
+            # FSDP must enter exactly the same sequence of vision-module collectives on every rank.
+            # Preserve the native batch shape and algorithms even on a partial cache miss.
+            local_missing = any((k, view) not in self.data for k in self.keys for view in range(3))
+            control = torch.tensor(int(local_missing), device=torch.cuda.current_device(), dtype=torch.int32)
+            dist.all_reduce(control, op=dist.ReduceOp.MAX)
+            self.warm = int(control.item()) == 0
+            self.batch_count += 1
+            self.warm_batches += int(self.warm)
+            yield
+            if self.view != 3:
+                raise ValueError(f'Expected three camera feature calls, received {self.view}')
+            if not self.warm:
+                # Exceeding the limit on one rank turns the cache off for the whole run.
+                control.fill_(int(self.disabled))
+                dist.all_reduce(control, op=dist.ReduceOp.MAX)
+                self.disabled = bool(control.item())
+                if self.disabled:
+                    self.data.clear()
+                    self.stored_bytes = 0
+        finally:
+            self.keys = None
+
+    def embed(self, image):
+        if self.keys is None:
+            return self.original(image)
+        view = self.view
+        self.view += 1
+        if image.shape[0] != len(self.keys) or image.requires_grad:
+            raise ValueError('Unexpected image batch size or trainable image input')
+        if self.warm:
+            host = torch.stack([self.data[(k, view)] for k in self.keys])
+            self.h2d_bytes += host.numel() * host.element_size()
+            return host.to(image.device)
+        features = self.original(image)
+        missing = {k: i for i, k in enumerate(self.keys) if (k, view) not in self.data}
+        size = features[0].numel() * features.element_size() * len(missing)
+        if self.stored_bytes + size > self.limit:
+            self.disabled = True
+        if missing and not self.disabled:
+            # Only new rows share this CPU allocation; old rows never retain a duplicate batch.
+            rows = features[list(missing.values())].detach().to('cpu')
+            self.data.update({(k, view): row for k, row in zip(missing, rows.unbind())})
+            self.stored_bytes += size
+        return features
+
+    def stats(self):
+        return dict(frames=len(self.data)//3, stored_bytes=self.stored_bytes, batches=self.batch_count,
+                    warm_batches=self.warm_batches, h2d_bytes=self.h2d_bytes, disabled=self.disabled)

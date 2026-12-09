@@ -145,8 +145,9 @@ def build_manifest(marked, extra_reviews=(), feedback=()):
 
 
 class PoolWindows:
-    def __init__(self, pools, datasets, seed, start_step, stop_step, global_batch=32):
+    def __init__(self, pools, datasets, seed, start_step, stop_step, global_batch=32, vision_keys=False):
         self.pools, self.datasets, self.seed = pools, datasets, seed
+        self.vision_root_ids = {root: i for i, root in enumerate(sorted(datasets))} if vision_keys else None
         self.start = start_step * global_batch
         self.count = (stop_step - start_step) * global_batch
 
@@ -174,8 +175,11 @@ class PoolWindows:
 
     def __getitem__(self, ix):
         _, row, frame, valid = self.locate(ix)
-        item = self.datasets[row["root"]][row["offset"] + frame]
-        return dict(item, size_action_count=np.int32(valid))
+        index = row["offset"] + frame
+        item = dict(self.datasets[row["root"]][index], size_action_count=np.int32(valid))
+        if self.vision_root_ids is not None:
+            item["size_visual_frame"] = np.int64((self.vision_root_ids[row["root"]] << 40) + index)
+        return item
 
 
 def build_loader(cfg, world, rank):
@@ -194,7 +198,8 @@ def build_loader(cfg, world, rank):
         ds = dl.create_torch_dataset(dc, c.model.action_horizon, c.model)
         datasets[root] = dl.transform_dataset(ds, dc)
     start = int(Path(cfg.runner.resume_dir).name.removeprefix("global_step_")) if cfg.runner.resume_dir else 0
-    dataset = PoolWindows(pools, datasets, cfg.actor.seed, start, cfg.runner.max_steps, cfg.actor.global_batch_size)
+    vision_keys = bool(cfg.actor.get("size_vision_cache_gib") or cfg.actor.get("size_vision_trial_keys"))
+    dataset = PoolWindows(pools, datasets, cfg.actor.seed, start, cfg.runner.max_steps, cfg.actor.global_batch_size, vision_keys)
     sampler = torch.utils.data.DistributedSampler(dataset, num_replicas=world, rank=rank, shuffle=False)
     loader = dl.TorchDataLoader(dataset, local_batch_size=cfg.actor.micro_batch_size,
                                 sampler=sampler, num_workers=cfg.data.num_workers, framework="pytorch")
@@ -203,6 +208,9 @@ def build_loader(cfg, world, rank):
         def __iter__(self):
             for batch in loader:
                 valid = batch.pop("size_action_count")
+                keys = (batch.pop("size_visual_frame"),) if vision_keys else ()
                 pair = (Observation.from_dict(batch), batch["actions"])
-                yield (*pair, valid) if cfg.data.get("size_guided") or cfg.data.get("size_phase_clip") else pair
+                if cfg.data.get("size_guided") or cfg.data.get("size_phase_clip"):
+                    pair = (*pair, valid)
+                yield (*pair, *keys)
     return Batches(), dc
