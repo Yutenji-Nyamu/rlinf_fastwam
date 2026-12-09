@@ -2,7 +2,7 @@
 
 **12 月 9 日更新**　四项各 30k，之后原基座两组与专家八组均评 96 局、回收数据、接瓶子 GRPO。[最新决策](77_SORTING_30K_AND_LANGUAGE.md) · [四条曲线和学习率依据](78_SORTING_LR_AND_DISTILLATION.md) · [后台存档](79_SIZE_HOST_CHECKPOINT.md)
 
-**当前执行**　[四个专家均训到 20k，再统一评 8×96 局与回收数据](67_SIZE_SORTING_20K.md)。[50 条如何切成 150 个物体段，四槽推理怎么切](68_SIZE_SUBTASK_SWITCH.md) · [正式训练的速度和显存](69_SIZE_TRAINING_MEMORY.md) · [分段实图](http://127.0.0.1:9045/size-subtask-gallery.html)
+**当前执行**　[四路 30k 进度、下一组对照提案和官方评测差别](80_SIZE_CLEAN_AND_PROMPT_DECISIONS.md)。[50 条如何切成 150 个物体段，四槽推理怎么切](68_SIZE_SUBTASK_SWITCH.md) · [正式训练的速度和显存](69_SIZE_TRAINING_MEMORY.md) · [分段实图](http://127.0.0.1:9045/size-subtask-gallery.html)
 
 12 月 8 日更新了[两轮交付与剩余工作](65_SIZE_DELIVERY_AND_QUEUE.md)、[每步 SFT 耗时与优化依据](64_SIZE_SFT_TIMING.md)、[逐案恢复与教师代码](61_SIZE_RECOVERY_CASEBOOK.md)、[队列和两盘留档](63_SIZE_QUEUE_AND_STORAGE.md)与[逐步 loss 和尾段曲线](62_SIZE_TRAINING_LOSS.md)。
 

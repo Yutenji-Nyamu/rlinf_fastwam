@@ -1,5 +1,7 @@
 # Agent＋VLA：当前入口
 
+12 月 9 日上午，四路中的动作专家、8 行和 32 行已达 30k，16 行在训。[实况、容量与学习率、官方 clean 评测及图像来源](80_SIZE_CLEAN_AND_PROMPT_DECISIONS.md) · [命令失败复盘](81_COMMAND_FAILURE_REVIEW.md)
+
 当前尺寸排序四路统一 30,000 步。正式评测仍为基座和四个专家各跑裸模型、RPent 两组。[队列与五条官方指令](77_SORTING_30K_AND_LANGUAGE.md) · [学习率、参数量及 98.4% 的旧实验](78_SORTING_LR_AND_DISTILLATION.md) · [实测后台存档](79_SIZE_HOST_CHECKPOINT.md) · [四路 loss](http://127.0.0.1:9045/size-loss-scales.html)
 
 评后留给用户的决定见[评后交接与分段数据](70_SORTING_REVIEW_AND_ARCHIVES.md)。[多任务权重与推理代码备份](71_SIDNEY_INFERENCE_BACKUP.md) · [一步训练怎样耗时](72_SFT_STEP_AND_COST.md) · [与作者 5 万步的比较](73_SIDNEY_50K_COMPARISON.md)
@@ -10,7 +12,7 @@
 
 12 月 8 日新增[四类真实失败的经验复用](61_SIZE_RECOVERY_CASEBOOK.md)、[四层软提示的分段训练与切换依据](66_SIZE_PROMPT_SLOTS.md)、[双卡训练时间与重算对照](64_SIZE_SFT_TIMING.md)。[两轮需求与交付进度](65_SIZE_DELIVERY_AND_QUEUE.md)
 
-**单任务为按尺寸排列三块积木。** 同一 Sidney 起点、同一批 50 条 clean，先训练一个动作专家和 8、16、32 行三个排序软提示。四路均用 B32 训练到 20,000 步，分别评裸跑和 RPent 后回收数据。指导训练待议。[训练与排期](59_SIZE_ACTION_EXPERT.md) · [三池](51_SIZE_DATA_POOL.md) · [恢复失败实况与服务器 Codex 选择](60_SIZE_RECOVERY_AND_MODEL_CHOICE.md)
+**单任务为按尺寸排列三块积木。** 同一 Sidney 起点、同一批 50 条 clean，先训练一个动作专家和 8、16、32 行三个排序软提示。四路均用 B32 训练到 30,000 步，分别评裸跑和 RPent 后回收数据。指导训练待议。[训练与排期](59_SIZE_ACTION_EXPERT.md) · [三池](51_SIZE_DATA_POOL.md) · [恢复失败实况与服务器 Codex 选择](60_SIZE_RECOVERY_AND_MODEL_CHOICE.md)
 
 **12 月 7 日已暂停造数和服务器 Codex。** 初始 3,200 场全部结束。1,912 条自然成功，真实失败救回 100 条，185 次设施跳过。当前断点、发布与接续从这三页进入。
 

@@ -4,11 +4,11 @@
 
 ## 训练中实际读到的 33 种语言
 
-逐条对过官方生成器、原始任务语句、物体段落和动作臂。50/50 条原句均能由本局官方 seen 模板产生。13 条明确写手臂，实际操作臂全部一致。全部示教按小、中、大依次处理。另有 3 种说法、共 5 条明确要求先操作大块，与实际动作相反。另 4 条含顺序词，可解释为最终布局。保留原文并记录差异，终局排序仍按官方成功函数评分。[50 条逐条结果](../../../exports/visual-steering-1202/public/size-language-audit.json) · [官方任务](https://github.com/RoboTwin-Platform/RoboTwin/blob/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/blocks_ranking_size.py)
+逐条对过官方生成器、原始任务语句、物体段落和动作臂。50/50 条原句均能由本局官方 seen 模板产生。13 条明确写手臂，实际操作臂全部一致。全部示教按小、中、大依次处理。第 0、45 条明说大块先行；第 38、47、49 条共用一句，可以读作操作先后或最终布局。保留官方原句与动作，按原生终局评分。[五条原句与动作复读](77_SORTING_30K_AND_LANGUAGE.md) · [官方任务](https://github.com/RoboTwin-Platform/RoboTwin/blob/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/blocks_ranking_size.py)
 
 ## 正式评测
 
-12 月 7 日我们在尺寸排序入口写入单句，首次提交为 2b2eecac，96 局配对从 0c876bcd 开始。这句出现在官方训练集的 4 条示教。SidneyXie 的模型卡给出了 LeRobot 评测入口，这个固定句来自我们的本地实现。RoboTwin 官方为每个场景填入物体与动作臂，再在指定句库中选句，当前 demo_clean 配置指定 seen。采用同一分布，并把随机结果写成固定的种子与句子对应表，使各模型收到一致输入。[官方 clean 配置](https://github.com/RoboTwin-Platform/RoboTwin/blob/main/env_cfg/task_config/demo_clean.yml) · [官方评测代码](https://github.com/RoboTwin-Platform/RoboTwin/blob/c3ddfa8b97d5519efa828b075999bd0006778e5e/script/eval_policy.py) · [作者模型卡](https://huggingface.co/SidneyXie/pi05_robotwin)
+12 月 7 日我们在尺寸排序入口写入单句，首次提交为 2b2eecac，96 局配对从 0c876bcd 开始。这句出现在官方训练集的 4 条示教。SidneyXie 的模型卡给出了 LeRobot 评测入口，固定句来自我们的本地实现。RoboTwin v2.0 由策略配置传入句库，π0 示例默认 unseen。我们选择官方 seen 句库贴近训练，按场景填入物体与手臂后抽一句，再冻结对应表；现行初景由连续新种子生成。固定版官方另用专家执行筛选可解初景，新主线的 clean 配置则写明 seen。[版本与筛种对照](80_SIZE_CLEAN_AND_PROMPT_DECISIONS.md) · [固定版官方评测代码](https://github.com/RoboTwin-Platform/RoboTwin/blob/c3ddfa8b97d5519efa828b075999bd0006778e5e/script/eval_policy.py) · [作者模型卡](https://huggingface.co/SidneyXie/pi05_robotwin)
 
 96 局共抽出 36 个模板、49 种填好物体和手臂的句子，其中 52 局的完整措辞曾在这 50 条示教出现。RNG 在离线生成表时独立使用。推理只拿到本局文字，原图模式、纠正提示、回放首帧与成败回执都登记同一句。旧固定句成绩 72/96 和 66/96 保存在原目录。[冻结的 96 句对应表](../../../exports/visual-steering-1202/public/size-instructions-clean-seen-v2.json) · [生成入口](../../../exports/visual-steering-1202/ops/size_instruction_protocol.py)
 

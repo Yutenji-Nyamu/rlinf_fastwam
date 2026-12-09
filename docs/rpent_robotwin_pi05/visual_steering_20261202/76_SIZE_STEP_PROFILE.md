@@ -24,4 +24,4 @@
 2. **反向和多卡通信。** 现有轨迹里能看到矩阵乘、FSDP 取回分片参数和规约梯度。调优先看 GPU 时间线上哪些通信让下一层等待，再测提前取下一层参数能否和当前层计算重叠。另一候选是联合层的 eager attention 改用兼容掩码的融合注意力，需单独比较输出、梯度和实际耗时。嵌套的框架与 NCCL 事件会覆盖同一段时间，直接相加会重复计数。[PyTorch FSDP](https://docs.pytorch.org/docs/stable/fsdp.html) · [PyTorch Profiler](https://docs.pytorch.org/tutorials/recipes/recipes/profiler_recipe.html) · [FlashAttention](https://arxiv.org/abs/2205.14135)
 3. **主存缓存解码图像。** 此任务曾用约 60 GiB 主存把单图读取从 4.08 毫秒降到 0.19 毫秒。现有训练的预取已遮住大部分读取，32 行提示只有约 3% 的主线程采样落在等数据，整步潜在改善较小。
 
-正式训练已采用保留六层。后台存档、通信预取、融合注意力和全量图像缓存列作下一轮可选测项。
+正式训练已采用保留六层。12 月 9 日的[后台存档端到端实测](79_SIZE_HOST_CHECKPOINT.md)完成，生产队列继续使用原生存档。通信预取、融合注意力和全量图像缓存仍是候选。
