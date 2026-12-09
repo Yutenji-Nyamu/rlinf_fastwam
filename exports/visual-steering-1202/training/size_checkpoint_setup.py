@@ -14,15 +14,17 @@ def configure_checkpoint_writer(config, output, env, runtime, experiment_root):
     tiered = checks / f"{output.name}-tiered-checkpoint.json"
     config.actor.size_tiered_checkpoint = None
     if tiered.is_file() and json.loads(tiered.read_bytes()).get("enabled"):
-        from size_tiered_checkpoint import configure, repair
+        from size_tiered_checkpoint import CONFIG, configure, read, repair
         selected = json.loads(tiered.read_bytes())
         mode = selected.get("mode", "trial")
         if mode not in ("trial", "enabled"):
             raise ValueError("Tiered checkpoint mode must be trial or enabled")
         hot = Path(selected.get("hot", f"/data/chenyiteng/models/size-ranking-1207/{output.name}"))
         report = checks / f"{output.name}-tiered-checkpoint-result.json"
+        previous = read(hot / CONFIG, {})
+        reserve = selected.get("reserve_bytes", previous.get("reserve_bytes", 128 * 1024**3))
         storage = configure(hot, output, archive_every=selected.get("archive_every", 1000),
-                            reserve_bytes=selected.get("reserve_bytes", 2 * 1024**3))
+                            reserve_bytes=reserve)
         repair(storage)
         config.actor.size_tiered_checkpoint = dict(hot=str(hot), mode=mode, report=str(report),
                                                    decision=str(tiered), trial_step_multiple=storage["archive_every"])

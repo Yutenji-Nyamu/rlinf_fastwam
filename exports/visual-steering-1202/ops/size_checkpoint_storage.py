@@ -160,9 +160,13 @@ def follow_tiered(folder,hot,parent,target):
     import size_tiered_checkpoint as storage
     try:
         with storage.lock(hot/"rotation.lock",blocking=True):
-            config=storage.read(hot/storage.CONFIG)
             while True:
                 try:
+                    config=storage.read(hot/storage.CONFIG)
+                    volumes={"home":Path.home(),"data":hot,"data2":folder}
+                    space={name:round(shutil.disk_usage(path).free/2**30,1) for name,path in volumes.items()}
+                    storage.write_json(hot/"volume-status.json",dict(
+                        free_gib=space, reserve_gib=config["reserve_bytes"]/2**30, observed_at=time.time()))
                     result=storage.reconcile(config,losses(folder))
                     storage.retire_legacy_cold(config,result,preserve_evaluation_weights)
                     storage.write_json(hot/"archive-status.json",dict(ok=True,**result))

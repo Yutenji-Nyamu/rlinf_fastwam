@@ -9,7 +9,7 @@
 - [逐场固定的 96 对种子和指令](86_FIXED_EVALUATION_96.md) · [输入、软提示与动作怎样经过网络](87_PROMPT_NETWORK_DATAFLOW.md) · [训练耗时与优化取舍](88_SORTING_OPTIMIZATION_EVIDENCE.md)
 
 - [七个专家和基座，分三批做八组裸模型评测](84_SORTING_PHASES_AND_COHORT.md)。首批为基座、动作专家 50k、32 行 40k、16 行 20k、8 行 30k。随后为 256 行 AdamW，最后为 64 行 AdamW 和 Muon，三者各 40k。数据处理另排。
-- [全留激活、梯度累积与两级存档](85_SORTING_MEMORY_AND_STORAGE.md) · [上一版队列和 CSPD 对照](82_SORTING_QUEUE_AND_CSPD.md)
+- [激活取舍、两级存档及快盘 128 GiB 预留](85_SORTING_MEMORY_AND_STORAGE.md) · [已迁移的实验与逐项核验](85_SORTING_MEMORY_AND_STORAGE.md#12-月-9-日的实际迁移清单) · [上一版队列和 CSPD 对照](82_SORTING_QUEUE_AND_CSPD.md)
 - [每万步耗时、内存、通信、存档](83_SORTING_SPEED_AND_SAVING.md) · [全程与尾段曲线](http://127.0.0.1:9045/size-loss-scales.html) · [数据及官方评测口径](80_SIZE_CLEAN_AND_PROMPT_DECISIONS.md)
 
 ## 实现与证据
