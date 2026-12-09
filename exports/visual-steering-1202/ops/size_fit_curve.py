@@ -179,3 +179,7 @@ if __name__=="__main__":
     args=cli.parse_args()
     result=collect(args.folder)
     print(json.dumps(result))
+    request = args.folder/"postfit-input-request.json"
+    if request.is_file() and (args.folder/"checkpoints/global_step_40000/size_complete.json").is_file():
+        from size_postfit_probe import run_requested
+        run_requested(args.folder, request)

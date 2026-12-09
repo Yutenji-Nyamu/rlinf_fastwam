@@ -72,6 +72,19 @@ def measure(worker, args):
         report['primed'] = cache.stats()
     tower = worker.model.module.paligemma_with_expert
     native_embed, native_step = tower.embed_image, worker.optimizer_step
+    input_trial = bool(worker.cfg.actor.get("size_profile_input", False))
+    if input_trial:
+        from itertools import cycle
+        from size_input_staging import text_width
+        worker._probe_continuous = True
+        continuous = data + [disk_batch(worker, shared/f"batch-{i}-rank-{rank}.pt", with_keys=True)
+                             for i in range(2, 2+args.warmup+args.steps)]
+        worker.data_iter = cycle(continuous)
+        report["text_widths"] = [text_width(row[0].tokenized_prompt_mask) for row in continuous]
+    numeric = []
+    if input_trial:
+        report["observed_text_widths"] = []
+        report["residual_reuse"] = bool(getattr(tower,"size_reuse_residual",False))
     for i in range(2):
         outputs, controls, check = [], [], {}
         def record_features(image):
@@ -79,9 +92,22 @@ def measure(worker, args):
             outputs.append(signature(output))
             return output
         def record_gradients():
+            if input_trial:
+                numeric.append({n:p.grad.detach().cpu().clone() for n,p in params if p.grad is not None})
             check['gradient'] = shard_signature(params, gradients=True)
             return native_step()
-        with patch.object(tower, 'embed_image', new=record_features), patch.object(worker, 'optimizer_step', new=record_gradients):
+        from contextlib import ExitStack
+        with ExitStack() as hooks:
+            hooks.enter_context(patch.object(tower,'embed_image',new=record_features))
+            hooks.enter_context(patch.object(worker,'optimizer_step',new=record_gradients))
+            if input_trial:
+                embed_text=tower.embed_language_tokens
+                widths=[]
+                report["observed_text_widths"].append(widths)
+                def observed(tokens):
+                    widths.append(int(tokens.shape[1]))
+                    return embed_text(tokens)
+                hooks.enter_context(patch.object(tower,"embed_language_tokens",new=observed))
             loss = float(run_update(worker,data[i],i,controls)['loss'])
         if not math.isfinite(loss) or len(outputs)!=3:
             raise ValueError('Invalid loss or camera outputs during comparison')
@@ -103,7 +129,11 @@ def measure(worker, args):
             report['seconds'].append(elapsed)
     report.update(cache=cache.stats() if cache else None, allocated_gib=torch.cuda.max_memory_allocated()/2**30,
                   reserved_gib=torch.cuda.max_memory_reserved()/2**30)
-    if root.name in {"native", "shared-angles"}:
+    if input_trial:
+        save_atomic(numeric, root/f"gradients-rank-{rank}.pt")
+        stager = getattr(cache,"stager",None)
+        report["prefetched_batches"] = stager.match_count if stager else 0
+    if root.name in {"native", "shared-angles"} or input_trial:
         # CUDA events are on the training stream. Profile after the independent wall-clock sample.
         from contextlib import ExitStack
         def timed(fn, events):
@@ -127,9 +157,12 @@ def measure(worker, args):
                 run_update(worker,data[step%2],step)
             torch.cuda.synchronize()
             report["phase_ms"].append({k:sum(a.elapsed_time(b) for a,b in v) for k,v in phases.items()})
-    if root.name == "native" and not worker.cfg.actor.get("prompt_length"):
+    if (root.name == "native" and not worker.cfg.actor.get("prompt_length")) or (input_trial and root.name == "reference"):
         from torch.profiler import profile, ProfilerActivity
-        with profile(activities=[ProfilerActivity.CPU,ProfilerActivity.CUDA], record_shapes=True) as profiler:
+        if input_trial:
+            from size_input_operator_trace import linear_times
+            report["linear_modules"] = linear_times(worker, lambda:run_update(worker,data[0],args.warmup+args.steps+9))
+        with profile(activities=[ProfilerActivity.CPU,ProfilerActivity.CUDA], record_shapes=not input_trial) as profiler:
             run_update(worker,data[0],args.warmup+args.steps+10)
         rows = []
         for event in profiler.key_averages(group_by_input_shape=True):

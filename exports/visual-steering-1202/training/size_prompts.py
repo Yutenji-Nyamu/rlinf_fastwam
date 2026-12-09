@@ -68,6 +68,9 @@ def _install(model, pairs):
     orig_prefix, orig_suffix = model.embed_prefix, model.embed_suffix
 
     def prefix(self, images, img_masks, lang_tokens, lang_masks):
+        width = getattr(self, "size_text_width", None) if self.training else None
+        if width is not None:
+            lang_tokens, lang_masks = lang_tokens[:, :width], lang_masks[:, :width]
         emb, valid, block = orig_prefix(images, img_masks, lang_tokens, lang_masks)
         return _insert(emb, valid, block, [p.vision for p in selected_pairs(self)],
                        emb.shape[1] - lang_tokens.shape[1])

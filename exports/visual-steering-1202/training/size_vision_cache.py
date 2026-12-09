@@ -42,6 +42,8 @@ class FrameFeatures:
             control = torch.tensor(int(local_missing), device=torch.cuda.current_device(), dtype=torch.int32)
             dist.all_reduce(control, op=dist.ReduceOp.MAX)
             self.warm = int(control.item()) == 0
+            stager = getattr(self, "stager", None)
+            self.staged = stager.take(self.keys) if self.warm and stager else None
             self.batch_count += 1
             self.warm_batches += int(self.warm)
             yield
@@ -57,6 +59,7 @@ class FrameFeatures:
                     self.stored_bytes = 0
         finally:
             self.keys = None
+            self.staged = None
 
     def embed(self, image):
         if self.keys is None:
@@ -66,6 +69,10 @@ class FrameFeatures:
         if image.shape[0] != len(self.keys) or image.requires_grad:
             raise ValueError('Unexpected image batch size or trainable image input')
         if self.warm:
+            if self.staged is not None:
+                value = self.staged[view]
+                self.h2d_bytes += value.numel() * value.element_size()
+                return value
             host = (self.shared.fetch(self.keys, view) if self.shared is not None else
                     torch.stack([self.data[(k, view)] for k in self.keys]))
             self.h2d_bytes += host.numel() * host.element_size()

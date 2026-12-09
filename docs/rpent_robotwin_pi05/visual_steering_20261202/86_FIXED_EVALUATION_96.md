@@ -1,12 +1,12 @@
 # 尺寸排序正式评测的 96 个场景与指令
 
-2026-12-09，正式评测采用 `official96-training-seen-v2`。每一行是一道固定的评测题。原基座和七个训练版本均在相同场景、相同整任务指令下分别裸跑和开 RPent。恢复评测和重复运行都读取这张表。
+2026-12-09，正式评测采用 `official96-training-seen-v2`。每一行是一道固定的评测题。当前排期是原基座和七个训练版本各裸跑 96 局，每个模型在同一场景收到同一句整任务指令。固定表亦可供以后单独安排的对照使用。[当前队列与记录方式](91_SORTING_QUEUE_FORECAST.md)
 
 ## 选场景和定指令
 
 1. 官方 clean 专家从候选种子 100000 开始实际执行。候选到 100104 时，累计 96 个通过规划且达到官方成功条件。跳过的 9 个候选见清单。每个通过场景都有三块初始位姿、实际左右臂绑定和专家结果。
 2. 逐局核对专家执行回执、官方场景模板、原训练文件和示教编号。50 条训练轨迹共有 33 种原句，这张表使用其中 25 种。八种模型共享 96 对。正式队列直接加载 Git 所存的清单，入口校验包括句子、顺序和场景元数据的完整签名。
-3. 96 个场景和其中 89 句沿用首版。4 句明确要求先抓大块，3 句对抓取顺序有歧义。官方示教的动作依次处理小、中、大块；原生成功条件看最终排列、位置和开爪。本版给上述 7 局选了原训练中描述终局的合法句子。官方 50 条原始训练数据继续原样使用。RPent 在异常阶段仍可给子指令，逐局固定的是两组收到的初始整任务指令。
+3. 96 个场景和其中 89 句沿用首版。4 句明确要求先抓大块，3 句对抓取顺序有歧义。官方示教的动作依次处理小、中、大块，原生成功条件看最终排列、位置和开爪。本版给上述 7 局选了原训练中描述终局的合法句子。官方 50 条原始训练数据继续原样使用。八组裸跑全程使用表中对应的整任务指令。
 
 [正式清单](../../../exports/visual-steering-1202/public/size-official96-training-seen-v2.json) · [首版存档](../../../exports/visual-steering-1202/public/size-official96-training-seen-v1.json) · [逐条核验程序](../../../exports/visual-steering-1202/ops/size_review_official96.py) · [固定表校验](../../../exports/visual-steering-1202/inference/size_fixed_official96.py) · [官方评测入口](https://github.com/RoboTwin-Platform/RoboTwin/blob/c3ddfa8b97d5519efa828b075999bd0006778e5e/script/eval_policy.py#L144-L239) · [任务执行与成功判定](https://github.com/RoboTwin-Platform/RoboTwin/blob/c3ddfa8b97d5519efa828b075999bd0006778e5e/envs/blocks_ranking_size.py)
 

@@ -59,8 +59,9 @@ def run_update(worker, raw, step, digests=None):
     torch.manual_seed(seed)
     m = worker.micro_batch_size
     worker.set_global_step(step + 1)
-    worker.data_iter = ((sliced(obs, i, i+m), actions[i:i+m], *(v[i:i+m] for v in extras))
-                        for i in range(0,len(actions),m))
+    if not getattr(worker, "_probe_continuous", False):
+        worker.data_iter = ((sliced(obs, i, i+m), actions[i:i+m], *(v[i:i+m] for v in extras))
+                            for i in range(0,len(actions),m))
     if digests is None:
         return worker.run_training()
     captured = {}

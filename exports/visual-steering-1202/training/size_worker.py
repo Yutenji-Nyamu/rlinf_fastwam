@@ -47,6 +47,11 @@ def save_atomic(value, path):
 class SizeWorker(FSDPVlaSftWorker):
     @record_oom("train")
     def run_training(self):
+        if self.cfg.actor.get("size_prefetch_frames", False):
+            from size_input_staging import StagedBatches
+            cache = self.frame_features
+            if cache.shared is not None and not cache.disabled and not isinstance(self.data_iter, StagedBatches):
+                self.data_iter = StagedBatches(self.data_iter, cache)
         if self.gradient_accumulation == 1 or not self.cfg.actor.get("size_paired_flow_draws", False):
             return super().run_training()
         from size_batch32_policy import paired_flow_draws
@@ -70,10 +75,13 @@ class SizeWorker(FSDPVlaSftWorker):
 
     def model_provider_func(self):
         model = super().model_provider_func()
-        if self.cfg.actor.get("size_share_joint_angles", False):
+        share_angles = self.cfg.actor.get("size_share_joint_angles", False)
+        if share_angles or self.cfg.actor.get("size_reuse_residual", False):
             from upstream.openpi.models_pytorch.gemma_pytorch import PaliGemmaWithExpertModel
             tower = model.paligemma_with_expert
             tower.forward = MethodType(PaliGemmaWithExpertModel.forward, tower)
+            tower.size_reuse_residual = self.cfg.actor.get("size_reuse_residual", False)
+            tower.size_share_joint_angles = share_angles
         if self.cfg.data.get("size_guided") or self.cfg.data.get("size_phase_clip"):
             model.sft_forward = MethodType(phase_loss, model)
         if self.cfg.actor.get("prompt_length", 0):
@@ -109,6 +117,9 @@ class SizeWorker(FSDPVlaSftWorker):
         return model
 
     def get_train_model_output(self, batch):
+        if self.cfg.actor.get("size_trim_text", False):
+            from size_input_staging import text_width
+            self.model.module.size_text_width = text_width(batch[0].tokenized_prompt_mask)
         cache = getattr(self, 'frame_features', None)
         if cache is not None:
             with cache.batch(batch[-1]):

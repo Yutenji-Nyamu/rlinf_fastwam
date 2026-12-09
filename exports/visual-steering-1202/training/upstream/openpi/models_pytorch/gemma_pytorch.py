@@ -160,8 +160,10 @@ class PaliGemmaWithExpertModel(nn.Module):
 
             # One immutable position table per joint forward; activation replay closes over it.
             # The sorting B32 worker uses BF16 Q and K projections on both towers.
-            angle_reference = inputs_embeds[0].new_empty((), dtype=torch.bfloat16)
-            cos, sin = self.paligemma.model.language_model.rotary_emb(angle_reference, position_ids)
+            shared_angles = None
+            if getattr(self, "size_share_joint_angles", True):
+                angle_reference = inputs_embeds[0].new_empty((), dtype=torch.bfloat16)
+                shared_angles = self.paligemma.model.language_model.rotary_emb(angle_reference, position_ids)
             # Define the complete layer computation function for gradient checkpointing
             def compute_layer_complete(layer_idx, inputs_embeds, attention_mask, position_ids, adarms_cond):
                 models = [self.paligemma.language_model, self.gemma_expert.model]
@@ -190,8 +192,14 @@ class PaliGemmaWithExpertModel(nn.Module):
                 key_states = torch.cat(key_states, dim=2)
                 value_states = torch.cat(value_states, dim=2)
 
-                if cos.dtype != query_states.dtype:
-                    raise TypeError("Shared position table must match the native query dtype")
+                if shared_angles is None:
+                    dummy_tensor = torch.zeros(query_states.shape[0], query_states.shape[2], query_states.shape[-1],
+                                               device=query_states.device, dtype=query_states.dtype)
+                    cos, sin = self.paligemma.model.language_model.rotary_emb(dummy_tensor, position_ids)
+                else:
+                    cos, sin = shared_angles
+                    if cos.dtype != query_states.dtype:
+                        raise TypeError("Shared position table must match the native query dtype")
                 query_states, key_states = modeling_gemma.apply_rotary_pos_emb(
                     query_states, key_states, cos, sin, unsqueeze_dim=1
                 )
@@ -225,7 +233,7 @@ class PaliGemmaWithExpertModel(nn.Module):
 
                     # first residual
                     out_emb = modeling_gemma._gated_residual(hidden_states, out_emb, gates[i])  # noqa: SLF001
-                    after_first_residual = out_emb.clone()
+                    after_first_residual = out_emb if getattr(self, "size_reuse_residual", False) else out_emb.clone()
                     out_emb, gate = layer.post_attention_layernorm(out_emb, cond=adarms_cond[i])
                     # Convert to bfloat16 if the next layer (mlp) uses bfloat16
                     if layer.mlp.up_proj.weight.dtype == torch.bfloat16:

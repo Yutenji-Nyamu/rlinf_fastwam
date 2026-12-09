@@ -1,0 +1,782 @@
+{
+  "task": "blocks_ranking_size",
+  "hardware": "2 x H100 80GB",
+  "microbatch_per_gpu": 16,
+  "global_batch": 32,
+  "job": "prompt-task-32",
+  "prompt_rows": 32,
+  "prompt_parameters": 98304,
+  "checkpoint": "global_step_40000",
+  "retained_joint_layers": [
+    1,
+    2,
+    4,
+    5,
+    7,
+    8,
+    10,
+    11,
+    13,
+    14,
+    16,
+    17
+  ],
+  "checked_updates": 2,
+  "warmup_updates": 4,
+  "timed_updates": 20,
+  "active": [],
+  "case": {
+    "reference": {
+      "phase_ms": {
+        "forward": 259.76673889160156,
+        "backward": 375.30348205566406,
+        "optimizer": 1.8069120049476624
+      },
+      "prefetched": [
+        0,
+        0
+      ],
+      "retained_text_range": [
+        88,
+        96
+      ],
+      "windows_per_s": 49.44334166645806,
+      "median_update_s": 0.6469730079988949,
+      "allocated_gib": [
+        47.88173866271973,
+        47.88247108459473
+      ],
+      "reserved_gib": [
+        68.90625,
+        71.4375
+      ],
+      "seconds": [
+        0.6374258600408211,
+        0.6516741910018027,
+        0.6588194509968162,
+        0.6385018039727584,
+        0.6504609279800206,
+        0.6454418370267376,
+        0.6502317929407582,
+        0.6523688819725066,
+        0.6499557259958237,
+        0.6427176890429109,
+        0.6699317779857665,
+        0.6379651789320633,
+        0.6485041789710522,
+        0.6426048499997705,
+        0.6441310910740867,
+        0.6423101810505614,
+        0.6508192869368941,
+        0.6485668920213357,
+        0.6401002480415627,
+        0.6415770760504529
+      ],
+      "throughput_change_pct": 0
+    },
+    "trim": {
+      "phase_ms": {
+        "forward": 233.53929138183594,
+        "backward": 329.38511657714844,
+        "optimizer": 1.7335519790649414
+      },
+      "prefetched": [
+        0,
+        0
+      ],
+      "exact": false,
+      "differences": [
+        [
+          0,
+          0,
+          "loss"
+        ],
+        [
+          0,
+          1,
+          "loss"
+        ],
+        [
+          1,
+          0,
+          "loss"
+        ],
+        [
+          1,
+          0,
+          "updated"
+        ],
+        [
+          1,
+          0,
+          "gradient"
+        ],
+        [
+          1,
+          1,
+          "loss"
+        ],
+        [
+          1,
+          1,
+          "updated"
+        ],
+        [
+          1,
+          1,
+          "gradient"
+        ]
+      ],
+      "gradient_max_abs": 9.173527359962463e-7,
+      "loss_max_abs": 0.0000067320652306079865,
+      "half_savings_s": [
+        0.07199723448138684,
+        0.07025644247187302
+      ],
+      "apply": false,
+      "retained_text_range": [
+        88,
+        96
+      ],
+      "windows_per_s": 55.54348694357762,
+      "median_update_s": 0.5749857614864595,
+      "allocated_gib": [
+        43.07567548751831,
+        43.07640790939331
+      ],
+      "reserved_gib": [
+        69.796875,
+        69.787109375
+      ],
+      "seconds": [
+        0.5644704609876499,
+        0.5741195799782872,
+        0.5840910059632733,
+        0.5758519429946318,
+        0.5816630739718676,
+        0.5890567110618576,
+        0.5869828910799697,
+        0.5683250810252503,
+        0.5803411069791764,
+        0.5679845459526405,
+        0.5853614129591733,
+        0.5683315750211477,
+        0.5724905730457976,
+        0.572971016052179,
+        0.5680851660436019,
+        0.5853875880129635,
+        0.5648137249518186,
+        0.5732520400779322,
+        0.5821730339666829,
+        0.5767505610128865
+      ],
+      "throughput_change_pct": 12.33764764176093,
+      "gradient_comparison_by_update": [
+        {
+          "relative_l2": 0.09328431675113975,
+          "changed": 97636,
+          "total": 98304
+        },
+        {
+          "relative_l2": 0.14124705724199615,
+          "changed": 97775,
+          "total": 98304
+        }
+      ]
+    },
+    "residual": {
+      "phase_ms": {
+        "forward": 258.369384765625,
+        "backward": 375.8513641357422,
+        "optimizer": 1.8300959467887878
+      },
+      "prefetched": [
+        0,
+        0
+      ],
+      "exact": false,
+      "differences": [
+        [
+          0,
+          1,
+          "loss"
+        ],
+        [
+          1,
+          0,
+          "updated"
+        ],
+        [
+          1,
+          0,
+          "gradient"
+        ],
+        [
+          1,
+          1,
+          "loss"
+        ],
+        [
+          1,
+          1,
+          "updated"
+        ],
+        [
+          1,
+          1,
+          "gradient"
+        ]
+      ],
+      "gradient_max_abs": 7.525086402893066e-7,
+      "loss_max_abs": 0.0000050906091928482056,
+      "half_savings_s": [
+        0.0057665755157358944,
+        0.0036828495212830603
+      ],
+      "apply": false,
+      "retained_text_range": [
+        88,
+        96
+      ],
+      "windows_per_s": 49.60595368041644,
+      "median_update_s": 0.6418427614844404,
+      "allocated_gib": [
+        47.883965492248535,
+        47.884697914123535
+      ],
+      "reserved_gib": [
+        71.384765625,
+        69.126953125
+      ],
+      "seconds": [
+        0.654289448983036,
+        0.643812772934325,
+        0.6355899339541793,
+        0.6475924750557169,
+        0.6448415949707851,
+        0.6343758630100638,
+        0.6396774449385703,
+        0.63606398308184,
+        0.6636806410970166,
+        0.6549653760157526,
+        0.6394974919967353,
+        0.6369724859250709,
+        0.6361196920042858,
+        0.6370349820936099,
+        0.6573936810018495,
+        0.6464336160570383,
+        0.6398727500345558,
+        0.6496429529506713,
+        0.6672874309588224,
+        0.6365325510269031
+      ],
+      "throughput_change_pct": 0.328885565735737,
+      "gradient_comparison_by_update": [
+        {
+          "relative_l2": 0.015525523577752524,
+          "changed": 93627,
+          "total": 98304
+        },
+        {
+          "relative_l2": 0.12619227010935383,
+          "changed": 97772,
+          "total": 98304
+        }
+      ]
+    },
+    "transfer": {
+      "phase_ms": {
+        "forward": 253.71292114257812,
+        "backward": 378.8696746826172,
+        "optimizer": 1.711728036403656
+      },
+      "prefetched": [
+        26,
+        26
+      ],
+      "exact": true,
+      "differences": [],
+      "gradient_max_abs": 0,
+      "loss_max_abs": 0,
+      "half_savings_s": [
+        0.0029015279724262655,
+        -0.014858511975035071
+      ],
+      "apply": false,
+      "retained_text_range": [
+        88,
+        96
+      ],
+      "windows_per_s": 48.91721411706397,
+      "median_update_s": 0.6489306390285492,
+      "allocated_gib": [
+        47.97548866271973,
+        47.97622108459473
+      ],
+      "reserved_gib": [
+        69.05859375,
+        69.05859375
+      ],
+      "seconds": [
+        0.6485832299804315,
+        0.6407453070860356,
+        0.6480653639882803,
+        0.6596995529253036,
+        0.6463190990034491,
+        0.6431061390321702,
+        0.6430094599490985,
+        0.6405581049621105,
+        0.6667095130542293,
+        0.6823654910549521,
+        0.6609606200363487,
+        0.6750339589780197,
+        0.6570126110455021,
+        0.6492780480766669,
+        0.6594403539784253,
+        0.6632969310740009,
+        0.6633958900347352,
+        0.6464733949396759,
+        0.6437584060477093,
+        0.645517400931567
+      ],
+      "throughput_change_pct": -1.0641019228500248,
+      "gradient_comparison_by_update": [
+        {
+          "relative_l2": 0,
+          "changed": 0,
+          "total": 98304
+        },
+        {
+          "relative_l2": 0,
+          "changed": 0,
+          "total": 98304
+        }
+      ]
+    }
+  },
+  "rank_device_ops": [
+    [
+      {
+        "op": "aten::mm",
+        "shapes": [],
+        "ms": 210.07896399999993,
+        "calls": 728
+      },
+      {
+        "op": "aten::mul",
+        "shapes": [],
+        "ms": 96.4212479999987,
+        "calls": 1148
+      },
+      {
+        "op": "aten::copy_",
+        "shapes": [],
+        "ms": 83.28110200000052,
+        "calls": 1417
+      },
+      {
+        "op": "aten::bmm",
+        "shapes": [],
+        "ms": 52.31055500000002,
+        "calls": 121
+      },
+      {
+        "op": "aten::add",
+        "shapes": [],
+        "ms": 28.658897999999834,
+        "calls": 484
+      },
+      {
+        "op": "aten::_softmax_backward_data",
+        "shapes": [],
+        "ms": 15.95853999999998,
+        "calls": 18
+      },
+      {
+        "op": "aten::cat",
+        "shapes": [],
+        "ms": 12.964508999999758,
+        "calls": 138
+      },
+      {
+        "op": "aten::_softmax",
+        "shapes": [],
+        "ms": 10.095108000000094,
+        "calls": 24
+      },
+      {
+        "op": "aten::add_",
+        "shapes": [],
+        "ms": 9.85602100000059,
+        "calls": 268
+      },
+      {
+        "op": "aten::gelu_backward",
+        "shapes": [],
+        "ms": 8.869881999999809,
+        "calls": 35
+      },
+      {
+        "op": "aten::gelu",
+        "shapes": [],
+        "ms": 8.827447000000058,
+        "calls": 48
+      },
+      {
+        "op": "aten::sum",
+        "shapes": [],
+        "ms": 6.726769000000102,
+        "calls": 111
+      },
+      {
+        "op": "aten::pow",
+        "shapes": [],
+        "ms": 4.7794580000001,
+        "calls": 248
+      },
+      {
+        "op": "aten::div_",
+        "shapes": [],
+        "ms": 4.097722999999766,
+        "calls": 1
+      },
+      {
+        "op": "aten::mean",
+        "shapes": [],
+        "ms": 3.047196000000098,
+        "calls": 101
+      },
+      {
+        "op": "aten::div",
+        "shapes": [],
+        "ms": 3.0294350000005217,
+        "calls": 75
+      },
+      {
+        "op": "aten::fill_",
+        "shapes": [],
+        "ms": 2.933944000001604,
+        "calls": 560
+      },
+      {
+        "op": "aten::neg",
+        "shapes": [],
+        "ms": 2.4147079999998824,
+        "calls": 84
+      },
+      {
+        "op": "aten::addmm",
+        "shapes": [],
+        "ms": 0.3732490000003454,
+        "calls": 54
+      },
+      {
+        "op": "aten::rsqrt",
+        "shapes": [],
+        "ms": 0.1435789999996923,
+        "calls": 100
+      },
+      {
+        "op": "aten::embedding_dense_backward",
+        "shapes": [],
+        "ms": 0.12646499999973457,
+        "calls": 1
+      },
+      {
+        "op": "aten::le",
+        "shapes": [],
+        "ms": 0.05395199999999022,
+        "calls": 1
+      },
+      {
+        "op": "aten::where",
+        "shapes": [],
+        "ms": 0.0535049999999901,
+        "calls": 2
+      },
+      {
+        "op": "aten::bitwise_and",
+        "shapes": [],
+        "ms": 0.017504000000000814,
+        "calls": 1
+      }
+    ],
+    [
+      {
+        "op": "aten::mm",
+        "shapes": [],
+        "ms": 203.60720700000036,
+        "calls": 728
+      },
+      {
+        "op": "aten::mul",
+        "shapes": [],
+        "ms": 96.05237199999875,
+        "calls": 1148
+      },
+      {
+        "op": "aten::copy_",
+        "shapes": [],
+        "ms": 83.90732300000056,
+        "calls": 1419
+      },
+      {
+        "op": "aten::bmm",
+        "shapes": [],
+        "ms": 52.404264000000055,
+        "calls": 121
+      },
+      {
+        "op": "aten::add",
+        "shapes": [],
+        "ms": 28.700455999999825,
+        "calls": 484
+      },
+      {
+        "op": "aten::_softmax_backward_data",
+        "shapes": [],
+        "ms": 15.832096999999719,
+        "calls": 18
+      },
+      {
+        "op": "aten::cat",
+        "shapes": [],
+        "ms": 12.809892000000298,
+        "calls": 139
+      },
+      {
+        "op": "aten::add_",
+        "shapes": [],
+        "ms": 9.88695600000082,
+        "calls": 272
+      },
+      {
+        "op": "aten::_softmax",
+        "shapes": [],
+        "ms": 9.851440000000016,
+        "calls": 24
+      },
+      {
+        "op": "aten::gelu_backward",
+        "shapes": [],
+        "ms": 8.929160999999905,
+        "calls": 35
+      },
+      {
+        "op": "aten::gelu",
+        "shapes": [],
+        "ms": 8.603328999999999,
+        "calls": 48
+      },
+      {
+        "op": "aten::sum",
+        "shapes": [],
+        "ms": 6.668149000000165,
+        "calls": 111
+      },
+      {
+        "op": "aten::pow",
+        "shapes": [],
+        "ms": 4.78832699999919,
+        "calls": 248
+      },
+      {
+        "op": "aten::div_",
+        "shapes": [],
+        "ms": 4.077857000000076,
+        "calls": 1
+      },
+      {
+        "op": "aten::mean",
+        "shapes": [],
+        "ms": 3.123453000000154,
+        "calls": 101
+      },
+      {
+        "op": "aten::div",
+        "shapes": [],
+        "ms": 2.997980000000156,
+        "calls": 77
+      },
+      {
+        "op": "aten::fill_",
+        "shapes": [],
+        "ms": 2.960277000001486,
+        "calls": 560
+      },
+      {
+        "op": "aten::neg",
+        "shapes": [],
+        "ms": 2.3715389999997423,
+        "calls": 84
+      },
+      {
+        "op": "aten::addmm",
+        "shapes": [],
+        "ms": 0.37437200000009035,
+        "calls": 54
+      },
+      {
+        "op": "aten::rsqrt",
+        "shapes": [],
+        "ms": 0.15136199999997915,
+        "calls": 100
+      },
+      {
+        "op": "aten::embedding_dense_backward",
+        "shapes": [],
+        "ms": 0.12828999999968801,
+        "calls": 1
+      },
+      {
+        "op": "aten::le",
+        "shapes": [],
+        "ms": 0.05420799999999872,
+        "calls": 1
+      },
+      {
+        "op": "aten::where",
+        "shapes": [],
+        "ms": 0.054047999999995225,
+        "calls": 2
+      },
+      {
+        "op": "aten::linalg_vector_norm",
+        "shapes": [],
+        "ms": 0.027935999999870547,
+        "calls": 3
+      }
+    ]
+  ],
+  "rank_linear_modules": [
+    {
+      "forward_language_attention_projection": {
+        "ms": 10.277216039597988,
+        "calls": 72
+      },
+      "forward_action_attention_projection": {
+        "ms": 1.5869440007954836,
+        "calls": 72
+      },
+      "forward_language_mlp": {
+        "ms": 76.09129655361176,
+        "calls": 54
+      },
+      "forward_action_mlp": {
+        "ms": 1.650879992172122,
+        "calls": 54
+      },
+      "backward_replay_language_attention_projection": {
+        "ms": 3.622303992509842,
+        "calls": 24
+      },
+      "backward_replay_action_attention_projection": {
+        "ms": 0.46777599677443504,
+        "calls": 24
+      },
+      "backward_replay_language_mlp": {
+        "ms": 25.935328245162964,
+        "calls": 18
+      },
+      "backward_replay_action_mlp": {
+        "ms": 0.49667200073599815,
+        "calls": 18
+      }
+    },
+    {
+      "forward_language_attention_projection": {
+        "ms": 10.393247928470373,
+        "calls": 72
+      },
+      "forward_action_attention_projection": {
+        "ms": 1.5335679920390248,
+        "calls": 72
+      },
+      "forward_language_mlp": {
+        "ms": 76.35475194454193,
+        "calls": 54
+      },
+      "forward_action_mlp": {
+        "ms": 1.6455999985337257,
+        "calls": 54
+      },
+      "backward_replay_language_attention_projection": {
+        "ms": 3.5133759826421738,
+        "calls": 24
+      },
+      "backward_replay_action_attention_projection": {
+        "ms": 0.5135359996929765,
+        "calls": 24
+      },
+      "backward_replay_language_mlp": {
+        "ms": 25.5583359003067,
+        "calls": 18
+      },
+      "backward_replay_action_mlp": {
+        "ms": 0.6386239938437939,
+        "calls": 18
+      }
+    }
+  ],
+  "released_flags": [],
+  "evaluation_loss_last_three_500_step_means": {
+    "action-expert-raw": {
+      "end": 50000,
+      "means": [
+        0.0011714051241287961,
+        0.0011432042595697566,
+        0.0011087780394009315
+      ],
+      "counts": [
+        500,
+        500,
+        500
+      ]
+    },
+    "prompt-task-8": {
+      "end": 30000,
+      "means": [
+        0.003731040377635509,
+        0.003755432733334601,
+        0.003698250374291092
+      ],
+      "counts": [
+        500,
+        500,
+        500
+      ]
+    },
+    "prompt-task-16": {
+      "end": 20000,
+      "means": [
+        0.0032574360810685905,
+        0.0034155212342739105,
+        0.0033292317439336328
+      ],
+      "counts": [
+        500,
+        500,
+        500
+      ]
+    },
+    "prompt-task-32": {
+      "end": 40000,
+      "means": [
+        0.0028105115273501726,
+        0.0028078886801376937,
+        0.0026602225995156913
+      ],
+      "counts": [
+        500,
+        500,
+        500
+      ]
+    }
+  },
+  "units": {
+    "gradient_relative_l2": "norm(candidate-native) / norm(native) over both parameter shards",
+    "seconds": "slowest rank for each synchronous optimizer update",
+    "device_ops_ms": "self-device totals per rank, measured outside wall-clock case",
+    "half_savings_s": "native median seconds minus candidate median for each ten-update half"
+  }
+}

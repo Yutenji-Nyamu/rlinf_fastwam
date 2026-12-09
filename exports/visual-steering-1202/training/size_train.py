@@ -230,6 +230,8 @@ def main():
             configure_vision(config, output)
             from size_rope_trial import configure as configure_rope
             configure_rope(config, output)
+            from size_input_trial import configure as configure_inputs
+            configure_inputs(config, output)
             OmegaConf.save(config,run / "size_ranking.yaml")
         if fast_working:
             with (output/"storage.log").open("ab") as log:

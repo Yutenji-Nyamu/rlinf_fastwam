@@ -98,7 +98,8 @@ def render(folder, output):
         vals=" → ".join(format(v,".5f") for v in row["last_500"]) or "首个窗口积累中"
         if row["missing"]:
             vals += "。日志缺第 " + "、".join(map(str,row["missing"])) + " 步，图中留空"
-        sections.append(f'<section><h2>{names[job]} <small>{row["logged"]:,} 步</small></h2><p>最后三个 500 步窗口　{vals}　<a href="size-loss-{job}.csv.gz">逐步记录</a></p><a href="size-loss-{job}.png"><img src="size-loss-{job}.png" alt="{names[job]}全程和末段 loss"></a></section>')
+        version=row["logged"]
+        sections.append(f'<section><h2>{names[job]} <small>{version:,} 步</small></h2><p>最后三个 500 步窗口　{vals}　<a href="size-loss-{job}.csv.gz?v={version}">逐步记录</a></p><a href="size-loss-{job}.png?v={version}"><img src="size-loss-{job}.png?v={version}" alt="{names[job]}全程和末段 loss"></a></section>')
     page='''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>尺寸排序 · 训练 loss</title>
 <style>*{box-sizing:border-box}body{max-width:1440px;margin:auto;padding:20px;background:#f6f8fa;color:#152736;font:16px/1.55 system-ui,sans-serif}h1,h2,p{margin:0 0 .4em}h1{font-size:1.6rem}h2{font-size:1.1rem}small,p{color:#415568}section{background:white;margin:14px 0;padding:14px;border:1px solid #dbe2e7;border-radius:8px}img{width:100%;height:auto;display:block}a{color:#075b9c}footer{margin:1em 0}</style>
 <main><h1>尺寸排序 · 单任务训练 loss</h1><p>记录时间 TIME。左图保留每一步，纵轴为对数。中图和右图分别放大最后 5,000 步和 1,000 步，纵轴按均线单独缩放。绿色为 50 步均值，橙色为 500 步均值。</p>SECTIONS</main></html>'''
