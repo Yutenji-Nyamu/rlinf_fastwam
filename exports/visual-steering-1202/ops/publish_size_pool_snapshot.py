@@ -79,10 +79,17 @@ def archive_episode(pool,row,seeds):
         source_episode=number,frames=n,spans=spans,archive=relative.as_posix(),
         source="official_clean" if official else "evaluated_policy" if origin else "prior_collection",
         prefix_frames=prefix,frame_zero="teacher_intervention" if origin and pool=="recovery" else "episode_start")
+    prefix_data=None
+    if origin and pool=="recovery":
+        from size_recovery_timeline import load_prefix
+        prefix_data=load_prefix(origin,root.parents[1],prefix,n)
+        record["timeline"]=prefix_data[0]
     if final.is_file():
         with ZipFile(final) as z:
-            if read_member(z,"record.json")!=record:raise ValueError(f"Changed snapshot {scene}")
-        return record
+            existing=read_member(z,"record.json")
+        if existing==record:return record
+        if prefix_data is None or existing!={k:v for k,v in record.items() if k!="timeline"}:
+            raise ValueError(f"Changed snapshot {scene}")
     with tempfile.TemporaryDirectory(dir=STAGE.parent) as tmp:
         rel=Path("data/chunk-000")/(name+".parquet")
         if official:
@@ -109,7 +116,8 @@ def archive_episode(pool,row,seeds):
                 if src.is_file():z.writestr(dest,encode(portable_metadata(read(src))),compress_type=ZIP_DEFLATED)
             geometry=root/"geometry"/(name+".npz")
             if geometry.is_file():z.write(geometry,"geometry.npz")
-            if origin and pool=="recovery":
+            if prefix_data is not None:
+                from size_recovery_timeline import write_prefix
                 native=root.parent.parent/"native-success.json"
                 verify=read(native)
                 if verify["native_success"] is not True:raise ValueError(f"Native failure: {scene}")
@@ -117,6 +125,7 @@ def archive_episode(pool,row,seeds):
                 # These are the policy observations already saved before intervention, at their native cadence.
                 for obs in sorted(Path(origin).glob("input-*.npz")):
                     if int(obs.stem[6:])<prefix:z.write(obs,"recorded-prefix/"+obs.name)
+                write_prefix(z,origin,prefix_data)
         temp.replace(final)
     return record
 
@@ -138,6 +147,13 @@ def prepare():
                  exported={k:sum(x['pool']==k for x in records) for k in ("marked","recovery")},
                  frames={k:sum(x['frames'] for x in records if x['pool']==k) for k in ("marked","recovery")},
                  eligible={k:sum(b-a for x in records if x['pool']==k for a,b in x['spans']) for k in ("marked","recovery")})
+    recovered=[r for r in records if r["pool"]=="recovery"]
+    feedback=[r["timeline"] for r in recovered if "timeline" in r]
+    summary["recovery_timeline"]=dict(total_actions=sum(r.get("timeline",{}).get("total_steps",r["frames"]) for r in recovered),
+        added_policy_actions=sum(r["policy_steps"] for r in feedback),
+        policy_three_view_steps=sum(len(r["policy_three_view_steps"]) for r in feedback),
+        policy_observer_captures=sum(len(r["policy_observer_steps"]) for r in feedback),
+        incomplete_three_view_prefixes=sum(len(r["policy_three_view_steps"])<r["policy_steps"] for r in feedback))
     write(STAGE/"summary.json",summary)
     place(B/"data/read_size_pool_snapshot.py",STAGE/"read_size_pool_snapshot.py")
     place(RELEASE/"modelscope-expert-v011/LICENSE",STAGE/"LICENSE")
