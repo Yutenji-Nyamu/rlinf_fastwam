@@ -16,6 +16,12 @@
 
 每次归档按实盘可用字节检查写完后的空间，阈值取 204 GiB，其中 200 GiB 为用户指定余量，4 GiB 留给同队列的评测与日志。低于阈值的千步档完整保留在快盘，并在轮换状态中列作待归档；再轮换且空间宽裕时会补写。两种磁盘条件、最新与最低 loss 的选择和重新归档均已在服务器测试。此策略只作用于本项目的写入。[后台保留代码](../../../exports/visual-steering-1202/training/size_fast_storage.py) · [空间不足与恢复用例](../../../exports/visual-steering-1202/ops/check_size_fast_storage.py)
 
+### 正式评测读取哪份权重
+
+12 月 10 日 00:18 对照队列逐项解析实际文件和挂载设备。原基座（8.71 GiB）共用一份；动作专家读取 50k 完整断点中的 15.44 GiB 推理权重；32、16、8 行分别读取 40k、20k、30k 的任务提示。现有各组评测实际使用的权重合计 24.15 GiB，均在快盘。8、16 行属于旧格式，这次已将指定的完整断点复制到快盘，逐文件核对后原子切换两条原路径，慢盘保留原件。16 行另有 20.3k 的历史断点，排期仍固定 20k。当前评测按指定步数执行，最低平均 loss 档用于另行对照。
+
+未来 256 行 AdamW、64 行 AdamW、64 行 Muon 的评测均固定 40k，三个训练入口均已配置快盘工作目录。三份最终推理提示合计约 4.5 MiB，包括优化器的三份终点断点约 12.85 MiB。即使各留最新及最低 loss 两份，再叠加一次新写入，快盘按约 35 MiB 新增峰值预算。慢盘另计 120 份千步历史档约 0.50 GiB。评测结果随实际轨迹长度变化，剩余五组按已完成组的实测体积约 1.8 GiB。[评测固定步数](../../../exports/visual-steering-1202/ops/size_experiment_queue.py) · [服务加载逻辑](../../../exports/visual-steering-1202/inference/size_policy_service.py) · [实盘核对与预算](../../../exports/visual-steering-1202/public/size-storage-reserve-261210.json)
+
 ## 实验工作目录
 
 训练基座和官方 50 条示教均位于 `/data`。三相机特征在共享主存中。训练作业、事件、恢复状态及新检查点写入 `/data/chenyiteng/models/size-ranking-1207/working`。已有调度、评测及图表通过原作业路径访问。切换发生在已提交的断点之后，目录原子交换。[工作目录与保留逻辑](../../../exports/visual-steering-1202/training/size_fast_storage.py)
