@@ -1,14 +1,14 @@
 {
-  "local_time": "2026-12-09T20:34:18+08:00",
+  "local_time": "2026-12-09T21:11:05+08:00",
   "volume_free_gib": {
-    "/home": 340.5,
-    "/data": 128.4,
-    "/data2": 1047.7
+    "/home": 340.4,
+    "/data": 179.8,
+    "/data2": 1034.3
   },
   "queue": {
     "stage": "training",
-    "job": "action-expert-raw",
-    "target": 50000
+    "job": "prompt-task-32",
+    "target": 40000
   },
   "evaluation": {
     "condition": "A",
@@ -75,24 +75,24 @@
   },
   "jobs": {
     "action-expert-raw": {
-      "latest_checkpoint": 48000,
-      "in_training_log": 48081,
+      "latest_checkpoint": 50000,
+      "in_training_log": 50000,
       "fast_working": true,
       "active_checkpoints": [
-        46000,
-        48000
+        50000
       ],
       "retention": {
-        "latest": 48000,
-        "best": 46000,
-        "mean_loss": 0.001112294350285083,
-        "free_gib": 128.4
+        "latest": 50000,
+        "best": 50000,
+        "mean_loss": 0.0011087780394009315,
+        "free_gib": 179.9
       },
       "new_saves": [
         {
-          "step": 48000,
+          "step": 50000,
           "storage": "fast-working-v1",
-          "seconds": 61.13817914703395
+          "seconds": 63.009224685956724,
+          "commit_epoch": 1796821367.5714467
         }
       ],
       "storage_roots": {
@@ -528,18 +528,135 @@
       }
     },
     "prompt-task-32": {
-      "latest_checkpoint": 30000,
-      "in_training_log": 30000,
+      "latest_checkpoint": 30100,
+      "in_training_log": 30140,
       "fast_working": true,
       "active_checkpoints": [
-        30000
+        29900,
+        30100
       ],
-      "retention": {},
-      "new_saves": [],
+      "retention": {
+        "latest": 30100,
+        "best": 29900,
+        "mean_loss": 0.0026349608623422683,
+        "free_gib": 179.8
+      },
+      "new_saves": [
+        {
+          "step": 30100,
+          "storage": "fast-working-v1",
+          "seconds": 0.023664637934416533,
+          "commit_epoch": 1796821837.2149942
+        }
+      ],
       "storage_roots": {
         "launches": true,
         "checkpoints": true,
         "recipe.json": true
+      },
+      "share_angles_enabled": true,
+      "rope_trial": {
+        "checkpoint": "global_step_30000",
+        "retained": [
+          1,
+          2,
+          4,
+          5,
+          7,
+          8,
+          10,
+          11,
+          13,
+          14,
+          16,
+          17
+        ],
+        "steps": 20,
+        "exact": true,
+        "differences": [],
+        "trainable": 98304,
+        "half_savings_s": [
+          0.008505211444571614,
+          0.011070009495597333
+        ],
+        "phase_ms": {
+          "native": {
+            "forward": 266.85267639160156,
+            "backward": 378.9483947753906,
+            "optimizer": 2.096832036972046
+          },
+          "shared-angles": {
+            "forward": 255.41910552978516,
+            "backward": 375.7646484375,
+            "optimizer": 1.9436320662498474
+          }
+        },
+        "device_ops_native": [
+          [],
+          []
+        ],
+        "timings": {
+          "native": {
+            "windows_per_s": 49.51518561519389,
+            "median_update_s": 0.6443249590229243,
+            "seconds": [
+              0.6498349540634081,
+              0.6350600649602711,
+              0.6371313889976591,
+              0.6366573419654742,
+              0.6428785249590874,
+              0.6437322059646249,
+              0.6529083719942719,
+              0.6505399190355092,
+              0.643818608019501,
+              0.6397046449128538,
+              0.6453439430333674,
+              0.6484868330881,
+              0.6446753790369257,
+              0.64519847498741,
+              0.6439745390089229,
+              0.6526440349407494,
+              0.649061669013463,
+              0.6404678969411179,
+              0.6422975219320506,
+              0.6809113790513948
+            ],
+            "allocated_gib": [
+              48.063236236572266,
+              48.063968658447266
+            ]
+          },
+          "shared-angles": {
+            "windows_per_s": 50.14460173422139,
+            "median_update_s": 0.6346668265177868,
+            "seconds": [
+              0.6349007060052827,
+              0.6315461739432067,
+              0.6538611970609054,
+              0.6575978429755196,
+              0.6582549859303981,
+              0.6453018760075793,
+              0.6318232689518481,
+              0.6346996020292863,
+              0.6339074099669233,
+              0.6310081429546699,
+              0.632390595972538,
+              0.6346340510062873,
+              0.6298010319005698,
+              0.634856689022854,
+              0.6330030750250444,
+              0.6330751290079206,
+              0.6351171749411151,
+              0.6432993450434878,
+              0.6402420590166003,
+              0.6337683480232954
+            ],
+            "allocated_gib": [
+              47.88173866271973,
+              47.88247108459473
+            ]
+          }
+        }
       }
     },
     "prompt-task-16": {
@@ -592,12 +709,57 @@
       }
     }
   },
+  "gpu": [
+    {
+      "index": 5,
+      "utilization_percent": 100,
+      "memory_used_mib": 77453
+    },
+    {
+      "index": 6,
+      "utilization_percent": 100,
+      "memory_used_mib": 77375
+    }
+  ],
   "observed_native_saves": {
     "action-expert-raw": [
       {
         "step": 48000,
         "storage": "fast-working-v1",
-        "seconds": 61.13817914703395
+        "seconds": 61.13817914703395,
+        "commit_epoch": 1796819596.660808
+      },
+      {
+        "step": 48500,
+        "storage": "fast-working-v1",
+        "seconds": 60.254845040035434,
+        "commit_epoch": 1796820036.2710774
+      },
+      {
+        "step": 49000,
+        "storage": "fast-working-v1",
+        "seconds": 61.74239544395823,
+        "commit_epoch": 1796820479.2757905
+      },
+      {
+        "step": 49500,
+        "storage": "fast-working-v1",
+        "seconds": 64.0483057750389,
+        "commit_epoch": 1796820923.5941226
+      },
+      {
+        "step": 50000,
+        "storage": "fast-working-v1",
+        "seconds": 63.009224685956724,
+        "commit_epoch": 1796821367.5714467
+      }
+    ],
+    "prompt-task-32": [
+      {
+        "step": 30100,
+        "storage": "fast-working-v1",
+        "seconds": 0.023664637934416533,
+        "commit_epoch": 1796821837.2149942
       }
     ]
   },
@@ -700,6 +862,78 @@
       "prompt-task-64-cspd-muon": {
         "fast": true
       }
+    },
+    "training_inputs_resolve_to_fast_drive": {
+      "recipe": true,
+      "pool_manifest": true,
+      "base": true,
+      "demonstration_root": true,
+      "demonstration_action": true,
+      "demonstration_image": true,
+      "base_weight": true
+    },
+    "production_48001_to_49000": {
+      "job": "action-expert-raw",
+      "start": 48001,
+      "end": 49000,
+      "metrics": {
+        "time/step": {
+          "n": 1000,
+          "mean": 0.879126659154892,
+          "median": 0.7403063774108887
+        },
+        "time/training": {
+          "n": 1000,
+          "mean": 0.754532640516758,
+          "median": 0.7376737296581268
+        },
+        "train/loss": {
+          "n": 1000,
+          "mean": 0.0011791083932330365,
+          "median": 0.001011826447211206
+        }
+      }
+    },
+    "prompt_runtime": {
+      "time": "2026-12-09T21:09:12+08:00",
+      "job": "prompt-task-32",
+      "global_batch": "32",
+      "share_angles_in_final_config": "true",
+      "vision_bank_enabled": true,
+      "selected_from_trial": true,
+      "fast_config": true,
+      "latest_checkpoint": 30000
+    },
+    "native_full_weights_metadata_cpu_only": {
+      "step": "global_step_46000",
+      "bytes": 16573944856,
+      "parameters_by_name": {
+        "frozen_paligemma": [
+          604,
+          13799930816
+        ],
+        "action_transformer": [
+          201,
+          2765025280
+        ],
+        "action_in_proj": [
+          2,
+          135168
+        ],
+        "action_out_proj": [
+          2,
+          131200
+        ],
+        "time_mlp_in": [
+          2,
+          4198400
+        ],
+        "time_mlp_out": [
+          2,
+          4198400
+        ]
+      },
+      "first_key": "paligemma_with_expert.paligemma.model.vision_tower.vision_model.embeddings.patch_embedding.weight"
     },
     "duplicate_hot_42000": {
       "step": 42000,
