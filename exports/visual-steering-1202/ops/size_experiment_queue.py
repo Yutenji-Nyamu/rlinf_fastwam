@@ -22,10 +22,14 @@ FORMAL_SCENES = 96
 TRAIN_TEXT_PROTOCOL = "-official96-training-seen-v2"
 TRAIN_TEXT_BANK = B / "public/size-official96-training-seen-v2.json"
 PREVIOUS_TRAIN_TEXT_PROTOCOL = "-official96-training-seen-v1"
-OFFICIAL_PROTOCOLS = (TRAIN_TEXT_PROTOCOL, PREVIOUS_TRAIN_TEXT_PROTOCOL)
+EXPANDED_PROTOCOL = "-official192-training-seen-v1"
+OFFICIAL_PROTOCOLS = (TRAIN_TEXT_PROTOCOL, PREVIOUS_TRAIN_TEXT_PROTOCOL, EXPANDED_PROTOCOL)
 
 
 def instruction_file(label):
+    if label.endswith(EXPANDED_PROTOCOL):
+        from size_cohort192 import BANK
+        return BANK
     if label.endswith(TRAIN_TEXT_PROTOCOL):
         return TRAIN_TEXT_BANK
     if label.endswith(PREVIOUS_TRAIN_TEXT_PROTOCOL):
@@ -102,7 +106,8 @@ def cohort(name,label=None):
         path = instruction_file(label)
         bank = read(path)
         seeds = bank["seeds"]
-        if len(set(seeds)) != FORMAL_SCENES or set(map(str, seeds)) != set(bank["by_seed"]):
+        expected = 192 if label.endswith(EXPANDED_PROTOCOL) else FORMAL_SCENES
+        if len(set(seeds)) != expected or set(map(str, seeds)) != set(bank["by_seed"]):
             raise ValueError("Official cohort has an incomplete seed-to-instruction mapping")
         return path, bank
     if name=="formal" and label not in (None,"base"):
@@ -224,7 +229,13 @@ def summarize(out,group,label,model):
     manifest = instruction_file(label)
     if manifest:
         bank=read(manifest)
-        if any(row.get("language_protocol")!=bank["sha256"] or row.get("goal")!=bank["by_seed"][str(row["seed"])]["text"] for row in rows):
+        prefix=set(bank["seeds"][:96]) if label.endswith(EXPANDED_PROTOCOL) else set()
+        def valid_result(row):
+            permitted={bank["sha256"]}
+            if row["seed"] in prefix:
+                permitted.add(bank["review"]["first96_sha256"])
+            return row.get("language_protocol") in permitted and row.get("goal")==bank["by_seed"][str(row["seed"])]["text"]
+        if not all(valid_result(row) for row in rows):
             raise ValueError("A formal episode used a different scene instruction")
         summary["language_protocol"]=bank["sha256"]
     save(out/"summary.json",summary)
@@ -460,6 +471,10 @@ def sorting_plan():
 
 
 def run():
+    if (STATE/"expand-to-192.json").is_file():
+        import sys
+        from size_eval192_queue import run_expanded
+        return run_expanded(sys.modules[__name__])
     plan = sorting_plan()
     save(STATE / "sorting-plan.json", plan)
     pairs = {pair["model"]: pair for pair in plan["evaluation"]["pairs"]}

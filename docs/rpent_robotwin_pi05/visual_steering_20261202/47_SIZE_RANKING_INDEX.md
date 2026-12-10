@@ -26,6 +26,7 @@
 
 - [256 行 Muon 的加速选择、时间构成和末层 50 行查询](101_PROMPT256_MUON_STEP_COST.md)
 - [第二个任务的候选与全部 50 题四模型 clean 成绩](102_SECOND_TASK_CLEAN_COMPARISON.md)
+- [192 局固定种子与原句、每条训练三份权重、历史成绩复用](103_FIXED_192_EVALUATION.md)
 
 | 问题 | 入口 |
 |---|---|

@@ -104,7 +104,7 @@ class Episode:
             from size_fixed_official96 import PROTOCOL, validate
             if bank.get("protocol")==PROTOCOL:
                 validate(bank)
-            if bank.get("protocol") in ("official96-training-seen-v1", PROTOCOL):
+            if bank.get("protocol") in ("official96-training-seen-v1", PROTOCOL, "official192-training-seen-v1"):
                 if seed not in bank["seeds"] or not all(entry["expert"].get(k) is True
                         for k in ("play_once","plan_success","check_success")):
                     raise ValueError("Scene is absent from the frozen official expert cohort")
