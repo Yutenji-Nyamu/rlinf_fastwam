@@ -24,6 +24,9 @@
 
 ## 实现与证据
 
+- [256 行 Muon 的加速选择、时间构成和末层 50 行查询](101_PROMPT256_MUON_STEP_COST.md)
+- [第二个任务的候选与全部 50 题四模型 clean 成绩](102_SECOND_TASK_CLEAN_COMPARISON.md)
+
 | 问题 | 入口 |
 |---|---|
 | 进度监视、错误召回、直接点与 SAM | [监视函数](52_SIZE_STAGE_MONITOR.md) · [SAM 对照](52A_SIZE_SAM.md) · [同局失败分析](57_PAIRED_HARNESS_REVIEW.md) |

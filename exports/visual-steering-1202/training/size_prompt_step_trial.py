@@ -1,99 +1,192 @@
-"""Compare candidate 256-row Muon SFT updates before starting the production run."""
+"""Benchmark 256-row Muon variants against the native update before the first formal step."""
 import json
 from pathlib import Path
-import statistics
-from types import SimpleNamespace
+from types import MethodType, SimpleNamespace
 import time
 
-from size_batch32_trial import launch
-from size_vision_trial import summarize, verify
+from omegaconf import OmegaConf, open_dict
+from size_step_boundary_trial import select, write
 
-FLAGS = ("size_cache_norm_zero", "size_defer_loss_read", "size_action_loss_only")
-MLP_FLAG = "size_saved_mlp_layers"
+# All listed MLPs are in layers whose full activations would otherwise be recomputed.
+CASES = {
+    "native": ((), False, 0),
+    "retain2": ((4, 10), False, 0),
+    "skip4": ((1, 4, 10, 13), True, 0),
+    "skip6": ((1, 4, 7, 10, 13, 16), True, 0),
+    "skip8": ((0, 1, 4, 6, 7, 10, 13, 16), True, 0),
+    "tail4": ((1, 4, 10, 13), True, 50),
+}
 
 
-def set_case(actor, enabled):
-    from size_step_boundary_trial import MLP_LAYERS
-    for flag in FLAGS:
-        actor[flag] = flag in enabled
-    actor[MLP_FLAG] = list(MLP_LAYERS) if MLP_FLAG in enabled else []
+def set_case(actor, name):
+    layers, skip_prefix, rows = CASES[name]
+    with open_dict(actor):
+        actor.size_saved_mlp_layers = list(layers)
+        actor.size_action_loss_only = skip_prefix
+        actor.size_final_action_queries = rows
+
+
+def measure(worker, probe):
+    from contextlib import ExitStack
+    from unittest.mock import patch
+    import torch
+    import torch.distributed as dist
+    from size_batch32_probe import disk_batch, run_update
+    from size_input_operator_trace import linear_times
+    from size_vision_probe import measure as measure_case
+    from upstream.openpi.models_pytorch.gemma_pytorch import PaliGemmaWithExpertModel
+
+    root = Path(probe.output)
+    rank = worker._rank
+    if (worker.cfg.actor.size_prompt_recipe != "cspd-muon" or worker.cfg.actor.prompt_length != 256
+            or worker.frame_features.shared is None or worker.cfg.actor.model.openpi.action_chunk != 50):
+        raise ValueError("Expected 256-row Muon, horizon 50 and the production shared feature bank")
+    initial = root / "initial"
+    (initial / "actor").mkdir(parents=True, exist_ok=True)
+    worker.save_checkpoint(str(initial / "actor"), 0)
+    tower = worker.model.module.paligemma_with_expert
+    native_forward = tower.forward
+    reference_grads = {}
+    memory = {}
+    device_free = {}
+    timings = {}
+    def run_case(wave, name):
+        # Discard idle blocks from the previous variant before its successor warms up.
+        torch.cuda.empty_cache()
+        set_case(worker.cfg.actor, name)
+        _, skip, rows = CASES[name]
+        tower.forward = MethodType(PaliGemmaWithExpertModel.forward, tower) if skip else native_forward
+        tower.size_action_loss_only = skip
+        tower.size_final_action_queries = rows
+        tower.size_share_joint_angles = bool(worker.cfg.actor.get("size_share_joint_angles", False))
+        folder = root / f"{wave}-{name}"
+        folder.mkdir(exist_ok=True)
+        args = OmegaConf.create(OmegaConf.to_container(probe, resolve=True))
+        args.output, args.checkpoint = str(folder), str(initial)
+        old = worker.frame_features.warm_batches
+        oldstep = worker.optimizer_step
+        grad_diffs = []
+        def inspect():
+            if len(grad_diffs) < 2:
+                ident = (wave, len(grad_diffs))
+                chunks = [p.grad.detach().reshape(-1).float().cpu() for p in worker.model.parameters()
+                          if p.requires_grad and p.grad is not None]
+                current = torch.cat(chunks) if chunks else torch.empty(0)
+                if name == "native" or ident not in reference_grads:
+                    reference_grads[ident] = current
+                ref = reference_grads[ident]
+                diff = current.double()-ref.double()
+                grad_diffs.append(dict(sq=float(diff.dot(diff)), ref_sq=float(ref.double().square().sum())))
+            return oldstep()
+        with patch.object(worker,"optimizer_step",new=inspect):
+            measure_case(worker, args)
+        path = folder / f"rank-{rank}.json"
+        row = json.loads(path.read_bytes())
+        row["cache"]["warm_batches"] -= old
+        row["grad_diffs"] = grad_diffs
+        free, total = torch.cuda.mem_get_info()
+        # Exclude other CUDA users and the measured PyTorch peak; include reusable allocator blocks.
+        row["headroom_gib"] = (free + torch.cuda.memory_reserved())/2**30 - row["allocated_gib"]
+        row["driver_free_gib"] = (free + torch.cuda.memory_reserved() - torch.cuda.max_memory_reserved()) / 2**30
+        write(path,row)
+        dist.barrier()
+        both = [json.loads((folder / f"rank-{i}.json").read_bytes()) for i in (0, 1)]
+        memory[name] = min(r["headroom_gib"] for r in both)
+        free = min(r["driver_free_gib"] for r in both)
+        device_free[name] = min(device_free.get(name, free), free)
+        timings[name] = sum(max(x) for x in zip(*(r["seconds"] for r in both)))/len(both[0]["seconds"])
+        if rank == 0:
+            write(root/"progress.json",dict(case=folder.name, time=time.time(), seconds=timings[name]))
+    tested = []
+    for name in CASES:
+        # Adding two more projected layers takes 2.39 GiB in these fixed B32 shapes.
+        if name == "skip6" and (memory["skip4"] < 4.5 or device_free["skip4"] < 2.5):
+            continue
+        if name == "skip8" and ("skip6" not in tested or memory["skip6"] < 4.5
+                                or device_free["skip6"] < 2.5
+                                or timings["skip6"] >= timings["skip4"]):
+            continue
+        run_case(0,name)
+        tested.append(name)
+    # Use the same per-wave reference for exact gradient-distance diagnostics in reverse order.
+    for idx in range(2):
+        reference_grads[(1,idx)] = reference_grads[(0,idx)]
+    for name in reversed(tested):
+        run_case(1,name)
+    warm = 4 + probe.warmup + probe.steps
+    cases = {n:select(root,n,["0-native","1-native"],[f"0-{n}",f"1-{n}"],warm)
+             for n in tested if n != "native"}
+    for n,item in cases.items():
+        item["headroom_gib"]=memory[n]
+        item["device_free_gib"]=device_free[n]
+        gradients=[json.loads((root/f"0-{n}"/f"rank-{i}.json").read_bytes())["grad_diffs"] for i in (0,1)]
+        item["gradient_relative_l2"]=[(sum(p[j]["sq"] for p in gradients)/max(sum(p[j]["ref_sq"] for p in gradients),1e-300))**.5 for j in (0,1)]
+    best = "native"
+    for n,item in cases.items():
+        if item["accepted"] and device_free[n]>2 and (best=="native" or item["gain"]-cases[best]["gain"]>.005):
+            best=n
+
+    # Measure whole GPU phases independently of the throughput comparison.
+    batch = disk_batch(worker, Path(probe.shared)/f"batch-0-rank-{rank}.pt", with_keys=True)
+    profile={}
+    for n in dict.fromkeys(["native",best]):
+        set_case(worker.cfg.actor,n)
+        _,skip,rows=CASES[n]
+        tower.forward=MethodType(PaliGemmaWithExpertModel.forward,tower) if skip else native_forward
+        tower.size_action_loss_only, tower.size_final_action_queries=skip, rows
+        spans={"forward":[],"backward":[],"optimizer":[]}
+        def timed(fn, tag):
+            def call(*a,**kw):
+                start,end=torch.cuda.Event(enable_timing=True),torch.cuda.Event(enable_timing=True)
+                start.record()
+                try:return fn(*a,**kw)
+                finally:
+                    end.record()
+                    spans[tag].append((start,end))
+            return call
+        with ExitStack() as hooks:
+            for obj,attr,tag in ((worker,"get_train_model_output","forward"),(torch.autograd,"backward","backward"),(worker,"optimizer_step","optimizer")):
+                hooks.enter_context(patch.object(obj,attr,new=timed(getattr(obj,attr),tag)))
+            for step in (31,32,33):run_update(worker,batch,step)
+        torch.cuda.synchronize()
+        profile[n]={"phase_ms":{tag:sum(s.elapsed_time(e) for s,e in vals)/3 for tag,vals in spans.items()},
+                    "linear":linear_times(worker,lambda:run_update(worker,batch,34))}
+        if n == "native":
+            from size_gate_timing import measure_gate
+            try:
+                profile[n]["gate_ms"] = measure_gate(worker, lambda:run_update(worker,batch,35))
+            except AttributeError as exc:
+                profile[n]["gate_unavailable"] = str(exc)
+    write(root/f"profile-{rank}.json",profile)
+    dist.barrier()
+    if rank==0:
+        write(root/"results.json",dict(winner=best,cases=cases,tested=tested,memory=memory,
+                                        warmup=probe.warmup,steps=probe.steps,completed=time.time()))
+    return {"rank":rank,"winner":best}
 
 
 def configure(config, job):
     if job.name != "prompt-task-256-cspd-muon":
         return
-    choice = job / "prompt-step-choice.json"
+    choice = job/"prompt-step-choice.json"
     if not choice.is_file():
-        root = job / "step-trials" / str(time.time_ns())
-        (root / "shared").mkdir(parents=True)
+        from size_batch32_trial import launch
+        root = job/"step-trials"/str(time.time_ns())
+        (root/"shared").mkdir(parents=True)
+        result={"winner":"native"}
         try:
-            prior = job.parent / "prompt-task-256-cspd-adamw" / "early-step-choice.json"
-            candidates = list(FLAGS)
-            if prior.is_file():
-                from size_step_boundary_trial import FLAGS as prior_flags
-                evidence = json.loads(prior.read_bytes())
-                if "cases" in evidence:
-                    transfer = dict(prior_flags, save_mlp=MLP_FLAG)
-                    candidates = [transfer[name] for name in evidence["enabled"]]
-            result = compare(config, root, candidates) if candidates else {"enabled": []}
+            cfg = OmegaConf.create(OmegaConf.to_container(config,resolve=True))
+            cfg.actor.size_vision_trial_keys = True
+            args=SimpleNamespace(checkpoint=None,output=root,warmup=3,steps=12,profile=False,prompt_length=None)
+            layers=list(cfg.actor.size_retained_layers)
+            case,failure=launch(args,cfg,len(layers),16,layers=layers,case_name="paired",probe_kind="muon-layers")
+            if failure:raise RuntimeError(str(failure))
+            result=json.loads((case/"results.json").read_bytes())
         except Exception as exc:
-            result = {"enabled": [], "error": str(exc)}
-        evidence = root / "comparison.json"
-        evidence.write_text(json.dumps(result, indent=2))
-        pending = choice.with_suffix(".partial")
-        pending.write_text(json.dumps({"enabled": result["enabled"], "report": str(evidence)}, indent=2))
-        pending.replace(choice)
-    selected = json.loads(choice.read_bytes())["enabled"]
-    set_case(config.actor, selected)
-
-
-def compare(config, root, candidates):
-    from omegaconf import OmegaConf
-    cfg = OmegaConf.create(OmegaConf.to_container(config, resolve=True))
-    if not (cfg.actor.get("prompt_length") == 256 and cfg.actor.get("size_prompt_recipe") == "cspd-muon"
-            and cfg.actor.get("size_shared_vision_key") and cfg.actor.global_batch_size == 32):
-        raise ValueError("Expected the 256-row Muon production recipe and shared feature bank")
-    cfg.actor.size_vision_trial_keys = True
-    layers = list(cfg.actor.size_retained_layers)
-    args = SimpleNamespace(checkpoint=None, output=root, warmup=5, steps=24, profile=False, prompt_length=None)
-    result = {"enabled": [], "cases": {}, "steps": args.steps, "warmup": args.warmup}
-    timings = {}
-    def measure(name, active):
-        set_case(cfg.actor, active)
-        path, failure = launch(args, cfg, len(layers), 16, layers=layers, case_name=name, probe_kind="vision")
-        if failure:
-            raise RuntimeError(str(failure))
-        rows = [json.loads((path / f"rank-{i}.json").read_bytes()) for i in (0, 1)]
-        timings[name] = summarize(rows)
-        return rows
-
-    baseline = measure("control", ())
-    result["control_windows_s"] = timings["control"]["windows_per_s"]
-    def test(name, flags):
-        try:
-            rows = measure(name, flags)
-            diffs = verify({"baseline":baseline, "cached":rows}, 4+args.warmup+args.steps, 256)
-            old, new = timings["control"], timings[name]
-            half = args.steps // 2
-            savings = [statistics.median(old["seconds"][i:i+half])-statistics.median(new["seconds"][i:i+half])
-                       for i in (0, half)]
-            score = new["windows_per_s"]
-            accepted = not diffs and min(savings)>0 and score>1.01*old["windows_per_s"]
-            result["cases"][name] = dict(flags=flags, differences=diffs, windows_s=score, half_savings_s=savings, accepted=accepted)
-            return (score, list(flags)) if accepted else None
-        except (OSError, RuntimeError, ValueError) as exc:
-            result["cases"][name] = dict(flags=flags, error=str(exc), accepted=False)
-            return None
-
-    passing = []
-    for flag in candidates:
-        candidate = test(flag, [flag])
-        if candidate:
-            passing.append(candidate)
-    if len(passing)>1:
-        combined = test("combined", [flag for _, flags in passing for flag in flags])
-        if combined:
-            passing.append(combined)
-    if passing:
-        result["enabled"] = max(passing, key=lambda item:item[0])[1]
-    return result
+            result["error"]=str(exc)
+        write(root/"comparison.json",result)
+        write(choice,dict(winner=result["winner"],report=str(root/"comparison.json")))
+    saved=json.loads(choice.read_bytes())
+    # Read a decision written by the previous, two-case version as well.
+    best=saved.get("winner", "retain2" if "size_saved_mlp_layers" in saved.get("enabled",[]) else "native")
+    set_case(config.actor,best)

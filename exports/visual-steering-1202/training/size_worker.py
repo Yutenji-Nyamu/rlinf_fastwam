@@ -84,6 +84,7 @@ class SizeWorker(FSDPVlaSftWorker):
             tower.size_reuse_residual = self.cfg.actor.get("size_reuse_residual", False)
             tower.size_share_joint_angles = share_angles
             tower.size_action_loss_only = skip_prefix
+            tower.size_final_action_queries = int(self.cfg.actor.get("size_final_action_queries", 0))
         if self.cfg.data.get("size_guided") or self.cfg.data.get("size_phase_clip"):
             model.sft_forward = MethodType(phase_loss, model)
         if self.cfg.actor.get("prompt_length", 0):

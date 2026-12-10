@@ -35,6 +35,9 @@ def difference(reference, values):
 class SizeRecomputeWorker(SizeWorker):
     def measure_recompute(self):
         probe = self.cfg.actor.size_recompute
+        if probe.get("kind") == "muon-layers":
+            from size_prompt_step_trial import measure
+            return measure(self, probe)
         if probe.get("kind") == "boundary-step":
             from size_step_boundary_trial import measure
             return measure(self, probe)

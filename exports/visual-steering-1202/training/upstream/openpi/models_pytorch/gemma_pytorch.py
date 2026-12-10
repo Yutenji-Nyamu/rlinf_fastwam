@@ -167,6 +167,7 @@ class PaliGemmaWithExpertModel(nn.Module):
             # Define the complete layer computation function for gradient checkpointing
             def compute_layer_complete(layer_idx, inputs_embeds, attention_mask, position_ids, adarms_cond):
                 models = [self.paligemma.language_model, self.gemma_expert.model]
+                tail = getattr(self, "size_final_action_queries", 0) if layer_idx == num_layers - 1 else 0
 
                 query_states = []
                 key_states = []
@@ -179,11 +180,14 @@ class PaliGemmaWithExpertModel(nn.Module):
 
                     input_shape = hidden_states.shape[:-1]
                     hidden_shape = (*input_shape, -1, layer.self_attn.head_dim)
-                    query_state = layer.self_attn.q_proj(hidden_states).view(hidden_shape).transpose(1, 2)
+                    if not tail or i == 1:
+                        q_input = hidden_states[:, -tail:] if tail else hidden_states
+                        q_shape = (*q_input.shape[:-1], -1, layer.self_attn.head_dim)
+                        query_state = layer.self_attn.q_proj(q_input).view(q_shape).transpose(1, 2)
+                        query_states.append(query_state)
                     key_state = layer.self_attn.k_proj(hidden_states).view(hidden_shape).transpose(1, 2)
                     value_state = layer.self_attn.v_proj(hidden_states).view(hidden_shape).transpose(1, 2)
 
-                    query_states.append(query_state)
                     key_states.append(key_state)
                     value_states.append(value_state)
 
@@ -200,9 +204,17 @@ class PaliGemmaWithExpertModel(nn.Module):
                     cos, sin = shared_angles
                     if cos.dtype != query_states.dtype:
                         raise TypeError("Shared position table must match the native query dtype")
-                query_states, key_states = modeling_gemma.apply_rotary_pos_emb(
-                    query_states, key_states, cos, sin, unsqueeze_dim=1
-                )
+                if tail:
+                    # Keep original positions for the final action rows and all K/V locations.
+                    cos, sin = cos.unsqueeze(1), sin.unsqueeze(1)
+                    query_states = query_states * cos[:, :, -tail:] + modeling_gemma.rotate_half(query_states) * sin[:, :, -tail:]
+                    key_states = key_states * cos + modeling_gemma.rotate_half(key_states) * sin
+                    if attention_mask is not None:
+                        attention_mask = attention_mask[..., -tail:, :]
+                else:
+                    query_states, key_states = modeling_gemma.apply_rotary_pos_emb(
+                        query_states, key_states, cos, sin, unsqueeze_dim=1
+                    )
 
                 batch_size = query_states.shape[0]
                 scaling = self.paligemma.language_model.layers[layer_idx].self_attn.scaling
@@ -225,6 +237,11 @@ class PaliGemmaWithExpertModel(nn.Module):
                 start_pos = 0
                 for i, hidden_states in enumerate(inputs_embeds):
                     layer = models[i].layers[layer_idx]
+                    if tail and i == 0:
+                        outputs_embeds.append(None)
+                        continue
+                    if tail:
+                        hidden_states = hidden_states[:, -tail:]
                     end_pos = start_pos + hidden_states.shape[1]
                     if i == 0 and layer_idx == num_layers - 1 and getattr(self, "size_action_loss_only", False):
                         # Joint attention already consumed both K/V streams. The SFT caller discards prefix output.

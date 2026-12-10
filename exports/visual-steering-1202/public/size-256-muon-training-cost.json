@@ -1,0 +1,457 @@
+{
+  "date": "2026-12-10 15:45:40",
+  "task": "blocks_ranking_size",
+  "batch": 32,
+  "devices": 2,
+  "prompt_length": 256,
+  "optimizer": "Muon",
+  "sample_counts": [
+    {
+      "forward_loss": 580,
+      "other": 39,
+      "input": 48,
+      "backward": 784,
+      "update": 243
+    },
+    {
+      "forward_loss": 572,
+      "other": 43,
+      "update": 307,
+      "input": 41,
+      "backward": 733
+    }
+  ],
+  "isolated_joint_layer": {
+    "scope": "B1 isolated joint layer, BF16 GPU 5, masked padding and retained position IDs",
+    "exact": [
+      false,
+      false,
+      false
+    ],
+    "max_abs": [
+      0.015625,
+      1.7881393432617188e-07,
+      1.9073486328125e-06
+    ],
+    "rel_l2": [
+      6.69405417283997e-05,
+      0.0032508657313883305,
+      0.0007242240244522691
+    ],
+    "ms": {
+      "0": 9.915625967551023,
+      "50": 8.644957968499511
+    }
+  },
+  "native_unchanged_reference": "6 retained joint layers; 0 additional MLP layers",
+  "winner": "skip8",
+  "warmup": 3,
+  "steps_per_wave": 12,
+  "results": {
+    "retain2": {
+      "gain": 0.029757394474312804,
+      "step_seconds": [
+        [
+          0.9822710431665959,
+          0.9698263356015863
+        ],
+        [
+          1.0204955797817092,
+          0.9733431709076589
+        ]
+      ],
+      "differences": [],
+      "savings": [
+        0.012669321417529522,
+        0.046205402363561965
+      ],
+      "extra_gib": [
+        2.3899078369140625,
+        2.391630172729492
+      ],
+      "headroom_gib": 32.99734115600586,
+      "device_free_gib": 12.47271728515625,
+      "gradient_relative_l2": [
+        0.0,
+        0.0
+      ],
+      "accepted": true
+    },
+    "skip4": {
+      "gain": 0.01720718128632326,
+      "step_seconds": [
+        [
+          0.9822710431665959,
+          1.0076353470600832
+        ],
+        [
+          1.0204955797817092,
+          0.9606693075329531
+        ]
+      ],
+      "differences": [],
+      "savings": [
+        -0.025822102840086902,
+        0.05862472452997136
+      ],
+      "extra_gib": [
+        2.687513828277588,
+        2.6892361640930176
+      ],
+      "headroom_gib": 32.699735164642334,
+      "device_free_gib": 11.99224853515625,
+      "gradient_relative_l2": [
+        0.0,
+        0.0
+      ],
+      "accepted": false
+    },
+    "skip6": {
+      "gain": 0.03181809850795736,
+      "step_seconds": [
+        [
+          0.9822710431665959,
+          0.9489490167470649
+        ],
+        [
+          1.0204955797817092,
+          0.9900933805038221
+        ]
+      ],
+      "differences": [],
+      "savings": [
+        0.033923453868811126,
+        0.02979160309973161
+      ],
+      "extra_gib": [
+        3.883204936981201,
+        3.884927272796631
+      ],
+      "headroom_gib": 31.50404405593872,
+      "device_free_gib": 8.71099853515625,
+      "gradient_relative_l2": [
+        0.0,
+        0.0
+      ],
+      "accepted": true
+    },
+    "skip8": {
+      "gain": 0.052922561517057765,
+      "step_seconds": [
+        [
+          0.9822710431665959,
+          0.9512185236574927
+        ],
+        [
+          1.0204955797817092,
+          0.9455565594835207
+        ]
+      ],
+      "differences": [],
+      "savings": [
+        0.03161298475113106,
+        0.07343394893902289
+      ],
+      "extra_gib": [
+        6.273066997528076,
+        6.274789333343506
+      ],
+      "headroom_gib": 29.114181995391846,
+      "device_free_gib": 5.40240478515625,
+      "gradient_relative_l2": [
+        0.0,
+        0.0
+      ],
+      "accepted": true
+    },
+    "tail4": {
+      "gain": 0.033692274478492434,
+      "step_seconds": [
+        [
+          0.9822710431665959,
+          0.9866934798289245
+        ],
+        [
+          1.0204955797817092,
+          0.9485953803426431
+        ]
+      ],
+      "differences": [
+        [
+          0,
+          1,
+          "loss"
+        ],
+        [
+          1,
+          0,
+          "updated"
+        ],
+        [
+          1,
+          0,
+          "gradient"
+        ],
+        [
+          1,
+          1,
+          "updated"
+        ],
+        [
+          1,
+          1,
+          "loss"
+        ],
+        [
+          1,
+          1,
+          "gradient"
+        ],
+        [
+          0,
+          1,
+          "loss"
+        ],
+        [
+          1,
+          0,
+          "updated"
+        ],
+        [
+          1,
+          0,
+          "gradient"
+        ],
+        [
+          1,
+          1,
+          "updated"
+        ],
+        [
+          1,
+          1,
+          "loss"
+        ],
+        [
+          1,
+          1,
+          "gradient"
+        ]
+      ],
+      "savings": [
+        -0.004502256982015673,
+        0.07045615959889417
+      ],
+      "extra_gib": [
+        2.6806607246398926,
+        2.6817564964294434
+      ],
+      "headroom_gib": 32.70721483230591,
+      "device_free_gib": 11.38677978515625,
+      "gradient_relative_l2": [
+        0.002005947852935729,
+        0.01127551230631227
+      ],
+      "accepted": false
+    }
+  },
+  "profile": [
+    {
+      "native": {
+        "phase_ms": {
+          "forward": 347.2716776529948,
+          "backward": 619.39404296875,
+          "optimizer": 1.8456960121790569
+        },
+        "linear": {
+          "forward_language_attention_projection": {
+            "ms": 12.185920026153326,
+            "calls": 72
+          },
+          "forward_action_attention_projection": {
+            "ms": 2.6661119889467955,
+            "calls": 72
+          },
+          "forward_language_mlp": {
+            "ms": 93.55878376960754,
+            "calls": 54
+          },
+          "forward_action_mlp": {
+            "ms": 3.6671680100262165,
+            "calls": 54
+          },
+          "backward_replay_language_attention_projection": {
+            "ms": 8.220896046608686,
+            "calls": 48
+          },
+          "backward_replay_action_attention_projection": {
+            "ms": 1.5946240089833736,
+            "calls": 48
+          },
+          "backward_replay_language_mlp": {
+            "ms": 62.528127908706665,
+            "calls": 36
+          },
+          "backward_replay_action_mlp": {
+            "ms": 2.529184017330408,
+            "calls": 36
+          }
+        },
+        "gate_unavailable": "'SiglipMLP' object has no attribute 'act_fn'"
+      },
+      "skip8": {
+        "phase_ms": {
+          "forward": 343.5536397298177,
+          "backward": 590.4694213867188,
+          "optimizer": 1.901909311612447
+        },
+        "linear": {
+          "forward_language_attention_projection": {
+            "ms": 12.557183891534805,
+            "calls": 71
+          },
+          "forward_action_attention_projection": {
+            "ms": 2.9286720072850585,
+            "calls": 72
+          },
+          "forward_language_mlp": {
+            "ms": 88.52956759929657,
+            "calls": 51
+          },
+          "forward_action_mlp": {
+            "ms": 3.7153280079364777,
+            "calls": 54
+          },
+          "backward_replay_language_attention_projection": {
+            "ms": 8.130496021360159,
+            "calls": 48
+          },
+          "backward_replay_action_attention_projection": {
+            "ms": 1.5906239971518517,
+            "calls": 48
+          },
+          "backward_replay_language_mlp": {
+            "ms": 35.14479993516579,
+            "calls": 36
+          },
+          "backward_replay_action_mlp": {
+            "ms": 2.5100800059735775,
+            "calls": 36
+          }
+        }
+      }
+    },
+    {
+      "native": {
+        "phase_ms": {
+          "forward": 349.53407796223956,
+          "backward": 619.32470703125,
+          "optimizer": 2.7936533292134604
+        },
+        "linear": {
+          "forward_language_attention_projection": {
+            "ms": 12.207231972366571,
+            "calls": 72
+          },
+          "forward_action_attention_projection": {
+            "ms": 2.5263360077515244,
+            "calls": 72
+          },
+          "forward_language_mlp": {
+            "ms": 92.98096001148224,
+            "calls": 54
+          },
+          "forward_action_mlp": {
+            "ms": 3.6551039777696133,
+            "calls": 54
+          },
+          "backward_replay_language_attention_projection": {
+            "ms": 8.1253120303154,
+            "calls": 48
+          },
+          "backward_replay_action_attention_projection": {
+            "ms": 1.5483519984409213,
+            "calls": 48
+          },
+          "backward_replay_language_mlp": {
+            "ms": 62.17065644264221,
+            "calls": 36
+          },
+          "backward_replay_action_mlp": {
+            "ms": 2.332384005188942,
+            "calls": 36
+          }
+        },
+        "gate_unavailable": "'SiglipMLP' object has no attribute 'act_fn'"
+      },
+      "skip8": {
+        "phase_ms": {
+          "forward": 340.97703043619794,
+          "backward": 592.8114420572916,
+          "optimizer": 2.8901333014170327
+        },
+        "linear": {
+          "forward_language_attention_projection": {
+            "ms": 11.911872021853924,
+            "calls": 71
+          },
+          "forward_action_attention_projection": {
+            "ms": 2.8195199947804213,
+            "calls": 72
+          },
+          "forward_language_mlp": {
+            "ms": 88.92086446285248,
+            "calls": 51
+          },
+          "forward_action_mlp": {
+            "ms": 3.6223999969661236,
+            "calls": 54
+          },
+          "backward_replay_language_attention_projection": {
+            "ms": 8.290368039160967,
+            "calls": 48
+          },
+          "backward_replay_action_attention_projection": {
+            "ms": 1.738944004289806,
+            "calls": 48
+          },
+          "backward_replay_language_mlp": {
+            "ms": 34.98707167292014,
+            "calls": 36
+          },
+          "backward_replay_action_mlp": {
+            "ms": 2.4671999849379063,
+            "calls": 36
+          }
+        }
+      }
+    }
+  ],
+  "production": {
+    "step": 100,
+    "six": [
+      2,
+      5,
+      8,
+      11,
+      14,
+      17
+    ],
+    "extra": [
+      0,
+      1,
+      4,
+      6,
+      7,
+      10,
+      13,
+      16
+    ],
+    "cache": true,
+    "query": 0,
+    "rope": null
+  },
+  "loss_scope": "All 50 action tokens. Both ranks compare two successive losses, gradients and updated parameters.",
+  "setup": "3 cameras * 256 + 200 state/language + 256 prefix prompt + 256 action prompt + 50 action = 1530",
+  "numeric_precision": "native BF16 compute; comparison on original stored dtypes"
+}
