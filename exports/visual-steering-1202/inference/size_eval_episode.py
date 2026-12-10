@@ -148,11 +148,13 @@ class Episode:
         self.guidance=self.instruction=self.command=None
         self.oracle_slots = None
         slot_bank = Path(args.checkpoint)/"size_slots.json"
-        if slot_bank.is_file() and json.loads(slot_bank.read_bytes()).get("scheduler") == "privileged-placement-v1":
-            from size_privileged_slots import PrivilegedSlots
+        self.slot_scheduler = json.loads(slot_bank.read_bytes()).get("scheduler") if slot_bank.is_file() else None
+        if self.slot_scheduler in ("privileged-placement-v1", "privileged-placement-v2"):
+            from size_privileged_slots import PrivilegedSlots, ReversiblePlacementSlots
             if args.condition != "A" or self.task_name != TASK:
                 raise ValueError("Privileged subtask bank requires bare size sorting")
-            self.oracle_slots = PrivilegedSlots(points(self.task))
+            router = ReversiblePlacementSlots if self.slot_scheduler == "privileged-placement-v2" else PrivilegedSlots
+            self.oracle_slots = router(points(self.task))
         self.slots = None
         order = getattr(args,"slot_order",None)
         if order:
@@ -180,6 +182,7 @@ class Episode:
              tcp={a:state[f"{a}_tcp_pose"][:3] for a in ARMS},
              initial_qpos=state["qpos_target14"],xyz=points(self.task),condition=args.condition,
              checkpoint=args.checkpoint,horizon=50,denoising_steps=10,limit=self.limit,
+             **({"slot_scheduler": self.slot_scheduler} if self.oracle_slots is not None else {}),
              scalar_score=self.scalar_score,named_source_check=self.use_named_source,command_progress_check=self.command_progress is not None))
 
     def observe(self,depth=False):
@@ -340,11 +343,12 @@ class Episode:
                     self.slots.gripper_step(self.step, {a:previous[f"{a}_gripper"] for a in ARMS},
                                             {a:state[f"{a}_gripper"] for a in ARMS},
                                             {a:state[f"{a}_tcp_pose"][:3] for a in ARMS})
-                route_changed = self.oracle_slots is not None and self.oracle_slots.update(self.step, points(self.task), previous, state)
+                block_xyz = points(self.task)
+                route_changed = self.oracle_slots is not None and self.oracle_slots.update(self.step, block_xyz, previous, state)
                 previous=state
                 states.append(dict(qpos_target14=state["qpos_target14"]))
-                # Only the post-hoc scorer reads this trace. Neither policy nor monitor sees it.
-                self.geometry.append([self.step,*points(self.task).ravel(),*state["left_tcp_pose"][:3],
+                # The privileged router and the post-hoc scorer use the same pose sample.
+                self.geometry.append([self.step,*block_xyz.ravel(),*state["left_tcp_pose"][:3],
                     *state["right_tcp_pose"][:3],state["left_gripper"],state["right_gripper"],*state["qpos_target14"]])
                 terminal=bool(self.task.eval_success or self.step>=self.limit)
                 interrupted=route_changed
@@ -377,6 +381,8 @@ class Episode:
                 break
         final,_=self.observe()
         Image.fromarray(final["views"]["head"]["rgb"]).save(self.out/"final.png")
+        if self.slot_scheduler == "privileged-placement-v2":
+            save(self.out/"slot-events.json", dict(scheduler=self.slot_scheduler, events=self.oracle_slots.events))
         np.savez_compressed(self.out/"scorer.npz",step_xyz_tcp_grip_qpos=np.asarray(self.geometry))
         name="rollout-result.json" if stream is not None else "result.json"
         save(self.out/name,dict(seed=self.seed,condition=self.args.condition,goal=self.goal,language_protocol=self.language_protocol,native_success=bool(self.task.eval_success),

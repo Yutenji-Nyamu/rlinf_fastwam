@@ -9,9 +9,9 @@ def release_edge(before, after):
     return before <= .5 < after
 
 
-def official_slot(name, xy):
-    return (xy is not None and abs(xy[0]-SLOT_X[name]) <= .042
-            and -.245 <= xy[1] <= -.065)
+def official_slot(name, xy, margin=0.):
+    return (xy is not None and abs(xy[0]-SLOT_X[name]) <= .042 + margin
+            and -.245 - margin <= xy[1] <= -.065 + margin)
 
 
 class SortingSlots:

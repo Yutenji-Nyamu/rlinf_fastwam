@@ -85,7 +85,7 @@ def run(q,bank,results):
             assert choice['roles']==[role]
             tables['subtask_'+name]=dict(checkpoint=choice['fast'],table='guide')
             steps[name]=choice['step']
-        spec=dict(base_model=parent['base_model'],scheduler='privileged-placement-v1',tables=tables,steps=steps)
+        spec=dict(base_model=parent['base_model'],scheduler='privileged-placement-v2',tables=tables,steps=steps)
         dest=folder/'size_slots.json'
         if dest.exists() and read(dest)!=spec:raise RuntimeError('Existing evaluation bank differs')
         save(dest,spec)
