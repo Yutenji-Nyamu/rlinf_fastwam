@@ -13,5 +13,8 @@ def run():
     bad={s:[k for k in ('steps','success','state','actions','rgb') if x[k]!=b['episodes'][s][k]] for s,x in a['episodes'].items()}
     def compact(r):return {k:v for k,v in r.items() if k!='episodes'}
     out=dict(control=compact(a),candidate=compact(b),mismatches={k:v for k,v in bad.items() if v},seeds=seeds)
+    stats=read(ROOT/'unit-v2-g6-cpu3/lane-0.json')['planner_stats']
+    out['planner_stats']=stats
+    out['gain']=1-b['seconds']/a['seconds']
     save(B/'public/size-sort-cpu-only-topp.json',out)
 if __name__=='__main__':run()

@@ -422,7 +422,7 @@ if __name__=="__main__":
                 raise
             save(args.output/f"seed-{seed}"/"reset-rejected.json",dict(seed=seed,error=str(exc)))
     cpu_pool=None
-    if active and args.production_sorting:
+    if active and args.production_sorting and all(ep.task_name==TASK for ep in active):
         from size_sorted_score import production_choice
         count=production_choice().get("cpu_planners",0)
         if count:
