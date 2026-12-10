@@ -419,9 +419,9 @@ SORTING_JOBS = (
     ("prompt-task", 8, None, 30000),
     ("raw", 16, None, 50000),
     ("prompt-task", 32, None, 40000),
-    ("prompt-task", 256, "cspd-adamw", 40000),
-    ("prompt-task", 64, "cspd-adamw", 40000),
-    ("prompt-task", 64, "cspd-muon", 40000),
+    ("prompt-task", 256, "cspd-adamw", 50000),
+    ("prompt-task", 64, "cspd-adamw", 50000),
+    ("prompt-task", 64, "cspd-muon", 50000),
 )
 PHASES = (
     (("prompt-task-16", "prompt-task-8", "action-expert-raw", "prompt-task-32"),

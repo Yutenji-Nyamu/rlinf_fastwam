@@ -16,6 +16,7 @@ for name in ("openpi", "rlinf", "rpent"):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--native-model", type=Path, required=True)
+    parser.add_argument("--prompt-weights", type=Path, help="Optional task soft prompt (size_prompt.pt)")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
@@ -34,6 +35,10 @@ def main():
     torch.backends.cuda.enable_cudnn_sdp(False)
     device = torch.device(args.device)
     model = get_model(policy_cfg).to(device).eval()
+    if args.prompt_weights is not None:
+        sys.path.insert(0, str(ROOT / "inference"))
+        from size_prompts import load_policy_prompts
+        load_policy_prompts(model, args.prompt_weights)
     with np.load(ROOT / "example/input-0000.npz", allow_pickle=False) as data:
         inputs = {key:torch.from_numpy(data[name][None]).to(device) for key,name in
                   (("main_images","model_head"),("wrist_images","wrists"),("states","state"))}
@@ -56,6 +61,9 @@ def main():
                   mean_abs_delta_to_recorded_gpu=float(np.abs(actions-original).mean()),
                   max_abs_delta_to_recorded_gpu=float(np.abs(actions-original).max()),
                   reference_noise_seed=sample["noise_seed"], model_class=model.__class__.__name__)
+    if args.prompt_weights is not None:
+        report["prompt_file"] = args.prompt_weights.name
+        report["active_tables"] = list(model.size_prompts)
     print(json.dumps(report))
     if args.output:
         args.output.write_text(json.dumps(report,indent=2)+"\n")

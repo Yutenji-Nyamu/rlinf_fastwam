@@ -1,5 +1,13 @@
 # 多任务 π0.5 的来源与可运行备份
 
+## 权重目录与推理
+
+12 月 10 日起，原[公开魔搭仓库](https://www.modelscope.cn/models/yutenjiNyamu/SidneyXie-pi05_robotwin-backup)作为本项目的权重备份目录。根目录保留 SidneyXie 的多任务基座，原权重 9,354,050,752 字节。项目训练的尺寸排序软提示位于 `prompts/blocks_ranking_size/rows32-step40000/`，其中 `size_prompt.pt` 为 395,141 字节，含 98,304 个 FP32 参数。该目录备份推理所需的提示和说明。相同 96 个初景下，32 行提示为 71/96，原基座为 66/96；这是首批五组已评模型的最高分。[逐局结果](../../../exports/visual-steering-1202/public/size-status-261210.json)
+
+两个模型共用同一推理分支。已从无登录公开下载核对提示字节，确认原权重哈希保持一致，并在 CPU 上为原始三相机观测加载任务提示，输出 50 × 14 个有限动作。[基座命令](https://github.com/Yutenji-Nyamu/rlinf_fastwam/tree/c2157467d1421561b8ad03e1ff072ca847071b1a) · [提示推理与闭环命令](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/c2157467d1421561b8ad03e1ff072ca847071b1a/environment/RUN.md#32-row-size-ranking-prompt) · [推理实测](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/c2157467d1421561b8ad03e1ff072ca847071b1a/example/sorting-p32-replay.json)
+
+## 初次基座备份记录
+
 原作者 **SidneyXie** 在 LeRobot π0.5 base 上训练 RoboTwin 多任务策略，发布第 50,000 步权重。我们使用的是作者固定 revision `e49e2ab6c11f07511573b67261bd129e88d0a416`。ModelScope 上由 yutenjiNyamu 维护镜像，保留原始作者卡、训练配置、归一化、处理器及 Apache-2.0 许可。[作者的模型与源码版本](https://huggingface.co/SidneyXie/pi05_robotwin/tree/e49e2ab6c11f07511573b67261bd129e88d0a416) · [公开镜像](https://www.modelscope.cn/models/yutenjiNyamu/SidneyXie-pi05_robotwin-backup)
 
 公开模型仓共 12 个文件、9,354,098,243 字节。已用无需登录的接口核到公开文件树和权重 SHA-256。[ModelScope 核验结果](../../../exports/visual-steering-1202/public/sidney-original-modelscope.json)

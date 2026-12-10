@@ -2,7 +2,7 @@
 from pathlib import Path
 import hashlib
 import sys
-from modelscope_archive import B,BRANCH,OWNER,RELEASE,digest,place,upload_verify,write
+from modelscope_archive import B,OWNER,RELEASE,digest,place,upload_verify,write
 
 REV="e49e2ab6c11f07511573b67261bd129e88d0a416"
 UPSTREAM="https://huggingface.co/SidneyXie/pi05_robotwin"
@@ -29,25 +29,7 @@ def main():
         raise ValueError("Pinned checkpoint snapshot incomplete")
     write(STAGE/"upstream/files.json",dict(author="SidneyXie",source=UPSTREAM,revision=REV,files=records))
     place(Path("/usr/share/common-licenses/Apache-2.0"),STAGE/"LICENSE")
-    (STAGE/"README.md").write_text(f"""---
-license: apache-2.0
-library_name: lerobot
-tags:
-- robotics
-- pi05
-- robotwin
----
-
-# SidneyXie's π0.5 for RoboTwin 2.0 — archive
-
-The original author and publisher is **SidneyXie**. This repository preserves the author's final 50,000-step multi-task model at [{REV}]({UPSTREAM}/tree/{REV}). yutenjiNyamu maintains this backup. Model weights, normalization, processing configs and training config are byte-identical to that revision. The [original author card](upstream/README.md) and [file hashes](upstream/files.json) accompany the release. Apache License 2.0 applies.
-
-The model takes a task instruction, three RGB cameras and 14 joint/gripper values. It predicts 50 absolute joint actions using 10 denoising steps. Original model development and results belong to the upstream author. [Original model and Git repository]({UPSTREAM}) · [Base model](https://huggingface.co/lerobot/pi05_base) · [LeRobot code](https://github.com/huggingface/lerobot) · [OpenPI](https://github.com/Physical-Intelligence/openpi) · [RoboTwin](https://github.com/RoboTwin-Platform/RoboTwin).
-
-The root uses the author's LeRobot checkpoint layout. The [RoboTwin inference backup]({BRANCH}) documents the conversion and the environment used by our RLinf integration. The conversion renames tensor keys and exports action/state statistics for OpenPI.
-
-Model weights SHA-256: `{WEIGHT_SHA}`.
-""",encoding="utf-8")
+    (STAGE/"README.md").write_bytes((B/"backup/checkpoint_catalog.md").read_bytes())
     record=upload_verify(STAGE,REPO,"model","Apache License 2.0","Archive SidneyXie's original pi05_robotwin checkpoint and attribution","upstream/files.json")
     seen=record["remote_sha256"].get("model.safetensors")
     if seen and seen!=WEIGHT_SHA:raise ValueError("Public weights checksum differs")

@@ -11,8 +11,8 @@ def main():
     calls = []
     pairs = []
     budgets = {"action-expert-raw": 50000, "prompt-task-32": 40000, "prompt-task-8": 30000,
-               "prompt-task-16": 20000, "prompt-task-256-cspd-adamw": 40000,
-               "prompt-task-64-cspd-adamw": 40000, "prompt-task-64-cspd-muon": 40000}
+               "prompt-task-16": 20000, "prompt-task-256-cspd-adamw": 50000,
+               "prompt-task-64-cspd-adamw": 50000, "prompt-task-64-cspd-muon": 50000}
     names = ("base", "action-expert-raw", "prompt-task-32", "prompt-task-16", "prompt-task-8",
              "prompt-task-256-cspd-adamw", "prompt-task-64-cspd-adamw", "prompt-task-64-cspd-muon")
     after = []

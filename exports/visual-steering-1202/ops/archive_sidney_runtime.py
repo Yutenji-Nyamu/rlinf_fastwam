@@ -133,8 +133,9 @@ def prepare():
     for name,interpreter in (("policy",POLICY),("simulator",SIM_PY)):
         inventory=run([interpreter,"-c","import importlib.metadata as m;print('\\n'.join(sorted(set(x.metadata['Name']+'=='+x.version for x in m.distributions() if x.metadata['Name']))))"])
         (ROOT/f"environment/{name}-packages.txt").write_text(inventory+"\n")
-    for name in ("batched_pi05","size_eval_episode"):
+    for name in ("batched_pi05","size_eval_episode","size_policy_service"):
         copy(B/f"inference/{name}.py",ROOT/f"inference/{name}.py")
+    copy(B/"training/size_prompts.py",ROOT/"inference/size_prompts.py")
     for rel,dst in (("README.md","README.md"),("RUN.md","environment/RUN.md"),("replay_input.py","tools/replay_input.py"),("restore_overlays.py","tools/restore_overlays.py"),("check_tensor_copy.py","tools/check_tensor_copy.py"),("check_simulator.py","tools/check_simulator.py")):
         copy(B/"backup"/rel,ROOT/dst)
     meta=json.loads((OBS/"initial.json").read_text())
