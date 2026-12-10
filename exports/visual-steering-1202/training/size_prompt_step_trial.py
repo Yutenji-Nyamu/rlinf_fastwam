@@ -9,6 +9,14 @@ from size_batch32_trial import launch
 from size_vision_trial import summarize, verify
 
 FLAGS = ("size_cache_norm_zero", "size_defer_loss_read", "size_action_loss_only")
+MLP_FLAG = "size_saved_mlp_layers"
+
+
+def set_case(actor, enabled):
+    from size_step_boundary_trial import MLP_LAYERS
+    for flag in FLAGS:
+        actor[flag] = flag in enabled
+    actor[MLP_FLAG] = list(MLP_LAYERS) if MLP_FLAG in enabled else []
 
 
 def configure(config, job):
@@ -19,7 +27,15 @@ def configure(config, job):
         root = job / "step-trials" / str(time.time_ns())
         (root / "shared").mkdir(parents=True)
         try:
-            result = compare(config, root)
+            prior = job.parent / "prompt-task-256-cspd-adamw" / "early-step-choice.json"
+            candidates = list(FLAGS)
+            if prior.is_file():
+                from size_step_boundary_trial import FLAGS as prior_flags
+                evidence = json.loads(prior.read_bytes())
+                if "cases" in evidence:
+                    transfer = dict(prior_flags, save_mlp=MLP_FLAG)
+                    candidates = [transfer[name] for name in evidence["enabled"]]
+            result = compare(config, root, candidates) if candidates else {"enabled": []}
         except Exception as exc:
             result = {"enabled": [], "error": str(exc)}
         evidence = root / "comparison.json"
@@ -28,11 +44,10 @@ def configure(config, job):
         pending.write_text(json.dumps({"enabled": result["enabled"], "report": str(evidence)}, indent=2))
         pending.replace(choice)
     selected = json.loads(choice.read_bytes())["enabled"]
-    for name in FLAGS:
-        config.actor[name] = name in selected
+    set_case(config.actor, selected)
 
 
-def compare(config, root):
+def compare(config, root, candidates):
     from omegaconf import OmegaConf
     cfg = OmegaConf.create(OmegaConf.to_container(config, resolve=True))
     if not (cfg.actor.get("prompt_length") == 256 and cfg.actor.get("size_prompt_recipe") == "cspd-muon"
@@ -44,8 +59,7 @@ def compare(config, root):
     result = {"enabled": [], "cases": {}, "steps": args.steps, "warmup": args.warmup}
     timings = {}
     def measure(name, active):
-        for flag in FLAGS:
-            cfg.actor[flag] = flag in active
+        set_case(cfg.actor, active)
         path, failure = launch(args, cfg, len(layers), 16, layers=layers, case_name=name, probe_kind="vision")
         if failure:
             raise RuntimeError(str(failure))
@@ -72,7 +86,7 @@ def compare(config, root):
             return None
 
     passing = []
-    for flag in FLAGS:
+    for flag in candidates:
         candidate = test(flag, [flag])
         if candidate:
             passing.append(candidate)

@@ -1,0 +1,278 @@
+{
+  "time": "2026-12-10 13:07:09",
+  "checkpoint": 42200,
+  "resumed_checkpoint": "global_step_42200",
+  "latest_checkpoint": 42300,
+  "first_step": 42201,
+  "last_step": 42325,
+  "first_update_after_handoff_s": 405.5289092063904,
+  "loss_mean": 0.0026149458170402796,
+  "steady_step_s": 1.0035375296059301,
+  "production_flags": {
+    "size_action_loss_only": false,
+    "size_defer_loss_read": false,
+    "size_cache_norm_zero": false,
+    "size_saved_mlp_layers": [
+      4,
+      10
+    ]
+  },
+  "decision": {
+    "enabled": [
+      "save_mlp"
+    ],
+    "cases": {
+      "skip_prefix": {
+        "name": "skip_prefix",
+        "differences": [],
+        "step_seconds": [
+          [
+            0.9821402683284961,
+            0.9887266291253682
+          ],
+          [
+            0.980149431555118,
+            0.9692907895401327
+          ]
+        ],
+        "savings": [
+          -0.006706130487940776,
+          0.011078557682532963
+        ],
+        "gain": 0.0021771918888259245,
+        "extra_gib": [
+          -2.0918774604797363,
+          -2.0918774604797363
+        ],
+        "accepted": false
+      },
+      "defer_loss": {
+        "name": "defer_loss",
+        "differences": [],
+        "step_seconds": [
+          [
+            0.9821402683284961,
+            0.9747015590934703
+          ],
+          [
+            0.980149431555118,
+            1.0646320324546348
+          ]
+        ],
+        "savings": [
+          0.00757397845797092,
+          -0.08619359271113947
+        ],
+        "gain": -0.03926224128326239,
+        "extra_gib": [
+          4.76837158203125e-07,
+          4.76837158203125e-07
+        ],
+        "accepted": false
+      },
+      "cache_zero": {
+        "name": "cache_zero",
+        "differences": [],
+        "step_seconds": [
+          [
+            0.9821402683284961,
+            1.0251558368973848
+          ],
+          [
+            0.980149431555118,
+            0.9784543763380498
+          ]
+        ],
+        "savings": [
+          -0.043797785261464606,
+          0.0017293844820976956
+        ],
+        "gain": -0.021057295135509912,
+        "extra_gib": [
+          4.76837158203125e-07,
+          0.0
+        ],
+        "accepted": false
+      },
+      "save_mlp": {
+        "name": "save_mlp",
+        "differences": [],
+        "step_seconds": [
+          [
+            0.9821402683284961,
+            0.9686771755675889
+          ],
+          [
+            0.980149431555118,
+            0.9672636614284582
+          ]
+        ],
+        "savings": [
+          0.013707912398113975,
+          0.013146740396732248
+        ],
+        "gain": 0.013427611065343625,
+        "extra_gib": [
+          2.390625476837158,
+          2.3896656036376953
+        ],
+        "accepted": true
+      }
+    },
+    "controls": [
+      "0-control",
+      "1-control"
+    ],
+    "checkpoint": "global_step_42200",
+    "warmup": 2,
+    "timed": 9,
+    "rows": 256
+  },
+  "profile": [
+    {
+      "control": {
+        "forward_language_attention_projection": {
+          "ms": 12.174751944839954,
+          "calls": 72
+        },
+        "forward_action_attention_projection": {
+          "ms": 2.650272003374994,
+          "calls": 72
+        },
+        "forward_language_mlp": {
+          "ms": 93.55254411697388,
+          "calls": 54
+        },
+        "forward_action_mlp": {
+          "ms": 3.719583999365568,
+          "calls": 54
+        },
+        "backward_replay_language_attention_projection": {
+          "ms": 8.204447969794273,
+          "calls": 48
+        },
+        "backward_replay_action_attention_projection": {
+          "ms": 1.7038399977609515,
+          "calls": 48
+        },
+        "backward_replay_language_mlp": {
+          "ms": 62.130208253860474,
+          "calls": 36
+        },
+        "backward_replay_action_mlp": {
+          "ms": 2.5238399989902973,
+          "calls": 36
+        }
+      },
+      "save_mlp": {
+        "forward_language_attention_projection": {
+          "ms": 12.86217600107193,
+          "calls": 72
+        },
+        "forward_action_attention_projection": {
+          "ms": 2.6920320140197873,
+          "calls": 72
+        },
+        "forward_language_mlp": {
+          "ms": 93.8424961566925,
+          "calls": 54
+        },
+        "forward_action_mlp": {
+          "ms": 3.912735991179943,
+          "calls": 54
+        },
+        "backward_replay_language_attention_projection": {
+          "ms": 8.386847995221615,
+          "calls": 48
+        },
+        "backward_replay_action_attention_projection": {
+          "ms": 1.7752000009641051,
+          "calls": 48
+        },
+        "backward_replay_language_mlp": {
+          "ms": 55.602272174786776,
+          "calls": 36
+        },
+        "backward_replay_action_mlp": {
+          "ms": 2.6986879967153072,
+          "calls": 36
+        }
+      }
+    },
+    {
+      "control": {
+        "forward_language_attention_projection": {
+          "ms": 12.193152029067278,
+          "calls": 72
+        },
+        "forward_action_attention_projection": {
+          "ms": 2.5830720104277134,
+          "calls": 72
+        },
+        "forward_language_mlp": {
+          "ms": 93.18032002449036,
+          "calls": 54
+        },
+        "forward_action_mlp": {
+          "ms": 3.7762879841029644,
+          "calls": 54
+        },
+        "backward_replay_language_attention_projection": {
+          "ms": 8.3444160297513,
+          "calls": 48
+        },
+        "backward_replay_action_attention_projection": {
+          "ms": 1.574528000317514,
+          "calls": 48
+        },
+        "backward_replay_language_mlp": {
+          "ms": 61.8205441236496,
+          "calls": 36
+        },
+        "backward_replay_action_mlp": {
+          "ms": 2.5144959837198257,
+          "calls": 36
+        }
+      },
+      "save_mlp": {
+        "forward_language_attention_projection": {
+          "ms": 12.222271990031004,
+          "calls": 72
+        },
+        "forward_action_attention_projection": {
+          "ms": 2.6636160146445036,
+          "calls": 72
+        },
+        "forward_language_mlp": {
+          "ms": 94.35900831222534,
+          "calls": 54
+        },
+        "forward_action_mlp": {
+          "ms": 3.89334399998188,
+          "calls": 54
+        },
+        "backward_replay_language_attention_projection": {
+          "ms": 8.250559985637665,
+          "calls": 48
+        },
+        "backward_replay_action_attention_projection": {
+          "ms": 1.6908800108358264,
+          "calls": 48
+        },
+        "backward_replay_language_mlp": {
+          "ms": 55.66486414032988,
+          "calls": 36
+        },
+        "backward_replay_action_mlp": {
+          "ms": 2.4621440023183823,
+          "calls": 36
+        }
+      }
+    }
+  ],
+  "gpus": [
+    "5, 70, 74229",
+    "6, 81, 74027"
+  ],
+  "sample_position": 1350400
+}

@@ -4,12 +4,13 @@ from contextlib import contextmanager
 from unittest.mock import patch
 
 import torch.utils.checkpoint as checkpointing
+import torch
 
 SIX_JOINT_LAYERS = (2, 5, 8, 11, 14, 17)
 
 
 @contextmanager
-def retain_joint_layers(layers):
+def retain_joint_layers(layers, save_mlp_layers=()):
     original = checkpointing.checkpoint
     calls = Counter()
 
@@ -21,6 +22,12 @@ def retain_joint_layers(layers):
             calls[index] += 1
             if index in layers:
                 return function(*args)
+            if index in save_mlp_layers:
+                def policy(ctx, op, *inputs, **kw):
+                    if op == torch.ops.aten.mm.default and tuple(inputs[1].shape) == (2048, 16384):
+                        return checkpointing.CheckpointPolicy.MUST_SAVE
+                    return checkpointing.CheckpointPolicy.PREFER_RECOMPUTE
+                kwargs["context_fn"] = lambda: checkpointing.create_selective_checkpoint_contexts(policy)
         return original(function, *args, **kwargs)
 
     with patch.object(checkpointing, "checkpoint", apply):

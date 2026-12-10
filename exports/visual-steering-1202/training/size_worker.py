@@ -141,7 +141,7 @@ class SizeWorker(FSDPVlaSftWorker):
         layers = self.cfg.actor.get("size_retained_layers", ())
         if not layers:
             return super().get_train_model_output(batch)
-        with retain_joint_layers(layers) as calls:
+        with retain_joint_layers(layers, self.cfg.actor.get("size_saved_mlp_layers", ())) as calls:
             result = super().get_train_model_output(batch)
         if not getattr(self, "_retention_recorded", False):
             if set(calls) != set(range(18)) or set(calls.values()) != {1}:

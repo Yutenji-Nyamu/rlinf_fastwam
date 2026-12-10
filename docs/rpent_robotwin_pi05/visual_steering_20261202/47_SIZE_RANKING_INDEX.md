@@ -2,6 +2,8 @@
 
 ## 正在执行
 
+- [42,200 步断点的 256 行四项双卡实测、重算耗时及正式采用结果](100_PROMPT256_BOUNDARY_TRIAL.md)
+
 - [12 月 10 日最新队列、学习率尾点和 480 局实际执行的动作长度](98_MUON_QUEUE_AND_ACTION_HORIZON.md) · [整步耗时排名、末层与同步实测](99_SFT_STEP_COST_AND_TRIALS.md)
 
 - 12 月 10 日中午：[各阶段预计完成时间及 256 行训练现场耗时](96_QUEUE_ETA_AND_TRAINING_PROFILE.md) · [学习率、两张提示表的实际更新与调参建议](97_PROMPT256_LEARNING_RATE.md)

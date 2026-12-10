@@ -239,6 +239,9 @@ def main():
             if job == "prompt-task-256-cspd-muon":
                 from size_prompt_step_trial import configure as configure_step_trial
                 configure_step_trial(config, output)
+            if job == "prompt-task-256-cspd-adamw":
+                from size_step_boundary_trial import configure
+                configure(config, output)
             OmegaConf.save(config,run / "size_ranking.yaml")
         if fast_working:
             with (output/"storage.log").open("ab") as log:
