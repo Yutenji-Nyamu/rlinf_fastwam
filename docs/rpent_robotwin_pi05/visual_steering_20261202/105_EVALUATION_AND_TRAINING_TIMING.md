@@ -16,7 +16,23 @@
 
 评测后续先看**全波次首个策略输入之前的时间和整批完成时间**。若启动段仍占大头，分解 12 个场景依次建场、资产加载和相机预热；若执行段占第一，再拆动作规划、相机观测、模型批等待，以及最后少数慢场景拖延的时间。沿用双卡每卡 48 环境和物理参数。ManiSkill 将物理和带传感器吞吐分开测，Isaac Lab 还单列启动、纯仿真和带推理的每步耗时。[ManiSkill benchmark](https://maniskill.readthedocs.io/en/latest/user_guide/additional_resources/performance_benchmarking.html) · [Isaac Lab benchmark](https://isaac-sim.github.io/IsaacLab/main/source/overview/reinforcement-learning/performance_benchmarks.html)
 
-## 训练
+## 现用的 RoboTwin 与 Dojo 设置
+
+新种子表的原基座第一波 96 个环境，在进程启动后 126.55 秒返回第一批动作，原基座旧表为 501.45 秒。到第 161 秒，96 局均已保存首个真实策略输入。两表场景不同，单项改动的收益见上面的同轨迹对照。
+
+现有评测已复用三项历史设置。RoboTwin 每卡 4 个进程、每进程最多 12 个场景，共享该卡的批推理服务，每个场景保持自己的动作块与噪声种子。相机选择 `policy3`，执行直接关节动作时按需加载 cuRobo。Dojo 的逐卡图形设备绑定也复用到当前 5、6 卡，用同一卡的 Vulkan 渲染与 CUDA 计算。这些均已在本轮测量的基线中启用。[设备与环境启动](../../../exports/visual-steering-1202/ops/size_runtime.py) · [并发调度](../../../exports/visual-steering-1202/ops/size_experiment_queue.py)
+
+## 再测当前正式评测的动作执行
+
+新表第一波八个进程的前 100 个动作，中位用时 81.2 秒。求解器枚举的 200 次调用现合计 0.0001 秒。重新排序后，原生动作执行 68.9 秒，其中 TOPP 为 40.3 秒，内部求解实例初始化 32.6 秒，其中加速度约束展开约 13.0 秒。另一个大项是逐物理步官方终局判定，约 8,639 次、21.6 秒；两次取观测 5.3 秒、两次返回动作 1.5 秒。旧表对应窗口约 63.1 秒。新旧种子和共享机器负载均不同，消掉一项局部耗时不能直接折算出整轮加速。[采用后八个进程的数据](../../../exports/visual-steering-1202/public/size-eval-post-cache-dec10.json)
+
+下一项按这个顺序测。先把每一侧固定的约束矩阵和随新路径变化的系数分开，检查能否复用固定布局、减少重复分配。其次检查排序终局的两个相邻块 x/y 容差比较能否采用等价标量短路，保持原来的浮点减法精度、严格不等式、检查频率和首次成功步。两者都需对相同输入复测，再决定是否采用。
+
+TOPPRA 的关节加速度条件中，矩阵 `F` 由关节数决定，向量 `g` 来自加速度上下限。路径在各网格点的一阶、二阶导数则随动作而变。比较固定部分复用时保留原网格、插值方式和路径导数。[TOPPRA 的实现与公式](https://hungpham2511.github.io/toppra/_modules/toppra/constraint/linear_joint_acceleration.html)
+
+终局条件的几何部分已经单独复测。在 12 条真实轨迹的 9,659 组积木位置（225 组满足几何条件）和 24 个阈值边界上，标量改写与官方判断的差异为零。单进程中位从 4.99 降到 0.25 微秒。其余开销还包括取物体位姿、读夹爪和同一进程内 12 个场景的等待。沿用官方整条判定，等同轨迹并发整局测出收益再决定是否替换。[输入、边界和计时](../../../exports/visual-steering-1202/public/size-geometry-cpu-dec10.json) · [测试源码](../../../exports/visual-steering-1202/ops/size_success_geometry_bench.py)
+
+## 训练反向与前向
 
 256 行 Muon、B32、双 H100 的采用配置中，反向 590–593 ms，前向 341–344 ms，更新 1.9–2.9 ms。图文前馈的前向线性投影约 89 ms，比两塔注意力的线性投影及动作塔前馈都重。反向重做的线性投影中，图文前馈约 35 ms，两塔注意力投影合计约 10 ms，动作前馈约 2.5 ms。这里统计了重做前向的部分，反向还要做真正的求导。[生产尺寸双卡对照](101_PROMPT256_MUON_STEP_COST.md)
 
