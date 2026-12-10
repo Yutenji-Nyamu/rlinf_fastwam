@@ -63,7 +63,7 @@ def train(q,name,smoke=False):
                  JAX_PLATFORMS='cpu',XLA_PYTHON_CLIENT_PREALLOCATE='false',RLINF_CODE_WORKING_DIR=str(B/'rlinf'),
                  RLINF_PATH_ENV_MERGE_MODE='override')
         cmd=[q.PY,'-uB',str(TR/'acceptance_driver.py'),'--config-dir',str(run),'--config-name','size_ranking',
-             '--runtime',str(B/'rlinf'),'--receipt-dir',str(run),'--namespace','SortingSubtaskSFT']
+             '--runtime',str(B/'rlinf'),'--receipt-dir',str(run),'--namespace','VisualSteeringSftSizeSubtask']
         with (run/'driver.log').open('ab') as log:subprocess.run(cmd,env=env,cwd=B,stdout=log,stderr=subprocess.STDOUT,check=True)
     import torch
     s=torch.load(final/'size_prompt.pt',map_location='cpu',weights_only=True)
