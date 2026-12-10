@@ -13,17 +13,17 @@ def read(path):
     return json.loads(path.read_bytes())
 
 
-def raw_root():
+def raw_root(task=TASK):
     sources = read(DATA / "source_manifest.json")["sources"]
-    return Path(next(x["canonical_root"] for x in sources if x["name"] == TASK))
+    return Path(next(x["canonical_root"] for x in sources if x["name"] == task))
 
 
 def episodes(root):
     return [json.loads(line) for line in (root / "meta/episodes.jsonl").read_bytes().splitlines()]
 
 
-def raw_manifest():
-    root = raw_root()
+def raw_manifest(task=TASK):
+    root = raw_root(task)
     result = []
     offset = 0
     for row in episodes(root):
@@ -32,7 +32,7 @@ def raw_manifest():
                            offset=offset, spans=[[0, n]]))
         offset += n
     if len(result) != 50:
-        raise ValueError("Expected 50 official size-ranking episodes")
+        raise ValueError(f"Expected 50 official episodes for {task}")
     return {"raw": result}
 
 

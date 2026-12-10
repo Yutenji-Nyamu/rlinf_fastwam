@@ -47,6 +47,12 @@ def save_atomic(value, path):
 class SizeWorker(FSDPVlaSftWorker):
     @record_oom("train")
     def run_training(self):
+        if self.global_step==self.cfg.actor.get("size_profile_update",-1):
+            from size_step_profile import trace_live_update
+            return trace_live_update(self, self._run_size_training)
+        return self._run_size_training()
+
+    def _run_size_training(self):
         if self.cfg.actor.get("size_prefetch_frames", False):
             from size_input_staging import StagedBatches
             cache = self.frame_features

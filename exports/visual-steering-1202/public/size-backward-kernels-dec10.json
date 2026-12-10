@@ -1,0 +1,152 @@
+{
+  "config": "32 rows / rank 0 / 6 retained layers / micro16",
+  "kernel_events": 11600,
+  "groups": [
+    {
+      "phase": "backward",
+      "group": "elementwise/copy",
+      "ms": 211.33
+    },
+    {
+      "phase": "backward",
+      "group": "dense matmul",
+      "ms": 178.27
+    },
+    {
+      "phase": "other",
+      "group": "elementwise/copy",
+      "ms": 112.96
+    },
+    {
+      "phase": "other",
+      "group": "dense matmul",
+      "ms": 101.81
+    },
+    {
+      "phase": "backward",
+      "group": "communication",
+      "ms": 77.43
+    },
+    {
+      "phase": "other",
+      "group": "communication",
+      "ms": 45.27
+    },
+    {
+      "phase": "backward",
+      "group": "attention bmm",
+      "ms": 40.99
+    },
+    {
+      "phase": "backward",
+      "group": "other",
+      "ms": 27.26
+    },
+    {
+      "phase": "backward",
+      "group": "softmax",
+      "ms": 20.6
+    },
+    {
+      "phase": "other",
+      "group": "attention bmm",
+      "ms": 16.38
+    },
+    {
+      "phase": "other",
+      "group": "softmax",
+      "ms": 7.54
+    },
+    {
+      "phase": "other",
+      "group": "other",
+      "ms": 7.12
+    }
+  ],
+  "branches": [
+    {
+      "op": "aten::mm",
+      "parent": "MmBackward0",
+      "nested": "",
+      "ms": 88.93
+    },
+    {
+      "op": "aten::mul",
+      "parent": "MulBackward0",
+      "nested": "",
+      "ms": 58.1
+    },
+    {
+      "op": "aten::mm",
+      "parent": "MulBackward0",
+      "nested": "aten::linear / aten::matmul",
+      "ms": 57.32
+    },
+    {
+      "op": "aten::mm",
+      "parent": "AddmmBackward0",
+      "nested": "",
+      "ms": 31.85
+    },
+    {
+      "op": "aten::copy_",
+      "parent": "ToCopyBackward0",
+      "nested": "aten::to / aten::_to_copy",
+      "ms": 15.03
+    },
+    {
+      "op": "aten::copy_",
+      "parent": "MulBackward0",
+      "nested": "aten::to / aten::_to_copy",
+      "ms": 11.23
+    },
+    {
+      "op": "aten::mul",
+      "parent": "SoftmaxBackward0",
+      "nested": "aten::_softmax_backward_data",
+      "ms": 10.55
+    },
+    {
+      "op": "aten::copy_",
+      "parent": "NativeLayerNormBackward0",
+      "nested": "aten::contiguous / aten::clone",
+      "ms": 6.53
+    },
+    {
+      "op": "aten::copy_",
+      "parent": "ViewBackward0",
+      "nested": "aten::reshape / aten::clone",
+      "ms": 5.97
+    },
+    {
+      "op": "aten::copy_",
+      "parent": "AddBackward0",
+      "nested": "aten::to / aten::_to_copy",
+      "ms": 5.33
+    },
+    {
+      "op": "aten::copy_",
+      "parent": "MulBackward0",
+      "nested": "aten::reshape / aten::clone",
+      "ms": 5.08
+    },
+    {
+      "op": "aten::mul",
+      "parent": "PowBackward0",
+      "nested": "",
+      "ms": 4.67
+    },
+    {
+      "op": "aten::copy_",
+      "parent": "torch::autograd::AccumulateGrad",
+      "nested": "aten::to / aten::_to_copy",
+      "ms": 4.54
+    },
+    {
+      "op": "aten::copy_",
+      "parent": "SliceBackward0",
+      "nested": "aten::slice_backward",
+      "ms": 3.85
+    }
+  ]
+}

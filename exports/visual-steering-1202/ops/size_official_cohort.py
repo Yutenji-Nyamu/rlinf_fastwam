@@ -108,7 +108,7 @@ def valid_training_language(params, conf):
     return {text: legal[text] for text in sorted(set(legal) & set(conf["training"]["sentences"]))}
 
 
-def native_configuration():
+def native_configuration(task_name=TASK):
     """Reuse native config resolution without its exception-skipping seed prewalk."""
     from omegaconf import OmegaConf
     from robots.robotwin.env_server import build_env_cfg
@@ -121,7 +121,7 @@ def native_configuration():
 
     assets = os.environ["ROBOTWIN_ASSETS_PATH"]
     os.environ["ROBOTWIN_ASSETS_ROOT"] = assets
-    cfg = build_env_cfg(task_name=TASK, task_config="demo_clean", seed=100000,
+    cfg = build_env_cfg(task_name=task_name, task_config="demo_clean", seed=100000,
                         assets_path=assets, max_episode_steps=1200)
     prepared = ConfigOnly(cfg.task_config, n_envs=1, env_seeds=[100000])
     try:

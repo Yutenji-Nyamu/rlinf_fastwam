@@ -6,6 +6,17 @@ from collections import Counter
 import torch
 from size_activation_policy import retain_joint_layers
 
+
+def trace_live_update(worker, update):
+    """Observe one scheduled update without replaying or changing its minibatch."""
+    from torch.profiler import profile, ProfilerActivity
+    dest=Path(worker.cfg.runner.logger.log_path)
+    with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA]) as timeline:
+        result=update()
+    path=dest/f"step-{worker.global_step}-rank-{worker._rank}.json.gz"
+    timeline.export_chrome_trace(str(path))
+    return result
+
 def profile_update(worker, batch, dest, layers):
     from torch.profiler import profile, ProfilerActivity
     try:

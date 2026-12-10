@@ -2,6 +2,8 @@
 
 ## 正在执行
 
+- [当前固定种子、权重顺序和物品放柜任务](104_TRAIN_ORIGIN_AND_QUEUE.md) · [评测与训练逐层计时、同轨迹验证和采用结果](105_EVALUATION_AND_TRAINING_TIMING.md)
+
 - [42,200 步断点的 256 行四项双卡实测、重算耗时及正式采用结果](100_PROMPT256_BOUNDARY_TRIAL.md)
 
 - [12 月 10 日最新队列、学习率尾点和 480 局实际执行的动作长度](98_MUON_QUEUE_AND_ACTION_HORIZON.md) · [整步耗时排名、末层与同步实测](99_SFT_STEP_COST_AND_TRIALS.md)

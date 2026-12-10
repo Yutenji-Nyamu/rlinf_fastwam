@@ -67,6 +67,7 @@ def main():
     p.add_argument("--length", type=int, choices=[8,16,32,64,256], default=16)
     p.add_argument("--prompt-recipe", choices=["cspd-adamw", "cspd-muon"])
     p.add_argument("--output", type=Path, help="Job and checkpoints directory")
+    p.add_argument("--raw-task", choices=["blocks_ranking_size","put_object_cabinet"],default="blocks_ranking_size")
     p.add_argument("--marked", type=Path, default=OUTPUT / "marked")
     p.add_argument("--feedback",type=Path,action="append",default=[],
                    help="Completed evaluation feedback round to include in the guidance pools")
@@ -84,6 +85,8 @@ def main():
     p.add_argument("--prepare-only", action="store_true")
     a = p.parse_args()
     guided = a.stage in ("guide", "prompt-guide")
+    if a.raw_task!="blocks_ranking_size" and (guided or a.output is None):
+        p.error("The cabinet raw job needs its own output directory")
     prompts = a.stage.startswith("prompt-")
     if a.prompt_recipe and (a.stage != "prompt-task" or a.prompt_decay_steps is not None):
         p.error("CSPD uses task prompts and the initial training budget for cosine decay")
@@ -129,7 +132,7 @@ def main():
         manifest = output / previous["manifest"]
         pools = json.loads(manifest.read_bytes())
     else:
-        pools = build_manifest(a.marked, a.extra_review, a.feedback) if guided else raw_manifest()
+        pools = build_manifest(a.marked, a.extra_review, a.feedback) if guided else raw_manifest(a.raw_task)
         payload = json.dumps(pools, ensure_ascii=False, separators=(",",":")).encode()
         manifest = output / ("training-pools-" + hashlib.sha256(payload).hexdigest()[:16] + ".json")
         if not manifest.exists():
@@ -239,6 +242,7 @@ def main():
             if job == "prompt-task-256-cspd-muon":
                 from size_prompt_step_trial import configure as configure_step_trial
                 configure_step_trial(config, output)
+                OmegaConf.update(config,"actor.size_profile_update",1608,force_add=True)
             if job == "prompt-task-256-cspd-adamw":
                 from size_step_boundary_trial import configure
                 configure(config, output)

@@ -37,6 +37,8 @@ def save(path, value):
 
 
 def points(task):
+    if hasattr(task,"cabinet") and hasattr(task,"object"):
+        return np.asarray([task.object.get_pose().p,task.cabinet.get_functional_point(0)[:3]])
     return np.asarray([getattr(task,f"block{i}").get_pose().p for i in range(1,4)])
 
 
@@ -87,24 +89,36 @@ class Episode:
             self.command_progress=CommandApproachMonitor()
         self.out=args.output/f"seed-{seed}"
         self.out.mkdir(parents=True,exist_ok=True)
-        self.env=make_env(TASK,"demo_clean",seed,os.environ["ROBOTWIN_ASSETS_PATH"],1200)
-        self.env.reset(env_idx=[0],env_seeds=[seed])
+        bank_file=getattr(args,"instruction_manifest",None)
+        bank=json.loads(Path(bank_file).read_bytes()) if bank_file else None
+        self.task_name=bank.get("task",TASK) if bank else TASK
+        if self.task_name not in (TASK,"put_object_cabinet"):raise ValueError(self.task_name)
+        from size_screened_reset import setup_context
+        with setup_context(bank,seed,getattr(args,"screened_reset",False)):
+            self.env=make_env(self.task_name,"demo_clean",seed,os.environ["ROBOTWIN_ASSETS_PATH"],1200)
+            self.env.reset(env_idx=[0],env_seeds=[seed])
         self.sub=self.env._sub_env(0)
         self.task=self.sub.task
         status=self.env._episode_status(self.sub)
         if status["actual_seed"]!=seed:
             self.env.offload(clear_cache=True)
             raise ValueError(f"Exact reset failed: {status}")
-        bank_file=getattr(args,"instruction_manifest",None)
         if bank_file:
-            bank=json.loads(Path(bank_file).read_bytes())
             if bank["sha256"]!=hashlib.sha256(json.dumps(bank["by_seed"],sort_keys=True).encode()).hexdigest():
                 raise ValueError("Invalid evaluation instruction manifest")
             entry=bank["by_seed"][str(seed)]
+            if self.task_name=="put_object_cabinet":
+                if args.condition!="A" or not all(entry["expert"].values()):
+                    raise ValueError("Invalid cabinet evaluation protocol")
+                identity=f"{self.task.selected_modelname}/base{self.task.selected_model_id}"
+                if identity!=entry["episode_info"]["{A}"] or not np.allclose(points(self.task),entry["initial_xyz"],rtol=0,atol=.002):
+                    raise ValueError("Cabinet reset does not reproduce screened object and target")
+                if self.task.get_info()!=entry["episode_info"]:
+                    raise ValueError("Cabinet object or manipulating arm differs from screened scene")
             from size_fixed_official96 import PROTOCOL, validate
             if bank.get("protocol")==PROTOCOL:
                 validate(bank)
-            if bank.get("protocol") in ("official96-training-seen-v1", PROTOCOL, "official192-training-seen-v1"):
+            if bank.get("protocol") in ("official96-training-seen-v1", PROTOCOL, "official192-training-seen-v1","train-origin192-v1"):
                 if seed not in bank["seeds"] or not all(entry["expert"].get(k) is True
                         for k in ("play_once","plan_success","check_success")):
                     raise ValueError("Scene is absent from the frozen official expert cohort")
@@ -144,10 +158,11 @@ class Episode:
         self.started=time.monotonic()
         self.geometry=[]
         state=self.env._robot_state(self.sub)
-        save(self.out/"initial.json",dict(seed=seed,goal=self.goal,language_protocol=self.language_protocol,task=TASK,camera=self.meta,
+        self.limit=min(1200,self.task.step_lim) if self.task_name=="put_object_cabinet" else 1200
+        save(self.out/"initial.json",dict(seed=seed,goal=self.goal,language_protocol=self.language_protocol,task=self.task_name,camera=self.meta,
              tcp={a:state[f"{a}_tcp_pose"][:3] for a in ARMS},
              initial_qpos=state["qpos_target14"],xyz=points(self.task),condition=args.condition,
-             checkpoint=args.checkpoint,horizon=50,denoising_steps=10,limit=1200,
+             checkpoint=args.checkpoint,horizon=50,denoising_steps=10,limit=self.limit,
              named_source_check=self.use_named_source,command_progress_check=self.command_progress is not None))
 
     def observe(self,depth=False):
@@ -248,6 +263,12 @@ class Episode:
         (self.out/"rollout-result.json").replace(self.out/"result.json")
 
     def _execute(self, stream):
+        profiler=None
+        if (self.seed==self.args.seeds[0] and self.args.condition=="A" and stream is None
+                and self.args.output.parents[1].name.startswith("base-")):
+            import cProfile
+            profiler=cProfile.Profile()
+            profiler.enable()
         while True:
             observation,depth=self.observe(depth=self.monitor is not None)
             head=observation["views"]["head"]["rgb"]
@@ -258,8 +279,8 @@ class Episode:
             self.calls+=1
             input_obs=attach_guidance(observation,instruction=self.instruction,guidance=self.guidance)
             packed=policy_input(input_obs)
-            noise=int.from_bytes(hashlib.sha256(f"{TASK}:{self.seed}:{self.calls}".encode()).digest()[:8],"big")%(2**63-1)
-            req=dict(task=TASK,seed=self.seed,call=self.calls,noise_seed=noise)
+            noise=int.from_bytes(hashlib.sha256(f"{self.task_name}:{self.seed}:{self.calls}".encode()).digest()[:8],"big")%(2**63-1)
+            req=dict(task=self.task_name,seed=self.seed,call=self.calls,noise_seed=noise)
             if self.slots is not None:
                 self.slots.guidance((self.command or {}).get("object"),
                                     bool((self.guidance or {}).get("event_points")))
@@ -305,7 +326,7 @@ class Episode:
                 # Only the post-hoc scorer reads this trace. Neither policy nor monitor sees it.
                 self.geometry.append([self.step,*points(self.task).ravel(),*state["left_tcp_pose"][:3],
                     *state["right_tcp_pose"][:3],state["left_gripper"],state["right_gripper"],*state["qpos_target14"]])
-                terminal=bool(self.task.eval_success or self.step>=1200)
+                terminal=bool(self.task.eval_success or self.step>=self.limit)
                 interrupted=False
                 slot_check = (self.slots is not None and self.slots.pending is not None and
                               (self.step-self.slots.pending[1])%3 == 0)
@@ -327,6 +348,10 @@ class Episode:
             with (self.out/"chunks.jsonl").open("a") as f:
                 f.write(json.dumps(dict(start=start,end=self.step,instruction=instruction,guidance=issued,
                           noise_seed=noise,batch=result["batch_id"]),default=plain)+"\n")
+            if profiler is not None and (self.calls>=2 or terminal):
+                profiler.disable()
+                profiler.dump_stats(str(self.out/"first-two-chunks.prof"))
+                profiler=None
             if terminal:
                 break
         final,_=self.observe()
@@ -358,6 +383,10 @@ if __name__=="__main__":
     p.add_argument("--command-progress",action="store_true",help="Recall when an active grasp fails to approach its named block.")
     p.add_argument("--output",type=Path,required=True)
     args=p.parse_args()
+    if args.condition=="A":
+        from size_solver_cache import enable_if_verified
+        enable_if_verified(Path(__file__).resolve().parents[1]/"size-ranking-1207/solver-cache-verified.json")
+        args.screened_reset=(Path(__file__).resolve().parents[1]/"size-ranking-1207/screened-reset-verified.json").is_file()
     # Native scenes share one CUDA context. Initialize sequentially because RoboTwin
     # seeds global RNGs on reset. The frozen manifest owns cohort selection;
     # neither this policy rollout nor its monitor can replace a requested seed.

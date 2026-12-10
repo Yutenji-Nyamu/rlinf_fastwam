@@ -2,9 +2,11 @@
 import json
 from pathlib import Path
 import subprocess
-from size_cohort192 import ensure,verify,OLD,BANK,FIRST_SHA
+from size_training_cohort192 import ensure, BANK
 from size_eval192_weights import candidates,payload,checksum
 from size_official_cohort import read
+
+READY_ORDER=("base","prompt-task-256-cspd-adamw","action-expert-raw","prompt-task-8","prompt-task-16","prompt-task-32")
 
 
 def matching_weights(old,model):
@@ -40,7 +42,8 @@ def register(q,bank,rows):
         old=q.EVALUATION/(key+q.TRAIN_TEXT_PROTOCOL)/"formal/A"
         out.mkdir(parents=True,exist_ok=True)
         count=0
-        if (old/"summary.json").is_file():
+        if bank.get("review",{}).get("first96_sha256") and (old/"summary.json").is_file():
+            from size_cohort192 import FIRST_SHA
             s=read(old/"summary.json")
             if s["n"]!=96 or s["language_protocol"]!=FIRST_SHA or not matching_weights(Path(s["checkpoint"]),Path(entry["fast"])):
                 raise ValueError(f"Previous panel differs from checkpoint {key}")
@@ -58,7 +61,7 @@ def make_plan(q,bank):
     cfg=q.sorting_plan()
     base=dict(model="base",step=None,roles=["base"],source=str(q.BASE),fast=str(q.BASE))
     rows=[base];pending=[]
-    for name in q.EVALUATION_ORDER:
+    for name in (*READY_ORDER,"prompt-task-256-cspd-muon"):
         if name=="base":continue
         target=cfg["training"][name]["steps"];available=candidates(name,target)
         if available:rows.extend(available)
@@ -66,7 +69,8 @@ def make_plan(q,bank):
     rows=register(q,bank,rows)
     plan=dict(cards=list(q.CARDS),conditions=["A"],seeds=192,sha256=bank["sha256"],instruction_manifest=str(BANK),
               training=cfg["training"],pending_weights=pending,models=rows,data_processing="off_queue",
-              phases=["freeze and audit","finish current Muon","evaluate final/base","evaluate best and earlier"])
+              phases=["evaluate trained sorting weights","resume sorting Muon","evaluate three Muon weights",
+                      "cabinet base evaluation","cabinet 256 AdamW training","cabinet three evaluations","GRPO"])
     q.save(q.STATE/"eval192-plan.json",plan)
     evaluation={**cfg["evaluation"],"seeds":192,"conditions":["A"],"instruction_manifest":str(BANK),
                 "pairs":[dict(model=r["model"],label=r["label"],checkpoint=r["fast"],roles=r["roles"]) for r in rows],
@@ -75,23 +79,8 @@ def make_plan(q,bank):
     return plan
 
 
-def run_expanded(q):
-    q.status("official_cohort", target=192, directory=str(BANK.parent))
-    bank=ensure()
-    verify(bank,read(OLD))
-    plan=make_plan(q,bank)
-    for item in plan["pending_weights"]:
-        spec=plan["training"][item["model"]]
-        if item["model"]=="prompt-task-256-cspd-muon":
-            from size_keep_eval_prompts import start
-            start()
-        q.train(spec["stage"],spec["length"],steps=spec["steps"],recipe=spec["recipe"])
-    if plan["pending_weights"]:plan=make_plan(q,bank)
-    if plan["pending_weights"]:raise RuntimeError("A requested final checkpoint is missing")
-    def priority(row):
-        return 0 if "base" in row["roles"] or "final" in row["roles"] else 1
-    results=[]
-    for row in sorted(plan["models"],key=priority):
+def score(q,bank,rows,results):
+    for row in rows:
         result=q.evaluate(row["label"],Path(row["fast"]),"A","formal")
         if result["n"]!=192 or result["language_protocol"]!=bank["sha256"]:
             raise ValueError(f"Incomplete formal result for {row['label']}")
@@ -101,7 +90,7 @@ def run_expanded(q):
             episode=folder/f"seed-{seed}"
             if episode.is_symlink():
                 origin=episode.resolve().parent
-                sha=FIRST_SHA
+                sha=bank["review"]["first96_sha256"]
                 checkpoint=read(origin/"summary.json")["checkpoint"]
             else:
                 sha=bank["sha256"]
@@ -110,6 +99,27 @@ def run_expanded(q):
         if wins!=result["success"]:raise ValueError(f"Win count mismatch for {row['label']}")
         results.append(dict(model=row["model"],step=row["step"],roles=row["roles"],success=result["success"],n=192))
         q.save(q.STATE/"eval192-results.json",results)
+
+
+def run_expanded(q):
+    q.status("official_cohort", target=192, directory=str(BANK.parent))
+    bank=ensure()
+    plan=make_plan(q,bank)
+    order=READY_ORDER
+    results=[]
+    score(q,bank,sorted((r for r in plan["models"] if r["model"] in order),
+                        key=lambda r:order.index(r["model"])),results)
+    for item in plan["pending_weights"]:
+        spec=plan["training"][item["model"]]
+        if item["model"]=="prompt-task-256-cspd-muon":
+            from size_keep_eval_prompts import start
+            start()
+        q.train(spec["stage"],spec["length"],steps=spec["steps"],recipe=spec["recipe"])
+    if plan["pending_weights"]:plan=make_plan(q,bank)
+    if plan["pending_weights"]:raise RuntimeError("A requested final checkpoint is missing")
+    score(q,bank,[r for r in plan["models"] if r["model"] not in order],results)
     q.save(q.STATE/"complete.json",dict(complete=True,scenes=192,conditions=["A"],models=results,data_processing="off_queue"))
     q.status("sorting_evaluations_complete",guidance="awaiting_decision",output=str(q.OUT))
+    from cabinet_experiment import run as cabinet_run
+    cabinet_run(q)
     subprocess.run([q.PY,"-uB",str(q.OPS/"size_gpu_handoff.py"),"resume"],cwd=q.B,check=True)

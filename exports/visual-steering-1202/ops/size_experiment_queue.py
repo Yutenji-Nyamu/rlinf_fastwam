@@ -22,13 +22,16 @@ FORMAL_SCENES = 96
 TRAIN_TEXT_PROTOCOL = "-official96-training-seen-v2"
 TRAIN_TEXT_BANK = B / "public/size-official96-training-seen-v2.json"
 PREVIOUS_TRAIN_TEXT_PROTOCOL = "-official96-training-seen-v1"
-EXPANDED_PROTOCOL = "-official192-training-seen-v1"
-OFFICIAL_PROTOCOLS = (TRAIN_TEXT_PROTOCOL, PREVIOUS_TRAIN_TEXT_PROTOCOL, EXPANDED_PROTOCOL)
+EXPANDED_PROTOCOL = "-train-origin192-v1"
+CABINET_PROTOCOL = "-cabinet-official192-v1"
+OFFICIAL_PROTOCOLS = (TRAIN_TEXT_PROTOCOL, PREVIOUS_TRAIN_TEXT_PROTOCOL, EXPANDED_PROTOCOL, CABINET_PROTOCOL)
 
 
 def instruction_file(label):
+    if label.endswith(CABINET_PROTOCOL):
+        return B/"public/cabinet-official192-v1.json"
     if label.endswith(EXPANDED_PROTOCOL):
-        from size_cohort192 import BANK
+        from size_training_cohort192 import BANK
         return BANK
     if label.endswith(TRAIN_TEXT_PROTOCOL):
         return TRAIN_TEXT_BANK
@@ -106,7 +109,7 @@ def cohort(name,label=None):
         path = instruction_file(label)
         bank = read(path)
         seeds = bank["seeds"]
-        expected = 192 if label.endswith(EXPANDED_PROTOCOL) else FORMAL_SCENES
+        expected = 192 if label.endswith((EXPANDED_PROTOCOL,CABINET_PROTOCOL)) else FORMAL_SCENES
         if len(set(seeds)) != expected or set(map(str, seeds)) != set(bank["by_seed"]):
             raise ValueError("Official cohort has an incomplete seed-to-instruction mapping")
         return path, bank
@@ -229,7 +232,7 @@ def summarize(out,group,label,model):
     manifest = instruction_file(label)
     if manifest:
         bank=read(manifest)
-        prefix=set(bank["seeds"][:96]) if label.endswith(EXPANDED_PROTOCOL) else set()
+        prefix=set(bank["seeds"][:96]) if bank.get("review",{}).get("first96_sha256") else set()
         def valid_result(row):
             permitted={bank["sha256"]}
             if row["seed"] in prefix:
