@@ -16,7 +16,7 @@ for name in ("openpi", "rlinf", "rpent"):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--native-model", type=Path, required=True)
-    parser.add_argument("--prompt-weights", type=Path, help="Optional task soft prompt (size_prompt.pt)")
+    parser.add_argument("--policy-weights", "--prompt-weights", dest="prompt_weights", type=Path, help="Optional size_prompt.pt or full_weights.pt")
     parser.add_argument("--device", choices=("cpu", "cuda"), default="cuda")
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
@@ -63,7 +63,7 @@ def main():
                   reference_noise_seed=sample["noise_seed"], model_class=model.__class__.__name__)
     if args.prompt_weights is not None:
         report["prompt_file"] = args.prompt_weights.name
-        report["active_tables"] = list(model.size_prompts)
+        report["active_tables"] = list(getattr(model, "size_prompts", {}))
     print(json.dumps(report))
     if args.output:
         args.output.write_text(json.dumps(report,indent=2)+"\n")
