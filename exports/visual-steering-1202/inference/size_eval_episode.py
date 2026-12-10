@@ -104,6 +104,10 @@ class Episode:
             self.env.reset(env_idx=[0],env_seeds=[seed])
         self.sub=self.env._sub_env(0)
         self.task=self.sub.task
+        self.scalar_score=False
+        if self.task_name==TASK and getattr(args,"production_sorting",False):
+            from size_sorted_score import apply_verified
+            self.scalar_score=apply_verified(self.task)
         status=self.env._episode_status(self.sub)
         if status["actual_seed"]!=seed:
             self.env.offload(clear_cache=True)
@@ -169,7 +173,7 @@ class Episode:
              tcp={a:state[f"{a}_tcp_pose"][:3] for a in ARMS},
              initial_qpos=state["qpos_target14"],xyz=points(self.task),condition=args.condition,
              checkpoint=args.checkpoint,horizon=50,denoising_steps=10,limit=self.limit,
-             named_source_check=self.use_named_source,command_progress_check=self.command_progress is not None))
+             scalar_score=self.scalar_score,named_source_check=self.use_named_source,command_progress_check=self.command_progress is not None))
 
     def observe(self,depth=False):
         obs=self.task.get_obs()["observation"]
@@ -389,6 +393,7 @@ if __name__=="__main__":
     p.add_argument("--command-progress",action="store_true",help="Recall when an active grasp fails to approach its named block.")
     p.add_argument("--output",type=Path,required=True)
     args=p.parse_args()
+    args.production_sorting=args.condition=="A" and args.instruction_manifest is not None and args.instruction_manifest.name=="size-train-origin192-v1.json"
     if args.condition=="A":
         from size_solver_cache import enable_if_verified
         enable_if_verified(Path(__file__).resolve().parents[1]/"size-ranking-1207/solver-cache-verified.json")
@@ -416,6 +421,13 @@ if __name__=="__main__":
             if not str(exc).startswith("Exact reset failed"):
                 raise
             save(args.output/f"seed-{seed}"/"reset-rejected.json",dict(seed=seed,error=str(exc)))
+    cpu_pool=None
+    if active and args.production_sorting:
+        from size_sorted_score import production_choice
+        count=production_choice().get("cpu_planners",0)
+        if count:
+            from size_cpu_planner import attach
+            cpu_pool=attach(active,count)
     errors=[]
     with ThreadPoolExecutor(max_workers=max(1,len(active))) as pool:
         futures={pool.submit(ep.run):ep for ep in active}
@@ -430,6 +442,10 @@ if __name__=="__main__":
             finally:
                 if ep.sam:
                     ep.sam.reset(ep.id)
+    if cpu_pool is not None:
+        cpu_pool.shutdown()
+        from size_cpu_planner import STATS,WORKERS
+        save(args.output/f"cpu-planner-{os.getpid()}.json",dict(**STATS,workers=len(WORKERS),seeds=[ep.seed for ep in active]))
     for ep in active:
         ep.env.offload(clear_cache=True)
     print(json.dumps(dict(started=len(active),requested=len(args.seeds),failed=errors)),flush=True)

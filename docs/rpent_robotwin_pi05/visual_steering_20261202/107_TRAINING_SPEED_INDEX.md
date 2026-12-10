@@ -1,10 +1,12 @@
 # 训练加速索引
 
+- [256 行排序训练的主存、投影与实际反向算子](110_SORTING_TRAINING_MEMORY.md)
+
 | 训练的哪一步 | 目前的证据与取舍 | 记录 |
 |---|---|---|
 | 反向算提示梯度 | 256 行每步反向约 590–593 ms。18 个联合层的一部分会重做已丢弃的前向。排序 Muon 保存八层前馈投影，跳过最终不会参与 loss 的图文输出，整步快 5.29%。两步固定输入的 loss、786,432 个梯度和更新值一致。柜子 256 AdamW 的启动器用本任务实际批次比较原版和同一组合，数值一致、两次前后交换的测试都有收益、显存有余量才选用。柜子用自己的图像缓存。 | [现用 256 行实测](101_PROMPT256_MUON_STEP_COST.md) · [测试实现](../../../exports/visual-steering-1202/training/size_prompt_step_trial.py) |
 | 前向图文前馈 | 总前向约 342 ms，图文前馈线性投影约 89 ms。先区分大型矩阵乘本身与结果写回，定位哪些算子等待带宽。若同一中间张量接连被读写，可局部融合激活和乘法。保留 BF16 原运算顺序，再测整步的额外收益。 | [前向与反向细分](105_EVALUATION_AND_TRAINING_TIMING.md) · [NVIDIA 性能分析](https://docs.nvidia.com/nsight-compute/ProfilingGuide/index.html#roofline-charts) · [PyTorch 局部编译](https://docs.pytorch.org/tutorials/recipes/regional_compilation.html) |
-| 反向的求导与复制 | 32 行实测逐元素和复制合计 211 ms，密集矩阵乘 178 ms。矩阵乘中约 121 ms 用于求导，57 ms 用于重做前向。256 行只在恢复后的真实训练步取自己的明细；先查重复转换、连续化复制和贵的重算。 | [归属与时间](105_EVALUATION_AND_TRAINING_TIMING.md) · [选择性重算](https://pytorch.org/blog/activation-checkpointing-techniques/) |
+| 反向的求导与复制 | 32 行实测逐元素和复制合计 211 ms，密集矩阵乘 178 ms。矩阵乘中约 121 ms 用于求导，57 ms 用于重做前向。256 行真实更新的逐元素约 191 ms、复制与转换约 87 ms。注意力分数矩阵仅两个方向的精度转换即约 34 ms，门控求导乘法约 29 ms；进一步取舍见页首双卡对照。 | [归属与时间](105_EVALUATION_AND_TRAINING_TIMING.md) · [选择性重算](https://pytorch.org/blog/activation-checkpointing-techniques/) |
 | 模型读相机图 | 尺寸排序反复使用 50 条示教。视觉塔冻结、无随机图像增强时，共享三相机特征可省重复编码。柜子 13,460 帧运行内按自身帧号建缓存，两个任务分开。 | [缓存适用条件与同输入测试](94_ACCELERATION_SCOPE_AND_MEASUREMENTS.md) |
 | 两卡汇集、更新和存档 | 通信只计未被计算覆盖的等待。256 行优化器本身约 2–3 ms。历史 DSRL 的融合优化器和并行 Q 网络解决了另一种更新瓶颈；在当前提示 SFT 上排在反向和前馈之后。 | [时间线与快盘策略](96_QUEUE_ETA_AND_TRAINING_PROFILE.md) · [DSRL 实测](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/4fbe8b6fe697fed5b5d48030eef043de98041a3c/docs/dojo_rl/24_DSRL_FP32_ACCEL_20261105.md) |
 

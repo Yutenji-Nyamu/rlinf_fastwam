@@ -474,6 +474,16 @@ def sorting_plan():
 
 
 def run():
+    request = STATE/"sorting-performance-request.json"
+    if request.is_file():
+        tests = read(request)["scripts"]
+        request.replace(STATE/"sorting-performance-started.json")
+        for script in tests:
+            if script not in ("size_sort_replay_trial.py","size_sort_cpu_trial.py","size_sort_host_trial.py"):
+                raise ValueError(script)
+            status("sorting_performance_comparison", test=script)
+            with (STATE/(script+".log")).open("ab") as stream:
+                subprocess.run([PY, "-uB", str(OPS/script)], cwd=B, stdout=stream, stderr=subprocess.STDOUT)
     if (STATE/"expand-to-192.json").is_file():
         import sys
         from size_eval192_queue import run_expanded

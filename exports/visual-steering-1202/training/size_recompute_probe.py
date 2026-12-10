@@ -35,6 +35,9 @@ def difference(reference, values):
 class SizeRecomputeWorker(SizeWorker):
     def measure_recompute(self):
         probe = self.cfg.actor.size_recompute
+        if probe.get("kind") == "sorting-host":
+            from size_sort_memory_trial import measure
+            return measure(self, probe)
         if probe.get("kind") == "muon-layers":
             from size_prompt_step_trial import measure
             return measure(self, probe)

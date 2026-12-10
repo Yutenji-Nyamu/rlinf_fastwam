@@ -1,0 +1,1190 @@
+{
+  "0": {
+    "kernels_summed_ms": [
+      [
+        "elementwise",
+        191.037
+      ],
+      [
+        "dense GEMM",
+        159.147
+      ],
+      [
+        "collectives",
+        96.541
+      ],
+      [
+        "copy / conversion",
+        86.521
+      ],
+      [
+        "attention BMM",
+        70.001
+      ],
+      [
+        "softmax",
+        35.634
+      ],
+      [
+        "other",
+        17.613
+      ]
+    ],
+    "operators_ms": [
+      [
+        [
+          "dense GEMM",
+          "aten::mm",
+          "MmBackward0",
+          "[[19584, 16384], [16384, 2048]]"
+        ],
+        59.43
+      ],
+      [
+        [
+          "dense GEMM",
+          "aten::mm",
+          "MmBackward0",
+          "[[19584, 2048], [2048, 16384]]"
+        ],
+        29.096
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "MulBackward0",
+          "[[16, 1224, 16384], [16, 1224, 16384]]"
+        ],
+        28.593
+      ],
+      [
+        [
+          "softmax",
+          "aten::_softmax_backward_data",
+          "SoftmaxBackward0",
+          "[[16, 8, 1530, 1530], [16, 8, 1530, 1530], [], []]"
+        ],
+        25.809
+      ],
+      [
+        [
+          "attention BMM",
+          "aten::bmm",
+          "BmmBackward0",
+          "[[128, 1530, 1530], [128, 1530, 256]]"
+        ],
+        23.52
+      ],
+      [
+        [
+          "elementwise",
+          "aten::add",
+          "MulBackward0",
+          "[[16, 8, 1530, 1530], [16, 1, 1530, 1530], []]"
+        ],
+        21.153
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "SoftmaxBackward0",
+          "[[16, 8, 1530, 1530], [16, 8, 1530, 1530]]"
+        ],
+        20.994
+      ],
+      [
+        [
+          "dense GEMM",
+          "aten::mm",
+          "MulBackward0",
+          "[[19584, 16384], [16384, 2048]]"
+        ],
+        20.744
+      ],
+      [
+        [
+          "copy / conversion",
+          "aten::copy_",
+          "ToCopyBackward0",
+          "[[16, 8, 1530, 1530], [16, 8, 1530, 1530], []]"
+        ],
+        16.905
+      ],
+      [
+        [
+          "collectives",
+          "record_param_comms",
+          "ToCopyBackward0",
+          "[[1024], [], [], [], [], [], [], [], [], []]"
+        ],
+        16.721
+      ],
+      [
+        [
+          "attention BMM",
+          "aten::bmm",
+          "BmmBackward0",
+          "[[128, 1530, 256], [128, 256, 1530]]"
+        ],
+        15.91
+      ],
+      [
+        [
+          "collectives",
+          "record_param_comms",
+          "UnsafeViewBackward0",
+          "[[50331648], [], [], [], [], [], [], [], [], []]"
+        ],
+        15.81
+      ],
+      [
+        [
+          "dense GEMM",
+          "aten::mm",
+          "MulBackward0",
+          "[[19584, 2048], [2048, 16384]]"
+        ],
+        13.69
+      ],
+      [
+        [
+          "collectives",
+          "record_param_comms",
+          "ToCopyBackward0",
+          "[[1574400], [], [], [], [], [], [], [], [], []]"
+        ],
+        13.639
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "MulBackward0",
+          "[[16, 8, 1530, 1530], []]"
+        ],
+        11.99
+      ],
+      [
+        [
+          "attention BMM",
+          "aten::bmm",
+          "BmmBackward0",
+          "[[128, 256, 1530], [128, 1530, 1530]]"
+        ],
+        11.686
+      ],
+      [
+        [
+          "attention BMM",
+          "aten::bmm",
+          "MulBackward0",
+          "[[128, 1530, 256], [128, 256, 1530]]"
+        ],
+        11.014
+      ],
+      [
+        [
+          "elementwise",
+          "aten::gelu_backward",
+          "GeluBackward0",
+          "[[16, 1224, 16384], [16, 1224, 16384], []]"
+        ],
+        10.967
+      ],
+      [
+        [
+          "copy / conversion",
+          "aten::copy_",
+          "AddBackward0",
+          "[[16, 8, 1530, 1530], [16, 8, 1530, 1530], []]"
+        ],
+        10.424
+      ],
+      [
+        [
+          "collectives",
+          "record_param_comms",
+          "torch::autograd::AccumulateGrad",
+          "[[1459391600], [], [], [], [], [], [], [], [], []]"
+        ],
+        10.244
+      ],
+      [
+        [
+          "collectives",
+          "record_param_comms",
+          "MulBackward0",
+          "[[50331648], [], [], [], [], [], [], [], [], []]"
+        ],
+        10.107
+      ],
+      [
+        [
+          "softmax",
+          "aten::_softmax",
+          "MulBackward0",
+          "[[16, 8, 1530, 1530], [], []]"
+        ],
+        9.825
+      ],
+      [
+        [
+          "collectives",
+          "record_param_comms",
+          "MulBackward0",
+          "[[1574400], [], [], [], [], [], [], [], [], []]"
+        ],
+        9.783
+      ],
+      [
+        [
+          "copy / conversion",
+          "aten::copy_",
+          "MulBackward0",
+          "[[16, 1224, 2048], [16, 1224, 2048], []]"
+        ],
+        9.772
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "MulBackward0",
+          "[[16, 1224, 2048], [16, 1224, 1]]"
+        ],
+        9.464
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "MulBackward0",
+          "[[16, 8, 1530, 256], [16, 1, 1530, 256]]"
+        ],
+        9.04
+      ],
+      [
+        [
+          "dense GEMM",
+          "aten::mm",
+          "MmBackward0",
+          "[[19584, 2048], [2048, 2048]]"
+        ],
+        8.373
+      ],
+      [
+        [
+          "collectives",
+          "record_param_comms",
+          "UnsafeViewBackward0",
+          "[[6291456], [], [], [], [], [], [], [], [], []]"
+        ],
+        8.263
+      ]
+    ],
+    "copy_origins_ms": [
+      [
+        [
+          "ToCopyBackward0",
+          "aten::to > aten::_to_copy",
+          "[[16, 8, 1530, 1530], [16, 8, 1530, 1530], []]"
+        ],
+        16.905
+      ],
+      [
+        [
+          "AddBackward0",
+          "aten::to > aten::_to_copy",
+          "[[16, 8, 1530, 1530], [16, 8, 1530, 1530], []]"
+        ],
+        10.424
+      ],
+      [
+        [
+          "ToCopyBackward0",
+          "aten::to > aten::_to_copy",
+          "[[16, 1224, 2048], [16, 1224, 2048], []]"
+        ],
+        7.439
+      ],
+      [
+        [
+          "MulBackward0",
+          "aten::to > aten::_to_copy > aten::_to_copy",
+          "[[16, 8, 1530, 1530], [16, 8, 1530, 1530], []]"
+        ],
+        4.71
+      ],
+      [
+        [
+          "torch::autograd::AccumulateGrad",
+          "aten::to > aten::_to_copy",
+          "[[1459391600], [1459391600], []]"
+        ],
+        4.548
+      ],
+      [
+        [
+          "MulBackward0",
+          "aten::to > aten::_to_copy",
+          "[[16, 1224, 2048], [16, 1224, 2048], []]"
+        ],
+        4.438
+      ],
+      [
+        [
+          "PowBackward0",
+          "aten::pow",
+          "[[16, 1224, 2048], [16, 1224, 2048], []]"
+        ],
+        3.829
+      ],
+      [
+        [
+          "MulBackward0",
+          "aten::to > aten::_to_copy > aten::_to_copy",
+          "[[16, 1224, 2048], [16, 1224, 2048], []]"
+        ],
+        3.399
+      ],
+      [
+        [
+          "MulBackward0",
+          "aten::reshape > aten::clone > aten::clone",
+          "[[16, 8, 256, 1530], [16, 8, 256, 1530], []]"
+        ],
+        2.764
+      ],
+      [
+        [
+          "UnsafeViewBackward0",
+          "aten::reshape > aten::clone",
+          "[[16, 8, 1530, 256], [16, 8, 1530, 256], []]"
+        ],
+        2.629
+      ],
+      [
+        [
+          "SliceBackward0",
+          "aten::slice_backward",
+          "[[16, 8, 1530, 128], [16, 8, 1530, 128], []]"
+        ],
+        2.459
+      ],
+      [
+        [
+          "MulBackward0",
+          "aten::to > aten::_to_copy",
+          "[[16, 8, 1530, 1530], [16, 8, 1530, 1530], []]"
+        ],
+        2.327
+      ]
+    ],
+    "copy_types_ms": [
+      [
+        [
+          "[[16, 8, 1530, 1530], [16, 8, 1530, 1530], []]",
+          "float",
+          "c10::BFloat16"
+        ],
+        17.462
+      ],
+      [
+        [
+          "[[16, 8, 1530, 1530], [16, 8, 1530, 1530], []]",
+          "c10::BFloat16",
+          "float"
+        ],
+        16.905
+      ],
+      [
+        [
+          "[[16, 1224, 2048], [16, 1224, 2048], []]",
+          "c10::BFloat16",
+          "float"
+        ],
+        7.801
+      ],
+      [
+        [
+          "[[16, 1224, 2048], [16, 1224, 2048], []]",
+          "float",
+          "c10::BFloat16"
+        ],
+        7.476
+      ],
+      [
+        [
+          "[[1459391600], [1459391600], []]",
+          "c10::BFloat16",
+          "float"
+        ],
+        4.548
+      ],
+      [
+        [
+          "[[16, 8, 256, 1530], [16, 8, 256, 1530], []]",
+          "c10::BFloat16",
+          "c10::BFloat16"
+        ],
+        4.138
+      ],
+      [
+        [
+          "[[16, 8, 1530, 256], [16, 8, 1530, 256], []]",
+          "c10::BFloat16",
+          "c10::BFloat16"
+        ],
+        3.999
+      ],
+      [
+        [
+          "[[16, 1224, 2048], [16, 1224, 2048], []]",
+          "float",
+          "float"
+        ],
+        3.829
+      ],
+      [
+        [
+          "[[16, 1224, 2048], [16, 1224, 2048], []]",
+          "c10::BFloat16",
+          "c10::BFloat16"
+        ],
+        3.722
+      ],
+      [
+        [
+          "[[50331648], [50331648], []]",
+          "float",
+          "c10::BFloat16"
+        ],
+        3.138
+      ],
+      [
+        [
+          "[[16, 8, 1530, 128], [16, 8, 1530, 128], []]",
+          "c10::BFloat16",
+          "c10::BFloat16"
+        ],
+        2.459
+      ],
+      [
+        [
+          "[[16, 1224, 8, 256], [16, 1224, 8, 256], []]",
+          "c10::BFloat16",
+          "c10::BFloat16"
+        ],
+        2.261
+      ]
+    ],
+    "elementwise_ms": [
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "MulBackward0",
+          "[[16, 1224, 16384], [16, 1224, 16384]]"
+        ],
+        28.593
+      ],
+      [
+        [
+          "elementwise",
+          "aten::add",
+          "MulBackward0",
+          "[[16, 8, 1530, 1530], [16, 1, 1530, 1530], []]"
+        ],
+        21.153
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "SoftmaxBackward0",
+          "[[16, 8, 1530, 1530], [16, 8, 1530, 1530]]"
+        ],
+        20.994
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "MulBackward0",
+          "[[16, 8, 1530, 1530], []]"
+        ],
+        11.99
+      ],
+      [
+        [
+          "elementwise",
+          "aten::gelu_backward",
+          "GeluBackward0",
+          "[[16, 1224, 16384], [16, 1224, 16384], []]"
+        ],
+        10.967
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "MulBackward0",
+          "[[16, 1224, 2048], [16, 1224, 1]]"
+        ],
+        9.464
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "MulBackward0",
+          "[[16, 8, 1530, 256], [16, 1, 1530, 256]]"
+        ],
+        9.04
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "MulBackward0",
+          "[[16, 1224, 2048], [2048]]"
+        ],
+        8.247
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "MulBackward0",
+          "[[16, 1224, 2048], [16, 1224, 2048]]"
+        ],
+        6.024
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "PowBackward0",
+          "[[16, 1224, 2048], [16, 1224, 2048]]"
+        ],
+        5.601
+      ],
+      [
+        [
+          "elementwise",
+          "aten::gelu",
+          "MulBackward0",
+          "[[16, 1224, 16384], []]"
+        ],
+        5.116
+      ],
+      [
+        [
+          "elementwise",
+          "aten::div_",
+          "torch::autograd::AccumulateGrad",
+          "[[1459391600], []]"
+        ],
+        4.1
+      ]
+    ],
+    "collective_union_ms": 96.541,
+    "collective_without_other_device_work_ms": 12.068
+  },
+  "1": {
+    "kernels_summed_ms": [
+      [
+        "elementwise",
+        191.202
+      ],
+      [
+        "dense GEMM",
+        158.084
+      ],
+      [
+        "collectives",
+        117.446
+      ],
+      [
+        "copy / conversion",
+        86.827
+      ],
+      [
+        "attention BMM",
+        70.299
+      ],
+      [
+        "softmax",
+        35.775
+      ],
+      [
+        "other",
+        17.556
+      ]
+    ],
+    "operators_ms": [
+      [
+        [
+          "dense GEMM",
+          "aten::mm",
+          "MmBackward0",
+          "[[19584, 16384], [16384, 2048]]"
+        ],
+        58.346
+      ],
+      [
+        [
+          "dense GEMM",
+          "aten::mm",
+          "MmBackward0",
+          "[[19584, 2048], [2048, 16384]]"
+        ],
+        29.029
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "MulBackward0",
+          "[[16, 1224, 16384], [16, 1224, 16384]]"
+        ],
+        28.757
+      ],
+      [
+        [
+          "softmax",
+          "aten::_softmax_backward_data",
+          "SoftmaxBackward0",
+          "[[16, 8, 1530, 1530], [16, 8, 1530, 1530], [], []]"
+        ],
+        25.878
+      ],
+      [
+        [
+          "attention BMM",
+          "aten::bmm",
+          "BmmBackward0",
+          "[[128, 1530, 1530], [128, 1530, 256]]"
+        ],
+        23.5
+      ],
+      [
+        [
+          "elementwise",
+          "aten::add",
+          "MulBackward0",
+          "[[16, 8, 1530, 1530], [16, 1, 1530, 1530], []]"
+        ],
+        21.674
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "SoftmaxBackward0",
+          "[[16, 8, 1530, 1530], [16, 8, 1530, 1530]]"
+        ],
+        20.985
+      ],
+      [
+        [
+          "dense GEMM",
+          "aten::mm",
+          "MulBackward0",
+          "[[19584, 16384], [16384, 2048]]"
+        ],
+        20.7
+      ],
+      [
+        [
+          "collectives",
+          "record_param_comms",
+          "UnsafeViewBackward0",
+          "[[50331648], [], [], [], [], [], [], [], [], []]"
+        ],
+        19.246
+      ],
+      [
+        [
+          "collectives",
+          "record_param_comms",
+          "ToCopyBackward0",
+          "[[1574400], [], [], [], [], [], [], [], [], []]"
+        ],
+        18.502
+      ],
+      [
+        [
+          "copy / conversion",
+          "aten::copy_",
+          "ToCopyBackward0",
+          "[[16, 8, 1530, 1530], [16, 8, 1530, 1530], []]"
+        ],
+        17.06
+      ],
+      [
+        [
+          "attention BMM",
+          "aten::bmm",
+          "BmmBackward0",
+          "[[128, 1530, 256], [128, 256, 1530]]"
+        ],
+        16.164
+      ],
+      [
+        [
+          "collectives",
+          "record_param_comms",
+          "MulBackward0",
+          "[[1024], [], [], [], [], [], [], [], [], []]"
+        ],
+        14.924
+      ],
+      [
+        [
+          "dense GEMM",
+          "aten::mm",
+          "MulBackward0",
+          "[[19584, 2048], [2048, 16384]]"
+        ],
+        13.502
+      ],
+      [
+        [
+          "collectives",
+          "record_param_comms",
+          "MulBackward0",
+          "[[50331648], [], [], [], [], [], [], [], [], []]"
+        ],
+        12.177
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "MulBackward0",
+          "[[16, 8, 1530, 1530], []]"
+        ],
+        11.877
+      ],
+      [
+        [
+          "collectives",
+          "record_param_comms",
+          "ToCopyBackward0",
+          "[[1024], [], [], [], [], [], [], [], [], []]"
+        ],
+        11.78
+      ],
+      [
+        [
+          "attention BMM",
+          "aten::bmm",
+          "BmmBackward0",
+          "[[128, 256, 1530], [128, 1530, 1530]]"
+        ],
+        11.608
+      ],
+      [
+        [
+          "attention BMM",
+          "aten::bmm",
+          "MulBackward0",
+          "[[128, 1530, 256], [128, 256, 1530]]"
+        ],
+        11.173
+      ],
+      [
+        [
+          "collectives",
+          "record_param_comms",
+          "torch::autograd::AccumulateGrad",
+          "[[1459391600], [], [], [], [], [], [], [], [], []]"
+        ],
+        11.12
+      ],
+      [
+        [
+          "collectives",
+          "record_param_comms",
+          "MulBackward0",
+          "[[1574400], [], [], [], [], [], [], [], [], []]"
+        ],
+        11.064
+      ],
+      [
+        [
+          "elementwise",
+          "aten::gelu_backward",
+          "GeluBackward0",
+          "[[16, 1224, 16384], [16, 1224, 16384], []]"
+        ],
+        10.904
+      ],
+      [
+        [
+          "copy / conversion",
+          "aten::copy_",
+          "AddBackward0",
+          "[[16, 8, 1530, 1530], [16, 8, 1530, 1530], []]"
+        ],
+        10.445
+      ],
+      [
+        [
+          "softmax",
+          "aten::_softmax",
+          "MulBackward0",
+          "[[16, 8, 1530, 1530], [], []]"
+        ],
+        9.897
+      ],
+      [
+        [
+          "copy / conversion",
+          "aten::copy_",
+          "MulBackward0",
+          "[[16, 1224, 2048], [16, 1224, 2048], []]"
+        ],
+        9.7
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "MulBackward0",
+          "[[16, 1224, 2048], [16, 1224, 1]]"
+        ],
+        9.265
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "MulBackward0",
+          "[[16, 8, 1530, 256], [16, 1, 1530, 256]]"
+        ],
+        9.137
+      ],
+      [
+        [
+          "collectives",
+          "record_param_comms",
+          "UnsafeViewBackward0",
+          "[[6291456], [], [], [], [], [], [], [], [], []]"
+        ],
+        8.884
+      ]
+    ],
+    "copy_origins_ms": [
+      [
+        [
+          "ToCopyBackward0",
+          "aten::to > aten::_to_copy",
+          "[[16, 8, 1530, 1530], [16, 8, 1530, 1530], []]"
+        ],
+        17.06
+      ],
+      [
+        [
+          "AddBackward0",
+          "aten::to > aten::_to_copy",
+          "[[16, 8, 1530, 1530], [16, 8, 1530, 1530], []]"
+        ],
+        10.445
+      ],
+      [
+        [
+          "ToCopyBackward0",
+          "aten::to > aten::_to_copy",
+          "[[16, 1224, 2048], [16, 1224, 2048], []]"
+        ],
+        7.333
+      ],
+      [
+        [
+          "MulBackward0",
+          "aten::to > aten::_to_copy > aten::_to_copy",
+          "[[16, 8, 1530, 1530], [16, 8, 1530, 1530], []]"
+        ],
+        4.759
+      ],
+      [
+        [
+          "torch::autograd::AccumulateGrad",
+          "aten::to > aten::_to_copy",
+          "[[1459391600], [1459391600], []]"
+        ],
+        4.575
+      ],
+      [
+        [
+          "MulBackward0",
+          "aten::to > aten::_to_copy",
+          "[[16, 1224, 2048], [16, 1224, 2048], []]"
+        ],
+        4.448
+      ],
+      [
+        [
+          "PowBackward0",
+          "aten::pow",
+          "[[16, 1224, 2048], [16, 1224, 2048], []]"
+        ],
+        3.79
+      ],
+      [
+        [
+          "MulBackward0",
+          "aten::to > aten::_to_copy > aten::_to_copy",
+          "[[16, 1224, 2048], [16, 1224, 2048], []]"
+        ],
+        3.35
+      ],
+      [
+        [
+          "MulBackward0",
+          "aten::reshape > aten::clone > aten::clone",
+          "[[16, 8, 256, 1530], [16, 8, 256, 1530], []]"
+        ],
+        2.748
+      ],
+      [
+        [
+          "UnsafeViewBackward0",
+          "aten::reshape > aten::clone",
+          "[[16, 8, 1530, 256], [16, 8, 1530, 256], []]"
+        ],
+        2.65
+      ],
+      [
+        [
+          "SliceBackward0",
+          "aten::slice_backward",
+          "[[16, 8, 1530, 128], [16, 8, 1530, 128], []]"
+        ],
+        2.447
+      ],
+      [
+        [
+          "MulBackward0",
+          "aten::to > aten::_to_copy",
+          "[[16, 8, 1530, 1530], [16, 8, 1530, 1530], []]"
+        ],
+        2.322
+      ]
+    ],
+    "copy_types_ms": [
+      [
+        [
+          "[[16, 8, 1530, 1530], [16, 8, 1530, 1530], []]",
+          "float",
+          "c10::BFloat16"
+        ],
+        17.526
+      ],
+      [
+        [
+          "[[16, 8, 1530, 1530], [16, 8, 1530, 1530], []]",
+          "c10::BFloat16",
+          "float"
+        ],
+        17.06
+      ],
+      [
+        [
+          "[[16, 1224, 2048], [16, 1224, 2048], []]",
+          "c10::BFloat16",
+          "float"
+        ],
+        7.673
+      ],
+      [
+        [
+          "[[16, 1224, 2048], [16, 1224, 2048], []]",
+          "float",
+          "c10::BFloat16"
+        ],
+        7.458
+      ],
+      [
+        [
+          "[[1459391600], [1459391600], []]",
+          "c10::BFloat16",
+          "float"
+        ],
+        4.575
+      ],
+      [
+        [
+          "[[16, 8, 256, 1530], [16, 8, 256, 1530], []]",
+          "c10::BFloat16",
+          "c10::BFloat16"
+        ],
+        4.123
+      ],
+      [
+        [
+          "[[16, 8, 1530, 256], [16, 8, 1530, 256], []]",
+          "c10::BFloat16",
+          "c10::BFloat16"
+        ],
+        4.041
+      ],
+      [
+        [
+          "[[16, 1224, 2048], [16, 1224, 2048], []]",
+          "float",
+          "float"
+        ],
+        3.79
+      ],
+      [
+        [
+          "[[16, 1224, 2048], [16, 1224, 2048], []]",
+          "c10::BFloat16",
+          "c10::BFloat16"
+        ],
+        3.701
+      ],
+      [
+        [
+          "[[50331648], [50331648], []]",
+          "float",
+          "c10::BFloat16"
+        ],
+        3.359
+      ],
+      [
+        [
+          "[[16, 8, 1530, 128], [16, 8, 1530, 128], []]",
+          "c10::BFloat16",
+          "c10::BFloat16"
+        ],
+        2.447
+      ],
+      [
+        [
+          "[[16, 1224, 8, 256], [16, 1224, 8, 256], []]",
+          "c10::BFloat16",
+          "c10::BFloat16"
+        ],
+        2.275
+      ]
+    ],
+    "elementwise_ms": [
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "MulBackward0",
+          "[[16, 1224, 16384], [16, 1224, 16384]]"
+        ],
+        28.757
+      ],
+      [
+        [
+          "elementwise",
+          "aten::add",
+          "MulBackward0",
+          "[[16, 8, 1530, 1530], [16, 1, 1530, 1530], []]"
+        ],
+        21.674
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "SoftmaxBackward0",
+          "[[16, 8, 1530, 1530], [16, 8, 1530, 1530]]"
+        ],
+        20.985
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "MulBackward0",
+          "[[16, 8, 1530, 1530], []]"
+        ],
+        11.877
+      ],
+      [
+        [
+          "elementwise",
+          "aten::gelu_backward",
+          "GeluBackward0",
+          "[[16, 1224, 16384], [16, 1224, 16384], []]"
+        ],
+        10.904
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "MulBackward0",
+          "[[16, 1224, 2048], [16, 1224, 1]]"
+        ],
+        9.265
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "MulBackward0",
+          "[[16, 8, 1530, 256], [16, 1, 1530, 256]]"
+        ],
+        9.137
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "MulBackward0",
+          "[[16, 1224, 2048], [2048]]"
+        ],
+        8.189
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "MulBackward0",
+          "[[16, 1224, 2048], [16, 1224, 2048]]"
+        ],
+        5.885
+      ],
+      [
+        [
+          "elementwise",
+          "aten::mul",
+          "PowBackward0",
+          "[[16, 1224, 2048], [16, 1224, 2048]]"
+        ],
+        5.558
+      ],
+      [
+        [
+          "elementwise",
+          "aten::gelu",
+          "MulBackward0",
+          "[[16, 1224, 16384], []]"
+        ],
+        5.251
+      ],
+      [
+        [
+          "elementwise",
+          "aten::div_",
+          "torch::autograd::AccumulateGrad",
+          "[[1459391600], []]"
+        ],
+        4.078
+      ]
+    ],
+    "collective_union_ms": 117.446,
+    "collective_without_other_device_work_ms": 19.771
+  }
+}

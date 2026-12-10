@@ -4,6 +4,8 @@
 
 ## 正在执行
 
+- [本轮排序完整回合与服务器回执](109_SORTING_SIMULATOR_TRIALS.md) · [256 行双卡主存对照与反向开销](110_SORTING_TRAINING_MEMORY.md)
+
 - [当前固定种子、权重顺序和物品放柜任务](104_TRAIN_ORIGIN_AND_QUEUE.md) · [评测与训练逐层计时、同轨迹验证和采用结果](105_EVALUATION_AND_TRAINING_TIMING.md)
 
 - [42,200 步断点的 256 行四项双卡实测、重算耗时及正式采用结果](100_PROMPT256_BOUNDARY_TRIAL.md)
