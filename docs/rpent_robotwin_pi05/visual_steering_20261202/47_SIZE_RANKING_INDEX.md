@@ -2,6 +2,8 @@
 
 ## 正在执行
 
+- [首批五组正式 96 局成绩、同场景得失及 256 行训练进度](91_SORTING_QUEUE_FORECAST.md#12-月-10-日上午的正式成绩)
+
 - [12 月 10 日存储预算、快慢盘保留策略](93_FAST_WORKING_AND_EVAL.md#12-月-10-日的存储预算) · [各项加速适用条件与对照](94_ACCELERATION_SCOPE_AND_MEASUREMENTS.md) · [现有三池、完整动作与图像覆盖](95_EXISTING_POOL_SNAPSHOT_261209.md)
 
 - [快盘滚动存档、逐动作记录对照与完整更新计时](93_FAST_WORKING_AND_EVAL.md) · [训练加速经验](92_SORTING_ACCELERATION.md) · [八组正式评测的速度估算](91_SORTING_QUEUE_FORECAST.md)
