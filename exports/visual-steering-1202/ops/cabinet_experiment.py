@@ -61,7 +61,7 @@ def screen_worker(seeds):
         task=put_object_cabinet();row=dict(seed=seed,status="infrastructure_error")
         try:
             task.setup_demo(now_ep_num=seed,seed=seed,is_test=True,**cfg)
-            xyz=[task.object.get_pose().p.tolist(),task.cabinet.get_functional_point(0)[:3].tolist()]
+            xyz=[task.object.get_pose().p.tolist(),list(map(float,task.cabinet.get_functional_point(0)[:3]))]
             info=task.play_once()["info"]
             row.update(play_once=True,plan_success=bool(task.plan_success),check_success=bool(task.check_success()))
             row["status"]="passed" if row["plan_success"] and row["check_success"] else "expert_failed"
@@ -123,7 +123,7 @@ def execute():
         wins=0
         for seed in bank["seeds"]:
             a=read(folder/f"seed-{seed}/initial.json");r=read(folder/f"seed-{seed}/result.json")
-            if (a["task"]!=TASK or a["checkpoint"]!=str(weight) or a["seed"]!=seed or r["seed"]!=seed or
+            if (a["task"]!=TASK or a["limit"]!=700 or a["checkpoint"]!=str(weight) or a["seed"]!=seed or r["seed"]!=seed or
                 a["goal"]!=bank["by_seed"][str(seed)]["text"] or r["language_protocol"]!=bank["sha256"]
                 or r["interventions"] or not isinstance(r["native_success"],bool)):raise ValueError(seed)
             wins+=r["native_success"]

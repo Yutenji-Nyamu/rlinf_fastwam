@@ -1,4 +1,4 @@
-"""Classify one disposable GPU update without adding instrumentation to production."""
+"""Classify a disposable update or capture one explicitly scheduled production update."""
 import json
 from tempfile import TemporaryDirectory
 from pathlib import Path
@@ -11,10 +11,21 @@ def trace_live_update(worker, update):
     """Observe one scheduled update without replaying or changing its minibatch."""
     from torch.profiler import profile, ProfilerActivity
     dest=Path(worker.cfg.runner.logger.log_path)
-    with profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA]) as timeline:
+    try:
+        timeline=profile(activities=[ProfilerActivity.CPU, ProfilerActivity.CUDA])
+        timeline.start()
+    except RuntimeError as exc:
+        print(f"Optional update trace unavailable: {exc}", flush=True)
+        return update()
+    try:
         result=update()
-    path=dest/f"step-{worker.global_step}-rank-{worker._rank}.json.gz"
-    timeline.export_chrome_trace(str(path))
+    finally:
+        try:
+            timeline.stop()
+            path=dest/f"step-{worker.global_step}-rank-{worker._rank}.json.gz"
+            timeline.export_chrome_trace(str(path))
+        except (RuntimeError,OSError) as exc:
+            print(f"Optional update trace could not be saved: {exc}", flush=True)
     return result
 
 def profile_update(worker, batch, dest, layers):

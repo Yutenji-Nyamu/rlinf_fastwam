@@ -93,9 +93,14 @@ class Episode:
         bank=json.loads(Path(bank_file).read_bytes()) if bank_file else None
         self.task_name=bank.get("task",TASK) if bank else TASK
         if self.task_name not in (TASK,"put_object_cabinet"):raise ValueError(self.task_name)
+        if self.task_name=="put_object_cabinet":
+            from robotwin.envs.vector_env import load_task_config
+            self.limit=int(load_task_config("_eval_step_limit")[self.task_name])
+        else:
+            self.limit=1200
         from size_screened_reset import setup_context
         with setup_context(bank,seed,getattr(args,"screened_reset",False)):
-            self.env=make_env(self.task_name,"demo_clean",seed,os.environ["ROBOTWIN_ASSETS_PATH"],1200)
+            self.env=make_env(self.task_name,"demo_clean",seed,os.environ["ROBOTWIN_ASSETS_PATH"],self.limit)
             self.env.reset(env_idx=[0],env_seeds=[seed])
         self.sub=self.env._sub_env(0)
         self.task=self.sub.task
@@ -158,7 +163,8 @@ class Episode:
         self.started=time.monotonic()
         self.geometry=[]
         state=self.env._robot_state(self.sub)
-        self.limit=min(1200,self.task.step_lim) if self.task_name=="put_object_cabinet" else 1200
+        if self.task.step_lim!=self.limit:
+            raise ValueError("Native environment and evaluator disagree on the action limit")
         save(self.out/"initial.json",dict(seed=seed,goal=self.goal,language_protocol=self.language_protocol,task=self.task_name,camera=self.meta,
              tcp={a:state[f"{a}_tcp_pose"][:3] for a in ARMS},
              initial_qpos=state["qpos_target14"],xyz=points(self.task),condition=args.condition,
