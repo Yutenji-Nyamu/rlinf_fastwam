@@ -4,6 +4,8 @@
 
 ## 正在执行
 
+- [成功判定频率](111_SORTING_SCORE_FREQUENCY.md) · [排序门控求导](112_SORTING_GATE_BACKWARD.md) · [公开权重目录](71_SIDNEY_INFERENCE_BACKUP.md)
+
 - [本轮排序完整回合与服务器回执](109_SORTING_SIMULATOR_TRIALS.md) · [256 行双卡主存对照与反向开销](110_SORTING_TRAINING_MEMORY.md)
 
 - [当前固定种子、权重顺序和物品放柜任务](104_TRAIN_ORIGIN_AND_QUEUE.md) · [评测与训练逐层计时、同轨迹验证和采用结果](105_EVALUATION_AND_TRAINING_TIMING.md)

@@ -1,6 +1,6 @@
 # 训练加速索引
 
-- [256 行排序训练的主存、投影与实际反向算子](110_SORTING_TRAINING_MEMORY.md)
+- [256 行排序训练的主存、投影与实际反向算子](110_SORTING_TRAINING_MEMORY.md) · [两种门控反向融合的完整更新对照](112_SORTING_GATE_BACKWARD.md)
 
 | 训练的哪一步 | 目前的证据与取舍 | 记录 |
 |---|---|---|

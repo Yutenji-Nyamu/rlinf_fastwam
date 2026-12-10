@@ -479,7 +479,7 @@ def run():
         tests = read(request)["scripts"]
         request.replace(STATE/"sorting-performance-started.json")
         for script in tests:
-            if script not in ("size_sort_replay_trial.py","size_sort_cpu_trial.py","size_sort_host_trial.py"):
+            if script not in ("size_sort_replay_trial.py","size_sort_cpu_trial.py","size_sort_host_trial.py","size_sort_score_frequency.py","size_sort_gate_trial.py"):
                 raise ValueError(script)
             status("sorting_performance_comparison", test=script)
             with (STATE/(script+".log")).open("ab") as stream:

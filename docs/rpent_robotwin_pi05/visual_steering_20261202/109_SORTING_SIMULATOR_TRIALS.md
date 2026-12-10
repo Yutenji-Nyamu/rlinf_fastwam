@@ -28,3 +28,7 @@
 12 月 10 日 21:37，8 行提示 27,000 步的第一波用时 665.6 秒，71,965 个策略动作，成功 61/96。八个仿真进程各启动三个 CPU 规划进程，实际调用 143,906 次，回退 0 次，96 个场景都启用新评分，正常进入第二波。现场 24 个规划子进程合计约 7.8 GiB 主存。相同首批场景上，27,200 步旧配置用 718.1 秒跑 71,302 个动作；30,000 步旧配置用 725.2 秒跑 75,964 个动作。正式相邻权重的 7.3%–8.2% 耗时差包含策略行为差别；上面的同动作实验直接验证实现等价与各自收益。[正式波次时间、种子和动作量](../../../exports/visual-steering-1202/public/size-sort-live-evaluation.json)
 
 复用入口依次为 ops/size_sort_replay_trial.py、ops/size_sort_cpu_trial.py 和 ops/size_sort_trial_report.py --apply；正式排序读取 sorting-execution-choice.json。用 ops/size_sort_live_timing.py 汇总正式波次。柜子有自己独立的评分与排期。
+
+## 后续两个完整 192 局
+
+8 行 27,000 步（126/192）和 16 行 20,000 步（134/192）分别调用规划器 286,109 和 272,468 次。合计 558,577 次均使用 CPU 规划池，回退数为零。按排序任务配置自动用于后面的权重。两卡独立补位在已测八组上的理论收益至多 94/11,011 秒，已结束该方向的测试。[正式回执](../../../exports/visual-steering-1202/public/size-sort-planner-production.json) · [评分频率实验](111_SORTING_SCORE_FREQUENCY.md)
