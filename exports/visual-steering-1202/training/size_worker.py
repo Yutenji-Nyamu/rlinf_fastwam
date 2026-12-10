@@ -123,6 +123,9 @@ class SizeWorker(FSDPVlaSftWorker):
                     print(f"Shared frame bank unavailable on rank {self._rank}: {error}", flush=True)
             self.frame_features = FrameFeatures(model, self.cfg.actor.size_vision_cache_gib, shared=bank,
                                                 agreed_shared=bool(production_key))
+        if self.cfg.actor.get("size_sort_gate") == "pair":
+            from size_sort_gate import bind_gate
+            bind_gate(model, "pair")
         return model
 
     def get_train_model_output(self, batch):

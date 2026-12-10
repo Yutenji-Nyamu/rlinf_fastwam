@@ -48,20 +48,26 @@ class Gate(torch.autograd.Function):
         calls+=1
         return dx,du,None,None
 
+def bind_gate(model, mode, stack=None):
+    def forward(m, x):
+        x_gate = m.gate_proj(x)
+        activation = m.act_fn(x_gate).detach()
+        return m.down_proj(Gate.apply(x_gate, m.up_proj(x), activation, mode == 'full'))
+
+    modules = [m for name, m in model.named_modules() if '.paligemma.' in name
+               and {'gate_proj', 'up_proj', 'down_proj'}.issubset(m._modules)]
+    if len(modules) != 18 or any(m.config.hidden_act != 'gelu_pytorch_tanh' for m in modules):
+        raise ValueError('Expected 18 Gemma vision-language GELU MLPs')
+    for m in modules:
+        fn = MethodType(forward, m)
+        if stack is None:
+            m.forward = fn
+        else:
+            stack.enter_context(patch.object(m, 'forward', fn))
+
 @contextmanager
-def use_gate(worker,mode):
-    if mode=='native':
-        yield
-        return
-    def forward(m,x):
-        gate=m.gate_proj(x)
-        activation=m.act_fn(gate).detach()
-        return m.down_proj(Gate.apply(gate,m.up_proj(x),activation,mode=='full'))
+def use_gate(worker, mode):
     with ExitStack() as stack:
-        changed=0
-        for name,m in worker.model.named_modules():
-            if '.paligemma.' in name and {'gate_proj','up_proj','down_proj'}.issubset(m._modules):
-                if m.config.hidden_act!='gelu_pytorch_tanh':raise ValueError(f'Unknown activation: {m.config.hidden_act}')
-                stack.enter_context(patch.object(m,'forward',MethodType(forward,m)));changed+=1
-        if changed!=18:raise ValueError(f'Expected 18 VLM MLPs, got {changed}')
+        if mode != 'native':
+            bind_gate(worker.model, mode, stack)
         yield

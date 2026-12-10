@@ -192,3 +192,9 @@ def configure(config, job):
     # Read a decision written by the previous, two-case version as well.
     best=saved.get("winner", "retain2" if "size_saved_mlp_layers" in saved.get("enabled",[]) else "native")
     set_case(config.actor,best)
+    result_file = Path(__file__).resolve().parents[1]/"public/size-sort-gate-update.json"
+    if job.name == "prompt-task-256-cspd-muon" and best == "skip8" and result_file.is_file():
+        decision = json.loads(result_file.read_bytes())
+        if decision["winner"] == "pair" and decision["cases"]["pair"]["accepted"]:
+            with open_dict(config.actor):
+                config.actor.size_sort_gate = "pair"

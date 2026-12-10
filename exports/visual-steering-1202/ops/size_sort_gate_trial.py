@@ -17,6 +17,9 @@ def run():
     if not (case/'results.json').exists():
         job=OUT/'training/prompt-task-256-cspd-muon'
         cfg=OmegaConf.load(sorted(job.glob('launches/*/size_ranking.yaml'))[-1])
+        from omegaconf import open_dict
+        with open_dict(cfg.actor):
+            cfg.actor.size_sort_gate="native"
         cfg.actor.size_vision_trial_keys=True
         ckpt=job/'checkpoints/global_step_1600'
         args=SimpleNamespace(checkpoint=ckpt,output=root,warmup=3,steps=12,profile=False,prompt_length=None)
