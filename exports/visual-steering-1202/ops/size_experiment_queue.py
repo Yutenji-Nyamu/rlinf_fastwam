@@ -23,13 +23,13 @@ TRAIN_TEXT_PROTOCOL = "-official96-training-seen-v2"
 TRAIN_TEXT_BANK = B / "public/size-official96-training-seen-v2.json"
 PREVIOUS_TRAIN_TEXT_PROTOCOL = "-official96-training-seen-v1"
 EXPANDED_PROTOCOL = "-train-origin192-v1"
-CABINET_PROTOCOL = "-cabinet-official192-v1"
+CABINET_PROTOCOL = "-cabinet-train-origin192-v1"
 OFFICIAL_PROTOCOLS = (TRAIN_TEXT_PROTOCOL, PREVIOUS_TRAIN_TEXT_PROTOCOL, EXPANDED_PROTOCOL, CABINET_PROTOCOL)
 
 
 def instruction_file(label):
     if label.endswith(CABINET_PROTOCOL):
-        return B/"public/cabinet-official192-v1.json"
+        return B/"public/cabinet-train-origin192-v1.json"
     if label.endswith(EXPANDED_PROTOCOL):
         from size_training_cohort192 import BANK
         return BANK

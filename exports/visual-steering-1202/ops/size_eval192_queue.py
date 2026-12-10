@@ -15,11 +15,11 @@ def matching_weights(old,model):
     return a.samefile(b) or (a.stat().st_size==b.stat().st_size and checksum(a)==checksum(b))
 
 
-def check_episode(folder,seed,entry,sha,checkpoint):
+def check_episode(folder,seed,entry,sha,checkpoint,panel=1):
     initial=read(folder/"initial.json")
     result=read(folder/"result.json")
     for record in (initial,result):
-        if (record["seed"]!=seed or record["condition"]!="A" or record["goal"]!=entry["text"]
+        if (record["seed"]!=seed or record["condition"]!="A" or record["goal"]!=entry["text"] or record.get("noise_panel",1)!=panel
                 or record["language_protocol"]!=sha):
             raise ValueError(f"Scene or instruction mismatch in {folder}")
     if (Path(initial["checkpoint"]).resolve()!=Path(checkpoint).resolve()
@@ -80,6 +80,7 @@ def make_plan(q,bank):
 
 
 def score(q,bank,rows,results):
+    from size_panel_scores import grouped_scores
     for row in rows:
         result=q.evaluate(row["label"],Path(row["fast"]),"A","formal")
         if result["n"]!=192 or result["language_protocol"]!=bank["sha256"]:
@@ -95,10 +96,11 @@ def score(q,bank,rows,results):
             else:
                 sha=bank["sha256"]
                 checkpoint=row["fast"]
-            wins+=check_episode(episode,seed,bank["by_seed"][str(seed)],sha,checkpoint)
+            wins+=check_episode(episode,seed,bank["by_seed"][str(seed)],sha,checkpoint,row.get("noise_panel",1))
         if wins!=result["success"]:raise ValueError(f"Win count mismatch for {row['label']}")
-        results.append(dict(model=row["model"],step=row["step"],roles=row["roles"],success=result["success"],n=192))
+        results.append(dict(model=row["model"],step=row["step"],roles=row["roles"],noise_panel=row.get("noise_panel",1),success=result["success"],n=192))
         q.save(q.STATE/"eval192-results.json",results)
+        q.save(q.STATE/"eval192-grouped-scores.json",grouped_scores(results))
 
 
 def run_expanded(q):

@@ -1,5 +1,7 @@
 # 尺寸排序实验索引
 
+- [策略噪声与评测成绩口径](106_EVAL_NOISE_AND_REPORTING.md) · [训练加速索引](107_TRAINING_SPEED_INDEX.md) · [推理和仿真评测加速索引](108_EVALUATION_SPEED_INDEX.md)
+
 ## 正在执行
 
 - [当前固定种子、权重顺序和物品放柜任务](104_TRAIN_ORIGIN_AND_QUEUE.md) · [评测与训练逐层计时、同轨迹验证和采用结果](105_EVALUATION_AND_TRAINING_TIMING.md)

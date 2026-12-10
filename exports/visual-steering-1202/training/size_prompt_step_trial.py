@@ -38,9 +38,11 @@ def measure(worker, probe):
 
     root = Path(probe.output)
     rank = worker._rank
-    if (worker.cfg.actor.size_prompt_recipe != "cspd-muon" or worker.cfg.actor.prompt_length != 256
-            or worker.frame_features.shared is None or worker.cfg.actor.model.openpi.action_chunk != 50):
-        raise ValueError("Expected 256-row Muon, horizon 50 and the production shared feature bank")
+    cabinet=bool(worker.cfg.actor.get("size_cabinet_profile",False))
+    recipe="cspd-adamw" if cabinet else "cspd-muon"
+    if (worker.cfg.actor.size_prompt_recipe != recipe or worker.cfg.actor.prompt_length != 256
+            or not cabinet and worker.frame_features.shared is None or worker.cfg.actor.model.openpi.action_chunk != 50):
+        raise ValueError("Unexpected recipe or visual cache for the 256-row comparison")
     initial = root / "initial"
     (initial / "actor").mkdir(parents=True, exist_ok=True)
     worker.save_checkpoint(str(initial / "actor"), 0)
@@ -98,11 +100,11 @@ def measure(worker, probe):
         if rank == 0:
             write(root/"progress.json",dict(case=folder.name, time=time.time(), seconds=timings[name]))
     tested = []
-    for name in CASES:
+    for name in (("native","skip8") if cabinet else CASES):
         # Adding two more projected layers takes 2.39 GiB in these fixed B32 shapes.
         if name == "skip6" and (memory["skip4"] < 4.5 or device_free["skip4"] < 2.5):
             continue
-        if name == "skip8" and ("skip6" not in tested or memory["skip6"] < 4.5
+        if name == "skip8" and not cabinet and ("skip6" not in tested or memory["skip6"] < 4.5
                                 or device_free["skip6"] < 2.5
                                 or timings["skip6"] >= timings["skip4"]):
             continue
@@ -123,7 +125,7 @@ def measure(worker, probe):
         item["gradient_relative_l2"]=[(sum(p[j]["sq"] for p in gradients)/max(sum(p[j]["ref_sq"] for p in gradients),1e-300))**.5 for j in (0,1)]
     best = "native"
     for n,item in cases.items():
-        if item["accepted"] and device_free[n]>2 and (best=="native" or item["gain"]-cases[best]["gain"]>.005):
+        if item["accepted"] and max(item["gradient_relative_l2"])==0 and device_free[n]>2 and (best=="native" or item["gain"]-cases[best]["gain"]>.005):
             best=n
 
     # Measure whole GPU phases independently of the throughput comparison.
@@ -166,7 +168,7 @@ def measure(worker, probe):
 
 
 def configure(config, job):
-    if job.name != "prompt-task-256-cspd-muon":
+    if job.name != "prompt-task-256-cspd-muon" and not config.actor.get("size_cabinet_profile",False):
         return
     choice = job/"prompt-step-choice.json"
     if not choice.is_file():

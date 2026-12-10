@@ -392,7 +392,10 @@ if __name__=="__main__":
     if args.condition=="A":
         from size_solver_cache import enable_if_verified
         enable_if_verified(Path(__file__).resolve().parents[1]/"size-ranking-1207/solver-cache-verified.json")
-        args.screened_reset=(Path(__file__).resolve().parents[1]/"size-ranking-1207/screened-reset-verified.json").is_file()
+        name="screened-reset-verified.json"
+        if args.instruction_manifest and json.loads(args.instruction_manifest.read_bytes()).get("task")=="put_object_cabinet":
+            name="cabinet-screened-reset-verified.json"
+        args.screened_reset=(Path(__file__).resolve().parents[1]/"size-ranking-1207"/name).is_file()
     # Native scenes share one CUDA context. Initialize sequentially because RoboTwin
     # seeds global RNGs on reset. The frozen manifest owns cohort selection;
     # neither this policy rollout nor its monitor can replace a requested seed.

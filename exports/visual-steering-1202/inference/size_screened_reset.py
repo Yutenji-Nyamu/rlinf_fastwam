@@ -6,7 +6,7 @@ import hashlib
 
 
 def setup_context(bank, seed, allowed):
-    if not allowed or not bank or bank.get("task")!="blocks_ranking_size":
+    if not allowed or not bank or bank.get("task") not in ("blocks_ranking_size","put_object_cabinet"):
         return nullcontext()
     from robotwin.envs import vector_env as vector
     entry=bank["by_seed"][str(seed)]

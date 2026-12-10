@@ -153,6 +153,11 @@ def main():
     config.actor.size_retained_layers = list(SIX_JOINT_LAYERS) if prompts else action_retention()
     config.actor.size_async_checkpoint = False
     config.actor.prompt_length = a.length if prompts else 0
+    cabinet_trial=(a.raw_task=="put_object_cabinet" and job=="prompt-task-256-cspd-adamw")
+    if cabinet_trial:
+        # Learned prompts leave the three image encoders fixed. Bind this cache to this run's data.
+        OmegaConf.update(config,"actor.size_cabinet_profile",True,force_add=True)
+        OmegaConf.update(config,"actor.size_vision_cache_gib",48,force_add=True)
     config.actor.frozen_prompt = str(a.task_prompt / "size_prompt.pt") if a.task_prompt else None
     config.actor.group_name = "SizeRankingSFT"
     # Joint SFT calls Q/K/V directly across both towers. Keep shards below that
@@ -243,7 +248,10 @@ def main():
                 from size_prompt_step_trial import configure as configure_step_trial
                 configure_step_trial(config, output)
                 OmegaConf.update(config,"actor.size_profile_update",1608,force_add=True)
-            if job == "prompt-task-256-cspd-adamw":
+            if cabinet_trial:
+                from size_prompt_step_trial import configure as configure_step_trial
+                configure_step_trial(config, output)
+            elif job == "prompt-task-256-cspd-adamw":
                 from size_step_boundary_trial import configure
                 configure(config, output)
             OmegaConf.save(config,run / "size_ranking.yaml")
