@@ -1,0 +1,1224 @@
+{
+  "time": "2026-12-10T12:00:35+08:00",
+  "job": "prompt-task-256-cspd-adamw",
+  "goal": 50000,
+  "checkpoint": 39000,
+  "rates": {
+    "prompt-task-32": {
+      "step": 40000,
+      "saved": 40000,
+      "1000": {
+        "wall_s": 0.691085,
+        "worker_s": 0.685356,
+        "save_overhead_median_s": 0.023632,
+        "save_amortized_s": 0.000247,
+        "other_s": 0.005482,
+        "windows_s": 46.304008
+      },
+      "5000": {
+        "wall_s": 0.690806,
+        "worker_s": 0.685317,
+        "save_overhead_median_s": 0.023023,
+        "save_amortized_s": 0.000242,
+        "other_s": 0.005248,
+        "windows_s": 46.322674
+      },
+      "10000": {
+        "wall_s": 0.691744,
+        "worker_s": 0.686074,
+        "save_overhead_median_s": 0.023255,
+        "save_amortized_s": 0.000241,
+        "other_s": 0.005428,
+        "windows_s": 46.259898
+      }
+    },
+    "prompt-task-256-cspd-adamw": {
+      "step": 38552,
+      "saved": 38500,
+      "1000": {
+        "wall_s": 1.032393,
+        "worker_s": 1.026434,
+        "save_overhead_median_s": 0.033623,
+        "save_amortized_s": 0.000358,
+        "other_s": 0.005601,
+        "windows_s": 30.995943
+      },
+      "5000": {
+        "wall_s": 1.031035,
+        "worker_s": 1.025187,
+        "save_overhead_median_s": 0.033259,
+        "save_amortized_s": 0.000341,
+        "other_s": 0.005507,
+        "windows_s": 31.036767
+      },
+      "10000": {
+        "wall_s": 1.028758,
+        "worker_s": 1.022938,
+        "save_overhead_median_s": 0.033779,
+        "save_amortized_s": 0.000345,
+        "other_s": 0.005475,
+        "windows_s": 31.105466
+      }
+    }
+  },
+  "forecast": {
+    "rate_seconds": {
+      "P256_last_10k": 1.028758,
+      "P64A_assumption": [
+        0.75,
+        0.82,
+        0.9
+      ],
+      "P64M_assumption": [
+        0.75,
+        0.85,
+        0.95
+      ]
+    },
+    "per_group_completed_eval_seconds": {
+      "base": 1120,
+      "action-expert-raw": 1102,
+      "prompt-task-32": 1115,
+      "prompt-task-16": 1120,
+      "prompt-task-8": 1162
+    },
+    "launch_to_first_update_seconds": {
+      "prompt-task-256-cspd-adamw": 130.4,
+      "prompt-task-32": 116.7
+    }
+  },
+  "profile": {
+    "type": "two nonblocking main-thread samples, 25 and 31 seconds per rank",
+    "counts": {
+      "forward_loss": 1981,
+      "other": 117,
+      "input": 160,
+      "update": 858,
+      "backward": 2527
+    },
+    "share_percent": {
+      "forward_loss": 35.11,
+      "other": 2.07,
+      "input": 2.84,
+      "update": 15.2,
+      "backward": 44.78
+    },
+    "grad_clip_update_line_hits": [
+      527,
+      537
+    ],
+    "loss_item_forward_hits": [
+      285,
+      809
+    ]
+  },
+  "schedule": {
+    "lr": 0.01,
+    "adam_beta1": 0.9,
+    "adam_beta2": 0.999,
+    "adam_eps": 1e-08,
+    "weight_decay": 0,
+    "clip_grad": 1.0,
+    "total_training_steps": 40000,
+    "lr_warmup_steps": 0,
+    "lr_scheduler": "cspd_cosine",
+    "num_cycles": 0.5,
+    "min_lr": 0.001
+  },
+  "P256": {
+    "step_count": 39034,
+    "table": [
+      {
+        "a": 1,
+        "b": 1000,
+        "n": 1000,
+        "train/grad_norm": 0.004565992,
+        "grad_max": 0.0384456,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.009995368,
+        "train/loss": 0.047799473,
+        "sd_loss": 0.0835879
+      },
+      {
+        "a": 4001,
+        "b": 5000,
+        "n": 1000,
+        "train/grad_norm": 0.001801776,
+        "grad_max": 0.0123809,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.009720701,
+        "train/loss": 0.007256761,
+        "sd_loss": 0.002061
+      },
+      {
+        "a": 9001,
+        "b": 10000,
+        "n": 1000,
+        "train/grad_norm": 0.001222594,
+        "grad_max": 0.0096281,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.008803425,
+        "train/loss": 0.005028502,
+        "sd_loss": 0.001608
+      },
+      {
+        "a": 19001,
+        "b": 20000,
+        "n": 1000,
+        "train/grad_norm": 0.000844678,
+        "grad_max": 0.003715,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.005676275,
+        "train/loss": 0.003596457,
+        "sd_loss": 0.0012503
+      },
+      {
+        "a": 29001,
+        "b": 30000,
+        "n": 1000,
+        "train/grad_norm": 0.000773583,
+        "grad_max": 0.0052529,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.002445861,
+        "train/loss": 0.002924037,
+        "sd_loss": 0.0012028
+      },
+      {
+        "a": 34001,
+        "b": 35000,
+        "n": 1000,
+        "train/grad_norm": 0.000794054,
+        "grad_max": 0.0082836,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.001414205,
+        "train/loss": 0.002789763,
+        "sd_loss": 0.0011584
+      },
+      {
+        "a": 38035,
+        "b": 39034,
+        "n": 1000,
+        "train/grad_norm": 0.000771056,
+        "grad_max": 0.0034592,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.001030885,
+        "train/loss": 0.002687933,
+        "sd_loss": 0.001191
+      }
+    ],
+    "samples": {
+      "1": {
+        "train/grad_norm": 0.038445618003606796,
+        "train/learning_rate": 0.009999999776482582,
+        "train/loss": 0.8440332412719727
+      },
+      "100": {
+        "train/grad_norm": 0.004025801084935665,
+        "train/learning_rate": 0.009999861009418964,
+        "train/loss": 0.07075797766447067
+      },
+      "1000": {
+        "train/grad_norm": 0.002496335655450821,
+        "train/learning_rate": 0.009986127726733685,
+        "train/loss": 0.016543801873922348
+      },
+      "5000": {
+        "train/grad_norm": 0.0019053686410188675,
+        "train/learning_rate": 0.009657440707087517,
+        "train/loss": 0.00803404115140438
+      },
+      "10000": {
+        "train/grad_norm": 0.0004972185124643147,
+        "train/learning_rate": 0.008681918494403362,
+        "train/loss": 0.003101777983829379
+      },
+      "20000": {
+        "train/grad_norm": 0.001542097539640963,
+        "train/learning_rate": 0.005499823484569788,
+        "train/loss": 0.015094878152012825
+      },
+      "30000": {
+        "train/grad_norm": 0.0008067673188634217,
+        "train/learning_rate": 0.0023178320843726397,
+        "train/loss": 0.003081109607592225
+      },
+      "35000": {
+        "train/grad_norm": 0.0006751534529030323,
+        "train/learning_rate": 0.0013424237258732319,
+        "train/loss": 0.0026696687564253807
+      },
+      "39034": {
+        "train/grad_norm": 0.000660535937640816,
+        "train/learning_rate": 0.0010129190050065517,
+        "train/loss": 0.0024692497681826353
+      }
+    },
+    "five_k_mean": [
+      {
+        "a": 29035,
+        "b": 34034,
+        "n": 5000,
+        "train/grad_norm": 0.000768398,
+        "grad_max": 0.0052529,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.00198108,
+        "train/loss": 0.002851238,
+        "sd_loss": 0.0011839
+      },
+      {
+        "a": 34035,
+        "b": 39034,
+        "n": 5000,
+        "train/grad_norm": 0.000768972,
+        "grad_max": 0.0082836,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.00119337,
+        "train/loss": 0.002690963,
+        "sd_loss": 0.0011303
+      }
+    ],
+    "all": {
+      "a": 1,
+      "b": 39034,
+      "n": 39034,
+      "train/grad_norm": 0.001146525,
+      "grad_max": 0.0384456,
+      "nonfinite_grad": 0,
+      "train/learning_rate": 0.005611028,
+      "train/loss": 0.005426903,
+      "sd_loss": 0.0152568
+    },
+    "checkpoint_RMS": {
+      "1000": {
+        "rms": {
+          "vision": 4.3715725,
+          "action": 0.3782427
+        }
+      },
+      "5000": {
+        "rms": {
+          "vision": 4.3902454,
+          "action": 0.6822925
+        }
+      },
+      "10000": {
+        "rms": {
+          "vision": 4.4165649,
+          "action": 0.9267241
+        }
+      },
+      "20000": {
+        "rms": {
+          "vision": 4.4549465,
+          "action": 1.1881914
+        }
+      },
+      "30000": {
+        "rms": {
+          "vision": 4.4674878,
+          "action": 1.2748129
+        }
+      },
+      "39000": {
+        "rms": {
+          "vision": 4.4694691,
+          "action": 1.292576
+        }
+      }
+    },
+    "full_buckets": [
+      {
+        "a": 1,
+        "b": 500,
+        "n": 500,
+        "train/grad_norm": 0.005452873,
+        "grad_max": 0.0384456,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.00999884,
+        "train/loss": 0.076814701,
+        "sd_loss": 0.110795
+      },
+      {
+        "a": 501,
+        "b": 1000,
+        "n": 500,
+        "train/grad_norm": 0.003679112,
+        "grad_max": 0.0215149,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.009991896,
+        "train/loss": 0.018784246,
+        "sd_loss": 0.0038163
+      },
+      {
+        "a": 1001,
+        "b": 1500,
+        "n": 500,
+        "train/grad_norm": 0.003008328,
+        "grad_max": 0.0262037,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.009978025,
+        "train/loss": 0.013982578,
+        "sd_loss": 0.0030947
+      },
+      {
+        "a": 1501,
+        "b": 2000,
+        "n": 500,
+        "train/grad_norm": 0.002556017,
+        "grad_max": 0.0170658,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.009957249,
+        "train/loss": 0.011269209,
+        "sd_loss": 0.0025457
+      },
+      {
+        "a": 2001,
+        "b": 2500,
+        "n": 500,
+        "train/grad_norm": 0.002318553,
+        "grad_max": 0.0094348,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.0099296,
+        "train/loss": 0.010231764,
+        "sd_loss": 0.0028877
+      },
+      {
+        "a": 2501,
+        "b": 3000,
+        "n": 500,
+        "train/grad_norm": 0.002138643,
+        "grad_max": 0.0088088,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.009895121,
+        "train/loss": 0.009168211,
+        "sd_loss": 0.002317
+      },
+      {
+        "a": 3001,
+        "b": 3500,
+        "n": 500,
+        "train/grad_norm": 0.001950598,
+        "grad_max": 0.0142398,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.009853864,
+        "train/loss": 0.008179188,
+        "sd_loss": 0.0020067
+      },
+      {
+        "a": 3501,
+        "b": 4000,
+        "n": 500,
+        "train/grad_norm": 0.001906776,
+        "grad_max": 0.0150861,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.009805894,
+        "train/loss": 0.007673091,
+        "sd_loss": 0.0023239
+      },
+      {
+        "a": 4001,
+        "b": 4500,
+        "n": 500,
+        "train/grad_norm": 0.00193805,
+        "grad_max": 0.0123809,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.009751284,
+        "train/loss": 0.007409275,
+        "sd_loss": 0.0021479
+      },
+      {
+        "a": 4501,
+        "b": 5000,
+        "n": 500,
+        "train/grad_norm": 0.001665502,
+        "grad_max": 0.0077171,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.009690118,
+        "train/loss": 0.007104246,
+        "sd_loss": 0.0019584
+      },
+      {
+        "a": 5001,
+        "b": 5500,
+        "n": 500,
+        "train/grad_norm": 0.001575874,
+        "grad_max": 0.0089234,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.009622491,
+        "train/loss": 0.006715059,
+        "sd_loss": 0.0020854
+      },
+      {
+        "a": 5501,
+        "b": 6000,
+        "n": 500,
+        "train/grad_norm": 0.00158793,
+        "grad_max": 0.0069557,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.009548508,
+        "train/loss": 0.006413734,
+        "sd_loss": 0.0018903
+      },
+      {
+        "a": 6001,
+        "b": 6500,
+        "n": 500,
+        "train/grad_norm": 0.001418916,
+        "grad_max": 0.0095815,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.009468281,
+        "train/loss": 0.006242524,
+        "sd_loss": 0.0020387
+      },
+      {
+        "a": 6501,
+        "b": 7000,
+        "n": 500,
+        "train/grad_norm": 0.00135542,
+        "grad_max": 0.0065732,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.009381936,
+        "train/loss": 0.005713895,
+        "sd_loss": 0.0017247
+      },
+      {
+        "a": 7001,
+        "b": 7500,
+        "n": 500,
+        "train/grad_norm": 0.001294818,
+        "grad_max": 0.0074093,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.009289604,
+        "train/loss": 0.005462304,
+        "sd_loss": 0.0013861
+      },
+      {
+        "a": 7501,
+        "b": 8000,
+        "n": 500,
+        "train/grad_norm": 0.001377448,
+        "grad_max": 0.0089535,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.009191429,
+        "train/loss": 0.005532084,
+        "sd_loss": 0.001841
+      },
+      {
+        "a": 8001,
+        "b": 8500,
+        "n": 500,
+        "train/grad_norm": 0.001176364,
+        "grad_max": 0.0065824,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.009087562,
+        "train/loss": 0.005269133,
+        "sd_loss": 0.0017162
+      },
+      {
+        "a": 8501,
+        "b": 9000,
+        "n": 500,
+        "train/grad_norm": 0.0011923,
+        "grad_max": 0.005058,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.008978162,
+        "train/loss": 0.005237431,
+        "sd_loss": 0.0017206
+      },
+      {
+        "a": 9001,
+        "b": 9500,
+        "n": 500,
+        "train/grad_norm": 0.001200169,
+        "grad_max": 0.0078065,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.0088634,
+        "train/loss": 0.005053715,
+        "sd_loss": 0.00149
+      },
+      {
+        "a": 9501,
+        "b": 10000,
+        "n": 500,
+        "train/grad_norm": 0.001245018,
+        "grad_max": 0.0096281,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.008743451,
+        "train/loss": 0.005003289,
+        "sd_loss": 0.0017175
+      },
+      {
+        "a": 10001,
+        "b": 10500,
+        "n": 500,
+        "train/grad_norm": 0.001107283,
+        "grad_max": 0.0075009,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.0086185,
+        "train/loss": 0.004783753,
+        "sd_loss": 0.001471
+      },
+      {
+        "a": 10501,
+        "b": 11000,
+        "n": 500,
+        "train/grad_norm": 0.00118857,
+        "grad_max": 0.0156845,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.008488741,
+        "train/loss": 0.00503559,
+        "sd_loss": 0.0018013
+      },
+      {
+        "a": 11001,
+        "b": 11500,
+        "n": 500,
+        "train/grad_norm": 0.001099453,
+        "grad_max": 0.0063798,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.008354373,
+        "train/loss": 0.004720788,
+        "sd_loss": 0.0014004
+      },
+      {
+        "a": 11501,
+        "b": 12000,
+        "n": 500,
+        "train/grad_norm": 0.001063816,
+        "grad_max": 0.0068753,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.008215604,
+        "train/loss": 0.004465585,
+        "sd_loss": 0.0012857
+      },
+      {
+        "a": 12001,
+        "b": 12500,
+        "n": 500,
+        "train/grad_norm": 0.001065658,
+        "grad_max": 0.0070071,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.008072647,
+        "train/loss": 0.004562019,
+        "sd_loss": 0.0016477
+      },
+      {
+        "a": 12501,
+        "b": 13000,
+        "n": 500,
+        "train/grad_norm": 0.001008727,
+        "grad_max": 0.0051139,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.007925723,
+        "train/loss": 0.00436462,
+        "sd_loss": 0.0016173
+      },
+      {
+        "a": 13001,
+        "b": 13500,
+        "n": 500,
+        "train/grad_norm": 0.001128449,
+        "grad_max": 0.0097458,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.007775059,
+        "train/loss": 0.004372337,
+        "sd_loss": 0.0015491
+      },
+      {
+        "a": 13501,
+        "b": 14000,
+        "n": 500,
+        "train/grad_norm": 0.000970293,
+        "grad_max": 0.0069193,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.007620886,
+        "train/loss": 0.004339472,
+        "sd_loss": 0.0013573
+      },
+      {
+        "a": 14001,
+        "b": 14500,
+        "n": 500,
+        "train/grad_norm": 0.000932743,
+        "grad_max": 0.00863,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.007463443,
+        "train/loss": 0.004207071,
+        "sd_loss": 0.0015436
+      },
+      {
+        "a": 14501,
+        "b": 15000,
+        "n": 500,
+        "train/grad_norm": 0.000970418,
+        "grad_max": 0.0061846,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.007302973,
+        "train/loss": 0.004150412,
+        "sd_loss": 0.0013445
+      },
+      {
+        "a": 15001,
+        "b": 15500,
+        "n": 500,
+        "train/grad_norm": 0.000907752,
+        "grad_max": 0.0049926,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.007139722,
+        "train/loss": 0.004085156,
+        "sd_loss": 0.001486
+      },
+      {
+        "a": 15501,
+        "b": 16000,
+        "n": 500,
+        "train/grad_norm": 0.000927104,
+        "grad_max": 0.0045297,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.006973943,
+        "train/loss": 0.003929686,
+        "sd_loss": 0.0012291
+      },
+      {
+        "a": 16001,
+        "b": 16500,
+        "n": 500,
+        "train/grad_norm": 0.000834282,
+        "grad_max": 0.0034165,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.006805891,
+        "train/loss": 0.00377227,
+        "sd_loss": 0.0011519
+      },
+      {
+        "a": 16501,
+        "b": 17000,
+        "n": 500,
+        "train/grad_norm": 0.000976784,
+        "grad_max": 0.0070652,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.006635825,
+        "train/loss": 0.003878123,
+        "sd_loss": 0.0012333
+      },
+      {
+        "a": 17001,
+        "b": 17500,
+        "n": 500,
+        "train/grad_norm": 0.000983548,
+        "grad_max": 0.0092224,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.006464008,
+        "train/loss": 0.003950768,
+        "sd_loss": 0.0015513
+      },
+      {
+        "a": 17501,
+        "b": 18000,
+        "n": 500,
+        "train/grad_norm": 0.00088871,
+        "grad_max": 0.0034386,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.006290704,
+        "train/loss": 0.003847994,
+        "sd_loss": 0.001707
+      },
+      {
+        "a": 18001,
+        "b": 18500,
+        "n": 500,
+        "train/grad_norm": 0.000835588,
+        "grad_max": 0.0028551,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.006116181,
+        "train/loss": 0.003619154,
+        "sd_loss": 0.0011353
+      },
+      {
+        "a": 18501,
+        "b": 19000,
+        "n": 500,
+        "train/grad_norm": 0.000847572,
+        "grad_max": 0.0035925,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.005940708,
+        "train/loss": 0.003626322,
+        "sd_loss": 0.0013102
+      },
+      {
+        "a": 19001,
+        "b": 19500,
+        "n": 500,
+        "train/grad_norm": 0.000888539,
+        "grad_max": 0.003715,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.005764555,
+        "train/loss": 0.003664432,
+        "sd_loss": 0.0012826
+      },
+      {
+        "a": 19501,
+        "b": 20000,
+        "n": 500,
+        "train/grad_norm": 0.000800816,
+        "grad_max": 0.0030751,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.005587995,
+        "train/loss": 0.003528481,
+        "sd_loss": 0.0012133
+      },
+      {
+        "a": 20001,
+        "b": 20500,
+        "n": 500,
+        "train/grad_norm": 0.000805155,
+        "grad_max": 0.0024983,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.005411299,
+        "train/loss": 0.003502483,
+        "sd_loss": 0.0012336
+      },
+      {
+        "a": 20501,
+        "b": 21000,
+        "n": 500,
+        "train/grad_norm": 0.000840426,
+        "grad_max": 0.0037928,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.005234739,
+        "train/loss": 0.003447668,
+        "sd_loss": 0.0012196
+      },
+      {
+        "a": 21001,
+        "b": 21500,
+        "n": 500,
+        "train/grad_norm": 0.000828815,
+        "grad_max": 0.0035509,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.005058589,
+        "train/loss": 0.00348187,
+        "sd_loss": 0.0013903
+      },
+      {
+        "a": 21501,
+        "b": 22000,
+        "n": 500,
+        "train/grad_norm": 0.000879451,
+        "grad_max": 0.0051082,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.004883119,
+        "train/loss": 0.003353088,
+        "sd_loss": 0.0010853
+      },
+      {
+        "a": 22001,
+        "b": 22500,
+        "n": 500,
+        "train/grad_norm": 0.000811363,
+        "grad_max": 0.0033742,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.0047086,
+        "train/loss": 0.00341205,
+        "sd_loss": 0.001201
+      },
+      {
+        "a": 22501,
+        "b": 23000,
+        "n": 500,
+        "train/grad_norm": 0.000802592,
+        "grad_max": 0.0042678,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.004535302,
+        "train/loss": 0.003262006,
+        "sd_loss": 0.0012002
+      },
+      {
+        "a": 23001,
+        "b": 23500,
+        "n": 500,
+        "train/grad_norm": 0.000842027,
+        "grad_max": 0.0078132,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.004363491,
+        "train/loss": 0.00335594,
+        "sd_loss": 0.0016237
+      },
+      {
+        "a": 23501,
+        "b": 24000,
+        "n": 500,
+        "train/grad_norm": 0.000809574,
+        "grad_max": 0.0039765,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.004193433,
+        "train/loss": 0.003214283,
+        "sd_loss": 0.0010521
+      },
+      {
+        "a": 24001,
+        "b": 24500,
+        "n": 500,
+        "train/grad_norm": 0.000767659,
+        "grad_max": 0.0032056,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.00402539,
+        "train/loss": 0.003125581,
+        "sd_loss": 0.0010147
+      },
+      {
+        "a": 24501,
+        "b": 25000,
+        "n": 500,
+        "train/grad_norm": 0.000844533,
+        "grad_max": 0.005725,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.00385962,
+        "train/loss": 0.003248467,
+        "sd_loss": 0.0011455
+      },
+      {
+        "a": 25001,
+        "b": 25500,
+        "n": 500,
+        "train/grad_norm": 0.000751369,
+        "grad_max": 0.0049089,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.00369638,
+        "train/loss": 0.003002455,
+        "sd_loss": 0.0010341
+      },
+      {
+        "a": 25501,
+        "b": 26000,
+        "n": 500,
+        "train/grad_norm": 0.000798155,
+        "grad_max": 0.0031347,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.003535921,
+        "train/loss": 0.003130164,
+        "sd_loss": 0.0011703
+      },
+      {
+        "a": 26001,
+        "b": 26500,
+        "n": 500,
+        "train/grad_norm": 0.000838098,
+        "grad_max": 0.0041426,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.003378491,
+        "train/loss": 0.003151966,
+        "sd_loss": 0.0012547
+      },
+      {
+        "a": 26501,
+        "b": 27000,
+        "n": 500,
+        "train/grad_norm": 0.000811621,
+        "grad_max": 0.003229,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.003224332,
+        "train/loss": 0.00312372,
+        "sd_loss": 0.001198
+      },
+      {
+        "a": 27001,
+        "b": 27500,
+        "n": 500,
+        "train/grad_norm": 0.000852337,
+        "grad_max": 0.0044102,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.003073682,
+        "train/loss": 0.003161999,
+        "sd_loss": 0.0013931
+      },
+      {
+        "a": 27501,
+        "b": 28000,
+        "n": 500,
+        "train/grad_norm": 0.000749128,
+        "grad_max": 0.0020764,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.002926773,
+        "train/loss": 0.003018813,
+        "sd_loss": 0.0011095
+      },
+      {
+        "a": 28001,
+        "b": 28500,
+        "n": 500,
+        "train/grad_norm": 0.000788196,
+        "grad_max": 0.0039089,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.002783833,
+        "train/loss": 0.00296841,
+        "sd_loss": 0.0009784
+      },
+      {
+        "a": 28501,
+        "b": 29000,
+        "n": 500,
+        "train/grad_norm": 0.000797176,
+        "grad_max": 0.0075564,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.002645081,
+        "train/loss": 0.002923397,
+        "sd_loss": 0.001279
+      },
+      {
+        "a": 29001,
+        "b": 29500,
+        "n": 500,
+        "train/grad_norm": 0.000770193,
+        "grad_max": 0.0052529,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.002510731,
+        "train/loss": 0.002877648,
+        "sd_loss": 0.0011107
+      },
+      {
+        "a": 29501,
+        "b": 30000,
+        "n": 500,
+        "train/grad_norm": 0.000776974,
+        "grad_max": 0.0030118,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.00238099,
+        "train/loss": 0.002970425,
+        "sd_loss": 0.0012866
+      },
+      {
+        "a": 30001,
+        "b": 30500,
+        "n": 500,
+        "train/grad_norm": 0.000770079,
+        "grad_max": 0.0036608,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.00225606,
+        "train/loss": 0.002885807,
+        "sd_loss": 0.0011961
+      },
+      {
+        "a": 30501,
+        "b": 31000,
+        "n": 500,
+        "train/grad_norm": 0.000784075,
+        "grad_max": 0.0029083,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.002136131,
+        "train/loss": 0.002888456,
+        "sd_loss": 0.0010677
+      },
+      {
+        "a": 31001,
+        "b": 31500,
+        "n": 500,
+        "train/grad_norm": 0.000771036,
+        "grad_max": 0.0025808,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.002021389,
+        "train/loss": 0.00287293,
+        "sd_loss": 0.0010373
+      },
+      {
+        "a": 31501,
+        "b": 32000,
+        "n": 500,
+        "train/grad_norm": 0.000786693,
+        "grad_max": 0.0036232,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.001912012,
+        "train/loss": 0.002859689,
+        "sd_loss": 0.0011657
+      },
+      {
+        "a": 32001,
+        "b": 32500,
+        "n": 500,
+        "train/grad_norm": 0.000747535,
+        "grad_max": 0.0023878,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.001808167,
+        "train/loss": 0.002790668,
+        "sd_loss": 0.0010285
+      },
+      {
+        "a": 32501,
+        "b": 33000,
+        "n": 500,
+        "train/grad_norm": 0.000754836,
+        "grad_max": 0.002407,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.001710015,
+        "train/loss": 0.002813873,
+        "sd_loss": 0.0014963
+      },
+      {
+        "a": 33001,
+        "b": 33500,
+        "n": 500,
+        "train/grad_norm": 0.00075726,
+        "grad_max": 0.0028309,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.001617707,
+        "train/loss": 0.002766956,
+        "sd_loss": 0.0011832
+      },
+      {
+        "a": 33501,
+        "b": 34000,
+        "n": 500,
+        "train/grad_norm": 0.000758941,
+        "grad_max": 0.0025914,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.001531385,
+        "train/loss": 0.002783174,
+        "sd_loss": 0.0012002
+      },
+      {
+        "a": 34001,
+        "b": 34500,
+        "n": 500,
+        "train/grad_norm": 0.000812646,
+        "grad_max": 0.0082836,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.001451184,
+        "train/loss": 0.002783579,
+        "sd_loss": 0.0011685
+      },
+      {
+        "a": 34501,
+        "b": 35000,
+        "n": 500,
+        "train/grad_norm": 0.000775462,
+        "grad_max": 0.0029678,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.001377225,
+        "train/loss": 0.002795948,
+        "sd_loss": 0.0011481
+      },
+      {
+        "a": 35001,
+        "b": 35500,
+        "n": 500,
+        "train/grad_norm": 0.000756876,
+        "grad_max": 0.002454,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.001309624,
+        "train/loss": 0.002685943,
+        "sd_loss": 0.0010874
+      },
+      {
+        "a": 35501,
+        "b": 36000,
+        "n": 500,
+        "train/grad_norm": 0.000749709,
+        "grad_max": 0.004156,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.001248485,
+        "train/loss": 0.002683365,
+        "sd_loss": 0.0011318
+      },
+      {
+        "a": 36001,
+        "b": 36500,
+        "n": 500,
+        "train/grad_norm": 0.000782346,
+        "grad_max": 0.003559,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.001193901,
+        "train/loss": 0.002723751,
+        "sd_loss": 0.0012113
+      },
+      {
+        "a": 36501,
+        "b": 37000,
+        "n": 500,
+        "train/grad_norm": 0.00073718,
+        "grad_max": 0.0026791,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.001145957,
+        "train/loss": 0.002572465,
+        "sd_loss": 0.001072
+      },
+      {
+        "a": 37001,
+        "b": 37500,
+        "n": 500,
+        "train/grad_norm": 0.000759672,
+        "grad_max": 0.0020789,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.001104728,
+        "train/loss": 0.002644428,
+        "sd_loss": 0.0010161
+      },
+      {
+        "a": 37501,
+        "b": 38000,
+        "n": 500,
+        "train/grad_norm": 0.000774493,
+        "grad_max": 0.00377,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.001070275,
+        "train/loss": 0.002642799,
+        "sd_loss": 0.0010595
+      },
+      {
+        "a": 38001,
+        "b": 38500,
+        "n": 500,
+        "train/grad_norm": 0.000787677,
+        "grad_max": 0.0034592,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.001042654,
+        "train/loss": 0.002742063,
+        "sd_loss": 0.0011905
+      },
+      {
+        "a": 38501,
+        "b": 39000,
+        "n": 500,
+        "train/grad_norm": 0.00075703,
+        "grad_max": 0.0022164,
+        "nonfinite_grad": 0,
+        "train/learning_rate": 0.001021906,
+        "train/loss": 0.002644351,
+        "sd_loss": 0.001204
+      }
+    ],
+    "prompt_movement": {
+      "unit": "relative L2 change over preceding 1000 updates",
+      "change": {
+        "5000": {
+          "vision": 0.02711714617908001,
+          "action": 0.22975049912929535
+        },
+        "10000": {
+          "vision": 0.024149615317583084,
+          "action": 0.1381910890340805
+        },
+        "20000": {
+          "vision": 0.015314380638301373,
+          "action": 0.06485822796821594
+        },
+        "30000": {
+          "vision": 0.007514140103012323,
+          "action": 0.02963132970035076
+        },
+        "39000": {
+          "vision": 0.003739874344319105,
+          "action": 0.013704602606594563
+        }
+      }
+    }
+  },
+  "P32_matched_1000_step_means": {
+    "1000": 0.00888018,
+    "5000": 0.00360167,
+    "10000": 0.00317796,
+    "20000": 0.00299882,
+    "30000": 0.00281938,
+    "35000": 0.00275791,
+    "39000": 0.00281172
+  }
+}

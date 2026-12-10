@@ -2,6 +2,8 @@
 
 ## 正在执行
 
+- 12 月 10 日中午：[各阶段预计完成时间及 256 行训练现场耗时](96_QUEUE_ETA_AND_TRAINING_PROFILE.md) · [学习率、两张提示表的实际更新与调参建议](97_PROMPT256_LEARNING_RATE.md)
+
 - [首批五组正式 96 局成绩、同场景得失及 256 行训练进度](91_SORTING_QUEUE_FORECAST.md#12-月-10-日上午的正式成绩)
 
 - [12 月 10 日存储预算、快慢盘保留策略](93_FAST_WORKING_AND_EVAL.md#12-月-10-日的存储预算) · [各项加速适用条件与对照](94_ACCELERATION_SCOPE_AND_MEASUREMENTS.md) · [现有三池、完整动作与图像覆盖](95_EXISTING_POOL_SNAPSHOT_261209.md)
