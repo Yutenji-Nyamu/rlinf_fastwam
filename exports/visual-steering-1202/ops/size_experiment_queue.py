@@ -291,7 +291,7 @@ def evaluate(label, model, condition, split):
             port = 63580 + card
             services.append(start_service(stack, [sys.executable, str(OPS/"size_runtime.py"), str(card), "policy",
                 "--model-path", str(model), "--rlinf-repo", setting("--pi05-rlinf-repo"), "--port", str(port),
-                "--max-batch", str(max(32,standard) if condition=="B" else standard),
+                "--max-batch", str(16 if (model/"size_slots.json").is_file() else max(32,standard) if condition=="B" else standard),
                 "--metrics", str(out/f"batches-g{card}.jsonl")], port, out/f"policy-g{card}.log"))
             if condition == "B":
                 port = 18980 + card

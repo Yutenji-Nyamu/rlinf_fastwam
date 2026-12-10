@@ -146,6 +146,13 @@ class Episode:
         self.decisions=[]
         self.closures=[]
         self.guidance=self.instruction=self.command=None
+        self.oracle_slots = None
+        slot_bank = Path(args.checkpoint)/"size_slots.json"
+        if slot_bank.is_file() and json.loads(slot_bank.read_bytes()).get("scheduler") == "privileged-placement-v1":
+            from size_privileged_slots import PrivilegedSlots
+            if args.condition != "A" or self.task_name != TASK:
+                raise ValueError("Privileged subtask bank requires bare size sorting")
+            self.oracle_slots = PrivilegedSlots(points(self.task))
         self.slots = None
         order = getattr(args,"slot_order",None)
         if order:
@@ -295,6 +302,8 @@ class Episode:
                 self.slots.guidance((self.command or {}).get("object"),
                                     bool((self.guidance or {}).get("event_points")))
                 req["prompt_route"] = list(self.slots.keys())
+            if self.oracle_slots is not None:
+                req["prompt_route"] = list(self.oracle_slots.keys())
             packed["_collection_request"]=req
             result=self.policy.predict(packed)
             actions=np.asarray(result["action"])
@@ -331,13 +340,14 @@ class Episode:
                     self.slots.gripper_step(self.step, {a:previous[f"{a}_gripper"] for a in ARMS},
                                             {a:state[f"{a}_gripper"] for a in ARMS},
                                             {a:state[f"{a}_tcp_pose"][:3] for a in ARMS})
+                route_changed = self.oracle_slots is not None and self.oracle_slots.update(self.step, points(self.task), previous, state)
                 previous=state
                 states.append(dict(qpos_target14=state["qpos_target14"]))
                 # Only the post-hoc scorer reads this trace. Neither policy nor monitor sees it.
                 self.geometry.append([self.step,*points(self.task).ravel(),*state["left_tcp_pose"][:3],
                     *state["right_tcp_pose"][:3],state["left_gripper"],state["right_gripper"],*state["qpos_target14"]])
                 terminal=bool(self.task.eval_success or self.step>=self.limit)
-                interrupted=False
+                interrupted=route_changed
                 slot_check = (self.slots is not None and self.slots.pending is not None and
                               (self.step-self.slots.pending[1])%3 == 0)
                 if self.monitor and (self.step%25==0 or terminal or slot_check):
@@ -357,6 +367,7 @@ class Episode:
                     break
             with (self.out/"chunks.jsonl").open("a") as f:
                 f.write(json.dumps(dict(start=start,end=self.step,instruction=instruction,guidance=issued,
+                          **({"route":req["prompt_route"],"finished":list(self.oracle_slots.done)} if self.oracle_slots is not None else {}),
                           noise_seed=noise,batch=result["batch_id"]),default=plain)+"\n")
             if profiler is not None and (self.calls>=2 or terminal):
                 profiler.disable()

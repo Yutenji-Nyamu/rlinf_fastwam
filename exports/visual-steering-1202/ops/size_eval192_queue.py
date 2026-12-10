@@ -69,7 +69,7 @@ def make_plan(q,bank):
     rows=register(q,bank,rows)
     plan=dict(cards=list(q.CARDS),conditions=["A"],seeds=192,sha256=bank["sha256"],instruction_manifest=str(BANK),
               training=cfg["training"],pending_weights=pending,models=rows,data_processing="off_queue",
-              phases=["evaluate trained sorting weights","resume sorting Muon","evaluate three Muon weights",
+              phases=["evaluate trained sorting weights","train small, middle, large slot 2 at 30k each","evaluate three privileged slot-2 banks","resume sorting Muon","evaluate three Muon weights",
                       "cabinet base evaluation","cabinet 256 AdamW training","cabinet three evaluations","GRPO"])
     q.save(q.STATE/"eval192-plan.json",plan)
     evaluation={**cfg["evaluation"],"seeds":192,"conditions":["A"],"instruction_manifest":str(BANK),
@@ -107,10 +107,13 @@ def run_expanded(q):
     q.status("official_cohort", target=192, directory=str(BANK.parent))
     bank=ensure()
     plan=make_plan(q,bank)
+    import size_slot2_jobs as slot2
+    slot2.validate(q,bank)
     order=READY_ORDER
     results=[]
     score(q,bank,sorted((r for r in plan["models"] if r["model"] in order),
                         key=lambda r:order.index(r["model"])),results)
+    slot2.run(q,bank,results)
     for item in plan["pending_weights"]:
         spec=plan["training"][item["model"]]
         if item["model"]=="prompt-task-256-cspd-muon":
