@@ -6,7 +6,9 @@
 |---|---|---|
 | 1 | 动作专家 50,000，32 行 40,000。8 行已到 30,000，16 行取 20,000 | 原基座、动作专家、32 行、16 行、8 行 |
 | 2 | 256 行 CSPD AdamW，50,000 | 256 行 50k |
-| 3 | 64 行 CSPD AdamW 与 64 行 CSPD Muon，分别 50,000 | 64 行 AdamW 50k、64 行 Muon 50k |
+| 3 | 256 行 CSPD Muon，50,000 | 256 行 Muon 50k |
+
+12 月 10 日 12:34 替换未启动的两项 64 行训练。当前共七组裸跑，每组 96 局。[现行队列、学习率和动作块](98_MUON_QUEUE_AND_ACTION_HORIZON.md)
 
 12 月 10 日 11:38 调整后三项。256 行沿用原 40k 学习率曲线，写完断点后延长 10k，期间 AdamW 学习率维持 0.001。两组 64 行尚未开始，各从零按 50k 的余弦曲线训练。三项正式评测都选择 50k。
 
@@ -16,7 +18,7 @@
 
 原版 RoboTwin 的默认评测从候选种子 100000 开始。专家在每个初景执行一次任务，通过规划判据及环境成功判定后，重置同一初景给被测策略。本项目取首批 96 个验收通过的种子，记录每个候选的结果。服务、渲染或执行设施异常时重试原种子。预筛只保留场景与结果回执。[官方评测源码](https://github.com/RoboTwin-Platform/RoboTwin/blob/c3ddfa8b97d5519efa828b075999bd0006778e5e/script/eval_policy.py#L144-L239) · [当前预筛程序](../../../exports/visual-steering-1202/ops/size_official_cohort.py)
 
-文字取本任务训练示教中逐字出现过的 33 种原句。八个模型的裸跑共用逐场审核的 v2 清单和 96 组固定的种子、原句，运行结果保存原句和清单哈希。旧 384000 段协议的成绩另行存放。[现行 96 对种子、原句及来源示教](86_FIXED_EVALUATION_96.md) · [评测读表入口](../../../exports/visual-steering-1202/inference/size_eval_episode.py)
+文字取本任务训练示教中逐字出现过的 33 种原句。各模型的裸跑共用逐场审核的 v2 清单和 96 组固定的种子、原句，运行结果保存原句和清单哈希。旧 384000 段协议的成绩另行存放。[现行 96 对种子、原句及来源示教](86_FIXED_EVALUATION_96.md) · [评测读表入口](../../../exports/visual-steering-1202/inference/size_eval_episode.py)
 
 候选从 100000 到 100104，9 个未通过。训练示教使用 0–50 之间的 50 个种子。初版清单使用 28 种原句。审核后 7 局换成同场景有效、描述最终顺序的原句，正式版共 25 种，覆盖相同的 96 个场景。[v1 归档](../../../exports/visual-steering-1202/public/size-official96-training-seen-v1.json) · [v2 固定清单](../../../exports/visual-steering-1202/public/size-official96-training-seen-v2.json)
 

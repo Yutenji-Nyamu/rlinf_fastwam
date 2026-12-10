@@ -76,12 +76,14 @@ class SizeWorker(FSDPVlaSftWorker):
     def model_provider_func(self):
         model = super().model_provider_func()
         share_angles = self.cfg.actor.get("size_share_joint_angles", False)
-        if share_angles or self.cfg.actor.get("size_reuse_residual", False):
+        skip_prefix = self.cfg.actor.get("size_action_loss_only", False)
+        if share_angles or self.cfg.actor.get("size_reuse_residual", False) or skip_prefix:
             from upstream.openpi.models_pytorch.gemma_pytorch import PaliGemmaWithExpertModel
             tower = model.paligemma_with_expert
             tower.forward = MethodType(PaliGemmaWithExpertModel.forward, tower)
             tower.size_reuse_residual = self.cfg.actor.get("size_reuse_residual", False)
             tower.size_share_joint_angles = share_angles
+            tower.size_action_loss_only = skip_prefix
         if self.cfg.data.get("size_guided") or self.cfg.data.get("size_phase_clip"):
             model.sft_forward = MethodType(phase_loss, model)
         if self.cfg.actor.get("prompt_length", 0):

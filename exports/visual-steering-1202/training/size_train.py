@@ -85,8 +85,8 @@ def main():
     a = p.parse_args()
     guided = a.stage in ("guide", "prompt-guide")
     prompts = a.stage.startswith("prompt-")
-    if a.prompt_recipe and (a.stage != "prompt-task" or a.prompt_peak_lr is not None or a.prompt_decay_steps is not None):
-        p.error("A CSPD task-prompt recipe supplies its own learning-rate schedule")
+    if a.prompt_recipe and (a.stage != "prompt-task" or a.prompt_decay_steps is not None):
+        p.error("CSPD uses task prompts and the initial training budget for cosine decay")
     if not prompts and (a.prompt_peak_lr is not None or a.prompt_decay_steps is not None):
         p.error("Prompt learning-rate options require a prompt job")
     if a.prompt_peak_lr is not None and (not math.isfinite(a.prompt_peak_lr) or a.prompt_peak_lr <= 0):
@@ -164,11 +164,15 @@ def main():
         peak_lr = (a.prompt_peak_lr if a.prompt_peak_lr is not None else
                    previous.get("prompt_peak_lr", 0.2) if previous else 0.2)
         if a.prompt_recipe:
-            peak_lr = 0.03 if a.prompt_recipe == "cspd-muon" else 0.01
+            default_peak = 0.03 if a.prompt_recipe == "cspd-muon" else 0.01
+            peak_lr = (a.prompt_peak_lr if a.prompt_peak_lr is not None else
+                       previous.get("prompt_peak_lr", default_peak) if previous else default_peak)
             config.actor.size_prompt_recipe = a.prompt_recipe
             config.actor.optim.adam_beta2 = 0.999
         config.actor.optim.lr = peak_lr
-        config.actor.optim.min_lr = peak_lr / 10
+        config.actor.optim.min_lr = default_peak / 10 if a.prompt_recipe else peak_lr / 10
+        if config.actor.optim.min_lr > peak_lr:
+            p.error("Peak learning rate must be at least the recipe's final learning rate")
         config.actor.optim.lr_warmup_steps = 0 if a.prompt_recipe else min(50,max(1,schedule_steps//20))
         if a.prompt_recipe:
             config.actor.optim.lr_scheduler = "cspd_cosine"
@@ -232,6 +236,9 @@ def main():
             configure_rope(config, output)
             from size_input_trial import configure as configure_inputs
             configure_inputs(config, output)
+            if job == "prompt-task-256-cspd-muon":
+                from size_prompt_step_trial import configure as configure_step_trial
+                configure_step_trial(config, output)
             OmegaConf.save(config,run / "size_ranking.yaml")
         if fast_working:
             with (output/"storage.log").open("ab") as log:

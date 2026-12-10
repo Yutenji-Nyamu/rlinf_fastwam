@@ -12,9 +12,9 @@ def main():
     pairs = []
     budgets = {"action-expert-raw": 50000, "prompt-task-32": 40000, "prompt-task-8": 30000,
                "prompt-task-16": 20000, "prompt-task-256-cspd-adamw": 50000,
-               "prompt-task-64-cspd-adamw": 50000, "prompt-task-64-cspd-muon": 50000}
+               "prompt-task-256-cspd-muon": 50000}
     names = ("base", "action-expert-raw", "prompt-task-32", "prompt-task-16", "prompt-task-8",
-             "prompt-task-256-cspd-adamw", "prompt-task-64-cspd-adamw", "prompt-task-64-cspd-muon")
+             "prompt-task-256-cspd-adamw", "prompt-task-256-cspd-muon")
     after = []
     preflight = []
 
@@ -32,10 +32,11 @@ def main():
         folder = Path(cmd[cmd.index("--output") + 1])
         steps = int(cmd[cmd.index("--steps") + 1])
         assert steps == budgets[folder.name]
-        if "256" in folder.name:
+        if folder.name == "prompt-task-256-cspd-adamw":
             assert tuple(pairs) == names[:5]
-        if "64" in folder.name:
+        if folder.name == "prompt-task-256-cspd-muon":
             assert tuple(pairs) == names[:6]
+            assert cmd[cmd.index("--prompt-peak-lr")+1] == "0.05"
         if "-cspd-" in folder.name:
             assert folder.name.endswith(cmd[cmd.index("--prompt-recipe")+1])
         assert int(cmd[cmd.index("--save-every")+1]) == (500 if "action-expert" in folder.name else 100)
@@ -46,7 +47,7 @@ def main():
         assert (condition,split)==("A","formal")
         name = names[len(pairs)]
         assert preflight == [4]
-        assert len(calls) == (4 if len(pairs) < 5 else 5 if len(pairs) == 5 else 7)
+        assert len(calls) == (4 if len(pairs) < 5 else 5 if len(pairs) == 5 else 6)
         expected = "base" if name=="base" else f"{name}-step-{budgets[name]}"
         assert label == expected + queue.TRAIN_TEXT_PROTOCOL
         if name == "base":

@@ -362,6 +362,8 @@ def train(stage, length=16, source=None, first_prompt=None, steps=STEPS, feedbac
         cmd += ["--task-prompt", str(first_prompt)]
     if recipe:
         cmd += ["--prompt-recipe", recipe]
+    if name == "prompt-task-256-cspd-muon":
+        cmd += ["--prompt-peak-lr", "0.05"]
     for label in feedback_labels:
         cmd += ["--feedback",str(OUT/"feedback"/label)]
     sys.path.insert(0,str(B/"training"))
@@ -420,15 +422,13 @@ SORTING_JOBS = (
     ("raw", 16, None, 50000),
     ("prompt-task", 32, None, 40000),
     ("prompt-task", 256, "cspd-adamw", 50000),
-    ("prompt-task", 64, "cspd-adamw", 50000),
-    ("prompt-task", 64, "cspd-muon", 50000),
+    ("prompt-task", 256, "cspd-muon", 50000),
 )
 PHASES = (
     (("prompt-task-16", "prompt-task-8", "action-expert-raw", "prompt-task-32"),
      ("base", "action-expert-raw", "prompt-task-32", "prompt-task-16", "prompt-task-8")),
     (("prompt-task-256-cspd-adamw",), ("prompt-task-256-cspd-adamw",)),
-    (("prompt-task-64-cspd-adamw", "prompt-task-64-cspd-muon"),
-     ("prompt-task-64-cspd-adamw", "prompt-task-64-cspd-muon")),
+    (("prompt-task-256-cspd-muon",), ("prompt-task-256-cspd-muon",)),
 )
 EVALUATION_ORDER = tuple(model for _, models in PHASES for model in models)
 
@@ -442,6 +442,8 @@ def sorting_plan():
         folder = OUT / "training" / name
         training[name] = dict(stage=stage, length=length, recipe=recipe, steps=steps,
                               checkpoint=str(folder / "checkpoints" / f"global_step_{steps}"))
+        if name == "prompt-task-256-cspd-muon":
+            training[name].update(peak_lr=0.05, min_lr=0.003, decay_steps=steps)
     pairs = []
     for name in EVALUATION_ORDER:
         if name == "base":

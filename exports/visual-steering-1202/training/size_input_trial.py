@@ -122,7 +122,7 @@ def run(job, checkpoint, output, cfg, requested=None):
 def configure(config, job):
     if job.name == "prompt-task-32":
         return
-    jobs = {"prompt-task-256-cspd-adamw","prompt-task-64-cspd-adamw","prompt-task-64-cspd-muon"}
+    jobs = {"prompt-task-256-cspd-adamw","prompt-task-64-cspd-adamw","prompt-task-64-cspd-muon","prompt-task-256-cspd-muon"}
     prior = job.parent/"prompt-task-32"/"input-choice.json"
     if job.name not in jobs or not prior.is_file() or not config.actor.get("size_shared_vision_key"):
         return

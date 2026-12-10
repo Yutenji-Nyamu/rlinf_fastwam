@@ -94,7 +94,7 @@ def try_requested(output, env):
 def configure(cfg, job):
     shared = OUTPUT/"checks/shared-vision-policy.json"
     eligible_job = job.name in {"action-expert-raw","prompt-task-32","prompt-task-256-cspd-adamw",
-                                "prompt-task-64-cspd-adamw","prompt-task-64-cspd-muon"}
+                                "prompt-task-64-cspd-adamw","prompt-task-64-cspd-muon","prompt-task-256-cspd-muon"}
     if eligible_job and shared.is_file() and not cfg.data.size_guided and not cfg.actor.model.openpi.sft_image_augmentation:
         result = json.loads(shared.read_bytes())
         if result["approved"]:

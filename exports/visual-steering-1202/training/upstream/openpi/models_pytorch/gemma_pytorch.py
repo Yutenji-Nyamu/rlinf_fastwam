@@ -226,6 +226,11 @@ class PaliGemmaWithExpertModel(nn.Module):
                 for i, hidden_states in enumerate(inputs_embeds):
                     layer = models[i].layers[layer_idx]
                     end_pos = start_pos + hidden_states.shape[1]
+                    if i == 0 and layer_idx == num_layers - 1 and getattr(self, "size_action_loss_only", False):
+                        # Joint attention already consumed both K/V streams. The SFT caller discards prefix output.
+                        outputs_embeds.append(None)
+                        start_pos = end_pos
+                        continue
 
                     if att_output.dtype != layer.self_attn.o_proj.weight.dtype:
                         att_output = att_output.to(layer.self_attn.o_proj.weight.dtype)
@@ -272,6 +277,9 @@ class PaliGemmaWithExpertModel(nn.Module):
             def compute_final_norms(inputs_embeds, adarms_cond):
                 outputs_embeds = []
                 for i, hidden_states in enumerate(inputs_embeds):
+                    if hidden_states is None:
+                        outputs_embeds.append(None)
+                        continue
                     out_emb, _ = models[i].norm(hidden_states, cond=adarms_cond[i])
                     outputs_embeds.append(out_emb)
                 return outputs_embeds

@@ -1,0 +1,128 @@
+{
+  "snapshot": {
+    "local": "2026-12-10 12:41:28",
+    "step": 41206,
+    "checkpoint": 41200,
+    "last_window_n": 500,
+    "mean_loss": 0.002646997323958203,
+    "wall_s": 1.03406981762521,
+    "free_gib": {
+      "/data": 208.3,
+      "/data2": 1023.4,
+      "/home": 340.5
+    },
+    "gpu": [
+      "5, 70874, 100",
+      "6, 73652, 100"
+    ]
+  },
+  "schedule": {
+    "adamw": {
+      "prompt_length": 256,
+      "size_share_joint_angles": null,
+      "size_shared_vision_key": "ae542202c58751a98ba5f05fce2756b54f13b87797ea745d15b2178c40bebb83",
+      "size_prompt_recipe": "cspd-adamw",
+      "micro_batch_size": 16,
+      "global_batch_size": 32,
+      "seed": 1000,
+      "retained": [
+        2,
+        5,
+        8,
+        11,
+        14,
+        17
+      ],
+      "ready": 40900
+    },
+    "muon": {
+      "prompt_length": 256,
+      "size_share_joint_angles": null,
+      "size_shared_vision_key": "ae542202c58751a98ba5f05fce2756b54f13b87797ea745d15b2178c40bebb83",
+      "size_prompt_recipe": "cspd-muon",
+      "micro_batch_size": 16,
+      "global_batch_size": 32,
+      "seed": 1000,
+      "retained": [
+        2,
+        5,
+        8,
+        11,
+        14,
+        17
+      ],
+      "ready": 0
+    },
+    "lr_first_mid_last": [
+      0.05,
+      0.02650073828903926,
+      0.003
+    ]
+  },
+  "last_layer": {
+    "card": 5,
+    "scope": "one native final Gemma layer, B1, 1224+306 tokens, synthetic frozen weights, concurrent production",
+    "equal_action_output_and_input_grads": [
+      true,
+      true,
+      true
+    ],
+    "median_ms": {
+      "False": 7.788185961544514,
+      "True": 7.543107552919537
+    },
+    "peak_mib": 831.42333984375,
+    "zero_microseconds": {
+      "construct": 15.65,
+      "reuse": 0.11,
+      "equal": true
+    }
+  },
+  "synchronization": {
+    "scope": "isolated CUDA AdamW arithmetic, 12 updates, GPU 5 alongside production; not B32/FSDP",
+    "times": {
+      "base": {
+        "median_ms": 1.8386760057182983,
+        "min_ms": 0.49910191834593814,
+        "max_ms": 5.177124257897958
+      },
+      "zero": {
+        "median_ms": 2.7463947092959033,
+        "min_ms": 0.45171800108316046,
+        "max_ms": 2.7507686657675854
+      },
+      "defer": {
+        "median_ms": 4.976965540360348,
+        "min_ms": 0.6258475768845528,
+        "max_ms": 4.983074332509811
+      }
+    },
+    "all_loss_grads_parameters_equal": true,
+    "peak_mib": 111.501953125
+  },
+  "muon_update": {
+    "rows": 256,
+    "peak_lr": 0.05,
+    "packed_bytes": 3145728,
+    "equal_full_matrix_reference": true,
+    "tested_updates": 4,
+    "median_update_ms": 3.0147735378704965,
+    "range_ms": [
+      1.2820239644497633,
+      3.7628529826179147
+    ],
+    "peak_mib": [
+      55.75048828125,
+      55.75048828125
+    ],
+    "concurrent": true
+  },
+  "cohort": {
+    "episodes": 480,
+    "chunk_length": 50,
+    "full": 6806,
+    "terminal_short": 323,
+    "nonterminal_short": 0
+  },
+  "full_update_trial": "queued before 256-row Muon, measured flags are selected automatically"
+}

@@ -16,7 +16,7 @@ from tensorboard.backend.event_processing.event_accumulator import EventAccumula
 JOBS = {"action-expert-raw":"Action expert", "prompt-task-8":"8-row prompt",
         "prompt-task-16":"16-row prompt", "prompt-task-32":"32-row prompt",
         "prompt-task-64-cspd-adamw":"64-row CSPD AdamW", "prompt-task-64-cspd-muon":"64-row CSPD Muon",
-        "prompt-task-256-cspd-adamw":"256-row CSPD AdamW"}
+        "prompt-task-256-cspd-adamw":"256-row CSPD AdamW", "prompt-task-256-cspd-muon":"256-row CSPD Muon"}
 
 def series(folder):
     values = {}
@@ -92,7 +92,7 @@ def render(folder, output):
     from html import escape
     names={"action-expert-raw":"动作专家","prompt-task-8":"8 行软提示","prompt-task-16":"16 行软提示","prompt-task-32":"32 行软提示",
            "prompt-task-64-cspd-adamw":"64 行 · CSPD AdamW","prompt-task-64-cspd-muon":"64 行 · CSPD Muon",
-           "prompt-task-256-cspd-adamw":"256 行 · CSPD AdamW"}
+           "prompt-task-256-cspd-adamw":"256 行 · CSPD AdamW", "prompt-task-256-cspd-muon":"256 行 · CSPD Muon"}
     sections=[]
     for job,row in report["jobs"].items():
         vals=" → ".join(format(v,".5f") for v in row["last_500"]) or "首个窗口积累中"

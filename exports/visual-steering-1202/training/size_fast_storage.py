@@ -17,7 +17,7 @@ POLICY = "fast-working-v1.json"
 # 200 GiB available to users, plus 4 GiB for this queue's small evaluation outputs.
 ARCHIVE_FLOOR_GIB = 204
 SORTING_JOBS = ("action-expert-raw","prompt-task-32","prompt-task-256-cspd-adamw",
-                "prompt-task-64-cspd-adamw","prompt-task-64-cspd-muon")
+                "prompt-task-64-cspd-adamw","prompt-task-64-cspd-muon","prompt-task-256-cspd-muon")
 
 
 def exchange(left, right):
