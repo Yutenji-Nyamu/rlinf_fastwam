@@ -59,6 +59,11 @@ class PrefixScores(torch.autograd.Function):
 @contextmanager
 def attention_mode(mode):
     from transformers.models.gemma import modeling_gemma as g
+    mode, *options = mode.split("+")
+    if options:
+        from size_slot2_hotspots import modules, Probability
+        if mode != "fuse-score" or set(options) - {"cast","soft","exchange","norm","pair","gatef"}:
+            raise ValueError(options)
     native = g.eager_attention_forward
     calls = []
     def run(module, query, key, value, attention_mask, scaling, dropout=0.0, **kwargs):
@@ -86,9 +91,12 @@ def attention_mode(mode):
         else:
             assert mode=="fuse-score"
             scores = ScaleMask.apply(query @ k.transpose(2,3), attention_mask, scaling)
-        probs = torch.softmax(scores,dim=-1,dtype=torch.float32).to(query.dtype)
+        if "soft" in options:
+            probs = Probability.apply(scores)
+        else:
+            probs = torch.softmax(scores,dim=-1,dtype=torch.float32).to(query.dtype)
         return (probs @ v).transpose(1,2).contiguous(), None
-    with patch.object(g, "eager_attention_forward", new=run):
+    with (modules(options) if options else nullcontext()), patch.object(g, "eager_attention_forward", new=run):
         yield calls
 
 
@@ -97,6 +105,9 @@ def instrument(worker,p,measure):
     import json
     from pathlib import Path
     mode = worker.cfg.actor.get("size_slot2_trial")
+    if mode in ("hotspot-suite","hotspot-qkv"):
+        from size_slot2_hotspot_suite import compare_updates
+        return compare_updates(worker, p, measure)
     if mode == "two-projections":
         from omegaconf import OmegaConf
         p = OmegaConf.create(OmegaConf.to_container(p, resolve=True))

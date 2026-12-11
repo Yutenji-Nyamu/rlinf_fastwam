@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [五项整步对照、前向门控及逐模块时间](119_SLOT2_FORWARD_AND_BACKWARD_TESTS.md)
+
 - [四万步槽 2 的正式 GPU 时间线与后续优化顺序](118_SLOT2_FUSED_HOTSPOTS.md)
 
 - [双槽训练的 GPU 实测与优化取舍](116_SLOT2_WHOLE_STEP_TRIALS.md) · [三个子任务的槽 2 初始化](117_SLOT2_INITIALIZATION.md)
