@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [双槽训练的 GPU 实测与优化取舍](116_SLOT2_WHOLE_STEP_TRIALS.md) · [三个子任务的槽 2 初始化](117_SLOT2_INITIALIZATION.md)
+
 - [策略噪声与评测成绩口径](106_EVAL_NOISE_AND_REPORTING.md) · [训练加速索引](107_TRAINING_SPEED_INDEX.md) · [推理和仿真评测加速索引](108_EVALUATION_SPEED_INDEX.md)
 
 - [训练与快速评测的加速条件](94_ACCELERATION_SCOPE_AND_MEASUREMENTS.md) · [尺寸排序 261209 标记与恢复快照](95_EXISTING_POOL_SNAPSHOT_261209.md)

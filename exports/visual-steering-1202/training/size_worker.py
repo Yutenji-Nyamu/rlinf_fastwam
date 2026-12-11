@@ -53,6 +53,14 @@ class SizeWorker(FSDPVlaSftWorker):
         return self._run_size_training()
 
     def _run_size_training(self):
+        mode = self.cfg.actor.get("size_slot2_attention_mode")
+        if mode:
+            from size_slot2_attention_trial import attention_mode
+            with attention_mode(mode):
+                return self._run_size_microbatches()
+        return self._run_size_microbatches()
+
+    def _run_size_microbatches(self):
         if self.cfg.actor.get("size_prefetch_frames", False):
             from size_input_staging import StagedBatches
             cache = self.frame_features
@@ -94,7 +102,8 @@ class SizeWorker(FSDPVlaSftWorker):
         if self.cfg.data.get("size_guided") or self.cfg.data.get("size_phase_clip"):
             model.sft_forward = MethodType(phase_loss, model)
         if self.cfg.actor.get("prompt_length", 0):
-            train_prompt(model, self.cfg.actor.prompt_length, self.cfg.actor.get("frozen_prompt"))
+            train_prompt(model, self.cfg.actor.prompt_length, self.cfg.actor.get("frozen_prompt"),
+                         initialize_from_task=self.cfg.actor.get("size_initial_guide_from_task", False))
         elif self.cfg.actor.model.openpi.train_expert_only:
             allowed=("paligemma_with_expert.gemma_expert.","action_in_proj.","action_out_proj.","time_mlp_in.","time_mlp_out.")
             trainable={k:p.numel() for k,p in model.named_parameters() if p.requires_grad}

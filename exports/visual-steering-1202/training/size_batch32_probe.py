@@ -167,6 +167,9 @@ def _measure(worker, p):
 
 def measure(worker, p):
     try:
+        if worker.cfg.actor.get("size_slot2_trial"):
+            from size_slot2_attention_trial import instrument
+            return instrument(worker, p, _measure)
         return _measure(worker, p)
     except torch.cuda.OutOfMemoryError as exc:
         device = torch.cuda.current_device()

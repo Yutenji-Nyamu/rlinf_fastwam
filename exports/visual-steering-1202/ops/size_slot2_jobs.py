@@ -36,6 +36,8 @@ def prepare(name, smoke=False):
     cfg.runner.save_interval=2 if smoke else 500
     cfg.actor.optim.total_training_steps=STEPS
     cfg.actor.frozen_prompt=str(PARENT/'size_prompt.pt')
+    with open_dict(cfg.actor):
+        cfg.actor.size_initial_guide_from_task = name in ('middle','large') and not smoke
     cfg.data.size_manifest=str(manifest)
     with open_dict(cfg.data):cfg.data.size_phase_clip=True
     # Inherit the parent's measured performance settings unless the two-slot trial
@@ -45,6 +47,15 @@ def prepare(name, smoke=False):
         perf = read(policy)
         cfg.actor.size_retained_layers = perf['layers']
         cfg.actor.size_saved_mlp_layers = perf['mlp_layers']
+        if perf.get('slot2_attention_mode'):
+            with open_dict(cfg.actor):
+                cfg.actor.size_slot2_attention_mode = perf['slot2_attention_mode']
+        single_option = {} if perf.get('slot2_attention_mode') else perf.get('slot2_verified_flags', {})
+        for key, value in single_option.items():
+            if key not in ('size_sort_gate', 'size_share_joint_angles', 'size_final_action_queries'):
+                raise ValueError(key)
+            with open_dict(cfg.actor):
+                cfg.actor[key] = value
         if cfg.actor.micro_batch_size != perf['micro']:
             cfg.actor.micro_batch_size = perf['micro']
             with open_dict(cfg.actor):

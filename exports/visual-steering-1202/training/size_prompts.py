@@ -137,7 +137,7 @@ def load_slot_bank(model, folder, spec):
     model.size_has_slot_bank = True
 
 
-def train_prompt(model, length, task_prompt=None):
+def train_prompt(model, length, task_prompt=None, *, initialize_from_task=False):
     from openpi.models.tokenizer import PaligemmaTokenizer
 
     model.requires_grad_(False)
@@ -150,12 +150,20 @@ def train_prompt(model, length, task_prompt=None):
         vec = model.paligemma_with_expert.embed_language_tokens(torch.tensor([space_id], device=device))
         vision = vec.float().expand(length, -1) * math.sqrt(vec.shape[-1])
         action = torch.randn(length, model.action_in_proj.out_features, device=device) * 0.02
+    if initialize_from_task and not task_prompt:
+        raise ValueError("A parent task prompt is required for guide initialization")
+    saved = _read(task_prompt) if task_prompt else None
+    if saved is not None and saved["order"] != ["task"]:
+        raise ValueError("Guidance training needs a first-stage task prompt")
+    if initialize_from_task:
+        # Preserve the native RNG stream and copy both learned tables independently.
+        if saved["task"]["vision"].shape[0] != length:
+            raise ValueError("The guide and parent prompt lengths must match")
+        vision = saved["task"]["vision"].to(device)
+        action = saved["task"]["action"].to(device)
     name = "guide" if task_prompt else "task"
     pairs = [(name, PromptPair(vision, action, trainable=True))]
-    if task_prompt:
-        saved = _read(task_prompt)
-        if saved["order"] != ["task"]:
-            raise ValueError("Guidance training needs a first-stage task prompt")
+    if saved is not None:
         pairs.append(("task", PromptPair(**saved["task"], trainable=False)))
     _install(model, pairs)
     assert sum(p.numel() for p in model.parameters() if p.requires_grad) == length * 3072

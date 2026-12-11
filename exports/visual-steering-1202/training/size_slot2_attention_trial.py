@@ -1,0 +1,126 @@
+"""Two opt-in joint-attention ablations for the 2,042-position sorting model."""
+from contextlib import contextmanager, nullcontext
+from unittest.mock import patch
+
+import torch
+import triton
+import triton.language as tl
+
+
+@triton.jit
+def _scale_mask(scores, mask, result, n_elements, seq: tl.constexpr,
+                heads: tl.constexpr, scale: tl.constexpr, BLOCK: tl.constexpr):
+    i = tl.program_id(0) * BLOCK + tl.arange(0, BLOCK)
+    valid = i < n_elements
+    x = tl.load(scores+i, valid, 0)
+    row = i // (seq*seq*heads)
+    pos = i % (seq*seq)
+    add = tl.load(mask+row*seq*seq+pos, valid, 0)
+    scaled = (x.to(tl.float32)*scale).to(tl.bfloat16)
+    tl.store(result+i, scaled.to(tl.float32)+add, valid)
+
+
+class ScaleMask(torch.autograd.Function):
+    @staticmethod
+    def forward(ctx, scores, mask, scale):
+        b, h, n, m = scores.shape
+        assert n == m and scores.is_contiguous() and scores.dtype == torch.bfloat16
+        assert mask.shape == (b, 1, n, m) and not mask.requires_grad
+        dtype = torch.promote_types(scores.dtype, mask.dtype)
+        result = torch.empty_like(scores, dtype=dtype)
+        ctx.scale = scale
+        _scale_mask[(triton.cdiv(scores.numel(), 1024),)](
+            scores, mask.contiguous(), result, scores.numel(), n, h, scale, BLOCK=1024)
+        return result
+
+    @staticmethod
+    def backward(ctx, grad):
+        return grad.to(torch.bfloat16)*ctx.scale, None, None
+
+
+class PrefixScores(torch.autograd.Function):
+    """Skip an aligned masked rectangle in QK only, keeping native reduction shapes."""
+    @staticmethod
+    def forward(ctx, q, k_transposed):
+        ctx.save_for_backward(q,k_transposed)
+        split_q, split_k = 1408,1536
+        out=q.new_empty((*q.shape[:-1],k_transposed.shape[-1]))
+        torch.matmul(q[:,:,:split_q],k_transposed[:,:,:,:split_k],out=out[:,:,:split_q,:split_k])
+        out[:,:,:split_q,split_k:].zero_()
+        torch.matmul(q[:,:,split_q:],k_transposed,out=out[:,:,split_q:])
+        return out
+
+    @staticmethod
+    def backward(ctx, grad):
+        q,kt=ctx.saved_tensors
+        return grad @ kt.transpose(-1,-2), q.transpose(-1,-2) @ grad
+
+
+@contextmanager
+def attention_mode(mode):
+    from transformers.models.gemma import modeling_gemma as g
+    native = g.eager_attention_forward
+    calls = []
+    def run(module, query, key, value, attention_mask, scaling, dropout=0.0, **kwargs):
+        if (query.size(-2) != 2042 or key.size(-2) != 2042 or query.dtype != torch.bfloat16
+                or dropout != 0 or attention_mask is None or attention_mask.requires_grad):
+            return native(module, query, key, value, attention_mask, scaling, dropout=dropout, **kwargs)
+        calls.append(1)
+        if mode == "skip-block":
+            # Valid prefix queries see prefix keys only. Fully padded queries get
+            # uniform weights across all keys under OpenPI's finite additive mask.
+            n = 1480
+            left = native(module, query[:,:,:n], key[:,:,:n], value[:,:,:n],
+                          attention_mask[:,:,:n,:n], scaling)[0]
+            used = (attention_mask[:,:,:n,:n] == 0).any(-1).transpose(1, 2).unsqueeze(-1)
+            v = g.repeat_kv(value, module.num_key_value_groups)
+            uniform = torch.full((query.size(0),query.size(1),1,key.size(-2)),1/key.size(-2),
+                                 device=query.device,dtype=query.dtype)
+            left = torch.where(used,left,(uniform @ v).transpose(1,2))
+            right = native(module, query[:,:,n:], key, value, attention_mask[:,:,n:], scaling)[0]
+            return torch.cat((left,right),dim=1), None
+        k = g.repeat_kv(key, module.num_key_value_groups)
+        v = g.repeat_kv(value, module.num_key_value_groups)
+        if mode=="skip-products":
+            scores = PrefixScores.apply(query,k.transpose(2,3))*scaling + attention_mask
+        else:
+            assert mode=="fuse-score"
+            scores = ScaleMask.apply(query @ k.transpose(2,3), attention_mask, scaling)
+        probs = torch.softmax(scores,dim=-1,dtype=torch.float32).to(query.dtype)
+        return (probs @ v).transpose(1,2).contiguous(), None
+    with patch.object(g, "eager_attention_forward", new=run):
+        yield calls
+
+
+def instrument(worker,p,measure):
+    """Measure per-step allocator counters for trial-only workers."""
+    import json
+    from pathlib import Path
+    mode = worker.cfg.actor.get("size_slot2_trial")
+    if mode == "two-projections":
+        from omegaconf import OmegaConf
+        p = OmegaConf.create(OmegaConf.to_container(p, resolve=True))
+        p.profile = True
+    rows=[]
+    original = worker.run_training
+    def update():
+        before = torch.cuda.memory_stats()
+        result = original()
+        now = torch.cuda.memory_stats()
+        rows.append({k:now.get(k,0)-before.get(k,0) for k in
+                     ("num_alloc_retries","num_sync_all_streams","num_device_alloc","num_device_free")})
+        return result
+    ctx = attention_mode(mode) if mode in ("skip-block","fuse-score") else nullcontext()
+    with ctx as calls, patch.object(worker,"run_training",new=update):
+        try:
+            result = measure(worker,p)
+            if calls is not None and not calls:
+                raise RuntimeError("No joint-attention calls reached the ablation")
+            if mode == "followup" or Path(p.output).name == "native-repeat":
+                from size_slot2_host_trial import run_host_test
+                run_host_test(worker, p, measure)
+            return result
+        finally:
+            (Path(p.output)/f"allocator-{worker._rank}.json").write_text(json.dumps(rows))
+            if calls is not None:
+                (Path(p.output)/f"attention-calls-{worker._rank}.json").write_text(json.dumps(len(calls)))

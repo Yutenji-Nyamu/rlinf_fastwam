@@ -1,5 +1,7 @@
 # 训练加速索引
 
+- [槽 2 在 24,500 步的整步试验、GPU 时间线与主存对照](116_SLOT2_WHOLE_STEP_TRIALS.md)
+
 - [双槽生产实配、历史逐项试验、成本排序与下一批候选](115_SLOT2_ACCELERATION_AUDIT.md)
 
 - [槽 2 的 loss、快盘与耗时，父配置恢复实测和 OOM 取舍依据](114_SLOT2_TRAINING_PROFILE.md)
