@@ -38,12 +38,17 @@ def prepare(name, smoke=False):
     cfg.actor.frozen_prompt=str(PARENT/'size_prompt.pt')
     cfg.data.size_manifest=str(manifest)
     with open_dict(cfg.data):cfg.data.size_phase_clip=True
-    # Both active tables lengthen the sequence. Preserve B32 with two accumulations.
-    cfg.actor.micro_batch_size=8
-    cfg.actor.size_retained_layers=[]
-    cfg.actor.size_saved_mlp_layers=[]
-    cfg.actor.size_shared_vision=False
-    with open_dict(cfg.actor):cfg.actor.pop('size_shared_vision_key',None)
+    # Inherit the parent's measured performance settings unless the two-slot trial
+    # establishes that this shape needs a different activation or batch layout.
+    policy = FAST/'performance-policy.json'
+    if policy.is_file():
+        perf = read(policy)
+        cfg.actor.size_retained_layers = perf['layers']
+        cfg.actor.size_saved_mlp_layers = perf['mlp_layers']
+        if cfg.actor.micro_batch_size != perf['micro']:
+            cfg.actor.micro_batch_size = perf['micro']
+            with open_dict(cfg.actor):
+                cfg.actor.pop('size_shared_vision_key', None)
     assert cfg.actor.global_batch_size==32 and cfg.actor.prompt_length==256
     assert cfg.actor.optim.lr==.01 and cfg.actor.optim.min_lr==.001
     assert read(PARENT/'size_policy.json')['step']==50000
@@ -55,6 +60,19 @@ def prepare(name, smoke=False):
     return job,run,cfg
 
 def train(q,name,smoke=False):
+    policy = FAST/'performance-policy.json'
+    if not smoke and policy.is_file():
+        measured = read(policy)
+        if measured.get('name') == 'parent16' and not measured.get('refined'):
+            report = Path(measured['report'])
+            baseline = read(report)[measured['reference']]['seconds']
+            if measured['seconds'] > baseline:
+                subprocess.run([q.PY, '-uB', str(TR/'size_slot2_restore_trial.py'), '--refine',
+                    '--slot', str(Path(measured['checkpoint']).parents[1]),
+                    '--parent', str(OUT/'training'/BASE_JOB), '--checkpoint', measured['checkpoint'],
+                    '--output', str(report.parent), '--policy', str(policy)],
+                    cwd=B, env=dict(os.environ, PYTHONPATH=os.pathsep.join((str(TR),str(B/'rlinf'),
+                        os.environ.get('PYTHONPATH','')))), check=True)
     job,run,cfg=prepare(name,smoke)
     final=job/'checkpoints'/f'global_step_{cfg.runner.max_steps}'
     if not (final/'size_complete.json').exists():

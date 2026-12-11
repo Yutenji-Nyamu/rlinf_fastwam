@@ -36,8 +36,9 @@ def disk_batch(worker, path, *, with_keys=False):
         return batch
     parts = [next(worker.data_iter) for _ in range(worker.gradient_accumulation)]
     register_pytree_dataclasses(parts[0][0])
-    if len(parts[0]) != (3 if with_keys else 2):
-        raise ValueError("This trial compares the raw task-prompt loss")
+    expected_fields = 2 + int(with_keys) + int(bool(worker.cfg.data.get("size_phase_clip")))
+    if len(parts[0]) != expected_fields:
+        raise ValueError(f"Expected {expected_fields} fields for this loss and frame-cache configuration")
     batch = tree_map(lambda *xs: torch.cat([torch.as_tensor(x) for x in xs]) if xs[0] is not None else None, *parts)
     if len(batch[1]) != 16:
         raise ValueError("Each rank needs exactly 16 windows per update")
@@ -109,7 +110,8 @@ def _measure(worker, p):
             if value.numel():
                 value.copy_(initial[name].reshape_as(value))
     initial_sig = signature(cpu_shards(params, False))
-    batches = [disk_batch(worker, common / f"batch-{i}-rank-{rank}.pt") for i in range(2)]
+    with_keys = bool(worker.cfg.actor.get("size_vision_cache_gib") or worker.cfg.actor.get("size_vision_trial_keys"))
+    batches = [disk_batch(worker, common / f"batch-{i}-rank-{rank}.pt", with_keys=with_keys) for i in range(2)]
     raw_hashes = [signature(batch) for batch in batches]
     digests = []
     optimizer_step = worker.optimizer_step

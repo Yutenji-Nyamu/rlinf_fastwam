@@ -1,0 +1,231 @@
+{
+  "at": "2026-12-11 11:56:18",
+  "stage": "slot2_training",
+  "comparison": {
+    "parent16": {
+      "micro": 16,
+      "layers": [
+        2,
+        5,
+        8,
+        11,
+        14,
+        17
+      ],
+      "mlp_layers": [
+        4,
+        10
+      ],
+      "shared": true,
+      "seconds": 3.178560095024295,
+      "peak_reserved_gib": [
+        77.224609375,
+        76.8671875
+      ]
+    },
+    "reference16": {
+      "micro": 16,
+      "layers": [],
+      "mlp_layers": [],
+      "shared": true,
+      "seconds": 1.5091922609135509,
+      "peak_reserved_gib": [
+        52.17578125,
+        52.357421875
+      ]
+    },
+    "old8": {
+      "micro": 8,
+      "layers": [],
+      "mlp_layers": [],
+      "shared": false,
+      "seconds": 1.6038627700181678,
+      "peak_reserved_gib": [
+        50.568359375,
+        50.6171875
+      ]
+    },
+    "six16": {
+      "micro": 16,
+      "layers": [
+        2,
+        5,
+        8,
+        11,
+        14,
+        17
+      ],
+      "mlp_layers": [],
+      "shared": true,
+      "seconds": 1.355007964419201,
+      "peak_reserved_gib": [
+        77.30859375,
+        77.134765625
+      ]
+    },
+    "three16": {
+      "micro": 16,
+      "layers": [
+        5,
+        11,
+        17
+      ],
+      "mlp_layers": [],
+      "shared": true,
+      "seconds": 1.4266015125904232,
+      "peak_reserved_gib": [
+        63.080078125,
+        63.05859375
+      ]
+    }
+  },
+  "policy": {
+    "micro": 16,
+    "layers": [
+      2,
+      5,
+      8,
+      11,
+      14,
+      17
+    ],
+    "mlp_layers": [],
+    "shared": true,
+    "seconds": 1.355007964419201,
+    "peak_reserved_gib": [
+      77.30859375,
+      77.134765625
+    ],
+    "name": "six16",
+    "reference": "reference16",
+    "checked_steps": 2,
+    "numerical_differences": {
+      "gradient": {
+        "elements": 1572864,
+        "ref_nonzero": 1571689,
+        "ref_norm": 0.0006178716738135194,
+        "candidate_norm": 0.0006178716738135194,
+        "relative_l2": 0.0,
+        "cosine": 1.0,
+        "max_abs": 0.0
+      },
+      "delta": {
+        "elements": 1572864,
+        "ref_nonzero": 1572619,
+        "ref_norm": 0.6632539533452616,
+        "candidate_norm": 0.6632539533452616,
+        "relative_l2": 0.0,
+        "cosine": 0.9999999999999999,
+        "max_abs": 0.0
+      }
+    },
+    "previous_layout": {
+      "seconds": 1.6038627700181678,
+      "checked_loss_diffs": [
+        0.0,
+        4.856940358877182e-05
+      ],
+      "gradient": {
+        "elements": 1572864,
+        "ref_nonzero": 1571536,
+        "ref_norm": 0.0006086785309488958,
+        "candidate_norm": 0.0006178716738135194,
+        "relative_l2": 0.11430857451412585,
+        "cosine": 0.9936763409634377,
+        "max_abs": 1.9073486328125e-06
+      },
+      "delta": {
+        "elements": 1572864,
+        "ref_nonzero": 1572623,
+        "ref_norm": 0.6613496889886433,
+        "candidate_norm": 0.6632539533452616,
+        "relative_l2": 0.05196669326064531,
+        "cosine": 0.9986577416012198,
+        "max_abs": 0.000339508056640625
+      }
+    },
+    "refined": true,
+    "compared": [
+      "parent16",
+      "reference16",
+      "six16",
+      "three16"
+    ]
+  },
+  "running": {
+    "global_batch_size": 32,
+    "micro_batch_size": 16,
+    "size_retained_layers": [
+      2,
+      5,
+      8,
+      11,
+      14,
+      17
+    ],
+    "size_saved_mlp_layers": [],
+    "size_shared_vision": true
+  },
+  "resumed": "1796960996321205866",
+  "resume_step": "global_step_22000",
+  "last_ckpt": 22000,
+  "active_step": 22101,
+  "recent_step_time": {
+    "n": 50,
+    "mean": 1.4205999999999999
+  },
+  "activations": [
+    {
+      "retained": [
+        2,
+        5,
+        8,
+        11,
+        14,
+        17
+      ],
+      "joint_layers": 18,
+      "rank": 0,
+      "micro_batch": 16,
+      "accumulation": 1
+    },
+    {
+      "retained": [
+        2,
+        5,
+        8,
+        11,
+        14,
+        17
+      ],
+      "joint_layers": 18,
+      "rank": 1,
+      "micro_batch": 16,
+      "accumulation": 1
+    }
+  ],
+  "cache": [
+    {
+      "frames": 23170,
+      "opened_frames": 23170,
+      "shared": true,
+      "batches": 1,
+      "warm_batches": 1,
+      "disabled": false
+    },
+    {
+      "frames": 23170,
+      "opened_frames": 23170,
+      "shared": true,
+      "batches": 1,
+      "warm_batches": 1,
+      "disabled": false
+    }
+  ],
+  "wall_clock": {
+    "steps": 50,
+    "first": 22046,
+    "last": 22096,
+    "seconds_per_step": 1.4294000673294067
+  }
+}
