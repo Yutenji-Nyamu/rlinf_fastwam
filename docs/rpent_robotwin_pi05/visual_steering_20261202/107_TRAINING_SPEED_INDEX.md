@@ -1,5 +1,7 @@
 # 训练加速索引
 
+- [双槽生产实配、历史逐项试验、成本排序与下一批候选](115_SLOT2_ACCELERATION_AUDIT.md)
+
 - [槽 2 的 loss、快盘与耗时，父配置恢复实测和 OOM 取舍依据](114_SLOT2_TRAINING_PROFILE.md)
 
 - [256 行排序训练的主存、投影与实际反向算子](110_SORTING_TRAINING_MEMORY.md) · [两种门控反向融合的完整更新对照](112_SORTING_GATE_BACKWARD.md)
