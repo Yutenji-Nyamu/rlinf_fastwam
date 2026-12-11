@@ -15,7 +15,7 @@ BASE_JOB = 'prompt-task-256-cspd-adamw'
 PARENT = HOT/BASE_JOB/'step-50000'
 TR = B/'training'
 FAST = B/'size-ranking-1207/slot2-training'
-STEPS = 40000
+STEPS = {'small': 40000, 'middle': 30000, 'large': 30000}
 LR_DECAY_STEPS = 30000
 
 def prepare(name, smoke=False):
@@ -33,7 +33,7 @@ def prepare(name, smoke=False):
     cfg.runner.logger.log_path=str(job.parent)
     cfg.runner.logger.experiment_name=job.name
     cfg.runner.resume_dir=None
-    cfg.runner.max_steps=2 if smoke else STEPS
+    cfg.runner.max_steps=2 if smoke else STEPS[name]
     cfg.runner.save_interval=2 if smoke else 500
     cfg.actor.optim.total_training_steps=LR_DECAY_STEPS
     cfg.actor.frozen_prompt=str(PARENT/'size_prompt.pt')
@@ -106,7 +106,7 @@ def train(q,name,smoke=False):
 
 def run(q,bank,results):
     from size_eval192_queue import score
-    selections={n:candidates(train(q,n).name,STEPS) for n in OBJECTS}
+    selections={n:candidates(train(q,n).name,STEPS[n]) for n in OBJECTS}
     parent=read(PARENT/'size_policy.json')
     for idx,role in enumerate(('final','best','early')):
         folder=HOT/('slot2-privileged-'+role)

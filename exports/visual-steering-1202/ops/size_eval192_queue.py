@@ -70,7 +70,8 @@ def make_plan(q,bank):
     rows=register(q,bank,rows)
     plan=dict(cards=list(q.CARDS),conditions=["A"],seeds=192,sha256=bank["sha256"],instruction_manifest=str(BANK),
               training=cfg["training"],pending_weights=pending,models=rows,data_processing="off_queue",
-              phases=["evaluate trained sorting weights",f"train small, middle, large slot 2 at {subtask_steps} steps each","evaluate three privileged slot-2 banks","resume sorting Muon","evaluate three Muon weights",
+              subtask_steps=dict(subtask_steps),
+              phases=["evaluate trained sorting weights","train slot 2 to each object's target","evaluate three privileged slot-2 banks","resume sorting Muon","evaluate three Muon weights",
                       "cabinet base evaluation","cabinet 256 AdamW training","cabinet three evaluations","GRPO"])
     q.save(q.STATE/"eval192-plan.json",plan)
     evaluation={**cfg["evaluation"],"seeds":192,"conditions":["A"],"instruction_manifest":str(BANK),
