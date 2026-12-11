@@ -1,5 +1,7 @@
 # 训练加速索引
 
+- [四万步槽 2 的正式 GPU 时间线与后续优化顺序](118_SLOT2_FUSED_HOTSPOTS.md)
+
 - [槽 2 在 24,500 步的整步试验、GPU 时间线与主存对照](116_SLOT2_WHOLE_STEP_TRIALS.md)
 
 - [双槽生产实配、历史逐项试验、成本排序与下一批候选](115_SLOT2_ACCELERATION_AUDIT.md)

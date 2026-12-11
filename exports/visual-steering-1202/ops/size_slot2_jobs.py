@@ -15,7 +15,8 @@ BASE_JOB = 'prompt-task-256-cspd-adamw'
 PARENT = HOT/BASE_JOB/'step-50000'
 TR = B/'training'
 FAST = B/'size-ranking-1207/slot2-training'
-STEPS = 30000
+STEPS = 40000
+LR_DECAY_STEPS = 30000
 
 def prepare(name, smoke=False):
     job_name = f'slot2-{name}-256-adamw' + ('-probe' if smoke else '')
@@ -34,10 +35,13 @@ def prepare(name, smoke=False):
     cfg.runner.resume_dir=None
     cfg.runner.max_steps=2 if smoke else STEPS
     cfg.runner.save_interval=2 if smoke else 500
-    cfg.actor.optim.total_training_steps=STEPS
+    cfg.actor.optim.total_training_steps=LR_DECAY_STEPS
     cfg.actor.frozen_prompt=str(PARENT/'size_prompt.pt')
     with open_dict(cfg.actor):
         cfg.actor.size_initial_guide_from_task = name in ('middle','large') and not smoke
+        profile_step = os.getenv(f'SIZE_SLOT2_{name.upper()}_PROFILE_STEP')
+        if profile_step and not smoke:
+            cfg.actor.size_profile_update = int(profile_step)
     cfg.data.size_manifest=str(manifest)
     with open_dict(cfg.data):cfg.data.size_phase_clip=True
     # Inherit the parent's measured performance settings unless the two-slot trial

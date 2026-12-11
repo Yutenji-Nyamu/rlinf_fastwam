@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [四万步槽 2 的正式 GPU 时间线与后续优化顺序](118_SLOT2_FUSED_HOTSPOTS.md)
+
 - [双槽训练的 GPU 实测与优化取舍](116_SLOT2_WHOLE_STEP_TRIALS.md) · [三个子任务的槽 2 初始化](117_SLOT2_INITIALIZATION.md)
 
 - [策略噪声与评测成绩口径](106_EVAL_NOISE_AND_REPORTING.md) · [训练加速索引](107_TRAINING_SPEED_INDEX.md) · [推理和仿真评测加速索引](108_EVALUATION_SPEED_INDEX.md)
