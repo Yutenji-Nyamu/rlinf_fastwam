@@ -1,7 +1,8 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>尺寸排序 · 同一初景，两个执行过程</title>
 <style>body{max-width:1180px;margin:auto;padding:22px;font:16px/1.55 system-ui,sans-serif;background:#f4f6f7;color:#142c3c}h1{font-size:26px}h1,h3,p{margin:6px 0}small{color:#4e6471}section{background:white;border:1px solid #dde4e9;border-radius:12px;padding:15px;margin:13px 0}button,select{border:1px solid #aac1c7;background:#fff;padding:8px 11px;margin:3px 4px 3px 0;border-radius:6px;color:#184759;font-size:15px;cursor:pointer}button:hover{background:#e1f3f0}#play{color:white;background:#165764}.group{display:grid;grid-template-columns:1fr 1fr;gap:15px}img{width:100%;border-radius:6px}input{width:100%}b{color:#0d705b}em{color:#ae4628;font-style:normal}#reason{border-left:5px solid #178978;background:#e2f2ee;padding:12px}p span{padding-left:8px}.row{display:flex;justify-content:space-between}@media(max-width:700px){body{padding:10px;font-size:13px}.group{gap:6px}section{padding:7px}h3{font-size:14px}button,select{font-size:13px}}</style>
-<h1>尺寸排序 · 66 局胜负互换</h1><p>192 个相同初景中，106 局都成功，20 局都失败。下方只看另外 66 局。</p>
+<h1>尺寸排序 · 66 局胜负互换</h1><p>192 局中，106 局都成功，20 局都失败。加入阶段提示后新增成功 32 局，失去 34 局。</p>
+<p>失去的 34 局里，24 局没抬齐三块，6 局抬齐了但至少一次抬起的块和提示不符，4 局每次都抬对了，最后间距没过。先看 110、57、72、35 号。</p>
 <section><div id="top"></div><p><select id="filter"><option>全部 66 局</option><option>加槽 2 后成功 · 32</option><option>加槽 2 后失败 · 34</option></select><select id="seed"></select><button id="prev">上一局</button><button id="next">下一局</button></p>
 <div id="reason"></div><small id="goal"></small></section>
 <div class="group" id="pair"></div><section><div class="row"><strong id="counter"></strong><small>同一动作步，显示各自最近一次真实观测</small></div>
@@ -14,7 +15,11 @@ let r,list,times,timer;function btn(k,s,f){let b=document.createElement('button'
 function jump(t){$('slide').value=t;$('counter').textContent='动作步 '+t; r.pair.forEach((x,i)=>{let y=x.frames.filter(f=>f.t<=t).at(-1);$('i'+i).src=y.src;$('t'+i).textContent='第 '+y.t+' 步 · '+names[y.slot]})}
 function stop(){clearInterval(timer);timer=null;$('play').textContent='播放'}
 function choose(s){stop();r=all.find(x=>x.seed==s)||all[0];location.hash='s'+r.seed;$('seed').value=r.seed;$('goal').textContent=r.goal;
-let v=r.pair[1],q=r.events.filter(e=>e.kind=='route');$('reason').textContent=notes[r.seed]||('第 '+r.seed+' 局，加入阶段提示后'+(v.win?'成功':'失败')+'。发生 '+q.length+' 次调度切换。点下方按钮看切换前后。');
+let v=r.pair[1],q=r.events.filter(e=>e.kind=='route');
+const off=v.lift.flatMap((t,i)=>{if(!t)return [];const route=v.frames.filter(f=>f.t<t).at(-1).slot;return route==='subtask_'+['large','middle','small'][i]?[]:['第 '+t+' 步抬起了'+'大中小'[i]+'块，此时启用的是'+names[route]]});
+let absent=v.lift.flatMap((t,i)=>t?[]:['大中小'[i]+'块']);
+let detail=absent.length?absent.join('、')+'没有抬高到 2.5 cm。':off.length?off.join('。')+'。':v.win?'三块首次抬起都与当时提示相符，完成排序。':'三块首次抬起都与提示相符，最终间距未通过。';
+$('reason').textContent=notes[r.seed]||('第 '+r.seed+' 局，加入阶段提示后'+(v.win?'成功':'失败')+'。'+detail+'共切换 '+q.length+' 次。');
 $('pair').innerHTML=r.pair.map((x,i)=>'<section><div class="row"><h3>'+(i?'槽 1 + 槽 2':'槽 1')+'</h3>'+(x.win?'<b>成功</b>':'<em>失败</em>')+'</div><img id="i'+i+'"><strong id="t'+i+'"></strong><p>抬起 · '+x.lift.slice().reverse().map((k,j)=>'小中大'[j]+' '+(k??'—')).join('　')+'</p><small>终局横向间距 '+x.diff.map(d=>d[0]).join(' / ')+' mm<br>前后错位 '+x.diff.map(d=>Math.abs(d[1])).join(' / ')+' mm</small></section>').join('');
 $('switches').innerHTML='';q.forEach(e=>btn('switches',e.step+' · '+(e.active?names['subtask_'+e.active]:'退回整任务'),()=>{stop();jump(e.step)}));
 times=[...new Set(r.pair.flatMap(x=>x.frames.map(f=>f.t)))].sort((a,b)=>a-b);$('slide').max=times.at(-1);jump(0)}
