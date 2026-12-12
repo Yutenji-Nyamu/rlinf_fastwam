@@ -20,6 +20,10 @@
 
 全部 50 条都查看了改后的抓把手圆点和向外拉十字。41 条可取到同种子柜体几何，抓点与拉动目标的像素距离中位数是 0.307、0.358，最大值 1.908、2.227。其余 9 条按图检查。[逐条结果](../../../exports/visual-steering-1202/public/cabinet-points-v2.json) · [复核代码](../../../exports/visual-steering-1202/ops/cabinet_label_audit.py)。本标定仅用于该批 clean 示教。标记库和训练窗口同时切到 `aligned-v2`。离线包共 165 个文件，其中校验清单以外的文件合计 9,896,164,940 字节。
 
+### 发布核对
+
+2026-12-12 晚已公开 [ModelScope 数据集](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-Put-Object-Cabinet-Subtasks)，含校验清单共 165 个文件、9,896,181,807 字节。公开目录逐文件核对名称和大小。无需登录下载 README、分段表、分段核对表、第 9 条标注、SHA256SUMS，逐字节相同。再按 Range 读取原图第 0 条与标记第 49 条各自前 65,536 字节，两次均返回 206 且匹配。[公开内容回读记录](../../../exports/visual-steering-1202/public/cabinet-ms-readback-v2.json)
+
 ## 真实评测入口回放
 
 使用第 0、24、49 条的真实动作走正式 Episode、三路图像、细指令、提示表请求及仿真。替换策略回复为记录动作，验证时序，策略分数另由 192 局产生。
