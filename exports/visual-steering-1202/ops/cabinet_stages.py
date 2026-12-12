@@ -57,6 +57,15 @@ def make_cfg(slot,phase,parent):
             policy=read(q.STATE/f"slot{slot}-training/performance-policy.json")
             apply_layout(cfg,policy)
         trial=ROOT/f"slot{slot}-qualification.json"
+        if slot>1 and not trial.exists():
+            # The preview is only a choice of kernels. Its parent and optimizer
+            # never cross into training. True parents are rechecked by qualify().
+            preview=ROOT/"preview43"/trial.name
+            if preview.exists():
+                profile=read(preview)
+                assert profile["slot"]==slot and profile["exact"]
+                assert set(profile["installed"])=={"size_slot2_attention_mode"}
+                trial=preview
         if trial.exists():
             for k,v in read(trial)["installed"].items():cfg.actor[k]=v
     with open_dict(cfg.data):
@@ -97,12 +106,19 @@ def precompute(slot,cfg):
     # The marked and raw roots get separate identities even on the same frame.
     build=copy.deepcopy(cfg)
     if slot==3:
-        src=sorted((JOB/"launches").glob("*/size_ranking.yaml"))[-1]
-        build=OmegaConf.load(src)
+        # The initial single-slot dry run predates shared images and task IDs.
+        # Use the current frozen tower and dataset settings, with no trainable parent.
+        with open_dict(build.actor):
+            build.actor.frozen_prompt=None
+            build.actor.size_initial_guide_from_task=False
+            build.actor.size_slot2_attention_mode=None
+            build.actor.pop("size_shared_vision_key",None)
+        build.data.size_guided=False
+        build.data.size_phase_clip=False
         manifest=out/"marked.json"
         save(manifest,{"marked":read(Path(cfg.data.size_manifest))["marked"]})
         build.data.size_manifest=str(manifest)
-        assert build.actor.model.openpi_data==cfg.actor.model.openpi_data
+        assert build.actor.size_shared_vision and build.data.size_task==TASK
     args=SimpleNamespace(output=out,checkpoint=None,prompt_length=None,warmup=2,steps=6,profile=False)
     layers=list(build.actor.size_retained_layers)
     q.status("cabinet_precompute",pool=view,target=13460,directory=str(out))

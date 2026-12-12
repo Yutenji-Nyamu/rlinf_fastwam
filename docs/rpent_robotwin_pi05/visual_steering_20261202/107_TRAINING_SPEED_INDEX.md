@@ -1,5 +1,7 @@
 # 训练加速索引
 
+- [抽屉三种输入长度逐档对照与占位提示](133_CABINET_PREVIEW_SPEED.md) · [历史优化迁移范围](115_SLOT2_ACCELERATION_AUDIT.md)
+
 - [抽屉逐项双卡计时、等值检查与采用结果](129_CABINET_SPEED.md)
 
 - [抽屉任务 · 独立预热两种视图、复用各槽位的配置、逐项验收](127_CABINET_CHECKS.md)

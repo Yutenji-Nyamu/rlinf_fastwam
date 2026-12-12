@@ -14,6 +14,9 @@ REQUEST = FAST / "request.json"
 STEPS = 30_000
 ROLES = ("final", "best", "early")
 PHASES = [f"train slot 3 {name} (30000)" for name in OBJECTS]
+BOUNDARY = FAST.parent/"slot2-at-boundary"
+if (BOUNDARY/"request.json").exists():
+    PHASES[:0] = [f"evaluate slot 2 at chunk end {r} (192)" for r in ROLES]
 
 
 def select_parent(results):
@@ -120,6 +123,9 @@ def train(q,name,selection,layout):
 
 
 def run_if_requested(q):
+    if (BOUNDARY/"request.json").exists() and not (BOUNDARY/"complete.json").exists():
+        # Use a fresh queue module, even if the parent started before this request.
+        subprocess.run([q.PY,"-uB",str(q.OPS/"sort_chunk_compare.py")],cwd=q.B,check=True)
     if not REQUEST.exists() or (FAST/"complete.json").exists():
         return
     request=read(REQUEST)

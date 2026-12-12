@@ -1,5 +1,7 @@
 # 推理与仿真评测加速索引
 
+- [排序阶段切换时机 · 同权重三组整块对照](131_SORT_CHUNK_BOUNDARY.md) · [接触时序和抓取恢复](132_SORT_GRASP_PROPOSAL.md)
+
 - [抽屉阶段与夹指接触](128_CABINET_CONTACT.md) · [排序回放和触点分析](130_SORT_CONTACTS.md)
 
 - [排序完整回合的进程布局、判分与卡间补位](109_SORTING_SIMULATOR_TRIALS.md) · [逐物理步与动作块判成功](111_SORTING_SCORE_FREQUENCY.md)

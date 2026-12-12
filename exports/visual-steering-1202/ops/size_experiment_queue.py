@@ -174,6 +174,10 @@ def wave(card, condition, seeds, out, model, policy_port, sam_port):
            "--condition", condition, "--checkpoint", str(model),
            "--policy-endpoint", f"http://127.0.0.1:{policy_port}", "--output", str(out)]
     manifest = instruction_file(out.parents[1].name)
+    if out.parents[1].name.startswith("slot2-at-boundary-"):
+        if condition != "A" or not out.parents[1].name.endswith(EXPANDED_PROTOCOL):
+            raise ValueError("The chunk-boundary comparison uses the fixed 192 sorting scenes")
+        cmd.append("--switch-at-chunk-end")
     if manifest:
         cmd += ["--instruction-manifest", str(manifest)]
     if condition == "B":

@@ -1,5 +1,7 @@
 # 抽屉单槽 B32 的十档复核
 
+后续已用同尺寸占位提示和抽屉真实窗口补齐[双槽、三槽实测与沿用配置](133_CABINET_PREVIEW_SPEED.md)。
+
 [逐档实测与数值对照](../../../exports/visual-steering-1202/public/cabinet-slot1-speed-1212.json) · [作业入口](../../../exports/visual-steering-1202/ops/cabinet_stages.py) · [选用逻辑](../../../exports/visual-steering-1202/ops/cabinet_speed.py) · [双卡测量](../../../exports/visual-steering-1202/training/cabinet_speed_grid.py) · [优化索引](107_TRAINING_SPEED_INDEX.md)
 
 ## 结论与开关

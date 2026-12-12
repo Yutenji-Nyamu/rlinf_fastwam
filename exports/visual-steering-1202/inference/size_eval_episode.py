@@ -149,6 +149,9 @@ class Episode:
         self.oracle_slots = None
         slot_bank = Path(args.checkpoint)/"size_slots.json"
         self.slot_scheduler = json.loads(slot_bank.read_bytes()).get("scheduler") if slot_bank.is_file() else None
+        self.switch_at_chunk_end = bool(getattr(args,"switch_at_chunk_end",False))
+        if self.switch_at_chunk_end and self.slot_scheduler != "privileged-placement-v2":
+            raise ValueError("Chunk-boundary comparison requires the reversible sorting router")
         if self.slot_scheduler in ("privileged-placement-v1", "privileged-placement-v2"):
             from size_privileged_slots import PrivilegedSlots, ReversiblePlacementSlots
             if args.condition != "A" or self.task_name != TASK:
@@ -190,6 +193,7 @@ class Episode:
              initial_qpos=state["qpos_target14"],xyz=points(self.task),condition=args.condition,
              checkpoint=args.checkpoint,horizon=50,denoising_steps=10,limit=self.limit,
              **({"slot_scheduler": self.slot_scheduler} if self.oracle_slots is not None else {}), **drawer_meta,
+             **({"switch_at_chunk_end":True} if self.switch_at_chunk_end else {}),
              scalar_score=self.scalar_score,named_source_check=self.use_named_source,command_progress_check=self.command_progress is not None))
 
     def observe(self,depth=False):
@@ -360,7 +364,9 @@ class Episode:
                 self.geometry.append([self.step,*block_xyz.ravel(),*state["left_tcp_pose"][:3],
                     *state["right_tcp_pose"][:3],state["left_gripper"],state["right_gripper"],*state["qpos_target14"]])
                 terminal=bool(self.task.eval_success or self.step>=self.limit)
-                interrupted=route_changed
+                # Always observe every action, including rollback. Only the extra
+                # policy call may be deferred. Success and the time limit still win.
+                interrupted=route_changed and not self.switch_at_chunk_end
                 slot_check = (self.slots is not None and self.slots.pending is not None and
                               (self.step-self.slots.pending[1])%3 == 0)
                 if self.monitor and (self.step%25==0 or terminal or slot_check):
@@ -406,6 +412,8 @@ class Episode:
 
 if __name__=="__main__":
     p=argparse.ArgumentParser()
+    p.add_argument("--switch-at-chunk-end",action="store_true",
+                   help="Sorting ablation: finish the current prediction, then use the latest route.")
     p.add_argument("--slot-order",nargs=3,choices=("small","middle","large"),
                    help="Enable a trained switchable bank for this episode, in the supplied object order")
     p.add_argument("--seeds",type=int,nargs="+",required=True)

@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [抽屉三档测速与历史加速项对照](133_CABINET_PREVIEW_SPEED.md) · [排序切换时机](131_SORT_CHUNK_BOUNDARY.md) · [抓取和成功恢复三池方案](132_SORT_GRASP_PROPOSAL.md)
+
 - [抽屉接触与阶段回退](128_CABINET_CONTACT.md) · [抽屉双卡逐项提速](129_CABINET_SPEED.md) · [24 局积木抓取](130_SORT_CONTACTS.md)
 
 - [抽屉主线 · 队首、三层训练与十组评测](126_CABINET_PIPELINE.md) · [三段切换与速度验收](127_CABINET_CHECKS.md)
