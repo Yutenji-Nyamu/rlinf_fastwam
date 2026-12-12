@@ -1,0 +1,280 @@
+{
+  "tests": [
+    "missed_object",
+    "missed_handle",
+    "no_drawer_motion",
+    "closed_again",
+    "dropped_object",
+    "regrasp_with_open_drawer"
+  ],
+  "cases": [
+    {
+      "seed": 0,
+      "success": true,
+      "steps": 263,
+      "route": {
+        "mark_grasp": 2,
+        "mark_open": 4,
+        "mark_place": 2
+      },
+      "phase": "place",
+      "events": [
+        {
+          "step": 55,
+          "previous": "grasp",
+          "active": "open",
+          "kind": "object_grip"
+        },
+        {
+          "step": 128,
+          "kind": "handle_grip"
+        },
+        {
+          "step": 180,
+          "previous": "open",
+          "active": "place",
+          "kind": "drawer_open"
+        }
+      ],
+      "anomaly_steps": {},
+      "drawer_cm": 16.11
+    },
+    {
+      "seed": 195,
+      "success": true,
+      "steps": 253,
+      "route": {
+        "mark_grasp": 2,
+        "mark_open": 3,
+        "mark_place": 2
+      },
+      "phase": "place",
+      "events": [
+        {
+          "step": 56,
+          "previous": "grasp",
+          "active": "open",
+          "kind": "object_grip"
+        },
+        {
+          "step": 131,
+          "kind": "handle_grip"
+        },
+        {
+          "step": 181,
+          "previous": "open",
+          "active": "place",
+          "kind": "drawer_open"
+        }
+      ],
+      "anomaly_steps": {},
+      "drawer_cm": 16.24
+    },
+    {
+      "seed": 426,
+      "success": true,
+      "steps": 260,
+      "route": {
+        "mark_grasp": 2,
+        "mark_open": 4,
+        "mark_place": 2
+      },
+      "phase": "place",
+      "events": [
+        {
+          "step": 55,
+          "previous": "grasp",
+          "active": "open",
+          "kind": "object_grip"
+        },
+        {
+          "step": 129,
+          "kind": "handle_grip"
+        },
+        {
+          "step": 182,
+          "previous": "open",
+          "active": "place",
+          "kind": "drawer_open"
+        }
+      ],
+      "anomaly_steps": {},
+      "drawer_cm": 16.18
+    }
+  ],
+  "comparison": [
+    {
+      "mode": "native",
+      "setup_s": 45.28680066999732,
+      "seconds": 63.91158845600148,
+      "rows": [
+        {
+          "seed": 0,
+          "calls": 8,
+          "steps": 263,
+          "success": true,
+          "events": [
+            {
+              "step": 55,
+              "previous": "grasp",
+              "active": "open",
+              "kind": "object_grip"
+            },
+            {
+              "step": 128,
+              "kind": "handle_grip"
+            },
+            {
+              "step": 180,
+              "previous": "open",
+              "active": "place",
+              "kind": "drawer_open"
+            }
+          ],
+          "signature": "cd9a712a167fdff0593adc2f096fdf8aee3dd251b9f85c0a4e0c917fd1d69193"
+        },
+        {
+          "seed": 195,
+          "calls": 7,
+          "steps": 253,
+          "success": true,
+          "events": [
+            {
+              "step": 56,
+              "previous": "grasp",
+              "active": "open",
+              "kind": "object_grip"
+            },
+            {
+              "step": 131,
+              "kind": "handle_grip"
+            },
+            {
+              "step": 181,
+              "previous": "open",
+              "active": "place",
+              "kind": "drawer_open"
+            }
+          ],
+          "signature": "2fae39f43f786e101bfdac7aef11e2013616b2d4f459e3f2c737c96fbcac0afc"
+        },
+        {
+          "seed": 426,
+          "calls": 8,
+          "steps": 260,
+          "success": true,
+          "events": [
+            {
+              "step": 55,
+              "previous": "grasp",
+              "active": "open",
+              "kind": "object_grip"
+            },
+            {
+              "step": 129,
+              "kind": "handle_grip"
+            },
+            {
+              "step": 182,
+              "previous": "open",
+              "active": "place",
+              "kind": "drawer_open"
+            }
+          ],
+          "signature": "8ff3c7cf9b758faef6dcaaa8eb20e80829878491cc299ebb45290e8924f3ca13"
+        }
+      ],
+      "planner": {
+        "calls": 0,
+        "fallbacks": 0
+      }
+    },
+    {
+      "mode": "cpu",
+      "setup_s": 44.467724104997615,
+      "seconds": 63.01922581100007,
+      "rows": [
+        {
+          "seed": 0,
+          "calls": 8,
+          "steps": 263,
+          "success": true,
+          "events": [
+            {
+              "step": 55,
+              "previous": "grasp",
+              "active": "open",
+              "kind": "object_grip"
+            },
+            {
+              "step": 128,
+              "kind": "handle_grip"
+            },
+            {
+              "step": 180,
+              "previous": "open",
+              "active": "place",
+              "kind": "drawer_open"
+            }
+          ],
+          "signature": "cd9a712a167fdff0593adc2f096fdf8aee3dd251b9f85c0a4e0c917fd1d69193"
+        },
+        {
+          "seed": 195,
+          "calls": 7,
+          "steps": 253,
+          "success": true,
+          "events": [
+            {
+              "step": 56,
+              "previous": "grasp",
+              "active": "open",
+              "kind": "object_grip"
+            },
+            {
+              "step": 131,
+              "kind": "handle_grip"
+            },
+            {
+              "step": 181,
+              "previous": "open",
+              "active": "place",
+              "kind": "drawer_open"
+            }
+          ],
+          "signature": "2fae39f43f786e101bfdac7aef11e2013616b2d4f459e3f2c737c96fbcac0afc"
+        },
+        {
+          "seed": 426,
+          "calls": 8,
+          "steps": 260,
+          "success": true,
+          "events": [
+            {
+              "step": 55,
+              "previous": "grasp",
+              "active": "open",
+              "kind": "object_grip"
+            },
+            {
+              "step": 129,
+              "kind": "handle_grip"
+            },
+            {
+              "step": 182,
+              "previous": "open",
+              "active": "place",
+              "kind": "drawer_open"
+            }
+          ],
+          "signature": "8ff3c7cf9b758faef6dcaaa8eb20e80829878491cc299ebb45290e8924f3ca13"
+        }
+      ],
+      "planner": {
+        "calls": 1403,
+        "fallbacks": 0
+      }
+    }
+  ],
+  "relative_gain": 0.01396245448688449
+}

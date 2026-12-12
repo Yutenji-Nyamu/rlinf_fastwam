@@ -74,6 +74,9 @@ def screen_worker(seeds):
                 if text is None:row["status"]="no_matching_training_sentence"
                 row.update(text=text,training_episode=ep,initial_xyz=xyz,episode_info=info)
                 row["vector_sha256"]=hashlib.sha256(Path(vector_env.__file__).read_bytes()).hexdigest()
+        except AssertionError as exc:
+            if str(exc)!="target_pose cannot be None for move action.":raise
+            row.update(status="expert_failed",plan_success=False,reason="unreachable_target")
         except UnStableError:
             row["status"]="scene_unstable"
         finally:
@@ -90,6 +93,7 @@ def screen():
     training=training_language()
     seeds=[r["seed"] for r in training]
     if len(set(seeds))!=50:raise ValueError("Expected fifty distinct training seeds")
+    workers=24
     while True:
         rows={int(p.stem):read(p) for p in SCREEN.glob("*.json")}
         passed,rejected,pending=[],[],[]
@@ -98,10 +102,10 @@ def screen():
             if row is None:pending.append(seed)
             elif row["status"]=="passed":passed.append(row)
             else:rejected.append(dict(seed=seed,status=row["status"]))
-            if len(passed)+len(pending)>=192 or len(pending)>=32:break
+            if len(passed)+len(pending)>=192 or len(pending)>=4*workers:break
         if not pending:break
         def launch(i):
-            seeds=pending[i::8]
+            seeds=pending[i::workers]
             if not seeds:return
             with (DIR/f"native-{5+i%2}-lane{i}.log").open("ab") as log:
                 cmd=[AP,"-uB",__file__,"screen",*map(str,seeds)]
@@ -111,7 +115,7 @@ def screen():
                     rc=subprocess.run(cmd[:4]+todo,cwd=B/"rpent",env=environment(5+i%2),stdout=log,stderr=subprocess.STDOUT)
                     if not rc.returncode:return
                 raise RuntimeError(f"Cabinet expert screen incomplete near {seeds[0]}")
-        with concurrent.futures.ThreadPoolExecutor(8) as pool:list(pool.map(launch,range(8)))
+        with concurrent.futures.ThreadPoolExecutor(workers) as pool:list(pool.map(launch,range(workers)))
     entries={str(r["seed"]):dict(text=r["text"],training_episode=r["training_episode"],initial_xyz=r["initial_xyz"],
              episode_info=r["episode_info"],expert={k:r[k] for k in ("play_once","plan_success","check_success")}) for r in passed}
     hashes={r["vector_sha256"] for r in passed}

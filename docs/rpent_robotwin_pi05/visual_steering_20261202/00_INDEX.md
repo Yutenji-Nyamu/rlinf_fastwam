@@ -1,5 +1,8 @@
 # Agent＋VLA · 项目索引
 
+- [抽屉主线 · 队首、三层训练与十组评测](126_CABINET_PIPELINE.md) · [三段切换与速度验收](127_CABINET_CHECKS.md)
+- [尺寸排序 · 66 局不同结果、两路权重与公开备份](125_SORTING_ROUTE_REVIEW.md)
+
 - [槽 2 三组 192 局逐场对照、间距问题和槽 3 训练](123_SLOT3_AND_PAIRED_EVAL.md) · [三槽提速和采用条件](124_SLOT3_SPEED.md)
 
 - [服务器大文件位置与迁移记录](122_STORAGE_LOCATIONS.md)

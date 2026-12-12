@@ -24,17 +24,19 @@ def source_identity(cfg, pool="raw"):
     import transformers
     from omegaconf import OmegaConf
     manifest = json.loads(Path(cfg.data.size_manifest).read_bytes())
-    if pool not in manifest or set(manifest) not in ({"raw"}, {"raw","marked"}):
+    if pool not in manifest or set(manifest) not in ({"raw"}, {"raw","marked"}, {"marked"}):
         raise ValueError("Unsupported sorting pools")
     rows = manifest[pool]
-    root = raw_root().resolve() if pool == "raw" else Path(rows[0]["root"]).resolve()
+    task = cfg.data.get("size_task", "blocks_ranking_size")
+    expected_frames = {"blocks_ranking_size": 23170, "put_object_cabinet": 13460}[task]
+    root = raw_root(task).resolve() if pool == "raw" else Path(rows[0]["root"]).resolve()
     if len(rows) != 50 or any(Path(row["root"]).resolve() != root for row in rows):
         raise ValueError("Shared visual features require one immutable clean50 source per pool")
     if len({row["scene"] for row in rows}) != 50:
         raise ValueError("Expected fifty distinct official trajectories")
     count = int(json.loads((root/"meta/info.json").read_bytes())["total_frames"])
-    if count != 23170 or cfg.actor.model.openpi.sft_image_augmentation:
-        raise ValueError("Expected the immutable 23170-frame unaugmented sorting pool")
+    if count != expected_frames or cfg.actor.model.openpi.sft_image_augmentation:
+        raise ValueError(f"Expected immutable unaugmented {task} frames, n={expected_frames}")
     digest = hashlib.sha256()
     for path in sorted(q for q in root.rglob("*") if q.is_file()):
         stat = path.stat()
@@ -133,13 +135,20 @@ class SharedFrames:
 
 
 def open_for_training(cfg, tower):
+    manifest = json.loads(Path(cfg.data.size_manifest).read_bytes())
+    if set(manifest)=={"marked"}:
+        # Isolate marked image precomputation. Training always requires the raw source.
+        if (cfg.actor.get("size_recompute") or {}).get("kind")!="shared-vision-build":
+            raise ValueError("A single marked source is reserved for the image builder")
+        identity=source_identity(cfg,"marked")
+        identity["vision_sha256"]=visual_identity(tower)
+        return SharedFrames(HOST_BANK,identity)
     identity = source_identity(cfg)
     identity["vision_sha256"] = visual_identity(tower)
     expected = cfg.actor.get("size_shared_vision_key")
     if expected and expected != hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest():
         return None
     raw = SharedFrames(HOST_BANK, identity)
-    manifest = json.loads(Path(cfg.data.size_manifest).read_bytes())
     if "marked" not in manifest:
         return raw
     other = source_identity(cfg, "marked")

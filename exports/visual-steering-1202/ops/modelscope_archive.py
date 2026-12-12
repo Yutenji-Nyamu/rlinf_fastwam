@@ -42,7 +42,7 @@ def write(path, data):
     os.replace(temp,path)
 
 
-def upload_verify(stage, repo, kind, license_name, message, sample):
+def upload_verify(stage, repo, kind, license_name, message, sample, workers=4):
     import requests
     from modelscope.hub.api import HubApi, ModelScopeConfig
     api = HubApi(endpoint=HUB)
@@ -53,7 +53,7 @@ def upload_verify(stage, repo, kind, license_name, message, sample):
     files = {p.relative_to(stage).as_posix():p for p in stage.rglob("*") if p.is_file()}
     if any(p.suffix==".partial" for p in files.values()):
         raise RuntimeError("Incomplete staging file")
-    api.upload_folder(repo_id=repo, repo_type=kind, folder_path=str(stage), max_workers=4, commit_message=message)
+    api.upload_folder(repo_id=repo, repo_type=kind, folder_path=str(stage), max_workers=workers, commit_message=message)
     s = requests.Session()
     s.trust_env = False
     url=f"{HUB}/{'models' if kind=='model' else 'datasets'}/{repo}"

@@ -107,6 +107,9 @@ def score(q,bank,rows,results):
 
 
 def run_expanded(q):
+    priority = (q.STATE/"cabinet-priority/request.json").exists()
+    if priority:
+        subprocess.run([q.PY,"-uB",str(q.OPS/"cabinet_priority.py")],cwd=q.B,check=True)
     q.status("official_cohort", target=192, directory=str(BANK.parent))
     bank=ensure()
     plan=make_plan(q,bank)
@@ -131,5 +134,6 @@ def run_expanded(q):
     q.save(q.STATE/"complete.json",dict(complete=True,scenes=192,conditions=["A"],models=results,data_processing="off_queue"))
     q.status("sorting_evaluations_complete",guidance="awaiting_decision",output=str(q.OUT))
     from cabinet_experiment import run as cabinet_run
-    cabinet_run(q)
+    if not priority:
+        cabinet_run(q)
     subprocess.run([q.PY,"-uB",str(q.OPS/"size_gpu_handoff.py"),"resume"],cwd=q.B,check=True)

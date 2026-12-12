@@ -155,6 +155,13 @@ class Episode:
                 raise ValueError("Privileged subtask bank requires bare size sorting")
             router = ReversiblePlacementSlots if self.slot_scheduler == "privileged-placement-v2" else PrivilegedSlots
             self.oracle_slots = router(points(self.task))
+        drawer_meta = {}
+        if self.task_name == "put_object_cabinet":
+            from cabinet_slots import CabinetSlots, handle_position
+            drawer_meta["handle_relative"] = (handle_position(self.task)-points(self.task)[1]).tolist()
+            if self.slot_scheduler in ("cabinet-v1-slot2","cabinet-v1-slot3"):
+                self.oracle_slots = CabinetSlots(self.task, entry["episode_info"]["{a}"],
+                                                 self.slot_scheduler.endswith("slot3"))
         self.slots = None
         order = getattr(args,"slot_order",None)
         if order:
@@ -182,7 +189,7 @@ class Episode:
              tcp={a:state[f"{a}_tcp_pose"][:3] for a in ARMS},
              initial_qpos=state["qpos_target14"],xyz=points(self.task),condition=args.condition,
              checkpoint=args.checkpoint,horizon=50,denoising_steps=10,limit=self.limit,
-             **({"slot_scheduler": self.slot_scheduler} if self.oracle_slots is not None else {}),
+             **({"slot_scheduler": self.slot_scheduler} if self.oracle_slots is not None else {}), **drawer_meta,
              scalar_score=self.scalar_score,named_source_check=self.use_named_source,command_progress_check=self.command_progress is not None))
 
     def observe(self,depth=False):
@@ -297,6 +304,8 @@ class Episode:
                 if self.monitor:
                     self.check(observation,depth,False)
             self.calls+=1
+            if self.slot_scheduler == "cabinet-v1-slot3":
+                self.instruction,self.guidance=self.oracle_slots.guidance(self.goal,self.meta,head.shape)
             input_obs=attach_guidance(observation,instruction=self.instruction,guidance=self.guidance)
             packed=policy_input(input_obs)
             noise=int.from_bytes(hashlib.sha256(f"{self.task_name}:{self.seed}:{self.calls}".encode()).digest()[:8],"big")%(2**63-1)
@@ -381,7 +390,7 @@ class Episode:
                 break
         final,_=self.observe()
         Image.fromarray(final["views"]["head"]["rgb"]).save(self.out/"final.png")
-        if self.slot_scheduler == "privileged-placement-v2":
+        if self.slot_scheduler in ("privileged-placement-v2","cabinet-v1-slot2","cabinet-v1-slot3"):
             save(self.out/"slot-events.json", dict(scheduler=self.slot_scheduler, events=self.oracle_slots.events))
         np.savez_compressed(self.out/"scorer.npz",step_xyz_tcp_grip_qpos=np.asarray(self.geometry))
         name="rollout-result.json" if stream is not None else "result.json"
@@ -445,6 +454,9 @@ if __name__=="__main__":
         if count:
             from size_cpu_planner import attach
             cpu_pool=attach(active,count)
+    if active and args.condition=="A" and all(ep.task_name=="put_object_cabinet" for ep in active):
+        from size_cpu_planner import attach
+        cpu_pool=attach(active,3)
     errors=[]
     with ThreadPoolExecutor(max_workers=max(1,len(active))) as pool:
         futures={pool.submit(ep.run):ep for ep in active}

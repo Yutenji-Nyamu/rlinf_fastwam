@@ -1,0 +1,27 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>尺寸排序 · 同一初景，两个执行过程</title>
+<style>body{max-width:1180px;margin:auto;padding:22px;font:16px/1.55 system-ui,sans-serif;background:#f4f6f7;color:#142c3c}h1{font-size:26px}h1,h3,p{margin:6px 0}small{color:#4e6471}section{background:white;border:1px solid #dde4e9;border-radius:12px;padding:15px;margin:13px 0}button,select{border:1px solid #aac1c7;background:#fff;padding:8px 11px;margin:3px 4px 3px 0;border-radius:6px;color:#184759;font-size:15px;cursor:pointer}button:hover{background:#e1f3f0}#play{color:white;background:#165764}.group{display:grid;grid-template-columns:1fr 1fr;gap:15px}img{width:100%;border-radius:6px}input{width:100%}b{color:#0d705b}em{color:#ae4628;font-style:normal}#reason{border-left:5px solid #178978;background:#e2f2ee;padding:12px}p span{padding-left:8px}.row{display:flex;justify-content:space-between}@media(max-width:700px){body{padding:10px;font-size:13px}.group{gap:6px}section{padding:7px}h3{font-size:14px}button,select{font-size:13px}}</style>
+<h1>尺寸排序 · 66 局胜负互换</h1><p>192 个相同初景中，106 局都成功，20 局都失败。下方只看另外 66 局。</p>
+<section><div id="top"></div><p><select id="filter"><option>全部 66 局</option><option>加槽 2 后成功 · 32</option><option>加槽 2 后失败 · 34</option></select><select id="seed"></select><button id="prev">上一局</button><button id="next">下一局</button></p>
+<div id="reason"></div><small id="goal"></small></section>
+<div class="group" id="pair"></div><section><div class="row"><strong id="counter"></strong><small>同一动作步，显示各自最近一次真实观测</small></div>
+<input id="slide" type="range" min="0" step="1"><button id="play">播放</button><button id="start">开局</button><span id="switches"></span><button id="finish">终局</button>
+<p><small>点击阶段按钮跳到切换时刻。画面来自每次策略调用和终局，最多间隔 50 步。抬起按块中心比开局高 2.5 cm 记，数值为首次达到的动作步。</small></p></section>
+<script>
+const all=__DATA__, $=s=>document.getElementById(s), names={task:'仅整任务',subtask_small:'整任务 + 小块',subtask_middle:'整任务 + 中块',subtask_large:'整任务 + 大块',end:'终局'};
+const notes={110:'槽 1 在小块之后先抬大块。加槽 2 后，第 139 步切到中块，第 305 步切到大块，顺利排好。',135:'槽 1 全程未抬起大块。加槽 2 后，第 280 步切到大块，第 379 步抬起并最终排好。',57:'槽 2 一次都没有切换，三块都没被抬高到 2.5 cm。差异从首段动作就开始了。',35:'第 458 步，调度已认定三块放好，退回槽 1。终局大块和中块的横向中心距为 131.12 mm，官方要求小于 130 mm。',72:'第 132 步已经切到中块，但接下来先被抬高的是大块。选对提示仍可能执行偏离。',14:'第 451 步阶段判定全部完成，终局中小块前后错开 33.02 mm，超过官方的 30 mm。'};
+let r,list,times,timer;function btn(k,s,f){let b=document.createElement('button');b.textContent=s;b.onclick=f;$(k).append(b)}
+function jump(t){$('slide').value=t;$('counter').textContent='动作步 '+t; r.pair.forEach((x,i)=>{let y=x.frames.filter(f=>f.t<=t).at(-1);$('i'+i).src=y.src;$('t'+i).textContent='第 '+y.t+' 步 · '+names[y.slot]})}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='播放'}
+function choose(s){stop();r=all.find(x=>x.seed==s)||all[0];location.hash='s'+r.seed;$('seed').value=r.seed;$('goal').textContent=r.goal;
+let v=r.pair[1],q=r.events.filter(e=>e.kind=='route');$('reason').textContent=notes[r.seed]||('第 '+r.seed+' 局，加入阶段提示后'+(v.win?'成功':'失败')+'。发生 '+q.length+' 次调度切换。点下方按钮看切换前后。');
+$('pair').innerHTML=r.pair.map((x,i)=>'<section><div class="row"><h3>'+(i?'槽 1 + 槽 2':'槽 1')+'</h3>'+(x.win?'<b>成功</b>':'<em>失败</em>')+'</div><img id="i'+i+'"><strong id="t'+i+'"></strong><p>抬起 · '+x.lift.slice().reverse().map((k,j)=>'小中大'[j]+' '+(k??'—')).join('　')+'</p><small>终局横向间距 '+x.diff.map(d=>d[0]).join(' / ')+' mm<br>前后错位 '+x.diff.map(d=>Math.abs(d[1])).join(' / ')+' mm</small></section>').join('');
+$('switches').innerHTML='';q.forEach(e=>btn('switches',e.step+' · '+(e.active?names['subtask_'+e.active]:'退回整任务'),()=>{stop();jump(e.step)}));
+times=[...new Set(r.pair.flatMap(x=>x.frames.map(f=>f.t)))].sort((a,b)=>a-b);$('slide').max=times.at(-1);jump(0)}
+function filter(s){let k=$('filter').selectedIndex;list=all.filter(r=>!k||r.pair[1].win==(k==1));$('seed').innerHTML=list.map(x=>'<option value="'+x.seed+'">'+x.seed+' · '+(x.pair[1].win?'槽 2 胜':'槽 1 胜')+'</option>').join('');choose(s??list[0].seed)}
+$('filter').onchange=()=>filter();$('seed').onchange=e=>choose(e.target.value);$('slide').oninput=e=>{stop();jump(+e.target.value)};$('start').onclick=()=>{stop();jump(0)};$('finish').onclick=()=>{stop();jump(times.at(-1))};
+$('play').onclick=()=>{if(timer)return stop();if(+$('slide').value==times.at(-1))jump(0);$('play').textContent='暂停';timer=setInterval(()=>{let t=times.find(t=>t>+$('slide').value);t?jump(t):stop()},430)};
+for(let [id,n] of [['prev',-1],['next',1]])$(id).onclick=()=>choose(list[(list.indexOf(r)+n+list.length)%list.length].seed);
+for(let [s,t] of [[110,'换对顺序'],[135,'抬起大块'],[57,'首抓未成'],[72,'切对却抓偏'],[35,'超出 1.12 mm']])btn('top',s+' · '+t,()=>{$('filter').selectedIndex=0;filter(s)});
+filter(Number(location.hash.slice(2))||110)
+</script></html>
