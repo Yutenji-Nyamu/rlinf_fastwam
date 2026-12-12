@@ -12,7 +12,10 @@ def main():
         ap.add_argument('--'+key,type=Path,required=True)
     ap.add_argument('--qkv-only',action='store_true')
     ap.add_argument('--memory-trial',action='store_true')
+    ap.add_argument('--prefetch-trial',action='store_true')
     args=ap.parse_args()
+    if args.prefetch_trial:
+        args.memory_trial=True
     cfg=OmegaConf.load(sorted(args.job.glob('launches/*/size_ranking.yaml'))[-1])
     baseline=cfg.actor.size_slot2_attention_mode
     assert baseline.split('+')[0]=='fuse-score' and cfg.actor.micro_batch_size==16
@@ -22,6 +25,9 @@ def main():
     if args.memory_trial:
         assert not args.qkv_only
         (args.output/'shared'/'memory-trial').touch()
+        if args.prefetch_trial:
+            assert 'ordered' in baseline
+            (args.output/'shared'/'prefetch-trial').touch()
     run=SimpleNamespace(output=args.output,checkpoint=args.checkpoint,prompt_length=None,warmup=3,steps=8,profile=False)
     cases=args.output/'driver'/'cases'
     failed={}

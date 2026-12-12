@@ -1,5 +1,7 @@
 # 训练加速索引
 
+- [30k 终点的归一化、同时输出两种精度和主存预取对照](121_SLOT2_END_TO_END.md)
+
 - [大块槽 2 的快盘恢复、选择性卸载、整步对照与算子排序](120_SLOT2_RAM_EXPERIMENT.md)
 
 - [五项整步对照、前向门控及逐模块时间](119_SLOT2_FORWARD_AND_BACKWARD_TESTS.md)

@@ -1,5 +1,5 @@
 """Two opt-in joint-attention ablations for the 2,042-position sorting model."""
-from contextlib import contextmanager, nullcontext
+from contextlib import ExitStack, contextmanager, nullcontext
 from unittest.mock import patch
 
 import torch
@@ -62,8 +62,10 @@ def attention_mode(mode):
     mode, *options = mode.split("+")
     if options:
         from size_slot2_hotspots import modules, Probability
-        if mode != "fuse-score" or set(options) - {"cast","soft","exchange","norm","pair","gatef","ordered"}:
+        if mode != "fuse-score" or set(options) - {"cast","soft","exchange","norm","pair","gatef","ordered","fork","dual"}:
             raise ValueError(options)
+        if ("fork" in options and "norm" not in options) or ("dual" in options and "ordered" not in options):
+            raise ValueError("fork needs norm, dual needs ordered")
     ordered = nullcontext()
     if "ordered" in options:
         from size_slot2_ordered_softmax import backward_for, qualify
@@ -103,7 +105,17 @@ def attention_mode(mode):
         else:
             probs = torch.softmax(scores,dim=-1,dtype=torch.float32).to(query.dtype)
         return (probs @ v).transpose(1,2).contiguous(), None
-    with ordered, (modules(options) if options else nullcontext()), patch.object(g, "eager_attention_forward", new=run):
+    with ExitStack() as stack, ordered, (modules(options) if options else nullcontext()), patch.object(g, "eager_attention_forward", new=run):
+        if "fork" in options or "dual" in options:
+            from size_slot2_dual_output import norm_branch, probability, verify
+            from size_slot2_hotspots import HITS, NormTail
+            if "fork" in options:
+                stack.enter_context(patch.object(NormTail, "backward", staticmethod(norm_branch(NormTail.backward, HITS))))
+            if "dual" in options:
+                # Cached once per worker. Check both precision paths before using the kernel.
+                if verify() != (0, 0):
+                    raise RuntimeError("Unexpected softmax reduction on this GPU")
+                stack.enter_context(patch.object(Probability, "forward", staticmethod(probability(HITS))))
         yield calls
 
 

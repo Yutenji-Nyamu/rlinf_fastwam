@@ -1,0 +1,37 @@
+# 深圳 1 机大文件位置索引
+
+更新至 2026-12-12 晚。表中路径相对各盘本人的目录，例如快盘的 `models/size-ranking-1207` 代表 `/data/$USER/models/size-ranking-1207`。容量以 GiB 计，父目录含子目录，按硬链接去重，不能把各行相加。体积仅用于判断量级。迁移或清理后，同步更新实体位置、可访问入口和最近一次变更。
+
+## 先查本次排序训练
+
+| 找什么 | 实际占盘 | 相对目录与作用 |
+|---|---|---|
+| 冻结的三相机特征 | /home，67.88 | `models/size-ranking-1207/vision-bank-v1`，NVMe 持久副本。训练从共享内存读取 23,170 帧。重启可从此处恢复。 |
+| 训练和评测配置、运行代码 | /data | `deployment-20261202/visual-steering56`。其下 `size-ranking-1207` 保存队列进度、固定种子表和试验回执。 |
+| 小、中、大块槽 2 权重 | /data | 上述队列目录下的 `slot2-training/slot2-{small,middle,large}-256-adamw`。下方慢盘的 `training` 目录里有同名链接。 |
+| 槽 1、动作专家、在用评测权重 | /data，约 152 | `models/size-ranking-1207`。其中 `working` 放动作专家、32 行和 256 行等工作目录，`eval192` 放入选权重。历史 8、16 行作业目录在慢盘。 |
+| 评测、标记、恢复 | /data2 | `results/size-ranking-1207` 下的 `evaluation96` 包含现在的 192 局评测，协议按具体实验名识别。另有 `feedback`、`marked`、`marked-collected` 等。 |
+| 历史动作专家 | /data2，约 1,513 | `results/size-ranking-1207/training/.pre-fast-action-expert-raw`。本轮清理后，独占的 checkpoints 1,091.2、checkpoint-archives 360.3、evaluation-weights 61.7。当前 `training/action-expert-raw` 链接到快盘。 |
+| 早期全参数 SFT | /data2，约 309 | `results/size-ranking-1207/training/raw/checkpoints`，500 至 2,000 步四份，和只训练动作专家的曲线分开。 |
+| 放柜、监视器与 SAM | /data2 | `results/cabinet-clean-192`、`results/size-monitor-dev-1207`、`models/size-sam`。 |
+
+## 其他大目录
+
+| 盘 | 相对目录 | 内容 |
+|---|---|---|
+| /home | `results`，约 662 | 其中 `home-first-1121` 约 144，含 FastWAM 开关和 Dojo 倒水。另有瓶子分阶段训练、评分和多组 RLT。 |
+| /home | `deployment-20261118/geo-dense/handoff`，约 96 | 几何稠密奖励交接。 |
+| /home | `projects/appendix-signals-20261111`，约 75 | 论文附录实验信号。 |
+| /data | `datasets/robotwin2/canonical`，约 277 | RoboTwin 官方数据。 |
+| /data | `models/protected-eval`，约 99，及 `archives/pinned-20261118`，约 90 | 已评估与明确保留的候选权重和历史实验，按保护清单保留。 |
+| /data | `projects/robodojo-openwam-sz1`，约 145 | RoboDojo 工程与旧模型，含约 58 的 checkpoints。 |
+| /data | `results/rlinf-rlt`、`results/pi05-distill`、`results/pi05-policy-eval` | 旧 RLT、少步蒸馏、单任务评测。 |
+| /data2 | `visual-steering-20261203/robotwin50` | 50 任务的专家标注、采集、恢复和发布包，详见[数据索引](41_FREEZE_AND_DATA_INVENTORY.md)。 |
+| /data2 | `visual-steering-20261203/archives`、`grpo-best` | 早期 A2B、Sidney 验收、GRPO 及各任务保留点。 |
+| /data2 | `archives/experiments-1121`、`archives/experiments-1201`、`archives/cold-results-dec09` | 前两次旧实验迁移按来源盘查找，12 月 9 日迁入的是较早的 GAD、FQL 和旧训练。 |
+
+## 最近一次变更
+
+2026-12-12 晚只清理旧动作专家。移除 5,500 到 40,500 步之间每隔 1,000 步的 36 个半千步推理点，另移除 11k、14k、16k、19k、21k、24k、26k、29k、31k 的完整断点。共释放 1,018.95 GiB，历史曲线和日志保留。存档实体按原位置和文件清单核对，已同步注销指向旧点的链接和索引。45k、46k、50k 评测权重、最新、最低 loss 及每 5k 的代表点均已复核。相关六个检查点目录未发现失效链接。
+
+建议迁移的 /home 约 103 GiB 和 /data 约 201 GiB 仍在原盘。若后续迁移，需据实际落点更新本表。[训练优化索引](107_TRAINING_SPEED_INDEX.md) · [分段和切换](113_SLOT2_PRIVILEGED_SORTING.md)

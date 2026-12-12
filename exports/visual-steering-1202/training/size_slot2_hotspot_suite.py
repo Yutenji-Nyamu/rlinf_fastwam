@@ -75,6 +75,7 @@ def compare_updates(worker, p, measure):
                     exact=loss_delta==0 and all(d['max_abs']==0 and d['ref_nonzero'] for d in metrics.values()),
                     loss_max_abs=loss_delta,**metrics)
     memory_trial = (Path(p.shared)/'memory-trial').is_file()
+    prefetch_trial = (Path(p.shared)/'prefetch-trial').is_file()
     def run(name, options=(), memory=None):
         if name in report or name in omitted:
             return
@@ -86,7 +87,10 @@ def compare_updates(worker, p, measure):
             worker.cfg.actor.size_slot2_attention_mode='+'.join([baseline,*options]) + ('+soft' if memory=='ordered' else '')
         HITS.clear()
         if memory:
-            from size_slot2_memory_trial import experiment
+            if prefetch_trial:
+                from size_slot2_prefetch_trial import experiment
+            else:
+                from size_slot2_memory_trial import experiment
             with experiment(worker, memory, HITS):
                 measure(worker,cfg)
         else:
@@ -100,6 +104,8 @@ def compare_updates(worker, p, measure):
             row['active']=all(all(h.get(keys[o],0)>0 for o in options) for h in row['hits'])
             if memory:
                 key = {"ready":"warm_fast","device3":"replayed","ordered":"ordered"}.get(memory,"bytes_back")
+                if prefetch_trial:
+                    key = "reached"
                 row["active"] = all(h.get(key,0)>0 for h in row["hits"])
             report[name]=row
             report_file.write_text(json.dumps(report,indent=2))
@@ -114,7 +120,10 @@ def compare_updates(worker, p, measure):
         return all(median(row['seconds'][i:i+4])<median(report[b]['seconds'][i:i+4])
                    for b in ('control','control-repeat') for i in (0,4))
     if memory_trial:
-        from size_slot2_memory_trial import compare
+        if prefetch_trial:
+            from size_slot2_prefetch_trial import compare
+        else:
+            from size_slot2_memory_trial import compare
         compare(worker,root,run,report,wins)
         return profile_update(worker,p,root,rank,baseline)
     run('control')
@@ -155,7 +164,9 @@ def profile_update(worker,p,root,rank,mode):
     with open_dict(worker.cfg.actor):
         worker.cfg.actor.size_slot2_attention_mode=mode
     raw=torch.load(Path(p.shared)/f'batch-0-rank-{rank}.pt',map_location='cpu',weights_only=False)
-    with forward_labels(worker), profile(activities=[ProfilerActivity.CPU,ProfilerActivity.CUDA]) as trace:
+    shapes = (Path(p.shared)/'prefetch-trial').is_file()
+    with forward_labels(worker), profile(activities=[ProfilerActivity.CPU,ProfilerActivity.CUDA],
+                                         record_shapes=shapes) as trace:
         run_update(worker,raw,41)
         torch.cuda.synchronize()
     trace.export_chrome_trace(str(root/f'forward-rank-{rank}.json.gz'))

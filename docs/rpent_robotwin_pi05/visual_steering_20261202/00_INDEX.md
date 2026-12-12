@@ -1,5 +1,8 @@
 # Agent＋VLA · 项目索引
 
+- [服务器大文件位置与迁移记录](122_STORAGE_LOCATIONS.md)
+- [三段正式权重与 192 局组合](113_SLOT2_PRIVILEGED_SORTING.md) · [大块 30k 的训练加速与实测](121_SLOT2_END_TO_END.md)
+
 - [大块训练的主存、快盘视觉库与注意力求导实测](120_SLOT2_RAM_EXPERIMENT.md)
 
 - [五项整步对照、前向门控及逐模块时间](119_SLOT2_FORWARD_AND_BACKWARD_TESTS.md)
