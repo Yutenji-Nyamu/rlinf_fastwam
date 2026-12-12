@@ -2,9 +2,9 @@
 
 ## 抽屉任务增量
 
-- 快盘 `/data/$USER`。原始示教在 `datasets/robotwin2/canonical/put-object-cabinet-aloha-clean50-20261023`。部署目录 `deployment-20261202/visual-steering56/size-ranking-1207/cabinet-priority` 存分段窗口、标记版 aligned、试验回执、预热与调度状态。训练、断点与三组候选直接使用 `models/cabinet-clean-192`。部署前空余约 200 GiB。七项仅保存软提示、优化器与随机状态，按实际槽数规划约 10 GiB，三个候选直接引用完整断点。
+- 快盘 `/data/$USER`。原始示教在 `datasets/robotwin2/canonical/put-object-cabinet-aloha-clean50-20261023`。部署目录 `deployment-20261202/visual-steering56/size-ranking-1207/cabinet-priority` 存分段窗口、校准标记版 `aligned-v2`、试验回执、预热与调度状态。训练、断点与三组候选直接使用 `models/cabinet-clean-192`。部署前空余约 200 GiB。七项仅保存软提示、优化器与随机状态，按实际槽数规划约 10 GiB，三个候选直接引用完整断点。
 - 主存 `/dev/shm/size-siglip-UID`。抽屉原图和标记图的不可变特征预计新增约 79 GiB，两份独立键。旧排序的 136 GiB 缓存保留至相应作业续训。
-- 大盘 `/data2/$USER/results/cabinet-clean-192` 存候选种子筛选与汇总，`results/size-ranking-1207/evaluation96/*-cabinet-train-origin192-v1` 存正式 192 局原始记录。实验沿用原目录名。分段包目录 `put-object-cabinet-subtasks-v1` 在发布区，约 9.90 GB。
+- 大盘 `/data2/$USER/results/cabinet-clean-192` 存候选种子筛选与汇总，`results/size-ranking-1207/evaluation96/*-cabinet-train-origin192-v1` 存正式 192 局原始记录。实验沿用原目录名。分段包目录 `put-object-cabinet-subtasks-v2` 在发布区，约 9.90 GB。`aligned` 和 `put-object-cabinet-subtasks-v1` 是把手校准前的中间产物，未用于训练。
 
 更新至 2026-12-12 晚。表中路径相对各盘本人的目录，例如快盘的 `models/size-ranking-1207` 代表 `/data/$USER/models/size-ranking-1207`。容量以 GiB 计，父目录含子目录，按硬链接去重，不能把各行相加。体积仅用于判断量级。迁移或清理后，同步更新实体位置、可访问入口和最近一次变更。
 

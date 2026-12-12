@@ -168,16 +168,18 @@ def speed(job,slot,start,run):
     import re
     log=run/"driver.log"
     with log.open("rb") as f:
-        f.seek(max(0,log.stat().st_size-120000))
+        f.seek(max(0,log.stat().st_size-1024*1024))
         text=f.read().decode(errors="replace")
     times=re.findall(r"(\d+)/\d+[^\r\n]*?time/step=([0-9.]+)",text)
-    if not times:return
-    tail=[float(v) for _,v in times[-100:]]
+    # The terminal repaints a step more than once, especially near a save.
+    distinct={int(n):float(v) for n,v in times if float(v)>0 and int(n)>0}
+    if not distinct:return
+    tail=list(distinct.values())[-100:]
     secs=statistics.median(tail)
     cards=subprocess.run(["nvidia-smi","-i","5,6","--query-gpu=index,memory.used,utilization.gpu",
                            "--format=csv,noheader,nounits"],capture_output=True,text=True,timeout=8)
     cache=[read(f) for f in job.glob("vision-cache-rank-*.json")]
-    row=dict(time=time.time(),step=int(times[-1][0]),run_seconds=time.time()-start,
+    row=dict(time=time.time(),step=max(distinct),samples=len(tail),run_seconds=time.time()-start,
              median_step_s=secs,windows_per_s=32/secs,reference_s=EXPECTED[slot],
              delta_percent=round(100*(secs/EXPECTED[slot]-1),1),gpu_mib_util=cards.stdout.splitlines(),vision=cache)
     row["hot_batch_ratio"]=[r["warm_batches"]/max(1,r["batches"]) for r in cache]

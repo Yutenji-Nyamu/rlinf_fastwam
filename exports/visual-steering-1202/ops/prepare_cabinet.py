@@ -17,7 +17,7 @@ from cabinet_experiment import read, TASK, LANG, DATA
 
 WORK=B/"size-ranking-1207/cabinet-priority"
 RAW=raw_root(TASK)
-MARK=WORK/"aligned"
+MARK=WORK/"aligned-v2"
 SOURCE=next(r for r in read(DATA/"source_manifest.json")["sources"] if r["name"]==TASK)
 ROWS=read(LANG)
 STATS=[json.loads(l) for l in (RAW/"meta/episodes_stats.jsonl").read_bytes().splitlines()]
@@ -32,7 +32,7 @@ def encode(im,w):
 def prepare(i):
     row=ROWS[i]
     name=f"episode_{i:06}"
-    output=WORK/f"review/{name}.json"
+    output=WORK/f"review-v2/{name}.json"
     reviewed=json.loads((WORK/f"marked/labels/{name}.jsonl").read_bytes().splitlines()[0])
     manual=next((p for p in reviewed["guidance"]["event_points"]
                  if p["kind"]=="source" and p["arm"]==row["params"]["{a}"]
@@ -56,7 +56,11 @@ def prepare(i):
     pull=int(np.argmin(v[handle:,1]))+handle
     lift=close+int(np.where(u[close:,2]-u[close,2]>.01)[0][0])
     assert 0<close<handle<lift<release<n and v[handle,1]-v[pull,1]>.145
-    anchors=dict(object=u[close],handle=v[handle],pull=v[pull],place=u[release])
+    # The ALOHA clean drawer slides along Y. The demonstrated right TCP is
+    # 20.5 mm left of the bar midpoint. Use the same contact and pull as online.
+    assert arm=="left" and abs(v[handle,1]-.0103)<.01 and abs(v[handle,2]-.8665)<.01
+    bar=np.array([v[handle,0]+.0205,.0305341,.87463761])
+    anchors=dict(object=u[close],handle=bar,pull=bar+[0.,-.16,0.],place=u[release])
     frames=[]; heads=[];texts=[];labels=[];stats=ImageStats()
     for j in range(n):
         r.advance(j,g[j],h[j],u[j],v[j],inside=j>=release)
@@ -92,12 +96,12 @@ def prepare(i):
                 release=release,segments=parts,events=r.events,travel=round(float(v[handle,1]-v[pull,1]),5),
                 edge=sum(bool(e.get('outside_image')) for l in labels for e in l["guidance"]["event_points"]),
                 points=sum(len(l["guidance"]["event_points"]) for l in labels),shots=shots)
-    write_json(WORK/f"review/{name}.stats",stats.result())
+    write_json(WORK/f"review-v2/{name}.stats",stats.result())
     write_json(output,record)
     return record
 
 def main():
-    for x in [WORK/"review",MARK/"labels",MARK/"data/chunk-000",MARK/"meta"]:
+    for x in [WORK/"review-v2",MARK/"labels",MARK/"data/chunk-000",MARK/"meta"]:
         x.mkdir(exist_ok=True,parents=True)
     with ProcessPoolExecutor(max_workers=6) as pool:
         rows=[]
@@ -118,7 +122,7 @@ def main():
         assert table.select(cols).equals(pq.read_table(RAW/rel,columns=cols))
         pq.write_table(table,MARK/rel)
         st=copy.deepcopy(STATS[i])
-        st["stats"][HEAD]=read(WORK/f"review/{name}.stats")
+        st["stats"][HEAD]=read(WORK/f"review-v2/{name}.stats")
         st["stats"]["task_index"]=numeric_stats(np.array(ids))
         stats.append(st)
         episodes.append(dict(episode_index=i,length=len(ids),tasks=list(dict.fromkeys(texts))))
@@ -132,7 +136,7 @@ def main():
     write_jsonl(MARK/"meta/episodes_stats.jsonl",stats)
     write_jsonl(MARK/"meta/tasks.jsonl",[dict(task=s,task_index=i) for s,i in tasks.items()])
     write_json(WORK/"windows.json",spans)
-    write_json(B/"public/cabinet-audit-1212.json",dict(rows=rows,frames=sum(r['frames'] for r in rows),
+    write_json(B/"public/cabinet-audit-1212.json",dict(mark_version="handle-center-v2",rows=rows,frames=sum(r['frames'] for r in rows),
                phase_frames={k:sum(r['spans'][0][1]-r['spans'][0][0] for r in v["raw"]) for k,v in spans.items()}))
     print("completed",len(rows),flush=True)
 

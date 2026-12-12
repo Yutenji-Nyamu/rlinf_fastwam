@@ -66,7 +66,12 @@ def verify(root,bank):
     dur=Counter()
     for wave in waves:dur[wave["card"]]+=wave["seconds"]
     planners=[json.loads(f.read_bytes())for f in root.glob("cpu-planner-*.json")]
+    # Compare equal work too. A policy that times out more often executes more actions.
+    actions=sum(c["steps"] for c in cases)
+    seconds=max(dur.values(),default=0)
     report=dict(seeds=len(cases),won=sum(r["success"] for r in cases),
+                actions=actions,actions_per_gpu_second=round(actions/sum(dur.values()),3) if sum(dur.values()) else None,
+                paired_episodes_hour=round(len(cases)*3600/seconds,2) if seconds else None,
                 planner_calls=sum(w["calls"] for w in planners),planner_fallbacks=sum(w["fallbacks"] for w in planners),
                 matched_routes=sum(sum(c["route"].values())for c in cases),
                 failed_at=Counter(c["phase"] for c in cases if not c["success"]),
