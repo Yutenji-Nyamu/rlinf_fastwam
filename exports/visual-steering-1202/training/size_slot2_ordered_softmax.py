@@ -8,7 +8,7 @@ import torch
 
 
 @lru_cache(None)
-def kernel(fma):
+def kernel(fma,width):
     source = r"""
     extern "C" __global__ void ordered(const unsigned short* g, const float* p, float* dest) {
         const int row = blockIdx.x;
@@ -66,24 +66,24 @@ def kernel(fma):
     }
     """
     end = "__fmaf_rn(-prob[j],total,product[j])" if fma else "__fsub_rn(product[j],__fmul_rn(prob[j],total))"
-    return torch.cuda._compile_kernel(source.replace("EPILOGUE", end), "ordered")
+    return torch.cuda._compile_kernel(source.replace("2042",str(width)).replace("EPILOGUE", end), "ordered")
 
 
 def grad_row(g, p, fma):
-    assert p.size(-1) == 2042 and p.is_contiguous() and p.dtype == torch.float32 and p.data_ptr()%16 == 0
+    assert p.size(-1) in (1530,2042) and p.is_contiguous() and p.dtype == torch.float32 and p.data_ptr()%16 == 0
     assert p.shape == g.shape and g.dtype == torch.bfloat16
     out = torch.empty_like(p)
     g = g.contiguous()
-    kernel(fma)(grid=(p.numel()//2042, 1, 1), block=(256,1,1), args=[g,p,out])
+    kernel(fma,p.size(-1))(grid=(p.numel()//p.size(-1), 1, 1), block=(256,1,1), args=[g,p,out])
     return out
 
 
 @lru_cache(None)
-def qualify():
+def qualify(width=2042):
     assert torch.__version__.split("+")[0] == "2.11.0"
     generator = torch.Generator(device="cuda").manual_seed(1121)
-    x = torch.randn((3, 256, 2042), device="cuda", generator=generator)
-    x[1, :, 1480:] = torch.finfo(x.dtype).min
+    x = torch.randn((3, 256, width), device="cuda", generator=generator)
+    x[1, :, width-306:] = torch.finfo(x.dtype).min
     x[2] = torch.finfo(x.dtype).min
     g = torch.randn(x.shape, device=x.device, generator=generator, dtype=torch.bfloat16)
     p = x.softmax(-1)

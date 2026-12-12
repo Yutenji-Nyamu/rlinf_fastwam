@@ -1,5 +1,7 @@
 # 尺寸排序的两路提示与逐局行为
 
+- [24 局未抬起的接触与翻倒实测](130_SORT_CONTACTS.md)
+
 [六组逐场结果](../../../exports/visual-steering-1202/public/slot2-ab-192.json) · [请求与调度回执](../../../exports/visual-steering-1202/public/sorting-decisions-1212.json) · [回放生成器](../../../exports/visual-steering-1202/ops/sorting_decision_review.py) · [对照页模板](../../../exports/visual-steering-1202/ops/sorting_decisions.html)
 
 ## 先看同一初景谁成功

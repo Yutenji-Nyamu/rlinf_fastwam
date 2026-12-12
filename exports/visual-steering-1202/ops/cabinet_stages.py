@@ -56,11 +56,9 @@ def make_cfg(slot,phase,parent):
         if slot>1:
             policy=read(q.STATE/f"slot{slot}-training/performance-policy.json")
             apply_layout(cfg,policy)
-        else:
-            # Carry over the tested one-slot shortcut and the eight saved projections.
-            trial=ROOT/"single-verified.json"
-            if trial.exists():
-                for k,v in read(trial)["installed"].items():cfg.actor[k]=v
+        trial=ROOT/f"slot{slot}-qualification.json"
+        if trial.exists():
+            for k,v in read(trial)["installed"].items():cfg.actor[k]=v
     with open_dict(cfg.data):
         cfg.data.train_data_paths=str(raw_root(TASK))
         cfg.data.size_task=TASK
@@ -78,7 +76,8 @@ def make_cfg(slot,phase,parent):
                 frames={k:sum(j-i for r in rs for i,j in r["spans"]) for k,rs in pool.items()},
                 performance={k:OmegaConf.to_container(v) if OmegaConf.is_config(v) else v for k,v in a.items() if k.startswith("size_")})
     recipe_path=job/"recipe.json"
-    if recipe_path.exists() and read(recipe_path)["parent"]!=recipe["parent"]:
+    # The original single-slot manifest predates parent selection and has no parent.
+    if recipe_path.exists() and read(recipe_path).get("parent")!=recipe["parent"]:
         raise ValueError("Parent changed after training selection")
     save(recipe_path,recipe)
     return job,cfg
@@ -115,52 +114,8 @@ def precompute(slot,cfg):
 
 
 def qualify(slot,phase,job,cfg):
-    """Run an actual B32 comparison for each new shape, then time every production job."""
-    from size_batch32_trial import launch,summarize
-    import copy
-    report=ROOT/f"slot{slot}-qualification.json"
-    if report.exists():return
-    out=ROOT/f"slot{slot}-trial"/str(time.time_ns())
-    (out/"shared").mkdir(parents=True)
-    args=SimpleNamespace(output=out,checkpoint=None,prompt_length=None,warmup=2,steps=6,profile=False)
-    fast=copy.deepcopy(cfg);reference=copy.deepcopy(cfg)
-    if slot==1:
-        # Same shape and all other performance flags as the full B32 AdamW parent.
-        with open_dict(fast.actor):
-            fast.actor.size_action_loss_only=True
-            from size_prompt_step_trial import CASES
-            fast.actor.size_saved_mlp_layers=list(CASES["skip8"][0])
-            receipt=read(B/"public/size-sort-gate-update.json")
-            if receipt["winner"]=="pair" and receipt["cases"]["pair"]["accepted"]:
-                fast.actor.size_sort_gate="pair"
-    else:
-        reference.actor.size_slot2_attention_mode=None
-    q.status("cabinet_validation",slot=slot,phase=phase,directory=str(out))
-    def measure(c,name):
-        layers=list(c.actor.size_retained_layers)
-        case,fail=launch(args,c,len(layers),16,layers=layers,case_name=name)
-        if fail:
-            save(case/"memory.json",fail)
-            return None
-        return case
-    ref=measure(reference,"inherited" if slot==1 else "native")
-    if not ref and slot==3:
-        reference.actor.size_retained_layers=[17]
-        ref=measure(reference,"native-one")
-    if not ref:raise RuntimeError("Unfused B32 control did not complete")
-    control=summarize(ref,ref)
-    cand=measure(fast,"accelerated")
-    result=summarize(cand,ref) if cand else dict(status="oom")
-    exact=(cand is not None and result["checked_loss_diffs"]==[0.,0.] and
-           all(result[k]["max_abs"]==0. and result[k]["elements"]==2*256*3072 for k in ("gradient","update")))
-    if slot>1 and not exact:
-        raise RuntimeError(f"Unexpected mismatch for a previously qualified shape: {out}")
-    applied=bool(exact and (slot>1 or result["median_update_s"]<control["median_update_s"]))
-    if slot==1:
-        save(ROOT/"single-verified.json",dict(installed=dict(size_action_loss_only=True,
-             size_sort_gate=fast.actor.get("size_sort_gate"),
-             size_saved_mlp_layers=list(fast.actor.size_saved_mlp_layers)) if applied else {}))
-    save(report,dict(folder=str(out),control=control,candidate=result,exact=exact,accelerated=applied))
+    from cabinet_speed import qualify as compare
+    compare(slot,phase,job,cfg,ROOT,q.status)
 
 
 def speed(job,slot,start,run):

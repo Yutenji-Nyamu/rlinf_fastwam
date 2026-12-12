@@ -25,6 +25,8 @@ def review(folder,entry,requests=None):
     assert len(starts)==len(chunks)==result["calls"] and min(starts)==0
     route_counts=Counter()
     contact_failures=Counter()
+    contacts=read("slot-events.json").get("contacts") if variant else None
+    if contacts is not None:assert len(contacts)==len(state)
     for row in state:
         t=int(row[0])
         if t-1 in starts:
@@ -50,7 +52,7 @@ def review(folder,entry,requests=None):
             contact_failures["closed_away_from_handle"]+=1
         if current=="open" and router.contact_y is not None and router.contact_y-other[1]>=.145 and origin[1]-dest[1]<.10:
             contact_failures["pulled_without_drawer"]+=1
-        change=advance_world(router,t,(obj,dest),origin,g,h,tip,other,offset)
+        change=advance_world(router,t,(obj,dest),origin,g,h,tip,other,offset,contacts[t-1] if contacts is not None else None)
         if variant and t<len(state):
             assert (t in starts)==(change or t-call["start"]==50),(init["seed"],t)
     if variant:assert router.events==read("slot-events.json")["events"]

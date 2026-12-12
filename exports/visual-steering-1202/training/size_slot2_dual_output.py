@@ -33,7 +33,7 @@ def norm_branch(original, hits):
 
 
 @lru_cache(None)
-def _kernel():
+def _kernel(width):
     # For 2042 float columns torch 2.11 uses a persistent warp, 64 values per lane.
     # Keep the serial additions and descending XOR exchanges. Emit both consumers.
     source = r"""
@@ -73,24 +73,24 @@ def _kernel():
         }
     }
     """
-    return torch.cuda._compile_kernel(source, "two_views")
+    return torch.cuda._compile_kernel(source.replace("2042",str(width)), "two_views")
 
 
 def both(x):
-    assert x.is_contiguous() and x.dtype == torch.float32 and x.size(-1) == 2042 and x.numel() < 2**31
+    assert x.is_contiguous() and x.dtype == torch.float32 and x.size(-1) in (1530,2042) and x.numel() < 2**31
     p = torch.empty_like(x)
     y = torch.empty_like(x, dtype=torch.bfloat16)
-    rows = x.numel() // 2042
-    _kernel()(grid=((rows+3)//4,1,1), block=(128,1,1), args=[x,p,y,rows])
+    rows = x.numel() // x.size(-1)
+    _kernel(x.size(-1))(grid=((rows+3)//4,1,1), block=(128,1,1), args=[x,p,y,rows])
     return p,y
 
 
 @lru_cache(None)
-def verify():
+def verify(width=2042):
     assert torch.__version__.split("+")[0] == "2.11.0"
     seed = torch.Generator(device="cuda").manual_seed(1212)
-    x = torch.randn((4, 257, 2042), device="cuda", generator=seed)
-    x[1, :, 1480:] = torch.finfo(x.dtype).min
+    x = torch.randn((4, 257, width), device="cuda", generator=seed)
+    x[1, :, width-306:] = torch.finfo(x.dtype).min
     x[2].fill_(torch.finfo(x.dtype).min)
     x[3].mul_(25.0)
     a,b = both(x)

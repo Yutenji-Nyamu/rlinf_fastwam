@@ -1,0 +1,36 @@
+<!doctype html><html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>开抽屉 · 切换检查</title>
+<style>
+body{background:#f0f3f5;color:#172938;max-width:1050px;margin:30px auto;padding:0 15px;font:16px/1.7 system-ui}header,b{font-weight:650}h1{font-size:26px;margin:0}h2{font-size:19px;margin:0}p{margin:6px 0 12px}.card{background:white;padding:20px;border-radius:12px;margin-top:16px}button{font:inherit;border-radius:7px;border:1px solid #cae0ed;margin:0 7px 6px 0;background:white;padding:4px 14px;color:#294359;cursor:pointer}button[aria-pressed=true]{background:#214766;color:white;border-color:#214766}svg{width:100%;display:block}text{font:15px system-ui;fill:#203847}.desc{color:#4c6674;font-size:14px}#cursor{width:100%;accent-color:#214766}#detail{font-variant-numeric:tabular-nums;padding:10px 15px;border-radius:9px;background:#f2f7fa}#summary{min-height:54px}small{color:#587080}#scroll{overflow-x:auto}#chart{min-width:700px}#tags{font-size:15px}.sample{display:inline-block;margin-right:18px}table{width:100%;border-collapse:collapse;text-align:left;font-size:14px}td,th{padding:7px;border-bottom:1px solid #eaeef0}th{background:#f4f8fc;position:sticky;top:0}</style></head>
+<body><h1>抓物 → 拉开抽屉 → 放入</h1>
+<p>先看第 43 条订书机重放，再对比同一魔方场景的五套动作。物品手在左，把手手在右。阶段决定下一次加载哪份提示，成功由仿真器独立判定。</p>
+<div class="card"><div id="options"></div><p id="summary"></p>
+<div id="scroll"><div id="chart"></div></div>
+<label for="cursor" class="desc">拖动看每步的真实状态，动作从 1 开始计数</label><input type="range" id="cursor" min="1">
+<div id="detail"></div><p id="tags"></p>
+<div class="desc">深色表示双指接触，浅色表示单指，灰底表示未接触。虚线是拉开的 14 厘米判断线。阶段色带显示这一步执行后的状态。四组异常使用固定的后续动作，回退不会更改这段重放。五组魔方都使用当前环境的同一变体。</div></div>
+<div class="card"><h2>为什么要同时看接触和位移</h2>
+<p>抓物手靠近且闭合到一半，至少碰到物体才进入拉抽屉阶段。开拉前要夹住物品，再核对把手。右手向外走了 14.5 厘米，还要看抽屉是否真的移动 14 厘米。物品在外且连续 4 步失去抓持，回到抓物。</p>
+<p>正常示教里，有时第二根手指较晚才碰到物体。只要已经接触，另一手可先靠近把手。例子见第 28 条和第 42 条。</p>
+<p><b>100 个阶段切点，98 个同一步。</b>第 42 条抓物和第 44 条拉开各晚一步。</p><div style="max-height:340px;overflow:auto"><table><thead><tr><th>示教</th><th>原抓物切点</th><th>接触后切点</th><th>双指接触</th><th>拉开切点（原 → 实测）</th><th>实际开度</th></tr></thead><tbody id="body"></tbody></table></div>
+<p class="desc">50 条训练种子的原动作重放。34 条从评测入口重放，另外 16 条单独加载，不计入正式评测。49 条成功，第 43 条放偏。</p></div>
+<script>
+const data=__JSON__,el=id=>document.getElementById(id);
+const names={offbank:'43 · 订书机',control:'原动作',empty:'抓物手张开',drop:'中途松手',miss:'没夹把手',offset:'放在外面'};
+const why={offbank:'第 249 步仍有双指接触，物品已偏左 14.7 厘米。第 250 步失去接触，第 253 步回到抓物。控制序列继续执行原动作，最后没有放进抽屉。',control:'第 55 步抓到物品，128 步确认把手，180 步切到放入，263 步达到官方成功。',empty:'开抽屉的手照常拉开，但物品从未被抓住，阶段一直停在抓物。',drop:'第 87 步开始让左爪张开，第 90 步回到抓物。后面右手仍按录制动作拉开，调度不会跳到放入。',miss:'左手抓到物品，右爪一直张开。抽屉只移动约 0.01 毫米，未切到放入。第 262 步确认物品在外，退回抓物。',offset:'给左臂第一个关节的目标角加 0.055 弧度。物品放到了外面，第 262 步退回抓物。'};
+const phases={grasp:'抓物',open:'拉抽屉',place:'放入'},colors={grasp:'#f9d6a1',open:'#b8dfec',place:'#b8e3cb'};
+const labels={object_grip:'碰到物品并闭爪',handle_grip:'确认握把',drawer_open:'切入放置',lost_object:'退回抓物'};
+let cur,st;
+function select(r){cur=r;document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id===r.mode));el('summary').innerHTML='<b>'+names[r.mode]+'　</b>'+why[r.mode];
+let phase='grasp',x=t=>119+836*t/272,y=m=>278-m*.82,q='<svg viewBox="0 0 990 325" role="img" aria-label="阶段、接触和抽屉行程随动作变化"><text x="8" y="39">执行后阶段</text><text x="8" y="84">物品接触</text><text x="8" y="119">柜体接触</text><text x="8" y="190">抽屉开度</text><text x="8" y="211">厘米</text>';
+st=r.pins.map((v,i)=>{for(let e of r.events)if(e.step===i+1&&e.active)phase=e.active;return phase});
+for(let line of [0,1,2]){let array=line?r.pins.map(p=>p[line-1]):st;for(let i=0,j=0;i<array.length;i=j){while(j<array.length&&array[j]===array[i])j++;let v=array[i],c=line?(v===3?'#22726e':v?'#90cfc1':'#eff2f5'):colors[v],top=line?33+35*line:14;
+q+='<rect x="'+x(i)+'" width="'+(x(j)-x(i))+'" y="'+top+'" height="'+(line?22:39)+'" fill="'+c+'"/>';if(!line&&j-i>18)q+='<text x="'+(x(i)+x(j))/2+'" text-anchor="middle" y="39">'+phases[v]+'</text>';}}
+for(let h of [0,70,140])q+='<text x="90" y="'+(y(h)+4)+'">'+h/10+'</text><path stroke="'+(h===140?'#c96735':'#d9e3ea')+'" stroke-dasharray="5 3" d="M119 '+y(h)+'H955"/>';
+q+='<polyline fill="none" stroke="#245f95" stroke-width="3" points="'+r.drawer_mm.map((a,i)=>x(i+1)+','+y(a)).join(' ')+'"/>';
+for(let k=0;k<=270;k+=30)q+='<text x="'+x(k)+'" y="307" text-anchor="middle">'+k+'</text>';
+q+='<path id="pin" stroke="#ae482f" stroke-width="1.8" d="M0 10V286"/></svg>';el('chart').innerHTML=q;el('cursor').max=r.count;el('cursor').value=({offbank:249,control:180,miss:180,empty:55,drop:90,offset:262})[r.mode];el('tags').innerHTML=r.events.map(e=>'<span class="sample">'+e.step+' · '+labels[e.kind]+'</span>').join('');move()}
+function move(){let k=Number(el('cursor').value),v=cur.pins[k-1],c=['无','单指','单指','双指'];el('pin').setAttribute('transform','translate('+(119+836*k/272)+' 0)');el('detail').textContent='第 '+k+' 步　'+phases[st[k-1]]+'　左手 '+c[v[0]]+'接触 · 爪'+(cur.opening[k-1][0]>.5?'张开':'闭合')+'　右手 '+c[v[1]]+'接触 · 爪'+(cur.opening[k-1][1]>.5?'张开':'闭合')+'　抽屉开度 '+(cur.drawer_mm[k-1]/10).toFixed(2)+' 厘米　物品横向偏差 '+(cur.xy_mm[k-1][0]/10).toFixed(1)+' 厘米';}
+for(const r of data.controls){let btn=document.createElement('button');btn.textContent=names[r.mode];btn.dataset.id=r.mode;btn.onclick=()=>select(r);el('options').appendChild(btn)}
+el('cursor').oninput=move;select(data.controls.find(r=>r.mode==='offbank'));
+for(let r of data.samples){let a=[r.episode,r.nominal[0],r.actual[0],r.steps_to_pinch===null?'—':r.nominal[0]+r.steps_to_pinch,r.nominal[2]+' → '+r.actual[2],(r.travel_mm/10).toFixed(2)+' cm'];el('body').innerHTML+='<tr style="background:'+([28,42,43,44].includes(r.episode)?'#fff4df':'white')+'">'+a.map(t=>'<td>'+t+'</td>').join('')+'</tr>'}
+</script></body></html>

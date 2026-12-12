@@ -391,7 +391,9 @@ class Episode:
         final,_=self.observe()
         Image.fromarray(final["views"]["head"]["rgb"]).save(self.out/"final.png")
         if self.slot_scheduler in ("privileged-placement-v2","cabinet-v1-slot2","cabinet-v1-slot3"):
-            save(self.out/"slot-events.json", dict(scheduler=self.slot_scheduler, events=self.oracle_slots.events))
+            log=dict(scheduler=self.slot_scheduler,events=self.oracle_slots.events)
+            if hasattr(self.oracle_slots,"contacts"):log["contacts"]=self.oracle_slots.contacts
+            save(self.out/"slot-events.json",log)
         np.savez_compressed(self.out/"scorer.npz",step_xyz_tcp_grip_qpos=np.asarray(self.geometry))
         name="rollout-result.json" if stream is not None else "result.json"
         save(self.out/name,dict(seed=self.seed,condition=self.args.condition,goal=self.goal,language_protocol=self.language_protocol,native_success=bool(self.task.eval_success),

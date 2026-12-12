@@ -167,6 +167,9 @@ def _measure(worker, p):
 
 def measure(worker, p):
     try:
+        if (Path(p.shared)/"drawer.json").is_file():
+            from cabinet_speed_grid import measure_grid
+            return measure_grid(worker,p,_measure)
         if worker.cfg.actor.get("size_slot2_trial"):
             from size_slot2_attention_trial import instrument
             return instrument(worker, p, _measure)

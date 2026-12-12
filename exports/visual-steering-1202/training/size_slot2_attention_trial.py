@@ -63,7 +63,11 @@ def attention_mode(mode):
     triple = "slot3" in options
     if triple:
         options.remove("slot3")
-    width = 2554 if triple else 2042
+    single = "slot1" in options
+    if single:
+        if triple or mode != "fuse-score":raise ValueError(mode)
+        options.remove("slot1")
+    width = 1530 if single else 2554 if triple else 2042
     if options:
         from size_slot2_hotspots import modules, Probability
         if mode != "fuse-score" or set(options) - {"cast","soft","exchange","norm","pair","gatef","ordered","fork","dual"}:
@@ -79,7 +83,7 @@ def attention_mode(mode):
         from size_slot2_hotspots import HITS
         options.remove("ordered")
         options.append("soft")
-        ordered = patch.object(Probability, "backward", staticmethod(backward_for(qualify(), HITS)))
+        ordered = patch.object(Probability, "backward", staticmethod(backward_for(qualify(width) if single else qualify(), HITS)))
     native = g.eager_attention_forward
     calls = []
     def run(module, query, key, value, attention_mask, scaling, dropout=0.0, **kwargs):
@@ -122,7 +126,7 @@ def attention_mode(mode):
                 stack.enter_context(patch.object(NormTail, "backward", staticmethod(norm_branch(NormTail.backward, HITS))))
             if "dual" in options:
                 # Cached once per worker. Check both precision paths before using the kernel.
-                if verify() != (0, 0):
+                if (verify(width) if single else verify()) != (0, 0):
                     raise RuntimeError("Unexpected softmax reduction on this GPU")
                 stack.enter_context(patch.object(Probability, "forward", staticmethod(probability(HITS))))
         yield calls

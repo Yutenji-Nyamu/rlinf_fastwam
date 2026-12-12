@@ -1,5 +1,7 @@
 # 抽屉分段、回放和速度验收
 
+- [更新后的在线判断与实测](128_CABINET_CONTACT.md) · [逐档双卡计时](129_CABINET_SPEED.md)。以下保留初版几何判断和三条试跑过程。
+
 [训练与排期](126_CABINET_PIPELINE.md) · [50 条逐段回执](../../../exports/visual-steering-1202/public/cabinet-audit-1212.json) · [三组同动作验收](../../../exports/visual-steering-1202/public/cabinet-tests-1212.json) · [共同阶段函数](../../../exports/visual-steering-1202/inference/cabinet_slots.py) · [逐局诊断](../../../exports/visual-steering-1202/ops/cabinet_replay.py)
 
 ## 数据和触发时机
