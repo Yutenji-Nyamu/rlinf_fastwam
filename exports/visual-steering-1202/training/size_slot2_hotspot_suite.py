@@ -74,7 +74,8 @@ def compare_updates(worker, p, measure):
         return dict(seconds=times,median_s=median(times),peak_gib=[r['allocated_bytes']/2**30 for r in rows1],
                     exact=loss_delta==0 and all(d['max_abs']==0 and d['ref_nonzero'] for d in metrics.values()),
                     loss_max_abs=loss_delta,**metrics)
-    def run(name, options=()):
+    memory_trial = (Path(p.shared)/'memory-trial').is_file()
+    def run(name, options=(), memory=None):
         if name in report or name in omitted:
             return
         dest=root/name;dest.mkdir(exist_ok=True)
@@ -82,9 +83,14 @@ def compare_updates(worker, p, measure):
         cfg=OmegaConf.create(OmegaConf.to_container(p,resolve=True))
         cfg.output=str(dest);cfg.profile=False
         with open_dict(worker.cfg.actor):
-            worker.cfg.actor.size_slot2_attention_mode='+'.join([baseline,*options])
+            worker.cfg.actor.size_slot2_attention_mode='+'.join([baseline,*options]) + ('+soft' if memory=='ordered' else '')
         HITS.clear()
-        measure(worker,cfg)
+        if memory:
+            from size_slot2_memory_trial import experiment
+            with experiment(worker, memory, HITS):
+                measure(worker,cfg)
+        else:
+            measure(worker,cfg)
         (dest/f'hits-{rank}.json').write_text(json.dumps(HITS))
         dist.barrier()
         if rank==0:
@@ -92,15 +98,14 @@ def compare_updates(worker, p, measure):
             row['hits']=[json.loads((dest/f'hits-{r}.json').read_bytes()) for r in (0,1)]
             keys={'cast':'scale_backward','soft':'soft_backward','exchange':'down_replayed','norm':'vlm_rms','pair':'joint_projection','gatef':'gate_forward'}
             row['active']=all(all(h.get(keys[o],0)>0 for o in options) for h in row['hits'])
+            if memory:
+                key = {"ready":"warm_fast","device3":"replayed","ordered":"ordered"}.get(memory,"bytes_back")
+                row["active"] = all(h.get(key,0)>0 for h in row["hits"])
             report[name]=row
             report_file.write_text(json.dumps(report,indent=2))
         dist.barrier()
 
     options=('pair',) if only_projection else ('cast','soft','exchange','norm','gatef','pair')
-    run('control')
-    for opt in options:
-        run(opt,[opt])
-    run('control-repeat')
     def wins(name):
         if name not in report:return False
         row=report[name]
@@ -108,6 +113,14 @@ def compare_updates(worker, p, measure):
             return False
         return all(median(row['seconds'][i:i+4])<median(report[b]['seconds'][i:i+4])
                    for b in ('control','control-repeat') for i in (0,4))
+    if memory_trial:
+        from size_slot2_memory_trial import compare
+        compare(worker,root,run,report,wins)
+        return profile_update(worker,p,root,rank,baseline)
+    run('control')
+    for opt in options:
+        run(opt,[opt])
+    run('control-repeat')
     winners=[[o for o in options if wins(o)] if rank==0 else None]
     dist.broadcast_object_list(winners,src=0)
     singles=[]
@@ -131,14 +144,19 @@ def compare_updates(worker, p, measure):
         (root/'current.txt').write_text('profile')
     if only_projection:
         return {'rank':rank,'tested':list(options)}
+    profile_update(worker,p,root,rank,'fuse-score')
+    return {'rank':rank, 'tested':list(options)}
+
+
+def profile_update(worker,p,root,rank,mode):
     # One diagnostic update with module labels. Its timing is excluded from comparisons.
     from size_batch32_probe import run_update
     from torch.profiler import profile, ProfilerActivity
     with open_dict(worker.cfg.actor):
-        worker.cfg.actor.size_slot2_attention_mode='fuse-score'
+        worker.cfg.actor.size_slot2_attention_mode=mode
     raw=torch.load(Path(p.shared)/f'batch-0-rank-{rank}.pt',map_location='cpu',weights_only=False)
     with forward_labels(worker), profile(activities=[ProfilerActivity.CPU,ProfilerActivity.CUDA]) as trace:
         run_update(worker,raw,41)
         torch.cuda.synchronize()
     trace.export_chrome_trace(str(root/f'forward-rank-{rank}.json.gz'))
-    return {'rank':rank, 'tested':list(options)}
+    return {'rank':rank, 'profile':mode}

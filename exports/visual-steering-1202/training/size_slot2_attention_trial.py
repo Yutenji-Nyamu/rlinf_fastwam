@@ -62,8 +62,15 @@ def attention_mode(mode):
     mode, *options = mode.split("+")
     if options:
         from size_slot2_hotspots import modules, Probability
-        if mode != "fuse-score" or set(options) - {"cast","soft","exchange","norm","pair","gatef"}:
+        if mode != "fuse-score" or set(options) - {"cast","soft","exchange","norm","pair","gatef","ordered"}:
             raise ValueError(options)
+    ordered = nullcontext()
+    if "ordered" in options:
+        from size_slot2_ordered_softmax import backward_for, qualify
+        from size_slot2_hotspots import HITS
+        options.remove("ordered")
+        options.append("soft")
+        ordered = patch.object(Probability, "backward", staticmethod(backward_for(qualify(), HITS)))
     native = g.eager_attention_forward
     calls = []
     def run(module, query, key, value, attention_mask, scaling, dropout=0.0, **kwargs):
@@ -96,7 +103,7 @@ def attention_mode(mode):
         else:
             probs = torch.softmax(scores,dim=-1,dtype=torch.float32).to(query.dtype)
         return (probs @ v).transpose(1,2).contiguous(), None
-    with (modules(options) if options else nullcontext()), patch.object(g, "eager_attention_forward", new=run):
+    with ordered, (modules(options) if options else nullcontext()), patch.object(g, "eager_attention_forward", new=run):
         yield calls
 
 

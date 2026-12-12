@@ -92,6 +92,9 @@ class SharedFrames:
                 tmp.replace(meta)
             self.ready = np.memmap(self.folder/"ready.u8", dtype=np.uint8, mode="r+", shape=(frames,VIEWS))
             self.features = np.memmap(self.folder/"features.bf16", dtype=np.uint16, mode="r+", shape=dims)
+            if Path(directory) == HOST_BANK and not self.ready.any():
+                from size_vision_snapshot import restore_empty
+                restore_empty(self)
             self.initial_frames = self.complete_frames()
         finally:
             fcntl.flock(self.lock, fcntl.LOCK_UN)

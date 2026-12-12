@@ -1,5 +1,7 @@
 # 训练加速索引
 
+- [大块槽 2 的快盘恢复、选择性卸载、整步对照与算子排序](120_SLOT2_RAM_EXPERIMENT.md)
+
 - [五项整步对照、前向门控及逐模块时间](119_SLOT2_FORWARD_AND_BACKWARD_TESTS.md)
 
 - [四万步槽 2 的正式 GPU 时间线与后续优化顺序](118_SLOT2_FUSED_HOTSPOTS.md)

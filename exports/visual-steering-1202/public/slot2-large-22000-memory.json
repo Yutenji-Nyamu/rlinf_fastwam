@@ -1,0 +1,2578 @@
+{
+  "task": "blocks_ranking_size",
+  "stage": "slot2-large-256-adamw",
+  "checkpoint": 22000,
+  "profile_mode": "fuse-score+cast+norm",
+  "batch": 32,
+  "micro_per_gpu": 16,
+  "warmup": 3,
+  "timed_updates": 8,
+  "checked_updates": 2,
+  "bank": {
+    "frames": 23170,
+    "bytes": 72886517760,
+    "views": 69510,
+    "save_verify_s": 139.4270796689998,
+    "restore_s": 79.21292637999977,
+    "restored": 23170,
+    "sha256_equal": true,
+    "from_empty": true,
+    "fill": [
+      {
+        "published_views": 23667,
+        "elapsed_s": 312.878466396,
+        "missing": 15779,
+        "frames": 23170,
+        "batches": 494
+      },
+      {
+        "published_views": 23670,
+        "elapsed_s": 312.8748218820001,
+        "missing": 15779,
+        "frames": 23170,
+        "batches": 494
+      }
+    ],
+    "final_location_restore_s": 81.5732317309994,
+    "final_location_verified": true
+  },
+  "cases": {
+    "control": {
+      "seconds": [
+        1.232327871999587,
+        1.23246454800028,
+        1.2357108390001486,
+        1.237848449000012,
+        1.234771550000005,
+        1.2336072699999932,
+        1.237715548000324,
+        1.2379391570002554
+      ],
+      "median_s": 1.2352411945000767,
+      "peak_gib": [
+        55.640456199645996,
+        55.647353172302246
+      ],
+      "exact": true,
+      "loss_max_abs": 0.0,
+      "gradient": {
+        "elements": 1572864,
+        "ref_nonzero": 1571653,
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "delta": {
+        "elements": 1572864,
+        "ref_nonzero": 1572584,
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "hits": [
+        {
+          "vlm_rms": 806,
+          "scale_backward": 234
+        },
+        {
+          "vlm_rms": 806,
+          "scale_backward": 234
+        }
+      ],
+      "active": true,
+      "reserved_gib": [
+        74.939,
+        75.898
+      ],
+      "losses": [
+        [
+          0.0026114594656974077,
+          0.0018373467028141022
+        ],
+        [
+          0.0026114594656974077,
+          0.0018373467028141022
+        ]
+      ]
+    },
+    "host3": {
+      "seconds": [
+        1.2317958000003273,
+        1.2305430289998185,
+        1.2253989969999566,
+        1.2309359539999605,
+        1.223390064999876,
+        1.2293579020001744,
+        1.2298490099997252,
+        1.230777240000407
+      ],
+      "median_s": 1.2301960194997719,
+      "peak_gib": [
+        55.64163112640381,
+        55.648085594177246
+      ],
+      "exact": true,
+      "loss_max_abs": 0.0,
+      "gradient": {
+        "elements": 1572864,
+        "ref_nonzero": 1571653,
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "delta": {
+        "elements": 1572864,
+        "ref_nonzero": 1572584,
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "hits": [
+        {
+          "vlm_rms": 806,
+          "scale_backward": 234,
+          "bytes_out": 3782737920,
+          "bytes_back": 3782737920
+        },
+        {
+          "vlm_rms": 806,
+          "scale_backward": 234,
+          "bytes_out": 3782737920,
+          "bytes_back": 3782737920
+        }
+      ],
+      "active": true,
+      "reserved_gib": [
+        75.393,
+        76.16
+      ],
+      "losses": [
+        [
+          0.0026114594656974077,
+          0.0018373467028141022
+        ],
+        [
+          0.0026114594656974077,
+          0.0018373467028141022
+        ]
+      ]
+    },
+    "device3": {
+      "seconds": [
+        1.2325455380000676,
+        1.2337935630002903,
+        1.2299332239999785,
+        1.236083034999865,
+        1.2268467270000656,
+        1.2320457719997648,
+        1.2332934930000192,
+        1.2375336720001542
+      ],
+      "median_s": 1.2329195155000434,
+      "peak_gib": [
+        55.91195583343506,
+        55.918227195739746
+      ],
+      "exact": true,
+      "loss_max_abs": 0.0,
+      "gradient": {
+        "elements": 1572864,
+        "ref_nonzero": 1571653,
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "delta": {
+        "elements": 1572864,
+        "ref_nonzero": 1572584,
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "hits": [
+        {
+          "vlm_rms": 806,
+          "saved": 39,
+          "scale_backward": 234,
+          "replayed": 39,
+          "bytes_out": 0,
+          "bytes_back": 0
+        },
+        {
+          "vlm_rms": 806,
+          "saved": 39,
+          "scale_backward": 234,
+          "replayed": 39,
+          "bytes_out": 0,
+          "bytes_back": 0
+        }
+      ],
+      "active": true,
+      "reserved_gib": [
+        75.393,
+        76.717
+      ],
+      "losses": [
+        [
+          0.0026114594656974077,
+          0.0018373467028141022
+        ],
+        [
+          0.0026114594656974077,
+          0.0018373467028141022
+        ]
+      ]
+    },
+    "host6": {
+      "seconds": [
+        1.2206931219998296,
+        1.219614157000251,
+        1.2314459469998837,
+        1.2246942329998092,
+        1.2222841710004104,
+        1.2191785170002731,
+        1.2212184059999345,
+        1.230563899000117
+      ],
+      "median_s": 1.2217512885001724,
+      "peak_gib": [
+        55.6413631439209,
+        55.646498680114746
+      ],
+      "exact": true,
+      "loss_max_abs": 0.0,
+      "gradient": {
+        "elements": 1572864,
+        "ref_nonzero": 1571653,
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "delta": {
+        "elements": 1572864,
+        "ref_nonzero": 1572584,
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "hits": [
+        {
+          "vlm_rms": 806,
+          "scale_backward": 234,
+          "bytes_out": 7565475840,
+          "bytes_back": 7565475840
+        },
+        {
+          "vlm_rms": 806,
+          "scale_backward": 234,
+          "bytes_out": 7565475840,
+          "bytes_back": 7565475840
+        }
+      ],
+      "active": true,
+      "reserved_gib": [
+        75.393,
+        77.137
+      ],
+      "losses": [
+        [
+          0.0026114594656974077,
+          0.0018373467028141022
+        ],
+        [
+          0.0026114594656974077,
+          0.0018373467028141022
+        ]
+      ]
+    },
+    "ready": {
+      "seconds": [
+        1.2389496939999844,
+        1.2383849829998326,
+        1.2387929770002302,
+        1.239765658000124,
+        1.2415832390001924,
+        1.2400697680000121,
+        1.2375903950000975,
+        1.237509537999813
+      ],
+      "median_s": 1.2388713355001073,
+      "peak_gib": [
+        55.641592025756836,
+        55.645644187927246
+      ],
+      "exact": true,
+      "loss_max_abs": 0.0,
+      "gradient": {
+        "elements": 1572864,
+        "ref_nonzero": 1571653,
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "delta": {
+        "elements": 1572864,
+        "ref_nonzero": 1572584,
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "hits": [
+        {
+          "warm_fast": 13,
+          "vlm_rms": 806,
+          "scale_backward": 234
+        },
+        {
+          "warm_fast": 13,
+          "vlm_rms": 806,
+          "scale_backward": 234
+        }
+      ],
+      "active": true,
+      "reserved_gib": [
+        75.393,
+        77.137
+      ],
+      "losses": [
+        [
+          0.0026114594656974077,
+          0.0018373467028141022
+        ],
+        [
+          0.0026114594656974077,
+          0.0018373467028141022
+        ]
+      ]
+    },
+    "ordered": {
+      "seconds": [
+        1.1610217919997012,
+        1.1629175090001809,
+        1.1591646589999982,
+        1.154834067000138,
+        1.1613033150001684,
+        1.1570669689999704,
+        1.159122854999623,
+        1.1560862250003083
+      ],
+      "median_s": 1.1591437569998106,
+      "peak_gib": [
+        55.641592025756836,
+        55.645644187927246
+      ],
+      "exact": true,
+      "loss_max_abs": 0.0,
+      "gradient": {
+        "elements": 1572864,
+        "ref_nonzero": 1571653,
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "delta": {
+        "elements": 1572864,
+        "ref_nonzero": 1572584,
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "hits": [
+        {
+          "vlm_rms": 806,
+          "ordered": 234,
+          "scale_backward": 234
+        },
+        {
+          "vlm_rms": 806,
+          "ordered": 234,
+          "scale_backward": 234
+        }
+      ],
+      "active": true,
+      "reserved_gib": [
+        75.393,
+        77.137
+      ],
+      "losses": [
+        [
+          0.0026114594656974077,
+          0.0018373467028141022
+        ],
+        [
+          0.0026114594656974077,
+          0.0018373467028141022
+        ]
+      ]
+    },
+    "control-repeat": {
+      "seconds": [
+        1.2384647469998527,
+        1.2421612709999863,
+        1.241548227000294,
+        1.2360680820002017,
+        1.2365399150003213,
+        1.2383842629997162,
+        1.2370887189999848,
+        1.234361288999935
+      ],
+      "median_s": 1.2377364909998505,
+      "peak_gib": [
+        55.641592025756836,
+        55.645644187927246
+      ],
+      "exact": true,
+      "loss_max_abs": 0.0,
+      "gradient": {
+        "elements": 1572864,
+        "ref_nonzero": 1571653,
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "delta": {
+        "elements": 1572864,
+        "ref_nonzero": 1572584,
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "hits": [
+        {
+          "vlm_rms": 806,
+          "scale_backward": 234
+        },
+        {
+          "vlm_rms": 806,
+          "scale_backward": 234
+        }
+      ],
+      "active": true,
+      "reserved_gib": [
+        75.393,
+        77.137
+      ],
+      "losses": [
+        [
+          0.0026114594656974077,
+          0.0018373467028141022
+        ],
+        [
+          0.0026114594656974077,
+          0.0018373467028141022
+        ]
+      ]
+    },
+    "repeat-host3": {
+      "seconds": [
+        1.22999991100005,
+        1.2290796329998557,
+        1.2279127319998224,
+        1.232129752000219,
+        1.238459296000201,
+        1.2243120079997425,
+        1.2354743599998983,
+        1.2306814220000888
+      ],
+      "median_s": 1.2303406665000693,
+      "peak_gib": [
+        55.64163112640381,
+        55.646986961364746
+      ],
+      "exact": true,
+      "loss_max_abs": 0.0,
+      "gradient": {
+        "elements": 1572864,
+        "ref_nonzero": 1571653,
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "delta": {
+        "elements": 1572864,
+        "ref_nonzero": 1572584,
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "hits": [
+        {
+          "vlm_rms": 806,
+          "scale_backward": 234,
+          "bytes_out": 3782737920,
+          "bytes_back": 3782737920
+        },
+        {
+          "vlm_rms": 806,
+          "scale_backward": 234,
+          "bytes_out": 3782737920,
+          "bytes_back": 3782737920
+        }
+      ],
+      "active": true,
+      "reserved_gib": [
+        75.393,
+        77.137
+      ],
+      "losses": [
+        [
+          0.0026114594656974077,
+          0.0018373467028141022
+        ],
+        [
+          0.0026114594656974077,
+          0.0018373467028141022
+        ]
+      ]
+    },
+    "repeat-device3": {
+      "seconds": [
+        1.2313072729998567,
+        1.230891755000357,
+        1.2327029880002556,
+        1.2467934549999882,
+        1.2467837389999659,
+        1.2463090149999516,
+        1.6150288829999226,
+        1.2395762880000802
+      ],
+      "median_s": 1.242942651500016,
+      "peak_gib": [
+        55.91195583343506,
+        55.917311668395996
+      ],
+      "exact": true,
+      "loss_max_abs": 0.0,
+      "gradient": {
+        "elements": 1572864,
+        "ref_nonzero": 1571653,
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "delta": {
+        "elements": 1572864,
+        "ref_nonzero": 1572584,
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "hits": [
+        {
+          "vlm_rms": 806,
+          "saved": 39,
+          "scale_backward": 234,
+          "replayed": 39,
+          "bytes_out": 0,
+          "bytes_back": 0
+        },
+        {
+          "vlm_rms": 806,
+          "saved": 39,
+          "scale_backward": 234,
+          "replayed": 39,
+          "bytes_out": 0,
+          "bytes_back": 0
+        }
+      ],
+      "active": true,
+      "reserved_gib": [
+        75.393,
+        77.137
+      ],
+      "losses": [
+        [
+          0.0026114594656974077,
+          0.0018373467028141022
+        ],
+        [
+          0.0026114594656974077,
+          0.0018373467028141022
+        ]
+      ]
+    },
+    "repeat-host6": {
+      "seconds": [
+        1.2254004219998933,
+        1.2280425290000494,
+        1.220968522000021,
+        1.2316632089996347,
+        1.2272125360000246,
+        1.228540816000077,
+        1.2237992800000939,
+        1.2255276690002574
+      ],
+      "median_s": 1.226370102500141,
+      "peak_gib": [
+        55.6413631439209,
+        55.646498680114746
+      ],
+      "exact": true,
+      "loss_max_abs": 0.0,
+      "gradient": {
+        "elements": 1572864,
+        "ref_nonzero": 1571653,
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "delta": {
+        "elements": 1572864,
+        "ref_nonzero": 1572584,
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "hits": [
+        {
+          "vlm_rms": 806,
+          "scale_backward": 234,
+          "bytes_out": 7565475840,
+          "bytes_back": 7565475840
+        },
+        {
+          "vlm_rms": 806,
+          "scale_backward": 234,
+          "bytes_out": 7565475840,
+          "bytes_back": 7565475840
+        }
+      ],
+      "active": true,
+      "reserved_gib": [
+        75.393,
+        77.137
+      ],
+      "losses": [
+        [
+          0.0026114594656974077,
+          0.0018373467028141022
+        ],
+        [
+          0.0026114594656974077,
+          0.0018373467028141022
+        ]
+      ]
+    },
+    "repeat-ordered": {
+      "seconds": [
+        1.1620493549999082,
+        1.1573847089998708,
+        1.161009913000271,
+        1.1588072680006007,
+        1.158701994000694,
+        1.1642090679997636,
+        1.1588804660004826,
+        1.1589220420000856
+      ],
+      "median_s": 1.158901254000284,
+      "peak_gib": [
+        55.641592025756836,
+        55.645644187927246
+      ],
+      "exact": true,
+      "loss_max_abs": 0.0,
+      "gradient": {
+        "elements": 1572864,
+        "ref_nonzero": 1571653,
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "delta": {
+        "elements": 1572864,
+        "ref_nonzero": 1572584,
+        "relative_l2": 0.0,
+        "max_abs": 0.0
+      },
+      "hits": [
+        {
+          "vlm_rms": 806,
+          "ordered": 234,
+          "scale_backward": 234
+        },
+        {
+          "vlm_rms": 806,
+          "ordered": 234,
+          "scale_backward": 234
+        }
+      ],
+      "active": true,
+      "reserved_gib": [
+        75.393,
+        77.137
+      ],
+      "losses": [
+        [
+          0.0026114594656974077,
+          0.0018373467028141022
+        ],
+        [
+          0.0026114594656974077,
+          0.0018373467028141022
+        ]
+      ]
+    }
+  },
+  "ordered_check": [
+    {
+      "ok": true,
+      "fma": true
+    },
+    {
+      "ok": true,
+      "fma": true
+    }
+  ],
+  "ranks": [
+    {
+      "forward": {
+        "device_active_ms": {
+          "backward": 803.59,
+          "update": 0.26,
+          "forward": 382.08
+        },
+        "forward_only_comms_ms": 10.52,
+        "family_ms": {
+          "backward": [
+            [
+              "other",
+              620.232
+            ],
+            [
+              "gate_proj",
+              65.372
+            ],
+            [
+              "down_proj",
+              63.604
+            ],
+            [
+              "up_proj",
+              63.588
+            ],
+            [
+              "q_proj",
+              17.817
+            ],
+            [
+              "other_norm",
+              17.786
+            ],
+            [
+              "o_proj",
+              17.689
+            ],
+            [
+              "k_proj",
+              5.9
+            ],
+            [
+              "qkv_cat",
+              4.131
+            ],
+            [
+              "v_proj",
+              3.89
+            ]
+          ],
+          "update": [
+            [
+              "other",
+              0.259
+            ]
+          ],
+          "forward": [
+            [
+              "other",
+              289.995
+            ],
+            [
+              "down_proj",
+              40.425
+            ],
+            [
+              "up_proj",
+              39.423
+            ],
+            [
+              "gate_proj",
+              39.189
+            ],
+            [
+              "o_proj",
+              9.691
+            ],
+            [
+              "other_norm",
+              8.269
+            ],
+            [
+              "q_proj",
+              6.278
+            ],
+            [
+              "qkv_cat",
+              6.273
+            ],
+            [
+              "k_proj",
+              1.101
+            ],
+            [
+              "v_proj",
+              0.985
+            ]
+          ]
+        },
+        "other_forward_ops_ms": [
+          [
+            "record_param_comms",
+            68.439
+          ],
+          [
+            "aten::copy_",
+            51.366
+          ],
+          [
+            "aten::bmm",
+            50.386
+          ],
+          [
+            "ScaleMask",
+            30.619
+          ],
+          [
+            "aten::_softmax",
+            27.038
+          ],
+          [
+            "aten::mul",
+            25.02
+          ],
+          [
+            "aten::gelu",
+            10.243
+          ],
+          [
+            "aten::cat",
+            6.875
+          ],
+          [
+            "aten::add",
+            6.677
+          ],
+          [
+            "aten::pow",
+            4.834
+          ],
+          [
+            "aten::mean",
+            2.817
+          ],
+          [
+            "NormTail",
+            2.279
+          ],
+          [
+            "aten::neg",
+            1.852
+          ],
+          [
+            "aten::sin",
+            0.449
+          ],
+          [
+            "aten::cos",
+            0.406
+          ],
+          [
+            "aten::le",
+            0.187
+          ],
+          [
+            "aten::where",
+            0.187
+          ],
+          [
+            "aten::fill_",
+            0.121
+          ],
+          [
+            "aten::bitwise_and",
+            0.067
+          ],
+          [
+            "aten::rsqrt",
+            0.051
+          ],
+          [
+            "aten::addmm",
+            0.018
+          ],
+          [
+            "aten::cumsum",
+            0.013
+          ],
+          [
+            "aten::gather",
+            0.012
+          ],
+          [
+            "aten::_local_scalar_dense",
+            0.005
+          ],
+          [
+            "aten::sub",
+            0.005
+          ],
+          [
+            "aten::sum",
+            0.005
+          ],
+          [
+            "aten::lt",
+            0.004
+          ],
+          [
+            "aten::_sample_dirichlet",
+            0.004
+          ],
+          [
+            "aten::silu",
+            0.003
+          ],
+          [
+            "aten::div",
+            0.003
+          ],
+          [
+            "aten::minimum",
+            0.003
+          ],
+          [
+            "aten::normal_",
+            0.002
+          ],
+          [
+            "aten::mse_loss",
+            0.002
+          ],
+          [
+            "aten::reciprocal",
+            0.002
+          ],
+          [
+            "aten::arange",
+            0.001
+          ],
+          [
+            "aten::linspace",
+            0.001
+          ]
+        ],
+        "norm_backward_ops_ms": [],
+        "calls": {
+          "forward/q_proj": 36,
+          "forward/k_proj": 36,
+          "forward/v_proj": 36,
+          "forward/other_norm": 37,
+          "forward/qkv_cat": 54,
+          "forward/o_proj": 36,
+          "forward/gate_proj": 36,
+          "forward/up_proj": 36,
+          "forward/down_proj": 36,
+          "backward/other_norm": 25,
+          "backward/q_proj": 24,
+          "backward/k_proj": 24,
+          "backward/v_proj": 24,
+          "backward/qkv_cat": 36,
+          "backward/o_proj": 24,
+          "backward/gate_proj": 24,
+          "backward/up_proj": 24,
+          "backward/down_proj": 24
+        }
+      },
+      "backward": {
+        "kernels_summed_ms": [
+          [
+            "dense GEMM",
+            229.372
+          ],
+          [
+            "elementwise",
+            201.111
+          ],
+          [
+            "attention BMM",
+            121.797
+          ],
+          [
+            "copy / conversion",
+            112.219
+          ],
+          [
+            "collectives",
+            86.622
+          ],
+          [
+            "softmax",
+            65.597
+          ],
+          [
+            "other",
+            63.291
+          ]
+        ],
+        "operators_ms": [
+          [
+            [
+              "dense GEMM",
+              "aten::mm",
+              "MmBackward0",
+              "[]"
+            ],
+            140.629
+          ],
+          [
+            [
+              "attention BMM",
+              "aten::bmm",
+              "BmmBackward0",
+              "[]"
+            ],
+            89.234
+          ],
+          [
+            [
+              "dense GEMM",
+              "aten::mm",
+              "MulBackward0",
+              "[]"
+            ],
+            88.543
+          ],
+          [
+            [
+              "elementwise",
+              "aten::mul",
+              "MulBackward0",
+              "[]"
+            ],
+            59.249
+          ],
+          [
+            [
+              "softmax",
+              "aten::_softmax_backward_data",
+              "SoftmaxBackward0",
+              "[]"
+            ],
+            47.836
+          ],
+          [
+            [
+              "elementwise",
+              "aten::mul",
+              "SoftmaxBackward0",
+              "[]"
+            ],
+            37.236
+          ],
+          [
+            [
+              "copy / conversion",
+              "aten::copy_",
+              "ToCopyBackward0",
+              "[]"
+            ],
+            35.76
+          ],
+          [
+            [
+              "copy / conversion",
+              "aten::copy_",
+              "MulBackward0",
+              "[]"
+            ],
+            33.98
+          ],
+          [
+            [
+              "attention BMM",
+              "aten::bmm",
+              "MulBackward0",
+              "[]"
+            ],
+            32.562
+          ],
+          [
+            [
+              "collectives",
+              "record_param_comms",
+              "MulBackward0",
+              "[]"
+            ],
+            29.087
+          ],
+          [
+            [
+              "collectives",
+              "record_param_comms",
+              "UnsafeViewBackward0",
+              "[]"
+            ],
+            26.333
+          ],
+          [
+            [
+              "other",
+              "ScaleMask",
+              "MulBackward0",
+              "[]"
+            ],
+            20.46
+          ],
+          [
+            [
+              "elementwise",
+              "aten::mul",
+              "NormTailBackward",
+              "[]"
+            ],
+            18.983
+          ],
+          [
+            [
+              "other",
+              "ScaleMaskBackward",
+              "ScaleMaskBackward",
+              "[]"
+            ],
+            18.528
+          ],
+          [
+            [
+              "softmax",
+              "aten::_softmax",
+              "MulBackward0",
+              "[]"
+            ],
+            17.761
+          ],
+          [
+            [
+              "copy / conversion",
+              "aten::copy_",
+              "NormTailBackward",
+              "[]"
+            ],
+            14.712
+          ],
+          [
+            [
+              "elementwise",
+              "aten::gelu_backward",
+              "GeluBackward0",
+              "[]"
+            ],
+            13.977
+          ],
+          [
+            [
+              "elementwise",
+              "aten::mul",
+              "PowBackward0",
+              "[]"
+            ],
+            13.782
+          ],
+          [
+            [
+              "collectives",
+              "record_param_comms",
+              "torch::autograd::AccumulateGrad",
+              "[]"
+            ],
+            10.696
+          ],
+          [
+            [
+              "collectives",
+              "record_param_comms",
+              "ToCopyBackward0",
+              "[]"
+            ],
+            10.689
+          ],
+          [
+            [
+              "collectives",
+              "record_param_comms",
+              "NormTailBackward",
+              "[]"
+            ],
+            9.817
+          ],
+          [
+            [
+              "other",
+              "aten::sum",
+              "ExpandBackward0",
+              "[]"
+            ],
+            8.472
+          ],
+          [
+            [
+              "other",
+              "aten::cat",
+              "MulBackward0",
+              "[]"
+            ],
+            8.313
+          ],
+          [
+            [
+              "copy / conversion",
+              "aten::copy_",
+              "SliceBackward0",
+              "[]"
+            ],
+            6.974
+          ],
+          [
+            [
+              "copy / conversion",
+              "aten::copy_",
+              "UnsafeViewBackward0",
+              "[]"
+            ],
+            6.867
+          ],
+          [
+            [
+              "elementwise",
+              "aten::gelu",
+              "MulBackward0",
+              "[]"
+            ],
+            6.839
+          ],
+          [
+            [
+              "copy / conversion",
+              "aten::copy_",
+              "PowBackward0",
+              "[]"
+            ],
+            5.646
+          ],
+          [
+            [
+              "elementwise",
+              "aten::add",
+              "MulBackward0",
+              "[]"
+            ],
+            5.197
+          ]
+        ],
+        "copy_origins_ms": [
+          [
+            [
+              "ToCopyBackward0",
+              "aten::to > aten::_to_copy",
+              "[]"
+            ],
+            35.446
+          ],
+          [
+            [
+              "MulBackward0",
+              "aten::to > aten::_to_copy",
+              "[]"
+            ],
+            19.435
+          ],
+          [
+            [
+              "NormTailBackward",
+              "aten::to > aten::_to_copy",
+              "[]"
+            ],
+            14.625
+          ],
+          [
+            [
+              "MulBackward0",
+              "aten::matmul > aten::reshape > aten::clone",
+              "[]"
+            ],
+            9.493
+          ],
+          [
+            [
+              "SliceBackward0",
+              "aten::slice_backward",
+              "[]"
+            ],
+            6.974
+          ],
+          [
+            [
+              "PowBackward0",
+              "aten::pow",
+              "[]"
+            ],
+            5.646
+          ],
+          [
+            [
+              "UnsafeViewBackward0",
+              "aten::reshape > aten::clone",
+              "[]"
+            ],
+            4.595
+          ],
+          [
+            [
+              "torch::autograd::AccumulateGrad",
+              "aten::to > aten::_to_copy",
+              "[]"
+            ],
+            4.588
+          ],
+          [
+            [
+              "ViewBackward0",
+              "aten::reshape > aten::clone",
+              "[]"
+            ],
+            3.692
+          ],
+          [
+            [
+              "MulBackward0",
+              "aten::contiguous > aten::clone",
+              "[]"
+            ],
+            2.306
+          ],
+          [
+            [
+              "UnsafeViewBackward0",
+              "",
+              "[]"
+            ],
+            2.272
+          ],
+          [
+            [
+              "MulBackward0",
+              "",
+              "[]"
+            ],
+            1.847
+          ]
+        ],
+        "copy_types_ms": [],
+        "elementwise_ms": [
+          [
+            [
+              "elementwise",
+              "aten::mul",
+              "MulBackward0",
+              "[]"
+            ],
+            59.249
+          ],
+          [
+            [
+              "elementwise",
+              "aten::mul",
+              "SoftmaxBackward0",
+              "[]"
+            ],
+            37.236
+          ],
+          [
+            [
+              "elementwise",
+              "aten::mul",
+              "NormTailBackward",
+              "[]"
+            ],
+            18.983
+          ],
+          [
+            [
+              "elementwise",
+              "aten::gelu_backward",
+              "GeluBackward0",
+              "[]"
+            ],
+            13.977
+          ],
+          [
+            [
+              "elementwise",
+              "aten::mul",
+              "PowBackward0",
+              "[]"
+            ],
+            13.782
+          ],
+          [
+            [
+              "elementwise",
+              "aten::gelu",
+              "MulBackward0",
+              "[]"
+            ],
+            6.839
+          ],
+          [
+            [
+              "elementwise",
+              "aten::add",
+              "MulBackward0",
+              "[]"
+            ],
+            5.197
+          ],
+          [
+            [
+              "elementwise",
+              "aten::div",
+              "MeanBackward1",
+              "[]"
+            ],
+            5.084
+          ],
+          [
+            [
+              "elementwise",
+              "aten::add_",
+              "SliceBackward0",
+              "[]"
+            ],
+            4.868
+          ],
+          [
+            [
+              "elementwise",
+              "aten::div_",
+              "torch::autograd::AccumulateGrad",
+              "[]"
+            ],
+            4.08
+          ],
+          [
+            [
+              "elementwise",
+              "aten::pow",
+              "MulBackward0",
+              "[]"
+            ],
+            3.994
+          ],
+          [
+            [
+              "elementwise",
+              "aten::add_",
+              "ToCopyBackward0",
+              "[]"
+            ],
+            3.946
+          ]
+        ],
+        "collective_union_ms": 86.622,
+        "collective_without_other_device_work_ms": 12.513
+      },
+      "device": {
+        "device_busy_ms": {
+          "backward": 803.59,
+          "after_backward": 0.26,
+          "before_backward": 382.08
+        },
+        "scale_mask_launches": {
+          "backward": 12,
+          "before_backward": 18
+        },
+        "forward_ops_ms": [
+          [
+            "aten::mm",
+            133.84
+          ],
+          [
+            "record_param_comms",
+            68.44
+          ],
+          [
+            "aten::copy_",
+            56.73
+          ],
+          [
+            "aten::bmm",
+            50.39
+          ],
+          [
+            "ScaleMask",
+            30.62
+          ],
+          [
+            "aten::mul",
+            27.94
+          ],
+          [
+            "aten::_softmax",
+            27.04
+          ],
+          [
+            "aten::cat",
+            13.15
+          ],
+          [
+            "aten::gelu",
+            10.24
+          ],
+          [
+            "aten::add",
+            8.11
+          ],
+          [
+            "aten::pow",
+            5.79
+          ],
+          [
+            "aten::mean",
+            3.35
+          ]
+        ],
+        "all_device_busy_ms": 1185.92
+      },
+      "origins": {
+        "operators_ms": {
+          "backward": {
+            "linear_untagged": 140.633,
+            "aten::mul": 129.475,
+            "aten::bmm": 121.797,
+            "aten::copy_": 112.219,
+            "linear_tagged": 88.739,
+            "nccl": 86.622,
+            "aten::_softmax_backward_data": 47.836,
+            "ScaleMask": 20.46,
+            "ScaleMaskBackward": 18.528,
+            "aten::_softmax": 17.761,
+            "aten::add_": 17.122,
+            "aten::gelu_backward": 13.977,
+            "aten::sum": 11.917,
+            "aten::cat": 11.372,
+            "aten::add": 9.14,
+            "aten::gelu": 6.839,
+            "aten::div": 5.088,
+            "aten::fill_": 4.48,
+            "aten::pow": 4.127,
+            "aten::div_": 4.08,
+            "aten::neg": 3.086,
+            "aten::mean": 2.35
+          },
+          "update": {
+            "nccl": 0.249,
+            "aten::copy_": 0.004,
+            "aten::pow": 0.003,
+            "aten::_local_scalar_dense": 0.003
+          },
+          "forward": {
+            "linear_tagged": 134.103,
+            "nccl": 68.439,
+            "aten::copy_": 56.727,
+            "aten::bmm": 50.386,
+            "ScaleMask": 30.619,
+            "aten::mul": 27.937,
+            "aten::_softmax": 27.038,
+            "aten::cat": 13.148,
+            "aten::gelu": 10.243,
+            "aten::add": 8.108,
+            "aten::pow": 5.792,
+            "aten::mean": 3.35,
+            "NormTail": 2.279,
+            "aten::neg": 1.852,
+            "aten::sin": 0.449,
+            "aten::cos": 0.406,
+            "aten::le": 0.187,
+            "aten::where": 0.187,
+            "aten::fill_": 0.121,
+            "aten::rsqrt": 0.109,
+            "aten::bitwise_and": 0.067,
+            "linear_untagged": 0.018
+          }
+        },
+        "tagged_linear_ms": {
+          "backward": {
+            "down_proj": 26.417,
+            "gate_proj": 26.378,
+            "up_proj": 25.952,
+            "q_proj": 4.187,
+            "o_proj": 4.059,
+            "v_proj": 0.799,
+            "k_proj": 0.752,
+            "other_norm": 0.196
+          },
+          "forward": {
+            "down_proj": 40.425,
+            "up_proj": 39.423,
+            "gate_proj": 39.189,
+            "o_proj": 6.435,
+            "q_proj": 6.278,
+            "k_proj": 1.101,
+            "v_proj": 0.985,
+            "other_norm": 0.268
+          }
+        },
+        "transfers": {
+          "dtod_bytes": 11616191264,
+          "dtod_us": 7908.952999999999,
+          "htod_bytes": 65018168,
+          "htod_us": 5147.416,
+          "dtoh_bytes": 24,
+          "dtoh_us": 10.465
+        },
+        "transfer_calls": {
+          "dtod": 134,
+          "htod": 21,
+          "dtoh": 4
+        }
+      }
+    },
+    {
+      "forward": {
+        "device_active_ms": {
+          "forward": 381.4,
+          "backward": 808.05,
+          "update": 0.07
+        },
+        "forward_only_comms_ms": 11.37,
+        "family_ms": {
+          "forward": [
+            [
+              "other",
+              295.671
+            ],
+            [
+              "down_proj",
+              39.957
+            ],
+            [
+              "up_proj",
+              39.046
+            ],
+            [
+              "gate_proj",
+              38.969
+            ],
+            [
+              "o_proj",
+              9.614
+            ],
+            [
+              "other_norm",
+              8.373
+            ],
+            [
+              "qkv_cat",
+              6.5
+            ],
+            [
+              "q_proj",
+              6.357
+            ],
+            [
+              "k_proj",
+              1.122
+            ],
+            [
+              "v_proj",
+              1.097
+            ]
+          ],
+          "backward": [
+            [
+              "other",
+              631.968
+            ],
+            [
+              "gate_proj",
+              64.767
+            ],
+            [
+              "down_proj",
+              63.238
+            ],
+            [
+              "up_proj",
+              63.032
+            ],
+            [
+              "q_proj",
+              18.511
+            ],
+            [
+              "other_norm",
+              18.225
+            ],
+            [
+              "o_proj",
+              18.027
+            ],
+            [
+              "k_proj",
+              6.008
+            ],
+            [
+              "qkv_cat",
+              4.282
+            ],
+            [
+              "v_proj",
+              3.918
+            ]
+          ],
+          "update": [
+            [
+              "other",
+              0.073
+            ]
+          ]
+        },
+        "other_forward_ops_ms": [
+          [
+            "record_param_comms",
+            75.237
+          ],
+          [
+            "aten::copy_",
+            50.695
+          ],
+          [
+            "aten::bmm",
+            49.697
+          ],
+          [
+            "ScaleMask",
+            30.889
+          ],
+          [
+            "aten::_softmax",
+            26.976
+          ],
+          [
+            "aten::mul",
+            24.875
+          ],
+          [
+            "aten::gelu",
+            10.406
+          ],
+          [
+            "aten::cat",
+            7.055
+          ],
+          [
+            "aten::add",
+            6.604
+          ],
+          [
+            "aten::pow",
+            4.784
+          ],
+          [
+            "aten::mean",
+            2.808
+          ],
+          [
+            "NormTail",
+            2.263
+          ],
+          [
+            "aten::neg",
+            1.835
+          ],
+          [
+            "aten::sin",
+            0.441
+          ],
+          [
+            "aten::cos",
+            0.409
+          ],
+          [
+            "aten::le",
+            0.187
+          ],
+          [
+            "aten::where",
+            0.187
+          ],
+          [
+            "aten::fill_",
+            0.123
+          ],
+          [
+            "aten::bitwise_and",
+            0.067
+          ],
+          [
+            "aten::rsqrt",
+            0.05
+          ],
+          [
+            "aten::addmm",
+            0.016
+          ],
+          [
+            "aten::cumsum",
+            0.013
+          ],
+          [
+            "aten::gather",
+            0.012
+          ],
+          [
+            "aten::sub",
+            0.005
+          ],
+          [
+            "aten::_local_scalar_dense",
+            0.005
+          ],
+          [
+            "aten::sum",
+            0.005
+          ],
+          [
+            "aten::_sample_dirichlet",
+            0.004
+          ],
+          [
+            "aten::lt",
+            0.004
+          ],
+          [
+            "aten::silu",
+            0.003
+          ],
+          [
+            "aten::div",
+            0.003
+          ],
+          [
+            "aten::minimum",
+            0.003
+          ],
+          [
+            "aten::normal_",
+            0.002
+          ],
+          [
+            "aten::reciprocal",
+            0.002
+          ],
+          [
+            "aten::mse_loss",
+            0.002
+          ],
+          [
+            "aten::linspace",
+            0.001
+          ],
+          [
+            "aten::arange",
+            0.001
+          ]
+        ],
+        "norm_backward_ops_ms": [],
+        "calls": {
+          "forward/q_proj": 36,
+          "forward/k_proj": 36,
+          "forward/v_proj": 36,
+          "forward/other_norm": 37,
+          "forward/qkv_cat": 54,
+          "forward/o_proj": 36,
+          "forward/gate_proj": 36,
+          "forward/up_proj": 36,
+          "forward/down_proj": 36,
+          "backward/other_norm": 25,
+          "backward/q_proj": 24,
+          "backward/k_proj": 24,
+          "backward/v_proj": 24,
+          "backward/qkv_cat": 36,
+          "backward/o_proj": 24,
+          "backward/gate_proj": 24,
+          "backward/up_proj": 24,
+          "backward/down_proj": 24
+        }
+      },
+      "backward": {
+        "kernels_summed_ms": [
+          [
+            "dense GEMM",
+            229.034
+          ],
+          [
+            "elementwise",
+            200.905
+          ],
+          [
+            "attention BMM",
+            122.996
+          ],
+          [
+            "copy / conversion",
+            111.946
+          ],
+          [
+            "collectives",
+            97.484
+          ],
+          [
+            "softmax",
+            65.886
+          ],
+          [
+            "other",
+            63.724
+          ]
+        ],
+        "operators_ms": [
+          [
+            [
+              "dense GEMM",
+              "aten::mm",
+              "MmBackward0",
+              "[]"
+            ],
+            140.694
+          ],
+          [
+            [
+              "attention BMM",
+              "aten::bmm",
+              "BmmBackward0",
+              "[]"
+            ],
+            90.355
+          ],
+          [
+            [
+              "dense GEMM",
+              "aten::mm",
+              "MulBackward0",
+              "[]"
+            ],
+            88.144
+          ],
+          [
+            [
+              "elementwise",
+              "aten::mul",
+              "MulBackward0",
+              "[]"
+            ],
+            59.216
+          ],
+          [
+            [
+              "softmax",
+              "aten::_softmax_backward_data",
+              "SoftmaxBackward0",
+              "[]"
+            ],
+            48.019
+          ],
+          [
+            [
+              "elementwise",
+              "aten::mul",
+              "SoftmaxBackward0",
+              "[]"
+            ],
+            37.244
+          ],
+          [
+            [
+              "copy / conversion",
+              "aten::copy_",
+              "ToCopyBackward0",
+              "[]"
+            ],
+            35.744
+          ],
+          [
+            [
+              "collectives",
+              "record_param_comms",
+              "MulBackward0",
+              "[]"
+            ],
+            33.998
+          ],
+          [
+            [
+              "copy / conversion",
+              "aten::copy_",
+              "MulBackward0",
+              "[]"
+            ],
+            33.796
+          ],
+          [
+            [
+              "attention BMM",
+              "aten::bmm",
+              "MulBackward0",
+              "[]"
+            ],
+            32.641
+          ],
+          [
+            [
+              "collectives",
+              "record_param_comms",
+              "UnsafeViewBackward0",
+              "[]"
+            ],
+            23.349
+          ],
+          [
+            [
+              "other",
+              "ScaleMask",
+              "MulBackward0",
+              "[]"
+            ],
+            20.624
+          ],
+          [
+            [
+              "elementwise",
+              "aten::mul",
+              "NormTailBackward",
+              "[]"
+            ],
+            18.744
+          ],
+          [
+            [
+              "other",
+              "ScaleMaskBackward",
+              "ScaleMaskBackward",
+              "[]"
+            ],
+            18.556
+          ],
+          [
+            [
+              "softmax",
+              "aten::_softmax",
+              "MulBackward0",
+              "[]"
+            ],
+            17.867
+          ],
+          [
+            [
+              "collectives",
+              "record_param_comms",
+              "ToCopyBackward0",
+              "[]"
+            ],
+            16.821
+          ],
+          [
+            [
+              "copy / conversion",
+              "aten::copy_",
+              "NormTailBackward",
+              "[]"
+            ],
+            14.749
+          ],
+          [
+            [
+              "elementwise",
+              "aten::gelu_backward",
+              "GeluBackward0",
+              "[]"
+            ],
+            13.936
+          ],
+          [
+            [
+              "elementwise",
+              "aten::mul",
+              "PowBackward0",
+              "[]"
+            ],
+            13.826
+          ],
+          [
+            [
+              "collectives",
+              "record_param_comms",
+              "NormTailBackward",
+              "[]"
+            ],
+            12.5
+          ],
+          [
+            [
+              "collectives",
+              "record_param_comms",
+              "torch::autograd::AccumulateGrad",
+              "[]"
+            ],
+            10.816
+          ],
+          [
+            [
+              "other",
+              "aten::sum",
+              "ExpandBackward0",
+              "[]"
+            ],
+            8.496
+          ],
+          [
+            [
+              "other",
+              "aten::cat",
+              "MulBackward0",
+              "[]"
+            ],
+            8.381
+          ],
+          [
+            [
+              "copy / conversion",
+              "aten::copy_",
+              "SliceBackward0",
+              "[]"
+            ],
+            6.91
+          ],
+          [
+            [
+              "elementwise",
+              "aten::gelu",
+              "MulBackward0",
+              "[]"
+            ],
+            6.85
+          ],
+          [
+            [
+              "copy / conversion",
+              "aten::copy_",
+              "UnsafeViewBackward0",
+              "[]"
+            ],
+            6.786
+          ],
+          [
+            [
+              "copy / conversion",
+              "aten::copy_",
+              "PowBackward0",
+              "[]"
+            ],
+            5.668
+          ],
+          [
+            [
+              "elementwise",
+              "aten::add",
+              "MulBackward0",
+              "[]"
+            ],
+            5.238
+          ]
+        ],
+        "copy_origins_ms": [
+          [
+            [
+              "ToCopyBackward0",
+              "aten::to > aten::_to_copy",
+              "[]"
+            ],
+            35.439
+          ],
+          [
+            [
+              "MulBackward0",
+              "aten::to > aten::_to_copy",
+              "[]"
+            ],
+            19.152
+          ],
+          [
+            [
+              "NormTailBackward",
+              "aten::to > aten::_to_copy",
+              "[]"
+            ],
+            14.668
+          ],
+          [
+            [
+              "MulBackward0",
+              "aten::matmul > aten::reshape > aten::clone",
+              "[]"
+            ],
+            9.484
+          ],
+          [
+            [
+              "SliceBackward0",
+              "aten::slice_backward",
+              "[]"
+            ],
+            6.91
+          ],
+          [
+            [
+              "PowBackward0",
+              "aten::pow",
+              "[]"
+            ],
+            5.668
+          ],
+          [
+            [
+              "torch::autograd::AccumulateGrad",
+              "aten::to > aten::_to_copy",
+              "[]"
+            ],
+            4.605
+          ],
+          [
+            [
+              "UnsafeViewBackward0",
+              "aten::reshape > aten::clone",
+              "[]"
+            ],
+            4.558
+          ],
+          [
+            [
+              "ViewBackward0",
+              "aten::reshape > aten::clone",
+              "[]"
+            ],
+            3.688
+          ],
+          [
+            [
+              "MulBackward0",
+              "aten::contiguous > aten::clone",
+              "[]"
+            ],
+            2.306
+          ],
+          [
+            [
+              "UnsafeViewBackward0",
+              "",
+              "[]"
+            ],
+            2.228
+          ],
+          [
+            [
+              "MulBackward0",
+              "",
+              "[]"
+            ],
+            1.894
+          ]
+        ],
+        "copy_types_ms": [],
+        "elementwise_ms": [
+          [
+            [
+              "elementwise",
+              "aten::mul",
+              "MulBackward0",
+              "[]"
+            ],
+            59.216
+          ],
+          [
+            [
+              "elementwise",
+              "aten::mul",
+              "SoftmaxBackward0",
+              "[]"
+            ],
+            37.244
+          ],
+          [
+            [
+              "elementwise",
+              "aten::mul",
+              "NormTailBackward",
+              "[]"
+            ],
+            18.744
+          ],
+          [
+            [
+              "elementwise",
+              "aten::gelu_backward",
+              "GeluBackward0",
+              "[]"
+            ],
+            13.936
+          ],
+          [
+            [
+              "elementwise",
+              "aten::mul",
+              "PowBackward0",
+              "[]"
+            ],
+            13.826
+          ],
+          [
+            [
+              "elementwise",
+              "aten::gelu",
+              "MulBackward0",
+              "[]"
+            ],
+            6.85
+          ],
+          [
+            [
+              "elementwise",
+              "aten::add",
+              "MulBackward0",
+              "[]"
+            ],
+            5.238
+          ],
+          [
+            [
+              "elementwise",
+              "aten::div",
+              "MeanBackward1",
+              "[]"
+            ],
+            5.079
+          ],
+          [
+            [
+              "elementwise",
+              "aten::add_",
+              "SliceBackward0",
+              "[]"
+            ],
+            4.818
+          ],
+          [
+            [
+              "elementwise",
+              "aten::div_",
+              "torch::autograd::AccumulateGrad",
+              "[]"
+            ],
+            4.084
+          ],
+          [
+            [
+              "elementwise",
+              "aten::add_",
+              "ToCopyBackward0",
+              "[]"
+            ],
+            4.001
+          ],
+          [
+            [
+              "elementwise",
+              "aten::pow",
+              "MulBackward0",
+              "[]"
+            ],
+            4.0
+          ]
+        ],
+        "collective_union_ms": 97.484,
+        "collective_without_other_device_work_ms": 15.939
+      },
+      "device": {
+        "device_busy_ms": {
+          "before_backward": 381.4,
+          "backward": 808.05,
+          "after_backward": 0.07
+        },
+        "scale_mask_launches": {
+          "before_backward": 18,
+          "backward": 12
+        },
+        "forward_ops_ms": [
+          [
+            "aten::mm",
+            132.91
+          ],
+          [
+            "record_param_comms",
+            75.24
+          ],
+          [
+            "aten::copy_",
+            56.06
+          ],
+          [
+            "aten::bmm",
+            49.7
+          ],
+          [
+            "ScaleMask",
+            30.89
+          ],
+          [
+            "aten::mul",
+            27.83
+          ],
+          [
+            "aten::_softmax",
+            26.98
+          ],
+          [
+            "aten::cat",
+            13.55
+          ],
+          [
+            "aten::gelu",
+            10.41
+          ],
+          [
+            "aten::add",
+            8.07
+          ],
+          [
+            "aten::pow",
+            5.74
+          ],
+          [
+            "aten::mean",
+            3.35
+          ]
+        ],
+        "all_device_busy_ms": 1189.52
+      },
+      "origins": {
+        "operators_ms": {
+          "forward": {
+            "linear_tagged": 133.192,
+            "nccl": 75.237,
+            "aten::copy_": 56.058,
+            "aten::bmm": 49.697,
+            "ScaleMask": 30.889,
+            "aten::mul": 27.835,
+            "aten::_softmax": 26.976,
+            "aten::cat": 13.555,
+            "aten::gelu": 10.406,
+            "aten::add": 8.067,
+            "aten::pow": 5.74,
+            "aten::mean": 3.349,
+            "NormTail": 2.263,
+            "aten::neg": 1.835,
+            "aten::sin": 0.441,
+            "aten::cos": 0.409,
+            "aten::le": 0.187,
+            "aten::where": 0.187,
+            "aten::fill_": 0.123,
+            "aten::rsqrt": 0.112,
+            "aten::bitwise_and": 0.067,
+            "linear_untagged": 0.016
+          },
+          "backward": {
+            "linear_untagged": 140.7,
+            "aten::mul": 129.257,
+            "aten::bmm": 122.996,
+            "aten::copy_": 111.946,
+            "nccl": 97.484,
+            "linear_tagged": 88.335,
+            "aten::_softmax_backward_data": 48.019,
+            "ScaleMask": 20.624,
+            "ScaleMaskBackward": 18.556,
+            "aten::_softmax": 17.867,
+            "aten::add_": 17.207,
+            "aten::gelu_backward": 13.936,
+            "aten::sum": 12.003,
+            "aten::cat": 11.435,
+            "aten::add": 9.147,
+            "aten::gelu": 6.85,
+            "aten::div": 5.083,
+            "aten::fill_": 4.428,
+            "aten::pow": 4.129,
+            "aten::div_": 4.084,
+            "aten::neg": 3.093,
+            "aten::mean": 2.411
+          },
+          "update": {
+            "aten::linalg_vector_norm": 0.017,
+            "nccl": 0.016,
+            "aten::addcdiv_": 0.006,
+            "aten::lerp_": 0.005,
+            "aten::mul_": 0.005,
+            "aten::copy_": 0.004,
+            "aten::addcmul_": 0.004,
+            "aten::sqrt": 0.003,
+            "aten::add_": 0.003,
+            "aten::div": 0.003,
+            "aten::pow": 0.003,
+            "aten::_local_scalar_dense": 0.002,
+            "aten::cat": 0.002
+          }
+        },
+        "tagged_linear_ms": {
+          "forward": {
+            "down_proj": 39.957,
+            "up_proj": 39.046,
+            "gate_proj": 38.969,
+            "o_proj": 6.366,
+            "q_proj": 6.357,
+            "k_proj": 1.122,
+            "v_proj": 1.097,
+            "other_norm": 0.278
+          },
+          "backward": {
+            "down_proj": 26.358,
+            "gate_proj": 25.758,
+            "up_proj": 25.744,
+            "q_proj": 4.485,
+            "o_proj": 4.11,
+            "k_proj": 0.861,
+            "v_proj": 0.827,
+            "other_norm": 0.191
+          }
+        },
+        "transfers": {
+          "htod_bytes": 65018168,
+          "htod_us": 5005.822,
+          "dtoh_bytes": 24,
+          "dtoh_us": 10.208,
+          "dtod_bytes": 11616191264,
+          "dtod_us": 7955.673999999999
+        },
+        "transfer_calls": {
+          "htod": 21,
+          "dtoh": 4,
+          "dtod": 134
+        }
+      }
+    }
+  ],
+  "production": [
+    {
+      "start": 21550,
+      "end": 21949,
+      "steps": 400,
+      "median_s": 1.27,
+      "mean_s": 1.2788,
+      "wall_s_per_step": 1.28321
+    },
+    {
+      "start": 22050,
+      "end": 22449,
+      "steps": 400,
+      "median_s": 1.2,
+      "mean_s": 1.21162,
+      "wall_s_per_step": 1.21554
+    }
+  ],
+  "verified_checkpoint": 22500,
+  "production_selection": "fuse-score+cast+norm+ordered"
+}

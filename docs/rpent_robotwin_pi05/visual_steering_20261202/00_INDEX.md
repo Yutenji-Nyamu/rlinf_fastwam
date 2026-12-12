@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [大块训练的主存、快盘视觉库与注意力求导实测](120_SLOT2_RAM_EXPERIMENT.md)
+
 - [五项整步对照、前向门控及逐模块时间](119_SLOT2_FORWARD_AND_BACKWARD_TESTS.md)
 
 - [四万步槽 2 的正式 GPU 时间线与后续优化顺序](118_SLOT2_FUSED_HOTSPOTS.md)

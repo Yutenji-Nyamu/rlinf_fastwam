@@ -11,6 +11,7 @@ def main():
     for key in ('job','checkpoint','output','policy'):
         ap.add_argument('--'+key,type=Path,required=True)
     ap.add_argument('--qkv-only',action='store_true')
+    ap.add_argument('--memory-trial',action='store_true')
     args=ap.parse_args()
     cfg=OmegaConf.load(sorted(args.job.glob('launches/*/size_ranking.yaml'))[-1])
     baseline=cfg.actor.size_slot2_attention_mode
@@ -18,6 +19,9 @@ def main():
     with open_dict(cfg.actor):
         cfg.actor.size_slot2_trial='hotspot-qkv' if args.qkv_only else 'hotspot-suite'
     (args.output/'shared').mkdir(parents=True,exist_ok=True)
+    if args.memory_trial:
+        assert not args.qkv_only
+        (args.output/'shared'/'memory-trial').touch()
     run=SimpleNamespace(output=args.output,checkpoint=args.checkpoint,prompt_length=None,warmup=3,steps=8,profile=False)
     cases=args.output/'driver'/'cases'
     failed={}
@@ -40,7 +44,7 @@ def main():
             (cases/'failed.json').write_text(json.dumps(failed,indent=2))
     else:raise RuntimeError("No completed comparison")
     selected=json.loads((cases/'selected.json').read_bytes())
-    if selected:
+    if selected and not args.memory_trial:
         policy=json.loads(args.policy.read_bytes())
         assert policy.get('slot2_attention_mode')==baseline
         policy['slot2_attention_mode']='+'.join([baseline,*selected])
