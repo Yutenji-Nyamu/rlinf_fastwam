@@ -6,6 +6,8 @@
 
 | 找什么 | 实际占盘 | 相对目录与作用 |
 |---|---|---|
+| 槽 3 标记图与工作目录 | /data，标记集 5.07 GiB | `deployment-20261202/visual-steering56/size-ranking-1207/slot3-training`，含 marked-clean50、三份作业、双卡对照和所选父权重索引。/data2 下同名训练入口为软链接。 |
+| 槽 3 相机特征 | /dev/shm，另 67.88 GiB | 原图复用既有特征，标记版独立分配并按需填充，共享库按数据来源和模型配置分开。 |
 | 冻结的三相机特征 | /home，67.88 | `models/size-ranking-1207/vision-bank-v1`，NVMe 持久副本。训练从共享内存读取 23,170 帧。重启可从此处恢复。 |
 | 训练和评测配置、运行代码 | /data | `deployment-20261202/visual-steering56`。其下 `size-ranking-1207` 保存队列进度、固定种子表和试验回执。 |
 | 小、中、大块槽 2 权重 | /data | 上述队列目录下的 `slot2-training/slot2-{small,middle,large}-256-adamw`。下方慢盘的 `training` 目录里有同名链接。 |

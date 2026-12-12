@@ -1,0 +1,51 @@
+<!doctype html><html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>同一初景，两种结果 · 尺寸排序</title>
+<style>
+*{box-sizing:border-box}body{background:#f3f4f2;color:#162c35;margin:0;font:15px/1.55 "Segoe UI","Microsoft YaHei",sans-serif}main{max-width:1390px;margin:auto;padding:24px 3vw 60px}header,.row,nav,.controls{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px}header{justify-content:space-between}h1{font-size:clamp(24px,3vw,37px);margin:3px 0;letter-spacing:-.03em}h2{font-size:18px;margin:0}p{margin:5px 0}.dim,small,summary{color:#4d626e}small{font-size:13px}nav{gap:8px;margin:15px 0}button,select{font:inherit;color:inherit;background:#fff;border:1px solid #c8d2d4;border-radius:8px;padding:7px 13px;cursor:pointer}button:hover,button.on{background:#134f55;color:white}section,article{background:white;border:1px solid #dbe2e0;border-radius:13px;padding:14px 17px;margin:12px 0}section{background:#e4efed;border-color:#c8dfdc}.row{justify-content:space-between}.result{color:#067565;font-weight:700}.miss,.bad{color:#ab4424;font-weight:700}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:12px 0 4px}figure{margin:0}img{display:block;width:100%;border-radius:6px;aspect-ratio:4/3;background:#eee;object-fit:contain}figcaption{font-size:13px;padding:4px 0;color:#4b5c64}.chart{font-variant-numeric:tabular-nums}.controls{margin:12px 0}.controls input{flex:1;min-width:140px;accent-color:#134f55}.player{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}.hint{font-size:12px;letter-spacing:.08em;color:#31716a;font-weight:650}summary{cursor:pointer}details{margin:8px 0}#notes{font-size:16px}.tag{padding:2px 9px;border-radius:6px;background:#f0f3f2}#goal{overflow-wrap:anywhere}.row small{max-width:100%}@media(max-width:720px){main{padding:14px}article{padding:12px}.grid{grid-template-columns:repeat(2,minmax(0,1fr))}figcaption{font-size:12px}.chart{font-size:13px}.player{gap:6px}select{max-width:46vw}button{padding:5px 9px}}
+</style>
+<main>
+<header><div><div class="hint">ROBOTWIN　/　尺寸排序　·　固定 192 局</div><h1>同一初景，两种结果</h1></div><small>按模型实际看到的头部相机帧回放<br>每次策略调用与终局各存一帧</small></header>
+<p class="dim">选一局看相同指令下的差异。大、中、小须从左到右摆放。相邻中心的横向距离须小于 130 毫米，前后偏差小于 30 毫米，双爪都要张开。</p>
+<nav id="nav"></nav><section><h2 id="title"></h2><p id="notes"></p><details><summary>查看本局共同的原指令</summary><p id="goal"></p></details></section>
+<article><div class="row"><h2>两路同步回放</h2><div><select id="left" aria-label="左侧模型"></select>　<select id="right" aria-label="右侧模型"></select></div></div>
+<div class="controls"><button id="play">▶ 回放</button><button id="prev">上一帧</button><input type="range" id="time" min="0" max="1" value="0" aria-label="动作步"><button id="next">下一帧</button><span id="step"></span></div><div id="player" class="player"></div>
+<small>数字为两块的横距 / 前后差（毫米）。按动作步对齐，显示该时刻最近一张已存图。先结束的一侧停在终局。距离来自逐动作坐标，图下显示照片对应步数。</small></article>
+<div class="row"><h2>各模型的抓放过程</h2><small>依次取小块、中块、大块首次抬高 25 毫米附近的画面及终局。未抬起时显示过程帧。</small></div>
+<div id="rows"></div>
+<p class="dim">阶段事件来自三块的位置、支撑高度和夹爪状态。原始模型、动作专家和槽 1 都没有子任务切换。每个模型同一局只运行一次。</p></main>
+<script id="data" type="application/json">__DATA__</script>
+<script>
+const source=JSON.parse(document.querySelector('#data').textContent), $=id=>document.getElementById(id);
+const labels={one:"槽 1 · 256 行 50k",final:"槽 2 · 最终组合",base:"原始 π0.5",ae:"动作专家 · 46k",best:"槽 2 · 低 loss 组合",early:"槽 2 · 90% 组合"};
+const topics=[
+[110,"大、中摆反","大块是绿色，中块是紫色。槽 1 在第 245 步先抬起大块，放到中间。槽 2 在第 254 步先抬中块，再把大块放在左侧，469 步成功。"],
+[135,"大块留在远处","槽 1 的橙色大块没抬高到 25 毫米，最终仍在桌子远端。槽 2 在第 379 步抬起大块，434 步排好。"],
+[35,"横距超出 1.12 毫米","第 458 步，阶段函数确认大块放稳，退出子任务提示。此时大、中两块相距 131.32 毫米，终局仍有 131.12 毫米。槽 1 的终局为 118.29 毫米。"],
+[24,"大块放偏","第 433 步，槽 2 三块均被判为已放好。大、中两块横距 130.36 毫米，前后差 39.64 毫米，两项均超限。原始模型、动作专家和槽 1 都排对了。"],
+[14,"中块提前通过","第 288 步，槽 2 从中块换到大块，中、小块前后差已达 30.09 毫米。到终局仍差 33.02 毫米。槽 1 在这局成功。"],
+[192,"切换后滑出","第 291 步，槽 2 换到大块时中、小块前后差 29.27 毫米，当时合格。下一步开始又超限。单看切换瞬间会漏掉这种变化。"],
+[44,"超限后自行摆正","槽 2 在第 463 步确认大块放好，当时相邻间距还没过关。接下来的 100 步仍不合格，但第 566 步自行排好。这局说明不宜一超限就回退。"],
+[205,"多种策略都失败","第 449 步，槽 2 大块进入自己的区域，大、中横距仍有 136.91 毫米。槽 1 的大、中两块则放反了。"]];
+const cn={small:"小",middle:"中",large:"大"};
+let runs,ticks,timer=null;
+const each=k=>runs.find(r=>r.name===k), pos=r=>r.success?'<span class="result">成功</span>':'<span class="miss">失败</span>';
+function dist(r,t){let pairs=r.d[Math.max(0,Math.min(r.d.length,t)-1)];return pairs.map(([x,y],j)=>'<span class="chart '+(x<=0||x>=130||Math.abs(y)>=30?'bad':'')+'">'+(j?'中小':'大中')+' '+(x<0?'顺序反了':x.toFixed(2))+' / '+Math.abs(y).toFixed(2)+'</span>').join('　')}
+function caption(r,f){let route=f.route?.[0]||'';let a=cn[route.replace('subtask_','')];return '第 '+f.t+' 步'+(f.t===r.steps?' · 终局':a?' · '+a+'块':route==='task'?' · 整任务':'')}
+function draw(){let t=ticks[+$('time').value];$('step').textContent='第 '+t+' 步';
+$('player').innerHTML=[$('left').value,$('right').value].map(k=>{let r=each(k),f=r.frames.filter(x=>x.t<=t).at(-1);return '<figure><img src="'+f.img+'" alt="'+labels[k]+'"><figcaption>'+labels[k]+'　'+caption(r,f)+'</figcaption><small>'+(t?dist(r,t):'初始画面')+'</small></figure>'}).join('')}
+function stop(){clearInterval(timer);timer=null;$('play').textContent='▶ 回放'}
+function setup(){stop();ticks=[...new Set([each($('left').value),each($('right').value)].flatMap(r=>r.frames.map(f=>f.t)))].sort((a,b)=>a-b);$('time').max=ticks.length-1;$('time').value=$('time').max;draw()}
+function change(i){let [seed,subject,note]=topics[i];runs=source.filter(x=>x.seed==seed);location.hash='s'+seed;document.querySelectorAll('nav button').forEach((b,n)=>b.classList.toggle('on',i==n));$('title').textContent='种子 '+seed+'　'+subject;$('notes').textContent=note;$('goal').textContent=runs[0].goal;setup();
+$('rows').innerHTML=Object.keys(labels).filter(k=>each(k)).map(k=>{let r=each(k);
+let choices=[2,1,0].map((j,index)=>{let target=r.lift[j]??[100,250,400][index];return r.frames.slice(0,-1).reduce((f,v)=>Math.abs(f.t-target)<Math.abs(v.t-target)?f:v)}).concat(r.frames.at(-1));
+let ev=r.events.filter(e=>e.kind==='route').map(e=> e.step+' 步换至'+(cn[e.active]?cn[e.active]+'块':'整任务')).join('　');
+return '<article><div class="row"><h2>'+labels[k]+'　'+pos(r)+' <small>'+r.steps+' 步</small></h2><small>终局横距 / 前后差（毫米）　'+dist(r,r.steps)+'</small></div><div class="grid">'+choices.map(f=>'<figure><img loading="lazy" alt="'+caption(r,f)+'" src="'+f.img+'"><figcaption>'+caption(r,f)+'</figcaption></figure>').join('')+'</div>'+(ev?'<small>'+ev+'</small>':'')+'</article>'}).join('')}
+topics.forEach(([s,name],i)=>{let b=document.createElement('button');b.textContent=s+' '+name;b.onclick=()=>change(i);$('nav').append(b)});
+for(let id of ['left','right']){$(id).innerHTML=Object.keys(labels).filter(k=>source.some(r=>r.name==k)).map(k=>'<option value="'+k+'">'+labels[k]+'</option>').join('');$(id).onchange=setup}
+$('left').value='one';$('right').value='final';
+$('time').oninput=()=>{stop();draw()};
+function move(n){$('time').value=+$('time').value+n;draw();if(+$('time').value===ticks.length-1)stop()}
+$('next').onclick=()=>{stop();move(1)};$('prev').onclick=()=>{stop();move(-1)};
+$('play').onclick=()=>{if(timer)return stop();if(+$('time').value===ticks.length-1)$('time').value=0;draw();$('play').textContent='Ⅱ 暂停';timer=setInterval(()=>move(1),590)};
+change(Math.max(0,topics.findIndex(t=>'#s'+t[0]==location.hash)))
+</script></html>

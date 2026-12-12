@@ -16,7 +16,7 @@ FEATURE_SHAPE = (256, 2048)
 HOST_BANK = Path("/dev/shm") / f"size-siglip-{os.getuid()}"
 
 
-def source_identity(cfg):
+def source_identity(cfg, pool="raw"):
     """Key the immutable training bundle, its image files and the installed transform code."""
     import inspect
     import openpi.models_pytorch.preprocessing_pytorch as preprocess
@@ -24,10 +24,14 @@ def source_identity(cfg):
     import transformers
     from omegaconf import OmegaConf
     manifest = json.loads(Path(cfg.data.size_manifest).read_bytes())
-    root = raw_root().resolve()
-    rows = manifest.get("raw", [])
-    if set(manifest) != {"raw"} or len(rows) != 50 or any(Path(row["root"]).resolve() != root for row in rows):
-        raise ValueError("Shared visual features require the original fifty clean demonstrations")
+    if pool not in manifest or set(manifest) not in ({"raw"}, {"raw","marked"}):
+        raise ValueError("Unsupported sorting pools")
+    rows = manifest[pool]
+    root = raw_root().resolve() if pool == "raw" else Path(rows[0]["root"]).resolve()
+    if len(rows) != 50 or any(Path(row["root"]).resolve() != root for row in rows):
+        raise ValueError("Shared visual features require one immutable clean50 source per pool")
+    if len({row["scene"] for row in rows}) != 50:
+        raise ValueError("Expected fifty distinct official trajectories")
     count = int(json.loads((root/"meta/info.json").read_bytes())["total_frames"])
     if count != 23170 or cfg.actor.model.openpi.sft_image_augmentation:
         raise ValueError("Expected the immutable 23170-frame unaugmented sorting pool")
@@ -134,4 +138,45 @@ def open_for_training(cfg, tower):
     expected = cfg.actor.get("size_shared_vision_key")
     if expected and expected != hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest():
         return None
-    return SharedFrames(HOST_BANK, identity)
+    raw = SharedFrames(HOST_BANK, identity)
+    manifest = json.loads(Path(cfg.data.size_manifest).read_bytes())
+    if "marked" not in manifest:
+        return raw
+    other = source_identity(cfg, "marked")
+    other["vision_sha256"] = identity["vision_sha256"]
+    if other["root"] == identity["root"]:
+        raise ValueError("Marked images must have their own cache identity")
+    return PairedFrames(manifest, raw, SharedFrames(HOST_BANK, other))
+
+
+class PairedFrames:
+    """Unpack the source ID assigned by PoolWindows. Each rank gets one pool per batch."""
+    def __init__(self, pools, raw, marked):
+        sources = {pools["raw"][0]["root"]: raw, pools["marked"][0]["root"]: marked}
+        self.banks = [sources[key] for key in sorted(sources)]
+        self.key = raw.key + "+" + marked.key
+        self.total = raw.total + marked.total
+        self.initial_frames = raw.initial_frames + marked.initial_frames
+
+    @property
+    def written(self):
+        return sum(bank.written for bank in self.banks)
+
+    def complete_frames(self):
+        return sum(bank.complete_frames() for bank in self.banks)
+
+    def _resolve(self, keys):
+        source, = {index >> 40 for index in keys}
+        return self.banks[source], [index & ((1 << 40) - 1) for index in keys]
+
+    def all_present(self, frames):
+        bank, indices = self._resolve(frames)
+        return bank.all_present(indices)
+
+    def fetch(self, frames, view):
+        bank, indices = self._resolve(frames)
+        return bank.fetch(indices, view)
+
+    def publish(self, frames, view, features):
+        bank, indices = self._resolve(frames)
+        bank.publish(indices, view, features)

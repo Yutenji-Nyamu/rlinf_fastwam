@@ -59,6 +59,7 @@ def register(q,bank,rows):
 
 def make_plan(q,bank):
     from size_slot2_jobs import STEPS as subtask_steps
+    from size_slot3_jobs import PHASES, REQUEST
     cfg=q.sorting_plan()
     base=dict(model="base",step=None,roles=["base"],source=str(q.BASE),fast=str(q.BASE))
     rows=[base];pending=[]
@@ -71,7 +72,7 @@ def make_plan(q,bank):
     plan=dict(cards=list(q.CARDS),conditions=["A"],seeds=192,sha256=bank["sha256"],instruction_manifest=str(BANK),
               training=cfg["training"],pending_weights=pending,models=rows,data_processing="off_queue",
               subtask_steps=dict(subtask_steps),
-              phases=["evaluate trained sorting weights","train slot 2 to each object's target","evaluate three privileged slot-2 banks","resume sorting Muon","evaluate three Muon weights",
+              phases=["evaluate trained sorting weights","train slot 2 to each object's target","evaluate three privileged slot-2 banks",*(PHASES if REQUEST.exists() else []),"resume sorting Muon","evaluate three Muon weights",
                       "cabinet base evaluation","cabinet 256 AdamW training","cabinet three evaluations","GRPO"])
     q.save(q.STATE/"eval192-plan.json",plan)
     evaluation={**cfg["evaluation"],"seeds":192,"conditions":["A"],"instruction_manifest":str(BANK),
@@ -116,6 +117,8 @@ def run_expanded(q):
     score(q,bank,sorted((r for r in plan["models"] if r["model"] in order),
                         key=lambda r:order.index(r["model"])),results)
     slot2.run(q,bank,results)
+    from size_slot3_jobs import run_if_requested
+    run_if_requested(q)
     for item in plan["pending_weights"]:
         spec=plan["training"][item["model"]]
         if item["model"]=="prompt-task-256-cspd-muon":

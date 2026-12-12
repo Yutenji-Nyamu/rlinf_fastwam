@@ -1,0 +1,163 @@
+{
+  "policy": {
+    "micro": 16,
+    "layers": [
+      3,
+      8,
+      12,
+      17
+    ],
+    "mlp_layers": [],
+    "slot2_attention_mode": "fuse-score+cast+norm+ordered+fork+dual+slot3",
+    "compared": [
+      "native-m16-l4",
+      "fast-m16-l4"
+    ],
+    "exact": true,
+    "chosen": "fast-m16-l4",
+    "seconds": 1.5115611314995476
+  },
+  "scene_count": 50,
+  "training_frames": 23170,
+  "sampled_window_pairs": 30,
+  "sequence": 2554,
+  "rows": 256,
+  "global_batch": 32,
+  "steps": 30000,
+  "cases": {
+    "fast-m16-l6": {
+      "status": "oom",
+      "requested_gib": 3.11
+    },
+    "fast-m16-l4": {
+      "status": "ok",
+      "reference": "native-m16-l4",
+      "median_update_s": 1.5115611314995476,
+      "windows_per_s": 21.161025822226335,
+      "elapsed_updates_s": [
+        1.5168059839998023,
+        1.512233990997629,
+        1.510447511998791,
+        1.511140835002152,
+        1.510674391000066,
+        1.5119814279969432
+      ],
+      "gradient": {
+        "elements": 1572864,
+        "ref_nonzero": 1571971,
+        "ref_norm": 0.02380984015125109,
+        "candidate_norm": 0.02380984015125109,
+        "relative_l2": 0.0,
+        "cosine": 1.0,
+        "max_abs": 0.0
+      },
+      "update": {
+        "elements": 1572864,
+        "ref_nonzero": 1572465,
+        "ref_norm": 11.145279873349642,
+        "candidate_norm": 11.145279873349642,
+        "relative_l2": 0.0,
+        "cosine": 1.0,
+        "max_abs": 0.0
+      },
+      "checked_losses": [
+        0.20756277441978455,
+        0.18960879743099213
+      ],
+      "checked_loss_diffs": [
+        0.0,
+        0.0
+      ],
+      "same_inputs": true,
+      "same_start": true,
+      "allocated_gib": [
+        53.55563545227051,
+        53.56149482727051
+      ],
+      "reserved_gib": [
+        71.1953125,
+        71.1953125
+      ],
+      "headroom_gib": [
+        6.27734375,
+        6.27734375
+      ],
+      "layout": {
+        "micro": 16,
+        "layers": [
+          3,
+          8,
+          12,
+          17
+        ],
+        "mlp_layers": [],
+        "slot2_attention_mode": "fuse-score+cast+norm+ordered+fork+dual+slot3"
+      }
+    },
+    "native-m16-l4": {
+      "status": "ok",
+      "reference": "native-m16-l4",
+      "median_update_s": 1.895250035000572,
+      "windows_per_s": 16.87887809036064,
+      "elapsed_updates_s": [
+        1.9018199630008894,
+        1.8962701480013493,
+        1.8940012010025384,
+        1.889283611002611,
+        1.894229921999795,
+        1.8995587749996048
+      ],
+      "gradient": {
+        "elements": 1572864,
+        "ref_nonzero": 1571971,
+        "ref_norm": 0.02380984015125109,
+        "candidate_norm": 0.02380984015125109,
+        "relative_l2": 0.0,
+        "cosine": 1.0,
+        "max_abs": 0.0
+      },
+      "update": {
+        "elements": 1572864,
+        "ref_nonzero": 1572465,
+        "ref_norm": 11.145279873349642,
+        "candidate_norm": 11.145279873349642,
+        "relative_l2": 0.0,
+        "cosine": 1.0,
+        "max_abs": 0.0
+      },
+      "checked_losses": [
+        0.20756277441978455,
+        0.18960879743099213
+      ],
+      "checked_loss_diffs": [
+        0.0,
+        0.0
+      ],
+      "same_inputs": true,
+      "same_start": true,
+      "allocated_gib": [
+        55.49225854873657,
+        55.49811792373657
+      ],
+      "reserved_gib": [
+        76.71875,
+        76.740234375
+      ],
+      "headroom_gib": [
+        0.7734375,
+        0.75201416015625
+      ],
+      "layout": {
+        "micro": 16,
+        "layers": [
+          3,
+          8,
+          12,
+          17
+        ],
+        "mlp_layers": [],
+        "slot2_attention_mode": null
+      }
+    }
+  }
+}

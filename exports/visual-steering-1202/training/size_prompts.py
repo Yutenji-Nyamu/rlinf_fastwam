@@ -87,7 +87,7 @@ def _install(model, pairs):
 def _read(path):
     saved = torch.load(path, map_location="cpu", weights_only=True)
     order = saved["order"]
-    if order not in (["task"], ["guide", "task"]):
+    if order not in (["task"], ["guide", "task"], ["mark", "guide", "task"]):
         raise ValueError(f"Invalid prompt order {order}")
     for name in order:
         v, a = saved[name]["vision"], saved[name]["action"]
@@ -153,18 +153,20 @@ def train_prompt(model, length, task_prompt=None, *, initialize_from_task=False)
     if initialize_from_task and not task_prompt:
         raise ValueError("A parent task prompt is required for guide initialization")
     saved = _read(task_prompt) if task_prompt else None
-    if saved is not None and saved["order"] != ["task"]:
-        raise ValueError("Guidance training needs a first-stage task prompt")
+    if saved is not None and saved["order"] not in (["task"], ["guide", "task"]):
+        raise ValueError("Expected a frozen task or a frozen subtask and its task")
     if initialize_from_task:
-        # Preserve the native RNG stream and copy both learned tables independently.
-        if saved["task"]["vision"].shape[0] != length:
-            raise ValueError("The guide and parent prompt lengths must match")
-        vision = saved["task"]["vision"].to(device)
-        action = saved["task"]["action"].to(device)
-    name = "guide" if task_prompt else "task"
+        # Clone the most specific parent at both ends, retaining a frozen copy.
+        source = saved[saved["order"][0]]
+        if source["vision"].shape[0] != length:
+            raise ValueError("The new and parent prompt lengths must match")
+        vision = source["vision"].to(device)
+        action = source["action"].to(device)
+    name = ("task", "guide", "mark")[len(saved["order"]) if saved else 0]
     pairs = [(name, PromptPair(vision, action, trainable=True))]
     if saved is not None:
-        pairs.append(("task", PromptPair(**saved["task"], trainable=False)))
+        for key in saved["order"]:
+            pairs.append((key, PromptPair(**saved[key], trainable=False)))
     _install(model, pairs)
     assert sum(p.numel() for p in model.parameters() if p.requires_grad) == length * 3072
 

@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [槽 2 三组 192 局逐场对照、间距问题和槽 3 训练](123_SLOT3_AND_PAIRED_EVAL.md) · [三槽提速和采用条件](124_SLOT3_SPEED.md)
+
 - [服务器大文件位置与迁移记录](122_STORAGE_LOCATIONS.md)
 - [三段正式权重与 192 局组合](113_SLOT2_PRIVILEGED_SORTING.md) · [大块 30k 的训练加速与实测](121_SLOT2_END_TO_END.md)
 

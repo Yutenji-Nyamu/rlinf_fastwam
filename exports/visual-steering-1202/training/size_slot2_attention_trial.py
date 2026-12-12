@@ -60,6 +60,10 @@ class PrefixScores(torch.autograd.Function):
 def attention_mode(mode):
     from transformers.models.gemma import modeling_gemma as g
     mode, *options = mode.split("+")
+    triple = "slot3" in options
+    if triple:
+        options.remove("slot3")
+    width = 2554 if triple else 2042
     if options:
         from size_slot2_hotspots import modules, Probability
         if mode != "fuse-score" or set(options) - {"cast","soft","exchange","norm","pair","gatef","ordered","fork","dual"}:
@@ -68,7 +72,10 @@ def attention_mode(mode):
             raise ValueError("fork needs norm, dual needs ordered")
     ordered = nullcontext()
     if "ordered" in options:
-        from size_slot2_ordered_softmax import backward_for, qualify
+        if triple:
+            from size_slot3_kernels import backward_for, qualify
+        else:
+            from size_slot2_ordered_softmax import backward_for, qualify
         from size_slot2_hotspots import HITS
         options.remove("ordered")
         options.append("soft")
@@ -76,7 +83,7 @@ def attention_mode(mode):
     native = g.eager_attention_forward
     calls = []
     def run(module, query, key, value, attention_mask, scaling, dropout=0.0, **kwargs):
-        if (query.size(-2) != 2042 or key.size(-2) != 2042 or query.dtype != torch.bfloat16
+        if (query.size(-2) != width or key.size(-2) != width or query.dtype != torch.bfloat16
                 or dropout != 0 or attention_mask is None or attention_mask.requires_grad):
             return native(module, query, key, value, attention_mask, scaling, dropout=dropout, **kwargs)
         calls.append(1)
@@ -108,6 +115,8 @@ def attention_mode(mode):
     with ExitStack() as stack, ordered, (modules(options) if options else nullcontext()), patch.object(g, "eager_attention_forward", new=run):
         if "fork" in options or "dual" in options:
             from size_slot2_dual_output import norm_branch, probability, verify
+            if triple:
+                from size_slot3_kernels import probability, verify
             from size_slot2_hotspots import HITS, NormTail
             if "fork" in options:
                 stack.enter_context(patch.object(NormTail, "backward", staticmethod(norm_branch(NormTail.backward, HITS))))
