@@ -160,9 +160,46 @@ def speed(job,slot,start,run):
     with (job/"performance.jsonl").open("a") as f:f.write(json.dumps(row)+"\n")
 
 
+def active_driver(run,target):
+    """Identify the existing trainer before reattaching the CPU controller."""
+    d=read(run/"driver-identity.json")
+    proc=Path("/proc")/str(d["pid"])
+    if not proc.exists():return None
+    cmd=(proc/"cmdline").read_bytes().split(b"\0")
+    if (d["uid"]!=proc.stat().st_uid or d["uid"]!=os.getuid() or
+        d["start"]!=int((proc/"stat").read_text().rsplit(")",1)[1].split()[19]) or
+        d["steps"]!=target or d["namespace"]!="VisualSteeringSftCabinet" or
+        d["physical_gpus"]!=[5,6] or os.fsencode(TR/"acceptance_driver.py") not in cmd or
+        os.fsencode(run) not in cmd):return None
+    return d["pid"]
+
+
+def follow_training(job,slot,phase,last):
+    run=max(job.glob("launches/*/driver-identity.json"),default=None)
+    if run is None:return
+    run=run.parent
+    pid=active_driver(run,STEPS[slot])
+    if not pid:return
+    start=(run/"driver-identity.json").stat().st_mtime
+    q.status("cabinet_training",task=TASK,slot=slot,phase=phase,target=STEPS[slot],
+             directory=str(job),attached_driver=pid)
+    print("Continuing existing drawer trainer",pid,str(run),flush=True)
+    while True:
+        try:speed(job,slot,start,run)
+        except Exception as exc:print("Performance sampling",repr(exc),flush=True)
+        time.sleep(90)
+        try:
+            if active_driver(run,STEPS[slot])!=pid:break
+        except ProcessLookupError:break
+        except FileNotFoundError:break
+    if not (last/"size_complete.json").is_file():raise RuntimeError(f"Check {run}/driver.log")
+
+
 def train(slot,phase,parent):
     job,cfg=make_cfg(slot,phase,parent)
     last=job/"checkpoints"/f"global_step_{STEPS[slot]}"
+    if not (last/"size_complete.json").is_file():
+        follow_training(job,slot,phase,last)
     if not (last/"size_complete.json").is_file():
         precompute(slot,cfg)
         qualify(slot,phase,job,cfg)

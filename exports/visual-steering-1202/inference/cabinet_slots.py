@@ -5,6 +5,14 @@ import numpy as np
 PHASES=("grasp","open","place")
 OPPOSITE={"left":"right","right":"left"}
 
+# Hand path and drawer travel are different observables. Only the former is
+# stored by every clean demonstration. The latter rejects empty pulls when
+# simulator state is available. Contacts validate grasp, never change distances.
+PULL_HAND_M=.145
+OPEN_TRAVEL_M=.125
+FULL_TRAVEL_M=.15
+CLOSED_TRAVEL_M=.075
+
 
 def touched(task,actors):
     # Match the two gripper links the environment actuates to actual contact bodies.
@@ -62,7 +70,7 @@ class Drawer:
         near=obj is None or dist(obj,tip)<.080
         # Bit 0 and bit 1 represent the two physical fingers of each assigned hand.
         held,bar=contacts if contacts is not None else (None,None)
-        ready=travel is not None and travel>=(.14 if contacts is not None else .125)
+        ready=travel is not None and travel>=OPEN_TRAVEL_M
         if self.active=="grasp":
             if grip<=.5 and near and held!=0:
                 self.bilateral=held==3
@@ -78,7 +86,7 @@ class Drawer:
             return False
         if held==3:self.bilateral=True
         # A second finger can settle later. Before pulling, require a pinch.
-        pulling=other_grip<=.5 or (travel is not None and travel>=.125)
+        pulling=other_grip<=.5 or ready
         insecure=held==0 or (held in (1,2) and (self.bilateral or pulling))
         if grip>.5 or not near or insecure:
             self.miss+=1
@@ -87,11 +95,12 @@ class Drawer:
             return False
         self.miss=0
         if self.active=="open":
-            if (contacts is not None and ready and (other_grip>.5 or bar==0)) or (
-                    travel is not None and travel>=.15 and other_grip>.5):
+            # The drawer may already be open when the handle is lost or
+            # reacquired. Do not demand another complete stroke from there.
+            if ready and (self.contact_y is None or other_grip>.5 or bar==0):
                 return self.transition(t,"place","drawer_stays_open")
-            if (self.contact_y is not None and travel is not None and travel<.10 and
-                    not near_handle and self.contact_y-other_tip[1]>=.145):
+            hand_pulled=self.contact_y is not None and self.contact_y-other_tip[1]>=PULL_HAND_M
+            if hand_pulled and travel is not None and not ready and not near_handle:
                 self.contact_y=None
                 self.events.append(dict(step=int(t),kind="handle_slipped"))
                 return self.marked
@@ -105,11 +114,11 @@ class Drawer:
                 self.contact_y=float(other_tip[1])
                 self.events.append(dict(step=int(t),kind="handle_grip"))
                 return self.marked
-            if self.contact_y is not None and self.contact_y-other_tip[1]>=.145 and (travel is None or travel>=(.14 if contacts is not None else .10)):
+            if hand_pulled and (travel is None or ready):
                 return self.transition(t,"place","drawer_open")
-            if travel is not None and travel>=.15:
+            if travel is not None and travel>=FULL_TRAVEL_M:
                 return self.transition(t,"place","drawer_open_absolute")
-        elif travel is not None and travel<.075 and not inside:
+        elif travel is not None and travel<CLOSED_TRAVEL_M and not inside:
             return self.transition(t,"open","drawer_closed")
         return False
 

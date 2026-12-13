@@ -4,7 +4,7 @@ from pathlib import Path
 import json,sys
 import numpy as np
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"inference"))
-from cabinet_slots import Drawer,advance_world
+from cabinet_slots import Drawer,advance_world,PULL_HAND_M,OPEN_TRAVEL_M
 
 def lines(path):
     return [json.loads(s) for s in path.read_text().splitlines() if s.strip()]
@@ -50,7 +50,7 @@ def review(folder,entry,requests=None):
             contact_failures["closed_away_from_object"]+=1
         if current=="open" and h<=.5 and np.linalg.norm(other-dest-offset)>=.075:
             contact_failures["closed_away_from_handle"]+=1
-        if current=="open" and router.contact_y is not None and router.contact_y-other[1]>=.145 and origin[1]-dest[1]<.10:
+        if current=="open" and router.contact_y is not None and router.contact_y-other[1]>=PULL_HAND_M and origin[1]-dest[1]<OPEN_TRAVEL_M:
             contact_failures["pulled_without_drawer"]+=1
         change=advance_world(router,t,(obj,dest),origin,g,h,tip,other,offset,contacts[t-1] if contacts is not None else None)
         if variant and t<len(state):

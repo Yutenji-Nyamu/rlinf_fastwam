@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [抽屉 384 局逐动作核对 · 两组失败分类、199 单手对照、开度修正](134_CABINET_FAILURES.md)
+
 - [抽屉三档测速与历史加速项对照](133_CABINET_PREVIEW_SPEED.md) · [排序切换时机](131_SORT_CHUNK_BOUNDARY.md) · [抓取和成功恢复三池方案](132_SORT_GRASP_PROPOSAL.md)
 
 - [抽屉接触与阶段回退](128_CABINET_CONTACT.md) · [抽屉双卡逐项提速](129_CABINET_SPEED.md) · [24 局积木抓取](130_SORT_CONTACTS.md)

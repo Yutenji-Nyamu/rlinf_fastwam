@@ -7,7 +7,7 @@ import pyarrow.parquet as pq
 from PIL import Image
 from modelscope_archive import B
 sys.path[:0]=[str(B/x) for x in ("inference","data","training")]
-from cabinet_slots import Drawer, cue, PHASES
+from cabinet_slots import Drawer, cue, PHASES, PULL_HAND_M
 from build_visual_pair import (HEAD, ImageStats, calibration_at, decode_image, encoded_png, numeric_stats,
                                replace_column, write_json, write_jsonl)
 from robotwin50_native import load_native
@@ -55,7 +55,7 @@ def prepare(i):
     handle=int(np.where(h<=.5)[0][0])
     pull=int(np.argmin(v[handle:,1]))+handle
     lift=close+int(np.where(u[close:,2]-u[close,2]>.01)[0][0])
-    assert 0<close<handle<lift<release<n and v[handle,1]-v[pull,1]>.145
+    assert 0<close<handle<lift<release<n and v[handle,1]-v[pull,1]>=PULL_HAND_M
     # The ALOHA clean drawer slides along Y. The demonstrated right TCP is
     # 20.5 mm left of the bar midpoint. Use the same contact and pull as online.
     assert arm=="left" and abs(v[handle,1]-.0103)<.01 and abs(v[handle,2]-.8665)<.01

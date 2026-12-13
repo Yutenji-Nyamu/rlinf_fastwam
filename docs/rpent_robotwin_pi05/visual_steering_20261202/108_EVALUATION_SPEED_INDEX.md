@@ -1,5 +1,7 @@
 # 推理与仿真评测加速索引
 
+- [抽屉阶段回归与纯 CPU 接触复演](134_CABINET_FAILURES.md) · 不占用训练显存，逐动作对齐原始评测
+
 - [排序阶段切换时机 · 同权重三组整块对照](131_SORT_CHUNK_BOUNDARY.md) · [接触时序和抓取恢复](132_SORT_GRASP_PROPOSAL.md)
 
 - [抽屉阶段与夹指接触](128_CABINET_CONTACT.md) · [排序回放和触点分析](130_SORT_CONTACTS.md)
