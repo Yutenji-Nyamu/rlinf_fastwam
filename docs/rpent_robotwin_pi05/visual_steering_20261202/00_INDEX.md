@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [抽屉槽 1 · 50k 权重备份、19 条失败、触发时间与重抓方案](135_CABINET_SLOT1_REGRASP.md)
+
 - [抽屉 384 局逐动作核对 · 两组失败分类、199 单手对照、开度修正](134_CABINET_FAILURES.md)
 
 - [抽屉三档测速与历史加速项对照](133_CABINET_PREVIEW_SPEED.md) · [排序切换时机](131_SORT_CHUNK_BOUNDARY.md) · [抓取和成功恢复三池方案](132_SORT_GRASP_PROPOSAL.md)

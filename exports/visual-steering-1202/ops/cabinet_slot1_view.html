@@ -1,0 +1,110 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>抽屉任务 · 槽 1 的 19 局失败复盘</title>
+<style>
+:root{--fg:#142c31;--sub:#4e6468;--shade:#edf2f0;--line:#d5dfda;--green:#006553;--paper:#fff;--accent:#a4421c}
+*{box-sizing:border-box}html{scroll-padding-top:98px}body{background:#f4f6f4;margin:0;color:var(--fg);font:16px/1.65 "Segoe UI","Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+h1,h2,h3,p{margin:0}button,input{font:inherit;color:inherit}button,a{touch-action:manipulation}button{cursor:pointer}a{color:var(--green)}button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #ce6a30;outline-offset:2px}button:disabled{opacity:.35;cursor:auto}
+.wrap{width:min(1376px,94%);margin:auto}.mast{background:#102e32;color:#fff;padding:28px 0 24px}.row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+.kicker{font:600 13px/1.5 "Segoe UI",sans-serif;letter-spacing:.13em;color:#9cdccb}h1{font-size:clamp(25px,3vw,38px);line-height:1.4;margin:7px 0;font-weight:650}.mast p{color:#d0e0df}.header-count{display:flex;gap:32px}.header-count b{display:block;font-size:32px;line-height:1.2}.header-count span{color:#c2ded8;font-size:14px}
+.leads{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:14px;padding:20px 0 12px}.lead{text-align:left;border:none;border-radius:8px;background:white;padding:14px 18px;box-shadow:0 0 0 1px var(--line)}
+.lead b{font-size:19px;display:block;margin-bottom:3px}.lead b strong{font-size:23px;color:var(--green);margin-right:7px}.lead span{font-size:15px;color:var(--sub)}.lead:hover,.lead.on{background:#e6f2eb;box-shadow:0 0 0 1px var(--green)}
+details.rule{font-size:15px;color:var(--sub);padding:3px 0 13px}summary{color:var(--green);cursor:pointer;font-weight:600}details.rule p{margin:8px 0 3px;max-width:1000px}
+nav{position:sticky;top:0;background:#f4f6f4f7;z-index:5;padding:10px 0;border-block:1px solid var(--line)}.tabs{display:flex;gap:6px;flex-wrap:wrap}.tab,.lite,.jump button,.viewer button{font-size:14px;padding:6px 12px;border:1px solid var(--line);background:white;border-radius:6px}
+.tab:hover,.lite:hover,.jump button:hover,.viewer button:hover{background:#e5f2ee}.tab.on,.jump button.on{background:var(--green);border-color:var(--green);color:white}
+input[type=search]{width:175px;padding:6px 10px;font-size:14px;background:#fff;border:1px solid #bccdca;border-radius:6px}.minor{font-size:14px;color:var(--sub)}.shortcuts{padding:13px 0;font-size:14px;display:flex;gap:7px;align-items:center;flex-wrap:wrap}.shortcuts a{padding:1px 6px;text-decoration:none;border-bottom:1px solid #8eb3aa}
+article{border:1px solid var(--line);border-radius:10px;background:white;margin-bottom:24px;padding:20px 22px 18px;scroll-margin-top:4px}h2{font-size:22px;line-height:1.45}.asset{font-size:15px;color:var(--green);font-weight:600;margin-bottom:5px}.asset a{text-decoration:none}.tag{display:inline-block;background:#f9ece3;color:#8f3b16;font-weight:600;border-radius:5px;padding:2px 9px;font-size:14px;margin-left:10px}.desc{font-size:17px;margin:8px 0 14px}
+.frames{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.frame{padding:0;text-align:left;background:transparent;border:0;border-radius:6px;overflow:hidden;position:relative}.frame img{display:block;width:100%;height:auto;aspect-ratio:4/3;background:#f0efe9;object-fit:contain;transition:filter .2s}.frame:hover img{filter:brightness(.94)}
+.frame span{display:flex;justify-content:space-between;align-items:center;background:#edf2f0;color:var(--fg);font-size:14px;padding:5px 10px}.frame strong{font-weight:600}.frame small{font-size:13px;color:var(--sub)}
+.plan{padding:11px 14px;background:#f2f6f4;border-left:3px solid #64978e;font-size:15px;margin-top:14px}.plan b{color:#00594c;margin-right:10px}.timeline{font-size:15px;margin-top:11px}.timeline summary{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.timeline summary:after{content:"展开逐步读数  ＋"}.timeline[open] summary:after{content:"收起读数  −"}
+.timeline summary span{font-weight:400;color:var(--sub)}.timeline summary span b{color:var(--accent);font-weight:600}.jump{display:flex;align-items:center;gap:6px;flex-wrap:wrap;padding:14px 0 10px}.range{display:flex;gap:12px;align-items:center;padding:0 0 10px}.range input{flex:1;accent-color:var(--green);width:100%}.range b{min-width:76px}
+.metrics{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}.metric{padding:8px 10px;background:#f2f5f4;border-radius:5px}.metric span{display:block;font-size:13px;color:var(--sub)}.metric b{font-size:18px}.metric.good{background:#e2f3e8}.metric.bad{background:#f9ede6}.empty{padding:55px 0;text-align:center}footer{padding:4px 0 44px}
+dialog{width:min(920px,95vw);padding:16px 18px;border:none;border-radius:10px;max-height:96vh;color:var(--fg)}dialog::backdrop{background:#05171cc9}.viewer .row{gap:8px}.viewer img{background:#ebebe9;display:block;margin:12px auto;width:100%;max-height:66vh;object-fit:contain}.viewer h3{font-size:18px}.viewer button{font-size:15px}.viewer small{color:var(--sub)}.viewer .note{font-size:14px;margin-top:10px}
+@media(max-width:1090px){nav .wrap{gap:7px}.tab{padding:5px 8px}.desc{font-size:16px}html{scroll-padding-top:140px}.leads{grid-template-columns:1fr 1fr 1fr}.metrics{grid-template-columns:repeat(3,1fr)}.frame span{font-size:13px;padding:5px}}
+@media(max-width:760px){.mast{padding:18px 0}.header-count{gap:18px}.header-count b{font-size:24px}.leads{grid-template-columns:1fr;gap:8px}.lead{padding:9px 13px}.lead b,.lead b strong{font-size:17px}.lead span{font-size:14px}article{padding:12px}h2{font-size:19px}nav{position:static}html{scroll-padding-top:12px}.frames{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px}.frame{flex:0 0 72%;scroll-snap-align:start}.metrics{grid-template-columns:1fr 1fr}.row{gap:8px}.minor{font-size:13px}.viewer img{max-height:50vh}.viewer button{font-size:14px}.frame span{padding:6px}.tag{margin-left:4px}}
+</style></head>
+<body id="top"><header class="mast"><div class="wrap row"><div><div class="kicker">ROBOTWIN &nbsp; / &nbsp; PUT_OBJECT_CABINET &nbsp; / &nbsp; CLEAN</div><h1>放进抽屉，哪一步出了错？</h1><p>槽 1 整任务专家　256 行 · AdamW · 50,000 步　｜　仅看本次失败</p></div><div class="header-count"><div><b>173 / 192</b><span>原生成功 · 90.1%</span></div><div><b>19</b><span>逐局复盘</span></div></div></div></header>
+<div class="wrap"><div class="leads">
+<button class="lead" data-f="pick"><b><strong>11</strong> 抓取没完成</b><span>7 局闭爪没夹住，4 局双指接触却没带起。优先看能否重新抓取。</span></button>
+<button class="lead" data-f="out"><b><strong>4</strong> 落在抽屉外</b><span>2 局碰柜后脱手，2 局还在左边就松手。</span></button>
+<button class="lead" data-f="in"><b><strong>4</strong> 已入屉，中心偏了</b><span>1 局提前脱手，3 局位置和开爪条件错开。</span></button></div>
+<details class="rule"><summary>怎样算成功？为什么图里进了抽屉还没得分？</summary><p>官方要求同一物理小步内，物品中心和抽屉目标点在 X、Y 两轴各相差小于 5 厘米，高出初始位置 0.7 至 12 厘米（不含端点），取物手开合值大于 0.8。落入抽屉但偏到侧边也可能失败。全部 19 局都由左手拿物、右手开柜。</p><p>照片来自真实评测，原图每 50 步保存一次，另有第 700 步终图。逐步读数取每个动作结束时的状态。接触来自同动作物理复演。离线信号没有控制过本次评测。点击照片可切换头部和左腕。</p></details></div>
+<nav><div class="wrap row"><div class="tabs" id="filters"></div><div class="row"><input type="search" placeholder="找种子、物品、现象" id="search" aria-label="搜索"><span id="count" class="minor" aria-live="polite"></span></div></div></nav>
+<main class="wrap"><div class="shortcuts" id="links"></div><div id="cards"></div><div class="empty" id="empty" hidden>没有符合条件的轨迹。 <button class="lite" data-f="all">清除筛选</button></div></main>
+<footer class="wrap minor row"><span>仅含槽 1 最终权重 · 无 RPent · 无子任务切换 · 校验值 8a9e0a2ada9d…</span><a href="#top">回到顶部 ↑</a></footer>
+<dialog id="modal" class="viewer"><div class="row"><h3 id="imgtitle"></h3><button id="quit">关闭 ×</button></div><img alt="" id="large"><div class="row"><button id="prev">← 上一帧</button><button id="swap">看左腕</button><button id="next">下一帧 →</button></div><p id="frameNote" class="note"></p></dialog>
+<script>
+const cases=/*DATA*/null, labels=/*LABELS*/null;
+
+const $=s=>document.querySelector(s), el=id=>document.getElementById(id), frame=x=>'data:image/png;base64,'+x;
+let current='all',showWrist=false,view,time;
+const names=[['all','全部'],...labels.map((v,i)=>[String(i),v]),['drop','掉下桌'],['retry','可尝试重抓']];
+const select=(c,f)=>f==='all'||f===String(c.g)||f==='pick'&&c.g<2||f==='out'&&c.g>=2&&!c.inDrawer||f==='in'&&c.inDrawer||f==='drop'&&c.drop||f==='retry'&&c.g<2&&!c.drop;
+el('filters').innerHTML=names.map(([f,label])=>`<button class="tab" data-f="${f}">${label} ${cases.filter(x=>select(x,f)).length}</button>`).join('');
+const stepsOf=c=>Object.keys(c.images).filter(k=>k.startsWith('h')).map(k=>Number(k.slice(1))).sort((a,b)=>a-b);
+const n=(a,d=1)=>(Math.abs(a)<.5*10**(-d)?0:a).toFixed(d);
+function metric(name,value,style=''){return `<div class="metric ${style}"><span>${name}</span><b>${value}</b></div>`}
+function measure(c,t){
+ const [x,y,h,g,drift,lift,ok,open]=c.series[t-1], card=el('s-'+c.k);
+ card.querySelector('.range b').textContent='第 '+t+' 步';card.querySelector('input').value=t;
+ for(let b of card.querySelectorAll('.jump button'))b.classList.toggle('on',+b.dataset.t===t);
+ let out=c.g<2?
+ metric('物品离起点 · 水平',n(drift)+' cm')+metric('左手相对闭爪高度',n(lift)+' cm'):
+ metric('物品相对目标 X',n(x,2)+' cm',Math.abs(x)<5?'good':'bad')+metric('物品相对目标 Y',n(y,2)+' cm',Math.abs(y)<5?'good':'bad');
+ out+=metric('物品相对初始高度',n(h,2)+' cm')+metric('左爪开合值',n(g,2))+metric('位置与高度',ok?'达标':'未达标',ok?'good':'bad')+metric('左爪开合 > 0.8',open?'达标':'未达标',open?'good':'bad');
+ card.querySelector('.metrics').innerHTML=out;
+}
+function build(c){
+ const art=document.createElement('article');art.id='s-'+c.k;
+ const captions=c.g<2?['初始位置','接近物品','手抬起后','最终画面']:['抬起物品','松手前后','放置后','最终画面'];
+ if(c.k===563)captions[1]='脱手后';
+ const tag=c.drop?'落到桌下':c.inDrawer?'入屉偏心':c.g>=2?'落在外面':'物品仍在场';
+ art.innerHTML=`<div class="row"><div class="asset"><a href="#s-${c.k}">种子 ${c.k}</a>　${c.item}　/　${labels[c.g]}<span class="tag">${tag}</span></div><button class="lite switch">看左腕</button></div>
+ <h2>${c.title}</h2><p class="desc">${c.finding}</p>
+ <div class="frames">${c.pics.map((t,i)=>`<button class="frame" data-t="${t}"><img loading="lazy" width="320" height="240" alt="种子 ${c.k} 第 ${t} 步"><span><strong>${captions[i]}</strong><small>第 ${t} 步</small></span></button>`).join('')}</div>
+ <div class="plan"><b>可尝试的纠正</b>${c.plan}</div>
+ <details class="timeline"><summary><span>首次离线报警　<b>第 ${c.signal} 步 · ${c.kind}</b>　｜　第 ${c.boundary} 步动作块结束，${c.hint}</span></summary>
+ <div class="jump"><span class="minor">关键步</span>${c.steps.map(t=>`<button data-t="${t}">${t}</button>`).join('')}</div>
+ <div class="range"><b></b><input type="range" min="1" max="${c.series.length}" aria-label="种子 ${c.k} 动作步"><button class="lite less" aria-label="前一步">−</button><button class="lite more" aria-label="后一步">＋</button></div>
+ <div class="metrics"></div><div class="minor">读数对应每个动作的末状态，照片仅展示已保存帧。${c.g<2?'闭爪参照为第 '+c.close+' 步。':'X 为负表示物品偏左，Y 是沿抽屉拉动方向的坐标差。'} 判分用原始精度。</div></details>`;
+ el('cards').appendChild(art);
+ const buttons=art.querySelectorAll('.frame'), sw=art.querySelector('.switch');let left=false;
+ function paint(){
+  buttons.forEach((b,i)=>{const t=c.pics[i],w=left&&t!==700;b.querySelector('img').src=frame(c.images[(w?'l':'h')+t]);b.querySelector('strong').textContent=w?'左腕':captions[i];b.onclick=()=>openFrame(c,t,w)});
+  sw.textContent=left?'看头部':'看左腕'
+ }
+ sw.onclick=()=>{left=!left;paint()};paint();
+ const range=art.querySelector('input');
+ range.oninput=()=>measure(c,+range.value);
+ for(const b of art.querySelectorAll('.jump button'))b.onclick=()=>measure(c,+b.dataset.t);
+ art.querySelector('.less').onclick=()=>measure(c,Math.max(1,+range.value-1));art.querySelector('.more').onclick=()=>measure(c,Math.min(c.series.length,+range.value+1));
+ measure(c,c.g===4?c.steps[c.steps.length-3]:c.signal)
+}
+cases.forEach(build);
+function applyFilter(){
+ const q=el('search').value.trim().toLowerCase(),shown=cases.filter(c=>select(c,current)&&[c.k,c.item,c.title,c.finding,c.plan,c.kind,labels[c.g]].join(' ').toLowerCase().includes(q));
+ for(const c of cases)el('s-'+c.k).hidden=!shown.includes(c);
+ for(const b of document.querySelectorAll('[data-f]')){b.classList.toggle('on',b.dataset.f===current);b.setAttribute('aria-pressed',String(b.dataset.f===current))}
+ el('count').textContent=shown.length+' / 19 局';el('empty').hidden=!!shown.length;
+ el('links').innerHTML='跳到种子 '+shown.map(c=>`<a href="#s-${c.k}">${c.k}</a>`).join('')+'　<span class="minor">点图放大，可逐帧切换视角</span>'
+}
+function scrollList(){window.scrollTo(0,Math.max(0,$('main').offsetTop-$('nav').offsetHeight))}
+for(const b of document.querySelectorAll('[data-f]'))b.onclick=()=>{current=b.dataset.f;el('search').value='';applyFilter();history.replaceState(null,'',location.pathname+(current==='all'?'':'?g='+current));scrollList()};
+el('search').oninput=()=>{applyFilter();scrollList()};
+const modal=el('modal');
+function showImage(){
+ const keys=stepsOf(view);let i=keys.indexOf(time),left=showWrist&&time!==700;
+ el('large').src=frame(view.images[(left?'l':'h')+time]);
+ el('imgtitle').textContent=`${view.k} · ${view.item}　/　第 ${time} 步　/　${left?'左腕':'头部'}`;
+ el('large').alt=el('imgtitle').textContent;el('swap').textContent=left?'看头部':'看左腕';el('swap').disabled=time===700;
+ el('prev').disabled=i===0;el('next').disabled=i===keys.length-1;
+ el('frameNote').textContent=view.finding+'　'+(time===700?'终图仅有头部视角。':'用左右方向键换帧。')
+}
+function openFrame(c,t,left){view=c;time=t;showWrist=left;showImage();modal.showModal()}
+function walk(delta){const keys=stepsOf(view),j=keys.indexOf(time)+delta;if(j>=0&&j<keys.length){time=keys[j];showImage()}}
+el('prev').onclick=()=>walk(-1);el('next').onclick=()=>walk(1);el('swap').onclick=()=>{showWrist=!showWrist;showImage()};el('quit').onclick=()=>modal.close();
+modal.addEventListener('keydown',e=>{if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();walk(e.key==='ArrowLeft'?-1:1)}});
+function navigate(){const id=location.hash.slice(1);if(/^s-\d+$/.test(id)&&el(id)){if(el(id).hidden){current='all';el('search').value='';applyFilter()}el(id).scrollIntoView()}}
+const key=new URLSearchParams(location.search).get('g');if(key&&cases.some(c=>select(c,key)))current=key;
+applyFilter();window.addEventListener('hashchange',navigate);requestAnimationFrame(navigate)
+
+</script></body></html>
