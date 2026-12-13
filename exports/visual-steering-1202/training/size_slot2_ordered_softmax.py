@@ -8,9 +8,9 @@ import torch
 
 
 @lru_cache(None)
-def kernel(fma,width):
+def kernel(fma,width,scaled=False):
     source = r"""
-    extern "C" __global__ void ordered(const unsigned short* g, const float* p, float* dest) {
+    extern "C" __global__ void ordered(const unsigned short* g, const float* p, OUTPUT_TYPE* dest) {
         const int row = blockIdx.x;
         const int base = row * 2042;
         const int lane = threadIdx.x;
@@ -60,21 +60,33 @@ def kernel(fma,width):
         __syncthreads();
         #pragma unroll
         for (int j=0; j<8; ++j) {
-            if ((unsigned)pos[j] < 2042u)
-                dest[base+pos[j]] = EPILOGUE;
+            if ((unsigned)pos[j] < 2042u) {
+                const float result = EPILOGUE;
+                #if MERGE_SCALE
+                unsigned short rounded, scaled;
+                asm("cvt.rn.bf16.f32 %0, %1;" : "=h"(rounded) : "f"(result));
+                float s = __uint_as_float(((unsigned)rounded)<<16);
+                asm("cvt.rn.bf16.f32 %0, %1;" : "=h"(scaled) : "f"(__fmul_rn(s,0.0625f)));
+                dest[base+pos[j]] = scaled;
+                #else
+                dest[base+pos[j]] = result;
+                #endif
+            }
         }
     }
     """
+    source = source.replace("OUTPUT_TYPE", "unsigned short" if scaled else "float")
+    source = source.replace("MERGE_SCALE",str(int(scaled)))
     end = "__fmaf_rn(-prob[j],total,product[j])" if fma else "__fsub_rn(product[j],__fmul_rn(prob[j],total))"
     return torch.cuda._compile_kernel(source.replace("2042",str(width)).replace("EPILOGUE", end), "ordered")
 
 
-def grad_row(g, p, fma):
+def grad_row(g, p, fma, scaled=False):
     assert p.size(-1) in (1530,2042) and p.is_contiguous() and p.dtype == torch.float32 and p.data_ptr()%16 == 0
     assert p.shape == g.shape and g.dtype == torch.bfloat16
-    out = torch.empty_like(p)
+    out = torch.empty_like(p,dtype=torch.bfloat16 if scaled else torch.float32)
     g = g.contiguous()
-    kernel(fma,p.size(-1))(grid=(p.numel()//p.size(-1), 1, 1), block=(256,1,1), args=[g,p,out])
+    kernel(fma,p.size(-1),scaled)(grid=(p.numel()//p.size(-1), 1, 1), block=(256,1,1), args=[g,p,out])
     return out
 
 

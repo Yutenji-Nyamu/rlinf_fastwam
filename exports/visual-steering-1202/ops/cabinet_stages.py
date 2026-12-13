@@ -78,6 +78,12 @@ def make_cfg(slot,phase,parent):
         cfg.data.size_guided=slot==3
         cfg.data.size_phase_clip=slot>1
         cfg.data.size_manifest=str(path)
+    if slot==2:
+        chosen=ROOT/"slot2-regrasp-speed.json"
+        if chosen.exists():
+            result=read(chosen)
+            if result["base"]==cfg.actor.size_slot2_attention_mode and result["verified"]:
+                cfg.actor.size_slot2_attention_mode=result["mode"]
     a=cfg.actor
     assert a.micro_batch_size==16 and a.global_batch_size==32 and a.prompt_length==256
     assert a.optim.lr==.01 and a.optim.min_lr==.001 and a.size_prompt_recipe=="cspd-adamw"
@@ -155,10 +161,13 @@ def speed(job,slot,start,run):
     secs=statistics.median(tail)
     cards=subprocess.run(["nvidia-smi","-i","5,6","--query-gpu=index,memory.used,utilization.gpu",
                            "--format=csv,noheader,nounits"],capture_output=True,text=True,timeout=8)
+    from cabinet_gpu_metrics import observe
+    gpu_readings,sources=observe(cards.stdout.splitlines())
     cache=[read(f) for f in job.glob("vision-cache-rank-*.json")]
     row=dict(time=time.time(),step=max(distinct),samples=len(tail),run_seconds=time.time()-start,
              median_step_s=secs,windows_per_s=32/secs,reference_s=EXPECTED[slot],
-             delta_percent=round(100*(secs/EXPECTED[slot]-1),1),gpu_mib_util=cards.stdout.splitlines(),vision=cache)
+             delta_percent=round(100*(secs/EXPECTED[slot]-1),1),gpu_mib_util=gpu_readings,vision=cache,
+             gpu_board_raw=cards.stdout.splitlines(),gpu_sources=sources)
     row["hot_batch_ratio"]=[r["warm_batches"]/max(1,r["batches"]) for r in cache]
     row["free_fast_gib"]=round(__import__("shutil").disk_usage(job).free/2**30,2)
     row["speed_vs_reference"]=round(EXPECTED[slot]/secs,3)

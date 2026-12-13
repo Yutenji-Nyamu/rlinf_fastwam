@@ -13,7 +13,8 @@ from size_slot2_memory_trial import down, retain, WIDE
 class StagedOutputs:
     """Six 92.5 MiB outputs per rank. Reuse one pinned slot per checkpoint layer."""
 
-    def __init__(self, ahead, hits):
+    def __init__(self, ahead, hits, count=len(WIDE), timed=True):
+        self.count, self.timed = count, timed
         self.ahead, self.hits = ahead, hits
         self.write, self.read = torch.cuda.Stream(), torch.cuda.Stream()
         self.pool = []
@@ -22,7 +23,7 @@ class StagedOutputs:
 
     def pack(self, x):
         i = len(self.stack)
-        assert i < len(WIDE)
+        assert i < self.count
         if len(self.pool) <= i:
             self.pool.append([torch.empty_like(x, device='cpu', pin_memory=True), None])
         host, prev = self.pool[i]
@@ -31,13 +32,13 @@ class StagedOutputs:
         if prev is not None:
             self.write.wait_event(prev)
         with torch.cuda.stream(self.write):
-            begin = self.write.record_event(torch.cuda.Event(enable_timing=True))
+            begin = self.write.record_event(torch.cuda.Event(enable_timing=True)) if self.timed else None
             host.copy_(x.detach(), non_blocking=True)
-            done = self.write.record_event(torch.cuda.Event(enable_timing=True))
+            done = self.write.record_event(torch.cuda.Event(enable_timing=self.timed))
         x.record_stream(self.write)
         self.hits["bytes_out"] += host.nbytes
         self.stack.append([i,done,None,None])
-        self.timing.append(("out",begin,done))
+        if self.timed:self.timing.append(("out",begin,done))
 
     def start(self, entry):
         i,done,current,_ = entry
@@ -46,11 +47,11 @@ class StagedOutputs:
         host, _ = self.pool[i]
         self.read.wait_event(done)
         with torch.cuda.stream(self.read):
-            begin = self.read.record_event(torch.cuda.Event(enable_timing=True))
+            begin = self.read.record_event(torch.cuda.Event(enable_timing=True)) if self.timed else None
             entry[2] = host.to(self.read.device, non_blocking=True)
-            entry[3] = self.read.record_event(torch.cuda.Event(enable_timing=True))
+            entry[3] = self.read.record_event(torch.cuda.Event(enable_timing=self.timed))
         self.pool[i][1] = entry[3]
-        self.timing.append(("in",begin,entry[3]))
+        if self.timed:self.timing.append(("in",begin,entry[3]))
         self.hits["bytes_back"] += host.nbytes
 
     def contexts(self):
@@ -78,11 +79,11 @@ class StagedOutputs:
                 assert entry is my_entry.pop()
                 value,done = entry[2:]
                 stream = torch.cuda.current_stream()
-                start = stream.record_event(torch.cuda.Event(enable_timing=True))
+                start = stream.record_event(torch.cuda.Event(enable_timing=True)) if owner.timed else None
                 stream.wait_event(done)
-                end = stream.record_event(torch.cuda.Event(enable_timing=True))
+                end = stream.record_event(torch.cuda.Event(enable_timing=True)) if owner.timed else None
                 value.record_stream(stream)
-                owner.timing.append(("wait",start,end))
+                if owner.timed:owner.timing.append(("wait",start,end))
                 return value
         return Pack(),Restore()
 

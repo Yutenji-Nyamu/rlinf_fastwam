@@ -1,6 +1,6 @@
 """Isolated B32 tests on complete, frozen camera features and small MLP outputs."""
 from collections import Counter
-from contextlib import contextmanager
+from contextlib import contextmanager, nullcontext
 import json
 import math
 from pathlib import Path
@@ -52,7 +52,7 @@ def down(op, args):
 
 
 @contextmanager
-def retain(layers, save_mlp_layers=(), *, host, chosen, hits):
+def retain(layers, save_mlp_layers=(), *, host, chosen, hits, retained_scope=nullcontext):
     """Leave six whole layers untouched. Cache only 16384 -> 2048 outputs elsewhere."""
     import size_host_activation as cpu
     assert not save_mlp_layers and not set(chosen).intersection(layers)
@@ -68,7 +68,8 @@ def retain(layers, save_mlp_layers=(), *, host, chosen, hits):
             i = args[0]
             calls[i] += 1
             if i in layers:
-                return fn(*args)
+                with retained_scope():
+                    return fn(*args)
             if i in chosen:
                 kw["context_fn"] = cpu.contexts if host else lambda: cp.create_selective_checkpoint_contexts(policy)
         return original(fn, *args, **kw)

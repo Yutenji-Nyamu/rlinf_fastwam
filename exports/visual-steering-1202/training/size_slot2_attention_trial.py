@@ -59,7 +59,12 @@ class PrefixScores(torch.autograd.Function):
 @contextmanager
 def attention_mode(mode):
     from transformers.models.gemma import modeling_gemma as g
+    mode, sep, extras = mode.partition("/")
     mode, *options = mode.split("+")
+    extensions = set(extras.split(",")) if sep else set()
+    if extensions:
+        from cabinet_fastpath import validate, retain_outputs, run_scores
+        validate(mode, options, extensions)
     triple = "slot3" in options
     if triple:
         options.remove("slot3")
@@ -106,6 +111,9 @@ def attention_mode(mode):
             return torch.cat((left,right),dim=1), None
         k = g.repeat_kv(key, module.num_key_value_groups)
         v = g.repeat_kv(value, module.num_key_value_groups)
+        if extensions.intersection(("fwd", "bwd", "recast")):
+            result = run_scores(query @ k.transpose(2,3), attention_mask, scaling, v, extensions)
+            return result.transpose(1,2).contiguous(), None
         if mode=="skip-products":
             scores = PrefixScores.apply(query,k.transpose(2,3))*scaling + attention_mask
         else:
@@ -117,6 +125,8 @@ def attention_mode(mode):
             probs = torch.softmax(scores,dim=-1,dtype=torch.float32).to(query.dtype)
         return (probs @ v).transpose(1,2).contiguous(), None
     with ExitStack() as stack, ordered, (modules(options) if options else nullcontext()), patch.object(g, "eager_attention_forward", new=run):
+        if extensions:
+            stack.enter_context(retain_outputs(extensions))
         if "fork" in options or "dual" in options:
             from size_slot2_dual_output import norm_branch, probability, verify
             if triple:
@@ -137,6 +147,9 @@ def instrument(worker,p,measure):
     import json
     from pathlib import Path
     mode = worker.cfg.actor.get("size_slot2_trial")
+    if mode == "drawer-speed":
+        from cabinet_speed_trials import grid
+        return grid(worker,p,measure)
     if mode in ("hotspot-suite","hotspot-qkv"):
         from size_slot2_hotspot_suite import compare_updates
         return compare_updates(worker, p, measure)

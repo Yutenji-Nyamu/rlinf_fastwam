@@ -33,20 +33,37 @@ def norm_branch(original, hits):
 
 
 @lru_cache(None)
-def _kernel(width):
+def _kernel(width, scaled=False):
     # For 2042 float columns torch 2.11 uses a persistent warp, 64 values per lane.
     # Keep the serial additions and descending XOR exchanges. Emit both consumers.
     source = r"""
+    #if MERGE_MASK
+    extern "C" __global__ void two_views(const unsigned short* x, const float* mask, float* save, unsigned short* use, int rows) {
+    #else
     extern "C" __global__ void two_views(const float* x, float* save, unsigned short* use, int rows) {
+    #endif
         const int row = blockIdx.x * 4 + (threadIdx.x >> 5);
         if (row >= rows) return;
         const int lane = threadIdx.x & 31;
         const int base = row * 2042 + lane;
+        #if MERGE_MASK
+        const int mask_base = ((row/(2042*8))*2042 + row%2042)*2042 + lane;
+        #endif
         float a[64];
         float high = __int_as_float(0xff800000);
         #pragma unroll
         for (int j=0; j<64; ++j) {
+            #if MERGE_MASK
+            a[j] = __int_as_float(0xff800000);
+            if (j*32+lane<2042) {
+                const float s = __uint_as_float(((unsigned)x[base+32*j])<<16);
+                unsigned short u;
+                asm("cvt.rn.bf16.f32 %0, %1;" : "=h"(u) : "f"(__fmul_rn(s,0.0625f)));
+                a[j] = __fadd_rn(__uint_as_float(((unsigned)u)<<16), mask[mask_base+32*j]);
+            }
+            #else
             a[j] = (j*32+lane<2042) ? x[base+j*32] : __int_as_float(0xff800000);
+            #endif
             high = fmaxf(high,a[j]);
         }
         #pragma unroll
@@ -73,6 +90,7 @@ def _kernel(width):
         }
     }
     """
+    source = source.replace("MERGE_MASK",str(int(scaled)))
     return torch.cuda._compile_kernel(source.replace("2042",str(width)), "two_views")
 
 
