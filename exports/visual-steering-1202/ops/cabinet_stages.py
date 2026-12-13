@@ -31,7 +31,11 @@ def make_cfg(slot,phase,parent):
     launches=q.OUT/"training"/TEMPLATES[slot]/"launches"
     src=sorted(launches.glob("*/size_ranking.yaml"))[-1]
     cfg=OmegaConf.load(src)
-    if slot==1:
+    regrasp=slot==2 and phase=="regrasp"
+    if regrasp:
+        pool=read(ROOT/"regrasp-v1/manifest.json")
+        assert set(pool)=={"raw","critical","recovery"} and pool["recovery"]
+    elif slot==1:
         pool=raw_manifest(TASK)
     else:
         views=read(ROOT/"windows.json")[phase]
@@ -78,12 +82,14 @@ def make_cfg(slot,phase,parent):
     assert a.micro_batch_size==16 and a.global_batch_size==32 and a.prompt_length==256
     assert a.optim.lr==.01 and a.optim.min_lr==.001 and a.size_prompt_recipe=="cspd-adamw"
     assert a.size_shared_vision and a.size_vision_cache_gib and not a.model.openpi.sft_image_augmentation
-    assert all(len(rs)==50 and all(Path(r["root"]).resolve().is_relative_to("/data") for r in rs) for rs in pool.values())
+    assert all((len(rs)==50 or (regrasp and key=="recovery")) and
+               all(Path(r["root"]).resolve().is_relative_to("/data") for r in rs) for key,rs in pool.items())
     recipe=dict(slot=slot,phase=phase,source=str(src),steps=STEPS[slot],manifest=path.name,
                 parent=str(parent) if parent else None,optim="AdamW",lr=[.01,.001],decay=a.optim.total_training_steps,
                 batch=32,micro=a.micro_batch_size,rows=256,save_every=cfg.runner.save_interval,
                 frames={k:sum(j-i for r in rs for i,j in r["spans"]) for k,rs in pool.items()},
                 performance={k:OmegaConf.to_container(v) if OmegaConf.is_config(v) else v for k,v in a.items() if k.startswith("size_")})
+    if regrasp:recipe["draw"]={"raw":1,"critical":2,"recovery":3}
     recipe_path=job/"recipe.json"
     # The original single-slot manifest predates parent selection and has no parent.
     if recipe_path.exists() and read(recipe_path).get("parent")!=recipe["parent"]:

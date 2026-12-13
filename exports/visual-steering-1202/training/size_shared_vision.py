@@ -24,17 +24,25 @@ def source_identity(cfg, pool="raw"):
     import transformers
     from omegaconf import OmegaConf
     manifest = json.loads(Path(cfg.data.size_manifest).read_bytes())
-    if pool not in manifest or set(manifest) not in ({"raw"}, {"raw","marked"}, {"marked"}):
+    regrasp = set(manifest) == {"raw","critical","recovery"}
+    if pool not in manifest or not (regrasp or set(manifest) in ({"raw"}, {"raw","marked"}, {"marked"})):
         raise ValueError("Unsupported sorting pools")
     rows = manifest[pool]
     task = cfg.data.get("size_task", "blocks_ranking_size")
     expected_frames = {"blocks_ranking_size": 23170, "put_object_cabinet": 13460}[task]
     root = raw_root(task).resolve() if pool == "raw" else Path(rows[0]["root"]).resolve()
-    if len(rows) != 50 or any(Path(row["root"]).resolve() != root for row in rows):
-        raise ValueError("Shared visual features require one immutable clean50 source per pool")
-    if len({row["scene"] for row in rows}) != 50:
-        raise ValueError("Expected fifty distinct official trajectories")
-    count = int(json.loads((root/"meta/info.json").read_bytes())["total_frames"])
+    info = json.loads((root/"meta/info.json").read_bytes())
+    count = int(info["total_frames"])
+    episodes = 50
+    if regrasp and pool == "recovery":
+        episodes = int(info["total_episodes"])
+        expected_frames = sum(json.loads(x)["length"] for x in (root/"meta/episodes.jsonl").read_text().splitlines())
+        if task != "put_object_cabinet" or not episodes or count <= 0:
+            raise ValueError("Missing drawer recovery episodes")
+    if len(rows) != episodes or any(Path(row["root"]).resolve() != root for row in rows):
+        raise ValueError("Expected one immutable image source per pool")
+    if len({row["scene"] for row in rows}) != episodes:
+        raise ValueError("Expected distinct trajectories")
     if count != expected_frames or cfg.actor.model.openpi.sft_image_augmentation:
         raise ValueError(f"Expected immutable unaugmented {task} frames, n={expected_frames}")
     digest = hashlib.sha256()
@@ -149,6 +157,15 @@ def open_for_training(cfg, tower):
     if expected and expected != hashlib.sha256(json.dumps(identity, sort_keys=True).encode()).hexdigest():
         return None
     raw = SharedFrames(HOST_BANK, identity)
+    if set(manifest) == {"raw","critical","recovery"}:
+        if any(x["root"] != manifest["raw"][0]["root"] for x in manifest["critical"]):
+            raise ValueError("Critical windows must index the same clean episodes")
+        other = source_identity(cfg, "recovery")
+        other["vision_sha256"] = identity["vision_sha256"]
+        if other["root"] == identity["root"]:
+            raise ValueError("Recovery frames must use a separate cache")
+        return PairedFrames(dict(raw=manifest["raw"], marked=manifest["recovery"]),
+                            raw, SharedFrames(HOST_BANK, other))
     if "marked" not in manifest:
         return raw
     other = source_identity(cfg, "marked")

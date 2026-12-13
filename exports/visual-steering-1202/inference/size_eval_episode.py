@@ -165,6 +165,10 @@ class Episode:
             if self.slot_scheduler in ("cabinet-v1-slot2","cabinet-v1-slot3"):
                 self.oracle_slots = CabinetSlots(self.task, entry["episode_info"]["{a}"],
                                                  self.slot_scheduler.endswith("slot3"))
+            if self.slot_scheduler == "cabinet-regrasp-v1":
+                from cabinet_regrasp_slots import RegraspSlots
+                assert entry["episode_info"]["{a}"]=="left"
+                self.oracle_slots=RegraspSlots(self.task)
         self.slots = None
         order = getattr(args,"slot_order",None)
         if order:
@@ -396,7 +400,7 @@ class Episode:
                 break
         final,_=self.observe()
         Image.fromarray(final["views"]["head"]["rgb"]).save(self.out/"final.png")
-        if self.slot_scheduler in ("privileged-placement-v2","cabinet-v1-slot2","cabinet-v1-slot3"):
+        if self.slot_scheduler in ("privileged-placement-v2","cabinet-v1-slot2","cabinet-v1-slot3","cabinet-regrasp-v1"):
             log=dict(scheduler=self.slot_scheduler,events=self.oracle_slots.events)
             if hasattr(self.oracle_slots,"contacts"):log["contacts"]=self.oracle_slots.contacts
             save(self.out/"slot-events.json",log)

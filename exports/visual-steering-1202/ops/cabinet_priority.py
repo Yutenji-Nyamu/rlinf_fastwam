@@ -7,6 +7,9 @@ from cabinet_experiment import BANK, DIR, TASK, read, save, screen
 ROOT = q.STATE/"cabinet-priority"
 
 def main():
+    recovery=ROOT/"regrasp-v1"
+    if (recovery/"start.json").exists() and not (recovery/"complete.json").exists():
+        subprocess.run([q.PY,"-uB",str(q.OPS/"cabinet_regrasp_experiment.py")],cwd=q.B,check=True)
     if (ROOT/"complete.json").exists():
         return
     DIR.mkdir(parents=True,exist_ok=True)

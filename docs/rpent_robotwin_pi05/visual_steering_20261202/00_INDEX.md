@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [抽屉首抓 · 关键段切法、8 个教师恢复现场、三池混合与按需切换](136_CABINET_REGRASP.md)
+
 - [抽屉槽 1 · 50k 权重备份、19 条失败、触发时间与重抓方案](135_CABINET_SLOT1_REGRASP.md)
 
 - [抽屉 384 局逐动作核对 · 两组失败分类、199 单手对照、开度修正](134_CABINET_FAILURES.md)

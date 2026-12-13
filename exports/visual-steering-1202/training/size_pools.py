@@ -147,6 +147,11 @@ def build_manifest(marked, extra_reviews=(), feedback=()):
 class PoolWindows:
     def __init__(self, pools, datasets, seed, start_step, stop_step, global_batch=32, vision_keys=False):
         self.pools, self.datasets, self.seed = pools, datasets, seed
+        self.draw = tuple(pools)
+        if set(pools) == {"raw", "critical", "recovery"}:
+            # A rank reads one visual source per batch. The joint six-position
+            # cycle gives 16:32:48 windows over three B32 updates, including on resume.
+            self.draw = ("raw","recovery","critical","recovery","critical","recovery")
         self.vision_root_ids = {root: i for i, root in enumerate(sorted(datasets))} if vision_keys else None
         self.start = start_step * global_batch
         self.count = (stop_step - start_step) * global_batch
@@ -156,7 +161,7 @@ class PoolWindows:
 
     def locate(self, ix):
         pos = self.start + ix
-        keys = tuple(self.pools)
+        keys = self.draw
         key = keys[pos % len(keys)]
         rng = np.random.default_rng([self.seed, pos])
         rows = self.pools[key]

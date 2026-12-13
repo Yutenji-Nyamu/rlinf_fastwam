@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>抽屉任务 · 首抓失败与重抓示教</title>
+<style>
+*{box-sizing:border-box}body{max-width:1360px;margin:auto;padding:24px clamp(12px,3vw,40px);background:#f4f6f7;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;color:#152e39}
+h1{font-size:clamp(23px,3vw,34px);margin:8px 0 4px}h2{font-size:20px;margin:0}.dim,small,figcaption{color:#516774}.eyebrow{font-size:13px;color:#10635b;font-weight:700;letter-spacing:.04em}
+nav,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}nav{position:sticky;top:0;background:#f4f6f7f7;padding:12px 0;z-index:1;border-bottom:1px solid #c9d3d7}
+button,select,input{font:inherit;color:#243e4a;background:white;border:1px solid #c9d3d7;border-radius:8px;padding:7px 12px;cursor:pointer}button.on{background:#165e59;color:white}input{width:135px}
+article{margin-top:20px;box-shadow:0 2px 7px #0d2a3910;border:1px solid #dfe7ea;background:white;padding:16px;border-radius:14px;scroll-margin-top:90px}
+article p{margin:6px 0 10px}.tag{background:#eef3f5;border-radius:6px;padding:2px 9px;font-size:14px}.ok{color:#165e59;background:#e4f3eb}.warn{background:#fff0db;color:#864610}
+.strip{display:grid;gap:9px;grid-template-columns:repeat(4,minmax(184px,1fr));overflow-x:auto}figure{margin:0;position:relative}.inset{position:absolute;right:4px;top:5px;width:33%;border:2px solid white;box-shadow:0 2px 6px #0004}img{width:100%;aspect-ratio:4/3;border-radius:6px;display:block;cursor:zoom-in}
+figcaption{margin:5px 0 1px;font-size:14px}strong{color:#0c6358}details{margin-top:7px}summary{cursor:pointer;color:#405966}dialog{padding:10px;border:none;border-radius:12px;max-width:93vw;background:#f4f6f7}
+dialog img{width:min(84vw,88vh);cursor:zoom-out}dialog::backdrop{background:#0a172ad9}.right{margin-left:auto}#count{font-size:14px}
+</style>
+<header><div class="eyebrow">RoboTwin · PUT OBJECT CABINET　/　槽 1 · 50,000 步</div>
+<h1>首次抓取失败后，左手怎么重抓</h1><div id="intro"></div>
+<p class="dim">逐局看接手、重抓、抬起和放置。切换左腕可看手指与物品，切回原策略可看同一现场继续执行的结果。点图放大。</p><details><summary>另外 3 局为什么没有接手</summary>
+<p>第 70、819 号场景是同款手机，第 281 号是魔方。记录首次横移达到 6 厘米、物品中心跌到初始高度以下 10 厘米、以及可切换的下一个动作块边界。</p>
+<div class="row"><span class="tag">70　47 步报警 → 49 步跌落 → 50 步可切换</span><span class="tag">281　39 → 46 → 50</span><span class="tag">819　54 → 58 → 100</span></div>
+<p>三局在允许切换时都已掉出桌面。本轮不把这三段当作成功重抓示范。</p></details></header>
+<nav><button class="on" data-v="head">教师 · 主视角</button><button data-v="left_wrist">教师 · 左腕</button><button data-v="baseline">原策略 · 主视角</button>
+<select id="kind"><option value="">全部原因</option><option value="pushed">闭爪前推偏</option><option value="empty_lift">空提</option></select>
+<input type="search" id="search" placeholder="种子或物品"><span class="right dim" id="count"></span></nav>
+<main></main><dialog id="zoom"><img alt="轨迹实图"><div></div></dialog>
+<script type="application/json" id="source">@@DATA@@</script>
+<script>
+const rows=JSON.parse(document.querySelector('#source').textContent),$=s=>document.querySelector(s);
+let view='head';
+$('#intro').innerHTML='原策略成功 173 / 192。11 局首抓异常，其中 3 局到切换时已落桌外。展示可接手的 8 局，<strong>教师通过官方判定 '+rows.filter(x=>x.success).length+' / 8</strong>。重抓提示的评测另计。';
+function show(){
+ const filtered=rows.filter(r=>(!$('#kind').value||$('#kind').value===r.trigger[1])&&(r.seed+' '+r.name).includes($('#search').value.trim()));
+ $('#count').textContent=filtered.length+' 局';
+ $('main').innerHTML=filtered.map(r=>{
+ const baseline=view==='baseline',title=r.trigger[1]==='pushed'?'闭爪前推偏':'空提';
+ const tags=['教师接手','再次闭爪','抬起 '+r.rise+' cm','最后动作前'];
+ const shots=r.steps.map((time,j)=>{
+ let [n,a]=baseline?r.baseline[j]:[time,r.views[view][j]];
+ const wrist=view==='head'&&j!==3?'<img class="inset" alt="'+r.seed+' 左腕 · '+n+'" src="data:image/jpeg;base64,'+r.views.left_wrist[j]+'">':'';
+ return '<figure><img alt="'+r.seed+' · '+n+'" src="data:image/jpeg;base64,'+a+'">'+wrist+'<figcaption>'+(baseline?(j?'原策略后续':'同一现场'):tags[j])+' · 第 '+n+' 步</figcaption></figure>'}).join('');
+ return '<article id="s'+r.seed+'"><div class="row"><h2>'+r.seed+'　'+r.name+'</h2><span class="tag">'+title+'</span><span class="tag">'+r.trigger[0]+' 步报警　→　'+r.prefix+' 步切入</span><span class="right tag '+(r.success?'ok':'warn')+'">'+(r.success?'教师成功 · '+(r.steps[3]+1)+' 步':'未入池')+'</span></div><p>'+r.why+'</p><div class="strip">'+shots+'</div><p class="dim">'+(baseline?'原策略每 50 步存一次观测，各列选对应时间之前最近一次。重复的步数是同一张实图。':r.note)+'</p><details><summary>动作边界和训练范围</summary><p>'+r.trace+'</p><p>'+r.mask+'</p><small>'+r.goal+'</small></details></article>'}).join('');
+}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{view=b.dataset.v;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));show()});
+$('#kind').onchange=$('#search').oninput=show;
+$('main').onclick=e=>{if(e.target.tagName==='IMG'){ $('#zoom img').src=e.target.src;$('#zoom div').textContent=e.target.alt+' 步 · 点图关闭';$('#zoom').showModal()}};
+$('#zoom').onclick=()=>$('#zoom').close();show();
+</script></html>

@@ -2,62 +2,11 @@
 from collections import Counter
 import json
 from pathlib import Path
-from math import hypot
+import sys
 import numpy as np
 
-
-def inside(dx, dy, height):
-    """Only the geometric part of check_success, in metres."""
-    return abs(dx) < .05 and abs(dy) < .05 and .007 < height < .12
-
-
-class FirstFault:
-    """One alert per episode. Update once per executed action in the left-object split.
-
-    No seed, future states, annotations or outcome are inputs. For use in replay;
-    after a teacher action the history needs to be re-anchored before reuse.
-    """
-    def __init__(self, initial_xyz):
-        self.start = initial_xyz
-        self.closed_at = None
-        self.carried = False
-        self.slip = self.unsettled = 0
-        self.alert = None
-
-    def update(self, step, obj, target, tip, opening, two_fingers):
-        if self.alert:
-            return None
-        x, y, z = obj
-        x0, y0, z0 = self.start
-        dx, dy = x - target[0], y - target[1]
-        wide = max(abs(dx), abs(dy))
-        event = None
-        if self.closed_at is None:
-            if hypot(x - x0, y - y0) >= .06:
-                event = 'pushed'
-            if opening <= .5:
-                self.closed_at = (tip[2], z)
-        if self.closed_at is not None and not self.carried:
-            hand0, object0 = self.closed_at
-            if opening <= .5 and two_fingers and z - object0 > .025:
-                self.carried = True
-            elif opening <= .5 and tip[2] - hand0 >= .04 and z - object0 < .025:
-                event = 'empty_lift'
-        if self.carried:
-            lost = opening <= .2 and not two_fingers and wide >= .05
-            self.slip = self.slip + 1 if lost else 0
-            missed = opening > .8 and not inside(dx, dy, z - z0)
-            self.unsettled = self.unsettled + 1 if missed else 0
-            if self.slip >= 2:
-                event = 'carry_lost'
-            elif opening > .2 and not two_fingers and wide > .10 and z - z0 < .12:
-                event = 'released_outside'
-            elif self.unsettled >= 5:
-                event = 'settled_off_center'
-        if event:
-            self.alert = (int(step), event)
-            return self.alert
-        return None
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"inference"))
+from cabinet_regrasp_slots import FirstFault, inside
 
 
 def intervals(condition):
