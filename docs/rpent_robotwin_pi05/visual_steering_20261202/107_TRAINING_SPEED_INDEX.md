@@ -1,5 +1,7 @@
 # 训练加速索引
 
+- [抽屉重抓 · 六项已启用加速、实际取数成本、GPU 时间线与可释放的注意力副本](137_CABINET_REGRASP_TIMING.md)
+
 - [抽屉三种输入长度逐档对照与占位提示](133_CABINET_PREVIEW_SPEED.md) · [历史优化迁移范围](115_SLOT2_ACCELERATION_AUDIT.md)
 
 - [抽屉逐项双卡计时、等值检查与采用结果](129_CABINET_SPEED.md)
