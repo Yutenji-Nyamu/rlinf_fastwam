@@ -67,7 +67,9 @@ def main():
         if split=='drawer':
             (STAGE/part/'README.md').write_text(f"""# RoboTwin · 抽屉与尺寸排序实验档案
 
-[项目和执行代码]({GIT}) · [按实验名查找模型]({HUB}/models/{MODELS}) · [原始多任务基座与选中策略]({HUB}/models/{OLD})
+[项目和执行代码]({GIT}) · [原始多任务基座与选中策略]({HUB}/models/{OLD})
+
+权重仅发布明确选定的版本。成绩表中 server-only 表示该次评测所用权重仅留在服务器。数据归档不包含训练断点。
 
 2026-12-14 快照。37 组正式评测共 6,048 局。另收 4 组早期开发集，单独列出。各批次的种子、指令、动作噪声、并发和提示调度请以对应记录为准。原始 π0.5 来自 SidneyXie，仿真任务来自 [RoboTwin](https://github.com/RoboTwin-Platform/RoboTwin)。
 

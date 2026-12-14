@@ -12,7 +12,6 @@ RECORD=RELEASE/"paired-runs-261214"
 STAGE=Path(os.environ.get("PAIRED_STAGE",str(RECORD)))
 STAGE.mkdir(mode=0o700,parents=True,exist_ok=True)
 assert not STAGE.is_symlink() and STAGE.stat().st_uid==os.getuid()
-MODELS=OWNER+"/RoboTwin-pi05-Checkpoints-261214"
 DATA=OWNER+"/RoboTwin-pi05-Evaluations-261214"
 OLD=OWNER+"/SidneyXie-pi05_robotwin-backup"
 GIT="https://github.com/Yutenji-Nyamu/rlinf_fastwam/tree/codex/visual-steering-sft-20261202"
@@ -69,18 +68,21 @@ def remote(repo,kind):
             files.extend(block)
             if len(block)<100:break
     return {f["Path"].strip("/"):f for f in files if f.get('Type')not in ('dir','tree')}
-def publish(part,kind="model",workers=12):
+def publish(part,kind="dataset",workers=12):
     import fcntl
     lock=(STAGE/(kind+".lock")).open("a")
     fcntl.flock(lock,fcntl.LOCK_EX)
     return _upload(part,kind,workers)
 def _upload(part,kind,workers):
     from modelscope.hub.api import HubApi,ModelScopeConfig
-    repo=MODELS if kind=="model" else DATA
+    if kind!="dataset" or part not in {"drawer-evals","sorting-evals","legacy-evals","dev-evals",
+                                       "eval-index","reports","supplement-evals","attempts","catalogue-update"}:
+        raise ValueError("Only experiment data and reports belong in this archive")
+    repo=DATA
     assert ModelScopeConfig.get_user_info()[0]==OWNER
     root=STAGE/part
     paths={p.relative_to(root).as_posix():p for p in root.rglob("*")if p.is_file()}
-    assert paths and not any(p.is_symlink() or p.suffix in (".partial",".log")for p in paths.values())
+    assert paths and not any(p.is_symlink() or p.suffix in (".partial",".log",".pt",".pth",".ckpt",".safetensors",".bin")for p in paths.values())
     hashes={k:dict(bytes=f.stat().st_size,sha256=digest(f)) for k,f in paths.items()}
     print("READY",part,len(hashes),sum(d["bytes"] for d in hashes.values()),flush=True)
     api=HubApi(endpoint=HUB)

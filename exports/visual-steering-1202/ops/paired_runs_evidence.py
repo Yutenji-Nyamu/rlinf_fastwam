@@ -2,6 +2,7 @@
 from paired_runs_archive import *
 import csv, io, statistics, sys, tarfile
 from paired_runs_traces import runs
+from paired_runs_prompts import inventory as weight_inventory, location
 from tensorboard.backend.event_processing.event_accumulator import EventAccumulator, SCALARS
 
 root=STAGE/"evidence"/"experiments"
@@ -17,14 +18,14 @@ def collect():
     inventory=[]
     outcomes={}
     taskrows={}
-    weights=read(STAGE/'prompts/evaluation-map.json')
+    weights=weight_inventory()
     for split,name,d,s in runs():
         results=[read(f) for f in sorted(d.glob('seed-*/result.json'))]
         assert sum(int(i['native_success'])for i in results)==s['success'] and len(results)==s['n']
         for r in results:
             outcomes.setdefault(split,[]).append((name,r['seed'],int(r['native_success']),r['steps'],r['calls'],r.get('interventions',''),round(r.get('seconds',0),3)))
         model=weights.get(name,{})
-        ref=model.get('path')or ('experts/action-expert-raw/'+str(model['action_expert_step']) if 'action_expert_step' in model else model.get('base')or 'experts/raw/'+name.split('-')[2])
+        ref=location(name,model)
         inventory.append((split,name,s["n"],s["success"],round(100*s['success']/s['n'],3),ref))
     save_csv(light/'evaluations.csv',['split','run','episodes','success','percent','weights'],inventory)
     for split,rows in outcomes.items():
