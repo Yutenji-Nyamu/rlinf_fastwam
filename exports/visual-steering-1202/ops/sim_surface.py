@@ -83,10 +83,33 @@ def test(reg,side,idx,bg,plate,repeats,view,mats,f,poses,cams,indices,live,truth
         y=y.clamp(0,H-1)
         u=u.clamp(0,W-1)
         ok &= (label==label0[y,u])&((D-source_z[y,u]).abs()<.006)
-        return torch.where(ok[...,None],first[y,u],rgb)
+        warped=torch.where(ok[...,None],first[y,u],rgb)
+        if flavor=="warp":return warped
+        F=torch.nn.functional
+        if side=="head":
+            # Fixed camera only. Exclude BOTH silhouettes at disocclusion.
+            stable=((A-torch.eye(3,device="cuda")).abs().amax((2,3))<.003)&(b.abs().amax(2)<.0007)
+            mask=F.pad(stable,(1,0),value=True).gather(1,label.flatten(1)).view_as(label)
+            same=(label==label0)&mask
+            if flavor in ("guard","soft","linear"):
+                same=F.max_pool2d((~same).float()[:,None],9,1,4)[:,0]==0
+            warped=torch.where(same[...,None],first,warped)
+        else:
+            same=torch.zeros_like(ok)
+        if flavor in ("fixed","guard"):return warped
+        if flavor=="linear":
+            grid=torch.stack((2*f*transform(0)/W,-2*f*transform(4)/H),-1)/D.clamp_min(.002)[...,None]
+            source=first.float().permute(2,0,1)[None].expand(label.size(0),-1,-1,-1)
+            filt=F.grid_sample(source,grid,mode="bilinear",padding_mode="border",align_corners=False)
+            warped=torch.where((ok & ~same)[...,None],filt.permute(0,2,3,1).round().byte(),warped)
+        # Approximate native edge filtering only at link boundaries.
+        l=label.float()[:,None]
+        edge=(F.max_pool2d(l,3,1,1)+F.max_pool2d(-l,3,1,1))[:,0]>0
+        blur=F.avg_pool2d(warped.float().permute(0,3,1,2),3,1,1,count_include_pad=False)
+        return torch.where((edge & ~same)[...,None],blur.permute(0,2,3,1).round().byte(),warped)
     stats["bg_depth_med"]=float(np.median(depth[0]))
     stats["depth_ok"]=float((depth<1e4).mean())
-    for mode in (("warp",) if only_warp else ("depth","surface","rigid","warp")):
+    for mode in (("warp","fixed","guard","soft","linear") if only_warp else ("depth","surface","rigid","warp")):
         def go(a,b):
             if mode=="depth":
                 return direct(poses[a:b],cams[a:b],indices[a:b])
@@ -95,7 +118,7 @@ def test(reg,side,idx,bg,plate,repeats,view,mats,f,poses,cams,indices,live,truth
         stat=metrics(frames,truth,real)
         stat["single_ms"]=benchmark(lambda:go(2,3))
         stat["batch4_ms"]=benchmark(lambda:go(1,5))
-        stats["mixed" if only_warp else mode]=stat
+        stats["mixed" if only_warp and mode=="warp" else mode]=stat
         outputs[side+"_"+mode]=frames
         print("refine",side,mode,round(stat["mae"],3),round(stat["batch4_ms"],3),flush=True)
     stats["lod_batch4_ms"]=benchmark(lambda:direct(poses[1:],cams[1:],indices[1:]))

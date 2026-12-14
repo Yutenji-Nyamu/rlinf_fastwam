@@ -76,6 +76,10 @@ def main(worker, budget=None, fixed_only=False, refine=False):
     assert links
     state = [dict(np.load(root/f"state{t}.npz")) for t in TIMES]
     geo = dict(np.load(root/"meshes.npz"))
+    textured = "--texture" in sys.argv
+    if textured:
+        from sim_usdz import paint
+        paint(geo,worker.parents[3]/"assets")
     plate = [dict(np.load(root/f"plate{t}.npz")) for t in TIMES]
     repeats = [dict(np.load(root/f"repeat{t}.npz")) for t in TIMES] if all(
         (root/f"repeat{t}.npz").exists() for t in TIMES) else []
@@ -96,8 +100,12 @@ def main(worker, budget=None, fixed_only=False, refine=False):
         from spatialrt.adapters.robolab import _decimate_single_group
         for j in range(len(links)):
             v, t, c = [geo[f"{key}{j}"] for key in "vfc"]
+            limit = max(800,budget//len(links))
+            if "--link-budgets" in sys.argv:
+                path=links[j].lower()
+                limit=6500 if "/rigid/" in path else (1600 if "finger" in path else (2000 if "base" in path else 2200))
             v, t, c, _, _ = _decimate_single_group(v, t, c, np.full(len(v),.4,dtype="f"),
-                                                  None, max(800, budget//len(links)))
+                                                  None, limit)
             geo[f"v{j}"], geo[f"f{j}"], geo[f"c{j}"] = v,t,c
     reg = DynamicMeshRegistry()
     for j,name in enumerate(links):
@@ -169,11 +177,14 @@ def main(worker, budget=None, fixed_only=False, refine=False):
             # Share the head t=0 appearance for these objects, not a future frame.
             multi = [head_palette[j][0] if side=="left" and "/rigid/bottle/" in links[j]
                      and head_palette[j][1]>=4 else c for j,c in enumerate(colors)]
+            if textured:
+                multi = [geo[f"c{j}"] if "/rigid/bottle/" in path else multi[j] for j,path in enumerate(links)]
             sensor.v_col[:,:3].copy_(torch.as_tensor(np.concatenate(multi)))
             plus={}
             sim_surface.test(reg,side,idx,bg,plate,repeats,view,mats,f,poses,cams,indices,sensor,truth,real,
                              plus,stats,metrics,benchmark,only_warp=True)
-            outputs[side+"_mixed"]=plus[side+"_warp"]
+            outputs[side+"_mixed"]=plus.pop(side+"_warp")
+            outputs.update(plus)
         if side=="head" and delta<1e-6 and budget and not refine:
             # A second, unlit link-ID pass identifies unchanged visible surfaces.
             # Only t=0 frame and current poses are inputs to the correction.

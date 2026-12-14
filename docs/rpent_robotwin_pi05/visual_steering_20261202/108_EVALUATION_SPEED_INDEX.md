@@ -1,5 +1,7 @@
 # 推理与仿真评测加速索引
 
+- [按卡并发与重置计时](148_FULL_WIDTH.md) · [三相机误差定位、材料与去残影对照](149_SPATIALRT_PARITY.md)
+
 - [当前四个仿真性能模板](146_SIMULATION_TEMPLATES.md) · [首帧耗时和 SpatialRT 深度遮挡验证](147_RESET_AND_RGBD.md)
 
 - [两路抽屉和两路放瓶回放](144_SIMULATOR_REPLAY_RESULTS.md) · [真实连杆与三相机输入的 SpatialRT 对照](145_SPATIALRT_DOJO.md) · [测量表](sim-261214-comparison.json)

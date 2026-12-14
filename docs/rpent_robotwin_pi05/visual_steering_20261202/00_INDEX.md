@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [四路仿真按历史并发回放](148_FULL_WIDTH.md) · [三相机误差定位、材料与去残影对照](149_SPATIALRT_PARITY.md)
+
 - [抽屉重抓 50k · 46,500 步 184/192，接手前缀与六档对照](143_CABINET_REGRASP_50K.md) · [公开推理组合](https://www.modelscope.cn/models/yutenjiNyamu/SidneyXie-pi05_robotwin-backup/files?path=prompts/put_object_cabinet/regrasp-256-adamw-step46500)
 - [四个仿真性能模板、采用的优化、复现命令](146_SIMULATION_TEMPLATES.md) · [首帧建场与相机校准](147_RESET_AND_RGBD.md)
 - [抽屉、放瓶入桶 · 仿真加速实测](144_SIMULATOR_REPLAY_RESULTS.md) · [SpatialRT 三相机与策略动作](145_SPATIALRT_DOJO.md)

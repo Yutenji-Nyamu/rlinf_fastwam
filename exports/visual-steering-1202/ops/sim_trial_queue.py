@@ -10,9 +10,12 @@ import sys
 import time
 import traceback
 
+if Path(__file__).parent.name=="src" and Path(__file__).parent.parent.name=="accel59":
+    sys.path.append(str(Path(__file__).resolve().parents[4]/"ops"))
+
 from size_runtime import AP, B, environment, setting
 
-OPS = B / "ops"
+OPS = Path(__file__).resolve().parent
 TRIAL = B / "size-ranking-1207/sim-261214"
 FORMAL = Path.home() / "deployment-20261204/bottle-terminal-fp32-56"
 OBS = B.parents[1] / "deployment-20261201/reset-stride40-56/gpu6/g6-base/worker"
@@ -38,6 +41,7 @@ def bound(cmd, env, cwd, log, seconds, card):
     import threading
     assert card in (5,6)
     peaks = []
+    missed = []
     stop = threading.Event()
     def sample():
         while not stop.wait(2):
@@ -45,8 +49,9 @@ def bound(cmd, env, cwd, log, seconds, card):
                 mem = subprocess.check_output(["nvidia-smi","-i",str(card),"--query-gpu=memory.used",
                     "--format=csv,noheader,nounits"],text=True,timeout=5)
                 peaks.append(int(mem.strip()))
-            except (OSError,subprocess.SubprocessError,ValueError):
-                return
+            except (OSError,subprocess.SubprocessError,ValueError) as e:
+                missed.append(type(e).__name__)
+                continue
     thread = threading.Thread(target=sample,daemon=True)
     thread.start()
     try:
@@ -54,7 +59,7 @@ def bound(cmd, env, cwd, log, seconds, card):
     finally:
         stop.set()
         thread.join()
-        save(log.with_suffix(".memory.json"),dict(card=card,samples=len(peaks),
+        save(log.with_suffix(".memory.json"),dict(card=card,samples=len(peaks),missed=len(missed),last_error=missed[-1] if missed else None,
              sampled_card_peak_mib=max(peaks,default=None)))
 
 
@@ -68,7 +73,7 @@ def dojo_policy(card, route, mode):
                  env, src, route/f"{mode}.log", 360, card)
 
 
-def dojo(case, route, change, card, prepare=False):
+def dojo(case, route, change, card, prepare=False, shard=None):
     """Rebuild the archived native private-GPU command with an isolated output/cache."""
     plan = read(FORMAL/"plan.json")
     assert plan["task"] == "put_bottles_into_dustbin" and plan["gpus"]==[5,6]
@@ -88,6 +93,14 @@ def dojo(case, route, change, card, prepare=False):
     tape = Path.home()/"deployment-20261129/dojo-perf-ab56/tape.npz" if route=="DE" else case.parent/"actions.npy"
     width = 4 if route=="DE" else 16
     spec = dict(route=route,change=change,tape=str(tape),ids=[102,106])
+    if shard is not None:
+        width=8 if route=="DE" else 16
+        assert shard in range(2 if route=="DE" else 4)
+        tape_file=case.parent/"tape.npz"
+        spec.update(shard=shard,tape=str(tape_file))
+        original = FORMAL/(f"native-g{card}-eval-p{shard}" if route=="DE" else f"native-g{card}-p{shard}")
+        for name in (["geometry-baseline.json"] if route=="DE" else ["geometry-train-2.json"]):
+            shutil.copyfile(original/name,worker/name)
     cfg.update(num_envs=width,train_sim_processes=1,eval_sim_processes=1,eval_envs_per_card=width,
                fresh_process_per_wave=False,output=str(worker),socket=str(case/"rpc.sock"),sim_trial=spec)
     cfg_file = case/"native.json"
@@ -105,17 +118,21 @@ def dojo(case, route, change, card, prepare=False):
                __GL_SHADER_DISK_CACHE_PATH=str(cache/"gl"),EVAL_ENV_TYPE="sim",EVAL_NUM="55",
                OMP_NUM_THREADS="1",PYTHONPATH=os.pathsep.join(map(str,[tools,src/"rlinf/envs/robodojo",
                                                         src,repo,repo/"XPolicyLab"])))
+    if shard is not None:
+        env["ROBODOJO_RUN_ID"]+=f"-p{shard}"
     lab = repo/"third_party/IsaacLab"
     ext = [*plan["native_extension_folders"],lab/"apps",lab/"source"]
     opts = ("--enable isaacsim.replicator.behavior --enable isaacsim.sensors.camera "
             f"--/renderer/multiGpu/enabled=false --/renderer/activeGpu={card} "
             f"--portable --portable-root {cache}/kit --/app/userConfigPath={case}/user.config.json "
             f"--/log/file={case}/kit.log " + " ".join(f"--ext-folder {v}" for v in ext))
+    if change=="threads4":
+        opts+=" --/persistent/physics/numThreads=4 --/app/settings/persistent=false"
     py = plan["native_python"]
     cmd = [py,"-uB",tools/"device_entry.py",cfg_file,"--",py,plan["vulkan_compat"],"--isaac51",
            "--gpu-index","0","--",py,"-u","-B",OPS/"sim_trial_dojo.py","--task_name",plan["task"],
            "--num_envs",width,"--env_cfg_type","arx_x5","--device_id",card,"--policy_name","Pi_05",
-           "--port",62110+card,"--host","127.0.0.1","--additional_info","grpo_clean",
+           "--port",62110+card+(shard or 0)*10,"--host","127.0.0.1","--additional_info","grpo_clean",
            "--seed",1,"--enable_cameras","--headless","--kit_args",opts]
     if change=="kit":
         assert route=="DE" and hashlib.sha256(KIT.read_bytes()).hexdigest()==KIT_HASH
@@ -124,7 +141,7 @@ def dojo(case, route, change, card, prepare=False):
         assert all(Path(x).exists() for x in [*ext,py,plan["vulkan_compat"],tools/"device_entry.py",
                     tools/"native_entry.py",OPS/"sim_trial_dojo.py",cfg["layout_root"],plan["model"]])
         return width, str(cfg["device_view"]["uuid"]), "--experience" in cmd
-    return bound(cmd,env,repo,case/"native.log",720,card)
+    return bound(cmd,env,repo,case/"native.log",1200 if shard is not None else 720,card)
 
 
 def compare(route, ref, test):

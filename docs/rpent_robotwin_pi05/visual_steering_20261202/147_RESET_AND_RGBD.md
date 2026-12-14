@@ -1,5 +1,7 @@
 # 第一帧和三相机输入的实测
 
+- [引擎复用后续上机结果](148_FULL_WIDTH.md) · [三相机误差定位、材料与去残影对照](149_SPATIALRT_PARITY.md)
+
 2026-12-14 · [模板与运行方式](146_SIMULATION_TEMPLATES.md) · [分段计时和逐帧误差](sim-261214-templates.json) · [首版画面对照](145_SPATIALRT_DOJO.md)
 
 ## 抽屉启动的时间花在哪里

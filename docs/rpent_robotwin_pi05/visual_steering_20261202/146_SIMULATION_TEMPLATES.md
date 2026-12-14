@@ -1,5 +1,7 @@
 # 四个仿真性能模板
 
+- [正式并发模板 48 / 32 / 16 / 64 环境每卡](148_FULL_WIDTH.md) · [三相机误差定位、材料与去残影对照](149_SPATIALRT_PARITY.md)
+
 [主索引](00_INDEX.md) · [推理和仿真](108_EVALUATION_SPEED_INDEX.md) · [历史方案](142_SIMULATION_SPEED.md) · [单项计时](144_SIMULATOR_REPLAY_RESULTS.md) · [本次数据](sim-261214-templates.json) · [首帧与渲染](147_RESET_AND_RGBD.md)
 
 2026-12-14。固定这四个负载，今后同一路径先复跑本页当前配置，再相对它单改一项。各配置保留动作、成功定义和物理精度。抽屉对照原版与新配置，放瓶的速度看原生预热后的复跑。训练模板覆盖 GRPO 的仿真采样部分，最终整轮另计模型推理、优势、优化器更新和保存。

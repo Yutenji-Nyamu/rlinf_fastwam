@@ -24,6 +24,30 @@ def main(formal, route, folder, mode):
         act = model.output_transform({"actions": output["actions"], "state": obs.state})["actions"]
         return act.detach().float().cpu().numpy()
 
+    if mode=="width":
+        card=5 if route.name=="DE" else 6
+        ids_seen=set()
+        for rank in range(2 if card==5 else 4):
+            case=formal/(f"native-g5-eval-p{rank}" if card==5 else f"native-g6-p{rank}")
+            path=case/"initial-observation.npz"
+            req=[json.loads(x) for x in (case/"requested-layouts.jsonl").read_text().splitlines()]
+            req=[r for r in req if r["time"]<=path.stat().st_mtime+1]
+            assert len(req)==1
+            ids=req[0]["requested"]
+            with np.load(path,allow_pickle=False) as data:
+                pieces=[]
+                for lo in range(0,len(ids),8):
+                    hi=lo+8
+                    pieces.append(predict(data["main_images"][lo:hi], data["wrist_images"][lo:hi],
+                        data["states"][lo:hi], data["task_descriptions"][lo:hi].tolist(),ids[lo]))
+                assert len(ids)==len(data["states"])
+                assert not (ids_seen&set(ids))
+                ids_seen.update(ids)
+                act=np.concatenate(pieces)
+                assert act.shape==(len(ids),50,14) and np.isfinite(act).all()
+                np.savez(route/str(rank)/"tape.npz",actions=act,ids=ids)
+        assert len(ids_seen)==(16 if card==5 else 8)
+        return
     if mode in ("spatial","refine"):
         # Independent times from one layout, paired by time. Keep upstream
         # observations, prompts, action noise, batch and GRPO precision fixed.
@@ -47,7 +71,8 @@ def main(formal, route, folder, mode):
                 by_step=np.sqrt((arm**2).mean(axis=(1,2))).tolist(),
                 jaw_mae=float(np.abs(delta[:,:,[6,13]]).mean()))
         if mode=="refine":
-            for tag in ("depth","surface","rigid","warp","mixed"):
+            for tag in ("depth","surface","rigid","warp","mixed","fixed","guard","soft","linear","wide","feather","nohistory","wideplate","nearplate","uv","tint","detail","leftuv","lefttint","leftdetail","gpu"):
+                if "head_"+tag not in renders: continue
                 for h,w in [(tag,"native"),("native",tag),(tag,tag)]:
                     delta=act(h,w)-anchor
                     arm=np.rad2deg(delta[:,:,[0,1,2,3,4,5,7,8,9,10,11,12]])

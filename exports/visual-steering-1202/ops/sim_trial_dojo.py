@@ -20,6 +20,11 @@ def warmup(env, change):
         source = source.replace(tick, "        self.sim_step(render=idx >= 198)\n")
     elif change == "tail":
         source = source.replace(draw, "    for _ in range(10):\n")
+    elif change == "skip_reads":
+        # Keep the render schedule. The warm-up discards these ten results.
+        raw = "            self.obs_manager.get_obs()\n"
+        if source.count(raw)!=1:raise RuntimeError("warm-up read changed")
+        source=source.replace(raw,"")
     elif change not in ("ref", "repeat"):
         raise ValueError(change)
     scope = dict(vars(camera_warmup))
@@ -35,7 +40,15 @@ def record(loop):
     cfg = loop.cfg
     spec = cfg["sim_trial"]
     mode = "eval" if spec["route"] == "DE" else "train"
-    if mode == "eval":
+    scaled="shard" in spec
+    if scaled:
+        with np.load(spec["tape"],allow_pickle=False) as f:
+            ids=f["ids"].tolist()
+            actions=f["actions"].copy()
+        if mode=="train":
+            assert all(len(set(ids[k:k+8]))==1 for k in (0,8))
+            warmup(loop.env,"skip_reads" if spec["change"]=="skip_reads" else "ref")
+    elif mode == "eval":
         with np.load(spec["tape"], allow_pickle=False) as a:
             ids = a["layouts"][[0, 8, 16, 24]].tolist()
             actions = a["actions"][[0, 8, 16, 24], :200].copy()
@@ -45,13 +58,20 @@ def record(loop):
         actions = np.load(spec["tape"], allow_pickle=False)
         assert cfg["train_reset_camera_stride"] == 20 and ids == [102]*8+[106]*8
         warmup(loop.env, spec["change"])
-    assert len(ids) == cfg["num_envs"] and actions.shape == (len(ids), 200 if mode == "eval" else 50, 14)
+    assert len(ids) == cfg["num_envs"] and actions.shape == (len(ids), 200 if mode == "eval" and not scaled else 50, 14)
     trace = {"actions": actions}
     target = loop.output
     settings = carb.settings.get_settings()
     info = dict(route=spec["route"], change=spec["change"], gpu=cfg["gpu"], ids=ids,
                 viewport=settings.get("/isaaclab/render/active_viewport"),
                 fabric=settings.get("/physics/fabricEnabled"), steps=actions.shape[1])
+    if scaled:
+        info["dispatcher"]=settings.get("/physics/physxDispatcher")
+        info["threads"]=settings.get("/persistent/physics/numThreads")
+        info["persistent"]=settings.get("/app/settings/persistent")
+        info["pacing"]=settings.get("/app/runLoops/main/rateLimitEnabled")
+        if spec["change"]=="threads4":
+            assert info["dispatcher"]==True and info["threads"]==4 and info["persistent"]==False
     sizes = []
     events = {}
     def metric(obj, name, label):
@@ -68,6 +88,7 @@ def record(loop):
 
     metric(loop.env, "render", "static")
     metric(loop.env.obs_manager, "render_for_capture", "capture")
+    if scaled:metric(loop.env.obs_manager, "get_obs", "obs")
     metric(loop.env, "sim_step", "sim_step")
     started = time.monotonic()
     request = 2026112911 if mode == "eval" else ids[0]+1

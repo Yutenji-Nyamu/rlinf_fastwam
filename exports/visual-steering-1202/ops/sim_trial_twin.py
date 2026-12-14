@@ -11,6 +11,9 @@ import time
 
 import numpy as np
 
+if Path(__file__).parent.name=="src" and Path(__file__).parent.parent.name=="accel59":
+    sys.path.append(str(Path(__file__).resolve().parents[4]/"ops"))
+
 from size_runtime import B, EVALUATION, setting
 
 TASK = os.environ.get("SIM_TWIN_TASK", "put_object_cabinet")
@@ -104,11 +107,14 @@ def instrument(task, route, change, profile=False):
 def run(folder, route, change):
     import size_eval_episode as sensor
     import size_sort_replay_trial as trial
-    seeds = json.loads(BANK.read_bytes())["seeds"][:12]
+    rank = int(os.environ.get("SIM_REPLAY_SHARD","0"))
+    assert 0 <= rank < 4
+    bank = json.loads(BANK.read_bytes())["seeds"]
+    seeds = bank[12*rank:12*rank+12]
     if route == "TG":
         with np.load(folder.parent / "group.npz", allow_pickle=False) as a:
             group = a["actions"]
-        seeds = [0] * 8
+        seeds = [bank[rank]] * 8
 
     source = sensor.Episode
     lanes = iter(range(len(seeds)))
