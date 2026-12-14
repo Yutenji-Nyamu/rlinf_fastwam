@@ -1,6 +1,7 @@
 """Run one new guide after the cabinet task prompt, then return to the original phases."""
 from pathlib import Path
 import hashlib
+import argparse
 import json
 import numpy as np
 
@@ -41,15 +42,15 @@ def replay(seed,root,weight,bank):
                 used=used,events=router.events,steps=n)
 
 
-def evaluate(role,ckpt,parent,bank,seeds):
-    weight=cs.FAST/f"regrasp-{role}"
+def evaluate(role,ckpt,parent,bank,seeds,run=WORK,tag="regrasp"):
+    weight=cs.FAST/f"{tag}-{role}"
     tables=dict(task=dict(checkpoint=str(parent),table="task"),
                 regrasp=dict(checkpoint=str(ckpt),table="guide"))
     spec=dict(base_model=str(q.BASE),tables=tables,scheduler="cabinet-regrasp-v1")
     path=weight/"size_slots.json"
     if path.exists() and read(path)!=spec:raise ValueError("Bank already selected")
     save(path,spec)
-    key=f"cabinet-regrasp-{role}"+q.CABINET_PROTOCOL
+    key=f"cabinet-{tag}-{role}"+q.CABINET_PROTOCOL
     summary=q.evaluate(key,weight,"A","formal")
     out=q.EVALUATION/key/"formal/A"
     cases=[replay(seed,out,weight,bank) for seed in bank["seeds"]]
@@ -61,19 +62,29 @@ def evaluate(role,ckpt,parent,bank,seeds):
     receipt=dict(role=role,checkpoint=str(ckpt),protocol=bank["sha256"],all=counts(cases),
                  recovery_sources=counts([c for c in cases if c["seed"] in seeds]),
                  remainder=counts([c for c in cases if c["seed"] not in seeds]),cases=cases)
-    save(WORK/f"results-{role}.json",receipt)
+    save(run/f"results-{role}.json",receipt)
     return receipt["all"]
 
 
 def main():
+    parser=argparse.ArgumentParser()
+    parser.add_argument("--continue-50k",action="store_true")
+    extend=parser.parse_args().continue_50k
+    run,tag=WORK,"regrasp"
+    if extend:
+        run,tag=WORK/"extend-50k","regrasp50k"
+        assert (WORK/"complete.json").is_file()
+        # This entry point runs in its own process. Other phases stay at 30k.
+        cs.STEPS[2]=50000
     parent=Path(read(WORK.parent/"slot1-selected.json")["parents"]["task"])
     assert parent.name=="global_step_50000" and read(BASE/"summary.json")["success"]==173
     seeds={int(r["scene"].split("-")[1]) for r in read(WORK/"manifest.json")["recovery"]}
     assert seeds and set(read(WORK/"start.json")["seeds"])==seeds
     checkpoints=cs.train(2,"regrasp",parent)
     bank=read(BANK)
-    results={role:evaluate(role,checkpoints[role],parent,bank,seeds) for role in cs.ORDER}
-    save(WORK/"complete.json",dict(results=results,return_to=str(read(WORK/"paused.json")["ckpt"])))
+    results={role:evaluate(role,checkpoints[role],parent,bank,seeds,run,tag) for role in cs.ORDER}
+    resume=read(run/"request.json")["return_to"] if extend else read(WORK/"paused.json")["ckpt"]
+    save(run/"complete.json",dict(results=results,return_to=str(resume)))
 
 
 if __name__=="__main__":main()

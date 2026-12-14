@@ -48,7 +48,8 @@ def make_cfg(slot,phase,parent):
     cfg.runner.resume_dir=None
     cfg.runner.max_steps=STEPS[slot]
     cfg.runner.save_interval=100 if slot==1 else 500
-    cfg.actor.optim.total_training_steps=40000 if slot==1 else STEPS[slot]
+    # An extension continues on the floor of the original cosine schedule.
+    cfg.actor.optim.total_training_steps=40000 if slot==1 else (30000 if regrasp else STEPS[slot])
     cfg.actor.frozen_prompt=str(parent/"size_prompt.pt") if parent else None
     with open_dict(cfg.actor):
         cfg.actor.size_initial_guide_from_task=bool(parent)
@@ -238,9 +239,13 @@ def train(slot,phase,parent):
                 except Exception as exc:print("Performance sampling",repr(exc),flush=True)
             if proc.returncode:raise RuntimeError(f"Check {run}/driver.log")
     assert (last/"size_complete.json").exists()
-    if not (job/"selected-by-loss.json").exists():
+    selection=job/"selected-by-loss.json"
+    if not selection.exists() or read(selection)["candidates"][-1]["step"]!=STEPS[slot]:
         q.select_by_loss(job,STEPS[slot])
-    return choose(read(job/"selected-by-loss.json")["candidates"],STEPS[slot],parent,slot)
+    candidates=read(selection)["candidates"]
+    if phase=="regrasp" and STEPS[slot]>30000:
+        candidates=[c for c in candidates if c["step"]>30000]
+    return choose(candidates,STEPS[slot],parent,slot)
 
 
 def choose(candidates,end,parent,slot):
