@@ -1,5 +1,7 @@
 # 推理与仿真评测加速索引
 
+- [两路抽屉和两路放瓶回放](144_SIMULATOR_REPLAY_RESULTS.md) · [真实连杆与三相机输入的 SpatialRT 对照](145_SPATIALRT_DOJO.md) · [测量表](sim-261214-comparison.json)
+
 - [四路仿真加速 · RoboScope 与 SpatialRT 的接入顺序、正式评测和 GRPO 采集](142_SIMULATION_SPEED.md) · [Dojo 原生运行的分项计时](sim-261214-native-times.json)
 
 - [抽屉阶段回归与纯 CPU 接触复演](134_CABINET_FAILURES.md) · 不占用训练显存，逐动作对齐原始评测

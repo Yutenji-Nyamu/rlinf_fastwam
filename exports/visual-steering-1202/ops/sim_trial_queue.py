@@ -32,11 +32,11 @@ def save(path, obj):
     tmp.replace(path)
 
 
-def bound(cmd, env, cwd, log, seconds):
+def bound(cmd, env, cwd, log, seconds, card):
     # Same process-group lifetime control as the November 30 replay.
     from reuse_job import run_bound
     import threading
-    card = 5 if "TE" in log.parts or "DE" in log.parts else 6
+    assert card in (5,6)
     peaks = []
     stop = threading.Event()
     def sample():
@@ -65,7 +65,7 @@ def dojo_policy(card, route, mode):
     env.update(CUDA_VISIBLE_DEVICES=read(FORMAL/f"native-g{card}.json")["device_view"]["uuid"],
                OMP_NUM_THREADS="2",OPENBLAS_NUM_THREADS="1",PYTHONPATH=str(src)+":"+env.get("PYTHONPATH",""))
     return bound([plan["python"], "-uB", OPS/"sim_trial_policy.py", FORMAL, route, OBS, mode],
-                 env, src, route/f"{mode}.log", 360)
+                 env, src, route/f"{mode}.log", 360, card)
 
 
 def dojo(case, route, change, card, prepare=False):
@@ -124,7 +124,7 @@ def dojo(case, route, change, card, prepare=False):
         assert all(Path(x).exists() for x in [*ext,py,plan["vulkan_compat"],tools/"device_entry.py",
                     tools/"native_entry.py",OPS/"sim_trial_dojo.py",cfg["layout_root"],plan["model"]])
         return width, str(cfg["device_view"]["uuid"]), "--experience" in cmd
-    return bound(cmd,env,repo,case/"native.log",720)
+    return bound(cmd,env,repo,case/"native.log",720,card)
 
 
 def compare(route, ref, test):
@@ -164,7 +164,7 @@ def series(key, folder):
     try:
         if key=="TG":
             command = [setting("--pi05-python"),"-uB",OPS/"sim_trial_twin.py","tape",box]
-            bound(command,environment(card),B/"rpent",box/"policy.log",360)
+            bound(command,environment(card),B/"rpent",box/"policy.log",360,card)
         elif key=="DG":
             dojo_policy(card,box,"tape")
         for label in labels:
@@ -174,7 +174,7 @@ def series(key, folder):
             try:
                 if key.startswith("T"):
                     cmd = [AP,"-uB",OPS/"sim_trial_twin.py",key,case,label]
-                    wall = bound(cmd,environment(card),B/"rpent",case/"twin.log",600)
+                    wall = bound(cmd,environment(card),B/"rpent",case/"twin.log",600,card)
                     data = read(case/"lane-0.json")
                     metric = dict(setup_s=data["setup_seconds"],run_s=data["seconds"]-data["setup_seconds"],
                                   planner=data["planner_stats"],lane0=data["episodes"][0]["timers"],counts=[r["counts"] for r in data["episodes"]])

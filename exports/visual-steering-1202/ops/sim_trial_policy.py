@@ -24,6 +24,47 @@ def main(formal, route, folder, mode):
         act = model.output_transform({"actions": output["actions"], "state": obs.state})["actions"]
         return act.detach().float().cpu().numpy()
 
+    if mode == "spatial":
+        # Independent times from one layout, paired by time. Keep upstream
+        # observations, prompts, action noise, batch and GRPO precision fixed.
+        worker = route/"spatial/worker"
+        info = json.loads((worker/"measurement.json").read_bytes())
+        frame = np.load(worker/"observations.npz")
+        renders = np.load(worker/"spatial.npz")
+        ticks = range(50,201,50)
+        state = np.stack([frame[f"{t}_states"][0] for t in ticks])
+        prompts = info["prompts"][:1]*4
+        def act(h,w):
+            wrists = np.stack([renders[side+"_"+w][1:] for side in ("left","right")],1)
+            return predict(renders["head_"+h][1:],wrists,state,prompts,0)
+        anchor = act("native","native")
+        result = {}
+        for h,w in [("native","native"),("repeat","native"),("repeat","repeat"),("raw","native"),("baked","native"),("baked","baked")]:
+            if "repeat" in (h,w) and "head_repeat" not in renders: continue
+            delta = act(h,w)-anchor
+            arm = np.rad2deg(delta[:,:,[0,1,2,3,4,5,7,8,9,10,11,12]])
+            result[h+"_"+w] = dict(arm_rms_degrees=float(np.sqrt((arm**2).mean())),
+                by_step=np.sqrt((arm**2).mean(axis=(1,2))).tolist(),
+                jaw_mae=float(np.abs(delta[:,:,[6,13]]).mean()))
+        if (worker/"spatial-lod.npz").is_file():
+            renders = np.load(worker/"spatial-lod.npz")
+            for w in ("native","baked"):
+                delta = act("baked",w)-anchor
+                arm = np.rad2deg(delta[:,:,[0,1,2,3,4,5,7,8,9,10,11,12]])
+                result["lod_"+w] = dict(arm_rms_degrees=float(np.sqrt((arm**2).mean())),
+                    by_step=np.sqrt((arm**2).mean(axis=(1,2))).tolist(),
+                    jaw_mae=float(np.abs(delta[:,:,[6,13]]).mean()))
+        if (worker/"spatial-head.npy").is_file():
+            h = np.load(worker/"spatial-head.npy")[1:]
+            wrists = np.stack([renders[side+"_native"][1:] for side in ("left","right")],1)
+            delta = predict(h,wrists,state,prompts,0)-anchor
+            arm = np.rad2deg(delta[:,:,[0,1,2,3,4,5,7,8,9,10,11,12]])
+            result["cached_native"] = dict(arm_rms_degrees=float(np.sqrt((arm**2).mean())),
+                 by_step=np.sqrt((arm**2).mean(axis=(1,2))).tolist(),
+                 jaw_mae=float(np.abs(delta[:,:,[6,13]]).mean()))
+        (worker/"spatial-policy.json").write_text(json.dumps(result,indent=2))
+        return
+
     if mode == "tape":
         # Observations only. Historical reset probes used unrelated tiled actions.
         rows = []

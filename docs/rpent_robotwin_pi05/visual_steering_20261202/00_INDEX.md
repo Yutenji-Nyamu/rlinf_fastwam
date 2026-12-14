@@ -1,5 +1,8 @@
 # Agent＋VLA · 项目索引
 
+- [抽屉重抓 50k · 46,500 步 184/192，接手前缀与六档对照](143_CABINET_REGRASP_50K.md)
+- [抽屉、放瓶入桶 · 仿真加速实测](144_SIMULATOR_REPLAY_RESULTS.md) · [SpatialRT 三相机与策略动作](145_SPATIALRT_DOJO.md)
+
 - [RoboTwin 与 RoboDojo · 独评、GRPO 的历史实测、首轮回放和采用条件](142_SIMULATION_SPEED.md)
 
 - [抽屉与尺寸排序归档 · 15 项训练、37 组正式评测、逐局结果、权重与数据入口](141_EXPERIMENT_ARCHIVE.md)

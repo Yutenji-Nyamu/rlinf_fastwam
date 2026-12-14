@@ -93,6 +93,14 @@ def record(loop):
         trace[f"{i}_poses"] = np.asarray(rows)
         if loop.bottles is not None:
             trace[f"{i}_first_steps"] = loop.bottles.first_steps.copy()
+        if spec["change"] == "spatial":
+            import sys, traceback
+            sys.path.insert(0,str(Path(__file__).resolve().parent))
+            import sim_spatial_capture
+            try:
+                sim_spatial_capture.snapshot(loop,target/"usd",i)
+            except Exception:
+                traceback.print_exc()
         free, total = torch.cuda.mem_get_info()
         sizes.append((total-free)/2**30)
 

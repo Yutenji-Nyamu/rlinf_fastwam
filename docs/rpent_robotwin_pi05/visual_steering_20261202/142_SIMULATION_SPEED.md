@@ -2,7 +2,7 @@
 
 2026-12-14 · [实验与结果索引](00_INDEX.md) · [独评加速索引](108_EVALUATION_SPEED_INDEX.md) · [SFT 加速索引](107_TRAINING_SPEED_INDEX.md) · [四路排程](../../../exports/visual-steering-1202/ops/sim_trial_queue.py)
 
-**当前状态**　深圳 1 机 5、6 卡已登记首轮回放。重抓槽 2 的 50,000、46,500、45,000 步各有 192 局完整回执后，先测积木排序，再测放瓶入桶，结束后接回普通抓取槽 2 的 27,000 步。训练和计分进程沿用原配置。CPU 已检查排程、入口、动作维度、显卡映射和预热计数。以下新方案等待实机计时。
+**进度**　首轮四路回放已完成。此后两条 RoboTwin 短测均改为抽屉，RoboDojo 沿用放瓶入桶。详见[实机对照](144_SIMULATOR_REPLAY_RESULTS.md)与 [SpatialRT 三相机实验](145_SPATIALRT_DOJO.md)。下表保留首轮负载，便于复验。
 
 ## 首轮怎么测
 

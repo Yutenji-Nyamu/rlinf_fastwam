@@ -3,6 +3,7 @@ from collections import Counter
 from copy import copy
 from hashlib import sha256
 import inspect
+import os
 import json
 from pathlib import Path
 import sys
@@ -12,8 +13,15 @@ import numpy as np
 
 from size_runtime import B, EVALUATION, setting
 
-SRC = EVALUATION / "base-train-origin192-v1/formal/A"
-BANK = B / "public/size-train-origin192-v1.json"
+TASK = os.environ.get("SIM_TWIN_TASK", "put_object_cabinet")
+if TASK == "put_object_cabinet":
+    SRC = EVALUATION / "cabinet-base-cabinet-train-origin192-v1/formal/A"
+    BANK = B / "public/cabinet-train-origin192-v1.json"
+elif TASK == "size":
+    SRC = EVALUATION / "base-train-origin192-v1/formal/A"
+    BANK = B / "public/size-train-origin192-v1.json"
+else:
+    raise ValueError(TASK)
 
 
 def tape(path):
@@ -110,6 +118,8 @@ def run(folder, route, change):
         i = next(lanes)
         args.output = folder / f"lane-{i}"
         episode = source(args, seed)
+        if TASK != "size" and episode.task_name != TASK:
+            raise ValueError(episode.task_name)
         episode.trial_lane = i
         return episode
 
@@ -138,6 +148,10 @@ def run(folder, route, change):
                 emit(states, arm.get_qpos())
                 emit(states, arm.get_qvel())
             emit(states, sensor.points(ep.task))
+            if TASK == "put_object_cabinet":
+                from cabinet_slots import handle_position
+                emit(states, handle_position(ep.task))
+                emit(states, ep.task.object.get_pose().q)
             emit(scores, [ep.task.take_action_cnt, int(ep.task.eval_success)])
 
         def frame():
@@ -177,7 +191,9 @@ def run(folder, route, change):
 
     sensor.Episode = instance
     trial.replay = replay
-    trial.worker(folder, 0, route == "TE", seeds, 3 if route == "TE" else 0)
+    trial.SRC, trial.BANK = SRC, BANK
+    sort_eval = route == "TE" and TASK == "size"
+    trial.worker(folder, 0, sort_eval, seeds, 3 if sort_eval else 0)
 
 
 if __name__ == "__main__":
