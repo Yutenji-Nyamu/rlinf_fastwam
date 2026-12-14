@@ -6,6 +6,8 @@
 
 [已校验的公开文件和待核批次](archive-261214/receipts/status.json) · [各批次逐文件 SHA-256](archive-261214/receipts) · [旧数据集校验表](archive-261214/existing-datasets.csv)
 
+12 月 14 日晚追加。快照外新增的 45k、46.5k 和 50k 见[重抓成绩表](143_CABINET_REGRASP_50K.md)。本次仅发布[槽 1 50k 与重抓 46.5k 组合](https://www.modelscope.cn/models/yutenjiNyamu/SidneyXie-pi05_robotwin-backup/files?path=prompts/put_object_cabinet/regrasp-256-adamw-step46500)，184/192。[五文件校验记录](regrasp-46500-public.json)。
+
 ## 找一条实验
 
 1. 在[成绩表](archive-261214/evaluations.csv)中按任务、步数或组合名选择一行。`weights` 标明原权重库路径或 `server-only`。详见[实际提示表及 SHA-256](archive-261214/evaluated-weights.json)。

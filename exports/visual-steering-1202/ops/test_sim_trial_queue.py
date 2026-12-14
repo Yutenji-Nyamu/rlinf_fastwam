@@ -44,14 +44,47 @@ class FakeTwin:
 class Trials(unittest.TestCase):
     def test_no_cross_tick_reuse(self):
         for route in ("TE","TG"):
-            for change in ("ref","force","defer","repeat"):
+            for change in ("ref","force","defer","repeat","paired","pool","setup","pool_engine","setup_engine"):
                 t = FakeTwin()
                 counts, _ = instrument(t,route,change,True)
                 t.take_action()
-                self.assertEqual(counts["force_computed"],6 if change=="force" else 24)
+                self.assertEqual(counts["force_computed"],6 if change in ("force","paired","pool","setup","pool_engine","setup_engine") else 24)
                 self.assertEqual(counts["score_checks"],3)
                 self.assertEqual(counts["physics_ticks"],3)
-                self.assertEqual(t.draws,1 if change=="defer" else 4)
+                self.assertEqual(t.draws,1 if change in ("defer","paired","pool","setup","pool_engine","setup_engine") else 4)
+
+    def test_templates(self):
+        from sim_performance import plan
+        for route, winner in {"TE":"pool","TG":"setup","DE":"repeat","DG":"repeat"}.items():
+            self.assertEqual(plan(route)["labels"],["ref",winner])
+            expanded = plan(route, True)
+            self.assertEqual(expanded["gpu"], 5 if route[1]=="E" else 6)
+            labels=expanded["labels"]
+            self.assertEqual(len(labels),len(set(labels)))
+            self.assertEqual((labels[0],labels[-1]),("ref","repeat"))
+            self.assertIn(winner,labels)
+            self.assertEqual("cabinet" in expanded["task"],route[0]=="T")
+
+    def test_shared_engine_scope(self):
+        from sim_profile_build import share_scene_factories, _shared
+        class Task:
+            def setup_scene(self, **kwargs):
+                self.engine=sapien.Engine()
+                self.renderer=sapien.SapienRenderer()
+                self.scene=object()
+                return kwargs["index"]
+        api=SimpleNamespace(Engine=object,SapienRenderer=object)
+        with patch.dict(globals(),sapien=api), patch.dict(_shared,clear=True):
+            a,b,c=Task(),Task(),Task()
+            for n,t in enumerate([a,b]):
+                share_scene_factories(t)
+                self.assertEqual(t.setup_scene(index=n),n)
+            c.setup_scene(index=-1)
+            self.assertIs(a.engine,b.engine)
+            self.assertIs(a.renderer,b.renderer)
+            self.assertIsNot(a.scene,b.scene)
+            self.assertIsNot(a.engine,c.engine)
+            self.assertIsNot(a.renderer,c.renderer)
 
     def test_handoff(self):
         with TemporaryDirectory() as folder:

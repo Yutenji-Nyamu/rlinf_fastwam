@@ -1,5 +1,7 @@
 # 推理与仿真评测加速索引
 
+- [当前四个仿真性能模板](146_SIMULATION_TEMPLATES.md) · [首帧耗时和 SpatialRT 深度遮挡验证](147_RESET_AND_RGBD.md)
+
 - [两路抽屉和两路放瓶回放](144_SIMULATOR_REPLAY_RESULTS.md) · [真实连杆与三相机输入的 SpatialRT 对照](145_SPATIALRT_DOJO.md) · [测量表](sim-261214-comparison.json)
 
 - [四路仿真加速 · RoboScope 与 SpatialRT 的接入顺序、正式评测和 GRPO 采集](142_SIMULATION_SPEED.md) · [Dojo 原生运行的分项计时](sim-261214-native-times.json)

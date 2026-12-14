@@ -32,7 +32,7 @@ def rigid(matrix):
     return m
 
 
-def snapshot(loop, folder, i):
+def snapshot(loop, folder, i, with_depth=False):
     from pxr import Usd, UsdGeom, UsdPhysics
     import omni.usd
     import native_entry
@@ -107,6 +107,23 @@ def snapshot(loop, folder, i):
     # For a moving camera the matched plate still costs a native render. At
     # the fixed camera only the t=0 plate is used at inference in this test.
     changed = []
+    # Same render products as the RGB cameras. Only the isolated diagnostic
+    # records optical-axis Z. The native precision is metres.
+    def depth_images():
+        images = {}
+        for j,cam in enumerate(cm.cameras[0]):
+            try:
+                z = array(cam.get_depth()).reshape(480,640).astype("f",copy=True)
+                images[f"z{j}"] = z
+                a=z[np.isfinite(z) & (z>0.)]
+                print("cameraZ",i,j,len(a),np.percentile(a,[10,50,90]) if len(a) else "-",flush=True)
+            except Exception:
+                traceback.print_exc()
+        return images
+    if with_depth and i==0:
+        for cam in cm.cameras[0]:
+            try: cam.add_distance_to_image_plane_to_frame()
+            except Exception: traceback.print_exc()
     try:
         for path in meta["remove"]:
             attr = UsdGeom.Imageable(stage.GetPrimAtPath(path)).GetVisibilityAttr()
@@ -117,7 +134,7 @@ def snapshot(loop, folder, i):
             loop.env.render()
         loop.env.obs_manager.render_for_capture()
         clean = loop.env.obs_manager.get_obs()[0]
-        np.savez(folder/f"plate{i}.npz",**{f"im{j}":native_entry.image_hwc(clean,[n]) for j,n in enumerate(cams)})
+        np.savez(folder/f"plate{i}.npz",**(depth_images() if with_depth else {}),**{f"im{j}":native_entry.image_hwc(clean,[n]) for j,n in enumerate(cams)})
     finally:
         for attr,old,authored in changed:
             attr.Set(old) if authored else attr.Clear()
@@ -129,5 +146,5 @@ def snapshot(loop, folder, i):
     repeated = loop.env.obs_manager.get_obs()
     rows = {f"im{j}":native_entry.image_hwc(repeated[0],[n]) for j,n in enumerate(cams)}
     rows["batch_seconds"] = time.perf_counter()-start
-    np.savez(folder/f"repeat{i}.npz",**rows)
+    np.savez(folder/f"repeat{i}.npz",**rows,**(depth_images() if with_depth else {}))
     print("splitspace captured",i,cams,flush=True)

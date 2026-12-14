@@ -69,7 +69,7 @@ def benchmark(fn):
     return float(np.median(values))
 
 
-def main(worker, budget=None, fixed_only=False):
+def main(worker, budget=None, fixed_only=False, refine=False):
     root = worker/"usd"
     info = json.loads((root/"links.json").read_bytes())
     links = info["links"]
@@ -103,6 +103,7 @@ def main(worker, budget=None, fixed_only=False):
     for j,name in enumerate(links):
         reg.add_link_mesh(geo[f"v{j}"],geo[f"f{j}"],name=name,vertex_colors_rgb=geo[f"c{j}"])
     print("camera names",state[0]["names"],"triangles",reg.build_dict()["num_tris"],flush=True)
+    head_palette={}
     results = {}
     outputs = {}
     for idx,cname in enumerate(state[0]["names"]):
@@ -141,6 +142,8 @@ def main(worker, budget=None, fixed_only=False):
         colors = []
         for j in range(len(links)):
             c, n = remap(geo[f"v{j}"],mats[0,j],view[0],f,truth[0],depth0,bg[0],geo[f"c{j}"])
+            if refine and side=="head":
+                head_palette[j]=(c,n)
             colors.append(c)
             count += n
         sensor.v_col[:,:3].copy_(torch.as_tensor(np.concatenate(colors)))
@@ -158,7 +161,20 @@ def main(worker, budget=None, fixed_only=False):
             stats["native_repeat"] = metrics(other,truth,real)
             stats["native_4x3_ms"] = float(np.median([r["batch_seconds"] for r in repeats]))*1000
             outputs[side+"_repeat"] = other
-        if side=="head" and delta<1e-6 and budget:
+        if refine:
+            import sim_surface
+            sim_surface.test(reg,side,idx,bg,plate,repeats,view,mats,f,poses,cams,indices,sensor,truth,real,
+                             outputs,stats,metrics,benchmark)
+            # The moving left wrist sees bottles it could not see at t=0.
+            # Share the head t=0 appearance for these objects, not a future frame.
+            multi = [head_palette[j][0] if side=="left" and "/rigid/bottle/" in links[j]
+                     and head_palette[j][1]>=4 else c for j,c in enumerate(colors)]
+            sensor.v_col[:,:3].copy_(torch.as_tensor(np.concatenate(multi)))
+            plus={}
+            sim_surface.test(reg,side,idx,bg,plate,repeats,view,mats,f,poses,cams,indices,sensor,truth,real,
+                             plus,stats,metrics,benchmark,only_warp=True)
+            outputs[side+"_mixed"]=plus[side+"_warp"]
+        if side=="head" and delta<1e-6 and budget and not refine:
             # A second, unlit link-ID pass identifies unchanged visible surfaces.
             # Only t=0 frame and current poses are inputs to the correction.
             ids = GBufferSplitSpaceSensor(reg,np.zeros_like(bg[:1]),depth[:1],N,
@@ -198,6 +214,9 @@ def main(worker, budget=None, fixed_only=False):
 
 if __name__ == "__main__":
     worker = Path(sys.argv[1])
+    if "--refine" in sys.argv:
+        main(worker,48000,refine=True)
+        sys.exit(0)
     if "--fixed-only" in sys.argv:
         main(worker,48000,True)
         sys.exit(0)

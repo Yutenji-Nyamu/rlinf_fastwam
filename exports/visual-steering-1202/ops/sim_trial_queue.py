@@ -153,8 +153,9 @@ def compare(route, ref, test):
                 metadata_changes=[k for k in ("ids","renderer","prompts","steps","digest") if old[k]!=new[k]])
 
 
-def series(key, folder):
-    card, labels = CASES[key]
+def series(key, folder, labels=None):
+    card, defaults = CASES[key]
+    labels = defaults if labels is None else tuple(labels)
     box = folder/key
     box.mkdir(exist_ok=True)
     result = {}

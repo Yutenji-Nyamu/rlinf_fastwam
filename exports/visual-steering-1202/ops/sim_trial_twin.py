@@ -61,7 +61,7 @@ def instrument(task, route, change, profile=False):
 
     def passive(entity):
         counts["force_requested"] += 1
-        if change == "force" and id(entity) in seen:
+        if change in ("force", "paired", "pool", "setup", "pool_engine", "setup_engine") and id(entity) in seen:
             return
         seen.add(id(entity))
         counts["force_computed"] += 1
@@ -71,7 +71,7 @@ def instrument(task, route, change, profile=False):
         if seen:
             counts["physics_ticks"] += 1
             seen.clear()
-            if change == "defer":
+            if change in ("defer", "paired", "pool", "setup", "pool_engine", "setup_engine"):
                 return
         counts["render_sync"] += 1
         return render()
@@ -117,7 +117,11 @@ def run(folder, route, change):
         args = copy(args)
         i = next(lanes)
         args.output = folder / f"lane-{i}"
-        episode = source(args, seed)
+        if os.environ.get("SIM_BENCH_TRACE"):
+            from sim_profile_build import create
+            episode = create(source, args, seed, i, folder, change)
+        else:
+            episode = source(args, seed)
         if TASK != "size" and episode.task_name != TASK:
             raise ValueError(episode.task_name)
         episode.trial_lane = i
@@ -193,7 +197,7 @@ def run(folder, route, change):
     trial.replay = replay
     trial.SRC, trial.BANK = SRC, BANK
     sort_eval = route == "TE" and TASK == "size"
-    trial.worker(folder, 0, sort_eval, seeds, 3 if sort_eval else 0)
+    trial.worker(folder, 0, sort_eval, seeds, 3 if sort_eval or (route == "TE" and change in ("pool","pool_engine")) else 0)
 
 
 if __name__ == "__main__":

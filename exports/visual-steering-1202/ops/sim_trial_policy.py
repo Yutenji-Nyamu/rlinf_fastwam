@@ -24,13 +24,13 @@ def main(formal, route, folder, mode):
         act = model.output_transform({"actions": output["actions"], "state": obs.state})["actions"]
         return act.detach().float().cpu().numpy()
 
-    if mode == "spatial":
+    if mode in ("spatial","refine"):
         # Independent times from one layout, paired by time. Keep upstream
         # observations, prompts, action noise, batch and GRPO precision fixed.
         worker = route/"spatial/worker"
         info = json.loads((worker/"measurement.json").read_bytes())
         frame = np.load(worker/"observations.npz")
-        renders = np.load(worker/"spatial.npz")
+        renders = np.load(worker/("spatial-lod.npz" if mode=="refine" else "spatial.npz"))
         ticks = range(50,201,50)
         state = np.stack([frame[f"{t}_states"][0] for t in ticks])
         prompts = info["prompts"][:1]*4
@@ -46,6 +46,16 @@ def main(formal, route, folder, mode):
             result[h+"_"+w] = dict(arm_rms_degrees=float(np.sqrt((arm**2).mean())),
                 by_step=np.sqrt((arm**2).mean(axis=(1,2))).tolist(),
                 jaw_mae=float(np.abs(delta[:,:,[6,13]]).mean()))
+        if mode=="refine":
+            for tag in ("depth","surface","rigid","warp","mixed"):
+                for h,w in [(tag,"native"),("native",tag),(tag,tag)]:
+                    delta=act(h,w)-anchor
+                    arm=np.rad2deg(delta[:,:,[0,1,2,3,4,5,7,8,9,10,11,12]])
+                    result[h+"_"+w]=dict(arm_rms_degrees=float(np.sqrt((arm**2).mean())),
+                        by_step=np.sqrt((arm**2).mean(axis=(1,2))).tolist(),
+                        jaw_mae=float(np.abs(delta[:,:,[6,13]]).mean()))
+            (worker/"refined-policy.json").write_text(json.dumps(result,indent=2))
+            return
         if (worker/"spatial-lod.npz").is_file():
             renders = np.load(worker/"spatial-lod.npz")
             for w in ("native","baked"):

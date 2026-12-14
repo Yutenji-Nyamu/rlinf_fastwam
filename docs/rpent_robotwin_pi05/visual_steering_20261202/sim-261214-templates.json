@@ -1,0 +1,1376 @@
+{
+  "scope": "H50 replay, isolated simulation and offline render. No optimizer step.",
+  "date": "2026-12-14",
+  "route_modes": {
+    "TE": "pool",
+    "TG": "setup",
+    "DE": "repeat",
+    "DG": "repeat"
+  },
+  "rendering_scope": "Layout 0. One calibration at t=0. Test at t=50,100,150,200. Native is four layouts with capture and readback. SpatialRT batch4 is four poses on GPU, with plate and pose already available. Wrists require native plates.",
+  "cabinet": {
+    "TE": {
+      "ref": {
+        "mode": "ref",
+        "wall": 228.5572850840108,
+        "setup": 164.9296944619855,
+        "action": 55.28035640300368,
+        "differences": {},
+        "planner": {},
+        "peak": {
+          "card": 5,
+          "samples": 80,
+          "sampled_card_peak_mib": 16292
+        },
+        "parts": {
+          "get_obs": 146.48008290896541,
+          "setup_demo": 6.322746703022858,
+          "load_robot": 0.9342400170280598,
+          "load_camera": 2.3194536050141323,
+          "check_stable": 0.7229688998777419,
+          "left_first": 0,
+          "right_first": 0,
+          "head_first": 0
+        },
+        "second_profile": [
+          [
+            4,
+            10.18818,
+            10.18818,
+            "<built-in method sapien.pysapien.render.take_picture>"
+          ],
+          [
+            10,
+            0.315347,
+            0.315347,
+            "<method 'acquire' of '_thread.lock' objects>"
+          ],
+          [
+            4,
+            0.052196,
+            0.052196,
+            "<built-in method sapien.pysapien.render.get_picture>"
+          ],
+          [
+            7133,
+            0.003895,
+            0.007002,
+            "need_more_tokens"
+          ],
+          [
+            4353,
+            0.003201,
+            0.028747,
+            "check_token"
+          ]
+        ],
+        "read_cameras": {
+          "setup_scene": 1,
+          "create_table_and_wall": 1,
+          "load_robot": 1,
+          "load_camera": 1,
+          "together_open_gripper": 1,
+          "load_actors": 1,
+          "check_stable": 1,
+          "setup_demo": 1,
+          "get_obs": 1
+        },
+        "seeds": [
+          0,
+          8,
+          46,
+          53,
+          61,
+          65,
+          70,
+          97,
+          104,
+          105,
+          108,
+          120
+        ],
+        "ticks": 57619,
+        "checks": 57619,
+        "actions": 600,
+        "tape": "b3fe62006735c12093642a5b0fd644dc24e740843b9d9233f2301aa58845b42d"
+      },
+      "paired": {
+        "mode": "paired",
+        "wall": 239.44663185998797,
+        "setup": 186.75738758599618,
+        "action": 45.737090152018936,
+        "differences": {
+          "seed": [],
+          "member": [],
+          "goal": [],
+          "actions": [],
+          "steps": [],
+          "physics_ticks": [],
+          "checks": [],
+          "first_success_tick": [],
+          "state": [],
+          "scores": [],
+          "rgb": [],
+          "success": []
+        },
+        "planner": {},
+        "peak": {
+          "card": 5,
+          "samples": 83,
+          "sampled_card_peak_mib": 16292
+        },
+        "parts": {
+          "get_obs": 168.50473972599139,
+          "setup_demo": 6.9625042739498895,
+          "load_robot": 0.8984497929632198,
+          "load_camera": 2.575774588942295,
+          "check_stable": 0.6940535058965907,
+          "left_first": 0,
+          "right_first": 0,
+          "head_first": 0
+        },
+        "second_profile": [
+          [
+            4,
+            9.839423,
+            9.839423,
+            "<built-in method sapien.pysapien.render.take_picture>"
+          ],
+          [
+            10,
+            0.297361,
+            0.297361,
+            "<method 'acquire' of '_thread.lock' objects>"
+          ],
+          [
+            4,
+            0.005175,
+            0.005175,
+            "<built-in method sapien.pysapien.render.get_picture>"
+          ],
+          [
+            7133,
+            0.004561,
+            0.008118,
+            "need_more_tokens"
+          ],
+          [
+            4353,
+            0.003607,
+            0.032879,
+            "check_token"
+          ]
+        ],
+        "read_cameras": {
+          "setup_scene": 1,
+          "create_table_and_wall": 1,
+          "load_robot": 1,
+          "load_camera": 1,
+          "static_count": 2,
+          "static_head_camera": 1,
+          "static_front_camera": 1,
+          "together_open_gripper": 1,
+          "load_actors": 1,
+          "check_stable": 1,
+          "setup_demo": 1,
+          "get_obs": 1
+        },
+        "seeds": [
+          0,
+          8,
+          46,
+          53,
+          61,
+          65,
+          70,
+          97,
+          104,
+          105,
+          108,
+          120
+        ],
+        "ticks": 57619,
+        "checks": 57619,
+        "actions": 600,
+        "tape": "b3fe62006735c12093642a5b0fd644dc24e740843b9d9233f2301aa58845b42d"
+      },
+      "pool": {
+        "mode": "pool",
+        "wall": 216.11398812700645,
+        "setup": 171.07691707499907,
+        "action": 36.966674461000366,
+        "differences": {
+          "seed": [],
+          "member": [],
+          "goal": [],
+          "actions": [],
+          "steps": [],
+          "physics_ticks": [],
+          "checks": [],
+          "first_success_tick": [],
+          "state": [],
+          "scores": [],
+          "rgb": [],
+          "success": []
+        },
+        "planner": {
+          "calls": 1200,
+          "fallbacks": 0,
+          "cpu_workers": 3
+        },
+        "peak": {
+          "card": 5,
+          "samples": 77,
+          "sampled_card_peak_mib": 16292
+        },
+        "parts": {
+          "get_obs": 145.65782923501683,
+          "setup_demo": 7.149834761075908,
+          "load_robot": 0.9247537230548915,
+          "load_camera": 1.6252806060074363,
+          "check_stable": 0.7025465339247603,
+          "left_first": 0,
+          "right_first": 0,
+          "head_first": 0
+        },
+        "second_profile": [
+          [
+            4,
+            8.934174,
+            8.934174,
+            "<built-in method sapien.pysapien.render.take_picture>"
+          ],
+          [
+            10,
+            0.378739,
+            0.378739,
+            "<method 'acquire' of '_thread.lock' objects>"
+          ],
+          [
+            4,
+            0.004357,
+            0.004357,
+            "<built-in method sapien.pysapien.render.get_picture>"
+          ],
+          [
+            7133,
+            0.003092,
+            0.005546,
+            "need_more_tokens"
+          ],
+          [
+            4353,
+            0.002419,
+            0.022489,
+            "check_token"
+          ]
+        ],
+        "read_cameras": {
+          "setup_scene": 1,
+          "create_table_and_wall": 1,
+          "load_robot": 1,
+          "load_camera": 1,
+          "static_count": 2,
+          "static_head_camera": 1,
+          "static_front_camera": 1,
+          "together_open_gripper": 1,
+          "load_actors": 1,
+          "check_stable": 1,
+          "setup_demo": 1,
+          "get_obs": 1
+        },
+        "seeds": [
+          0,
+          8,
+          46,
+          53,
+          61,
+          65,
+          70,
+          97,
+          104,
+          105,
+          108,
+          120
+        ],
+        "ticks": 57619,
+        "checks": 57619,
+        "actions": 600,
+        "tape": "b3fe62006735c12093642a5b0fd644dc24e740843b9d9233f2301aa58845b42d"
+      },
+      "setup": {
+        "mode": "setup",
+        "wall": 231.06675226101652,
+        "setup": 172.28957974500372,
+        "action": 45.20372274701367,
+        "differences": {
+          "seed": [],
+          "member": [],
+          "goal": [],
+          "actions": [],
+          "steps": [],
+          "physics_ticks": [],
+          "checks": [],
+          "first_success_tick": [],
+          "state": [],
+          "scores": [],
+          "rgb": [],
+          "success": []
+        },
+        "planner": {},
+        "peak": {
+          "card": 5,
+          "samples": 83,
+          "sampled_card_peak_mib": 15990
+        },
+        "parts": {
+          "get_obs": 141.38141948796692,
+          "setup_demo": 14.061276426975382,
+          "load_robot": 0.8785297080175951,
+          "load_camera": 2.5519413409929257,
+          "check_stable": 0.6975343100202736,
+          "left_first": 137.37410068602185,
+          "right_first": 1.5189313729060814,
+          "head_first": 2.204772374010645
+        },
+        "second_profile": [
+          [
+            4,
+            13.032139,
+            13.054066,
+            "wrapper"
+          ],
+          [
+            10,
+            0.820453,
+            0.820453,
+            "<method 'acquire' of '_thread.lock' objects>"
+          ],
+          [
+            3,
+            0.017226,
+            0.017226,
+            "<built-in method sapien.pysapien.render.get_picture>"
+          ],
+          [
+            7133,
+            0.002981,
+            0.005422,
+            "need_more_tokens"
+          ],
+          [
+            4353,
+            0.002451,
+            0.022288,
+            "check_token"
+          ]
+        ],
+        "read_cameras": {
+          "setup_scene": 1,
+          "create_table_and_wall": 1,
+          "load_robot": 1,
+          "load_camera": 1,
+          "static_count": 1,
+          "static_head_camera": 1,
+          "together_open_gripper": 1,
+          "load_actors": 1,
+          "check_stable": 1,
+          "setup_demo": 1,
+          "left_first": 1,
+          "right_first": 1,
+          "head_first": 1,
+          "get_obs": 1
+        },
+        "seeds": [
+          0,
+          8,
+          46,
+          53,
+          61,
+          65,
+          70,
+          97,
+          104,
+          105,
+          108,
+          120
+        ],
+        "ticks": 57619,
+        "checks": 57619,
+        "actions": 600,
+        "tape": "b3fe62006735c12093642a5b0fd644dc24e740843b9d9233f2301aa58845b42d"
+      }
+    },
+    "TG": {
+      "ref": {
+        "mode": "ref",
+        "wall": 145.24078757400275,
+        "setup": 128.90080706300796,
+        "action": 9.545981336996192,
+        "differences": {},
+        "planner": {},
+        "peak": {
+          "card": 6,
+          "samples": 48,
+          "sampled_card_peak_mib": 12256
+        },
+        "parts": {
+          "get_obs": 116.15171668599942,
+          "setup_demo": 4.7187812339980155,
+          "load_robot": 0.6337266980262939,
+          "load_camera": 1.960301268962212,
+          "check_stable": 0.4851661330612842,
+          "left_first": 0,
+          "right_first": 0,
+          "head_first": 0
+        },
+        "second_profile": [
+          [
+            4,
+            8.843034,
+            8.843034,
+            "<built-in method sapien.pysapien.render.take_picture>"
+          ],
+          [
+            10,
+            0.386254,
+            0.386254,
+            "<method 'acquire' of '_thread.lock' objects>"
+          ],
+          [
+            4,
+            0.034599,
+            0.034599,
+            "<built-in method sapien.pysapien.render.get_picture>"
+          ],
+          [
+            7133,
+            0.003146,
+            0.005673,
+            "need_more_tokens"
+          ],
+          [
+            4353,
+            0.002481,
+            0.023067,
+            "check_token"
+          ]
+        ],
+        "read_cameras": {
+          "setup_scene": 1,
+          "create_table_and_wall": 1,
+          "load_robot": 1,
+          "load_camera": 1,
+          "together_open_gripper": 1,
+          "load_actors": 1,
+          "check_stable": 1,
+          "setup_demo": 1,
+          "get_obs": 1
+        },
+        "seeds": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ticks": 4000,
+        "checks": 4000,
+        "actions": 400,
+        "tape": "066c50f6d5404fa1e20b4c1d1ca6a7d794e7e3e0ee4855269ba9b8a619a8470b"
+      },
+      "paired": {
+        "mode": "paired",
+        "wall": 135.22053861099994,
+        "setup": 114.7216880019987,
+        "action": 10.236415254999883,
+        "differences": {
+          "seed": [],
+          "member": [],
+          "goal": [],
+          "actions": [],
+          "steps": [],
+          "physics_ticks": [],
+          "checks": [],
+          "first_success_tick": [],
+          "state": [],
+          "scores": [],
+          "rgb": [],
+          "success": []
+        },
+        "planner": {},
+        "peak": {
+          "card": 6,
+          "samples": 46,
+          "sampled_card_peak_mib": 12256
+        },
+        "parts": {
+          "get_obs": 94.84501627704594,
+          "setup_demo": 4.754241206042934,
+          "load_robot": 0.5846098950423766,
+          "load_camera": 0.8866354669735301,
+          "check_stable": 0.47407299402402714,
+          "left_first": 0,
+          "right_first": 0,
+          "head_first": 0
+        },
+        "second_profile": [
+          [
+            4,
+            9.320288,
+            9.320288,
+            "<built-in method sapien.pysapien.render.take_picture>"
+          ],
+          [
+            10,
+            0.283207,
+            0.283207,
+            "<method 'acquire' of '_thread.lock' objects>"
+          ],
+          [
+            4,
+            0.004646,
+            0.004646,
+            "<built-in method sapien.pysapien.render.get_picture>"
+          ],
+          [
+            7133,
+            0.003009,
+            0.005464,
+            "need_more_tokens"
+          ],
+          [
+            4353,
+            0.002498,
+            0.022373,
+            "check_token"
+          ]
+        ],
+        "read_cameras": {
+          "setup_scene": 1,
+          "create_table_and_wall": 1,
+          "load_robot": 1,
+          "load_camera": 1,
+          "static_count": 2,
+          "static_head_camera": 1,
+          "static_front_camera": 1,
+          "together_open_gripper": 1,
+          "load_actors": 1,
+          "check_stable": 1,
+          "setup_demo": 1,
+          "get_obs": 1
+        },
+        "seeds": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ticks": 4000,
+        "checks": 4000,
+        "actions": 400,
+        "tape": "066c50f6d5404fa1e20b4c1d1ca6a7d794e7e3e0ee4855269ba9b8a619a8470b"
+      },
+      "setup": {
+        "mode": "setup",
+        "wall": 140.00046157100587,
+        "setup": 125.3947757120186,
+        "action": 8.928927739005303,
+        "differences": {
+          "seed": [],
+          "member": [],
+          "goal": [],
+          "actions": [],
+          "steps": [],
+          "physics_ticks": [],
+          "checks": [],
+          "first_success_tick": [],
+          "state": [],
+          "scores": [],
+          "rgb": [],
+          "success": []
+        },
+        "planner": {},
+        "peak": {
+          "card": 6,
+          "samples": 48,
+          "sampled_card_peak_mib": 12058
+        },
+        "parts": {
+          "get_obs": 107.74338436807739,
+          "setup_demo": 5.226100836967817,
+          "load_robot": 0.6218179279530887,
+          "load_camera": 2.248187881981721,
+          "check_stable": 0.5464238220010884,
+          "left_first": 102.2688979440718,
+          "right_first": 2.187739792978391,
+          "head_first": 3.004398199991556
+        },
+        "second_profile": [
+          [
+            4,
+            15.143996,
+            15.164297,
+            "wrapper"
+          ],
+          [
+            10,
+            0.780323,
+            0.780323,
+            "<method 'acquire' of '_thread.lock' objects>"
+          ],
+          [
+            3,
+            0.016086,
+            0.016086,
+            "<built-in method sapien.pysapien.render.get_picture>"
+          ],
+          [
+            7133,
+            0.003873,
+            0.006991,
+            "need_more_tokens"
+          ],
+          [
+            4353,
+            0.003148,
+            0.028726,
+            "check_token"
+          ]
+        ],
+        "read_cameras": {
+          "setup_scene": 1,
+          "create_table_and_wall": 1,
+          "load_robot": 1,
+          "load_camera": 1,
+          "static_count": 1,
+          "static_head_camera": 1,
+          "together_open_gripper": 1,
+          "load_actors": 1,
+          "check_stable": 1,
+          "setup_demo": 1,
+          "left_first": 1,
+          "right_first": 1,
+          "head_first": 1,
+          "get_obs": 1
+        },
+        "seeds": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "ticks": 4000,
+        "checks": 4000,
+        "actions": 400,
+        "tape": "066c50f6d5404fa1e20b4c1d1ca6a7d794e7e3e0ee4855269ba9b8a619a8470b"
+      }
+    }
+  },
+  "render": {
+    "head": {
+      "name": "cam_head",
+      "triangles": 34588,
+      "vertices": 29994,
+      "calibrated_vertices": 5887,
+      "extrinsic_change": 0.0,
+      "mask_fraction": 0.27835693359375,
+      "overflow_tiles": 0,
+      "original": {
+        "mae": 34.44084167480469,
+        "foreground_mae": 108.54033660888672,
+        "p95": 171.0,
+        "over_10": 0.35069905598958334,
+        "frame_mae": [
+          33.47751235961914,
+          32.224117279052734,
+          38.689693450927734,
+          33.37203598022461
+        ]
+      },
+      "calibrated": {
+        "mae": 9.62357234954834,
+        "foreground_mae": 23.431257247924805,
+        "p95": 47.0,
+        "over_10": 0.24030680338541666,
+        "frame_mae": [
+          8.312848091125488,
+          9.819684982299805,
+          10.758525848388672,
+          9.603255271911621
+        ]
+      },
+      "repeat": {
+        "mae": 0.00011067708692280576,
+        "foreground_mae": 0.0003976084990426898,
+        "p95": 0.0,
+        "over_10": 3.2552083333333335e-06,
+        "frame_mae": [
+          0.0,
+          0.000442708347691223,
+          0.0,
+          0.0
+        ]
+      },
+      "plate_only": {
+        "mae": 21.592973709106445,
+        "foreground_mae": 68.63735961914062,
+        "p95": 117.0,
+        "over_10": 0.3476253255208333,
+        "frame_mae": [
+          19.948341369628906,
+          20.42693328857422,
+          26.302997589111328,
+          19.693693161010742
+        ]
+      },
+      "batch5_ms": 0.28367800405249,
+      "single_ms": 0.1828291977290064,
+      "native_repeat": {
+        "mae": 2.112165689468384,
+        "foreground_mae": 3.938373565673828,
+        "p95": 9.0,
+        "over_10": 0.04873046875,
+        "frame_mae": [
+          2.149547576904297,
+          2.107815742492676,
+          1.9777170419692993,
+          2.213582992553711
+        ]
+      },
+      "native_4x3_ms": 187.79314501443878,
+      "plane_xy": [
+        3.59,
+        -3.65,
+        1.0,
+        1.1
+      ],
+      "from_camera": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "bg_depth_med": 70.07161712646484,
+      "depth_ok": 0.6076334635416667,
+      "depth": {
+        "mae": 9.02978801727295,
+        "foreground_mae": 22.865922927856445,
+        "p95": 41.0,
+        "over_10": 0.23610677083333334,
+        "frame_mae": [
+          7.635313510894775,
+          9.183223724365234,
+          10.428987503051758,
+          8.871627807617188
+        ],
+        "single_ms": 0.1844207989051938,
+        "batch4_ms": 0.25893760030157864
+      },
+      "surface": {
+        "mae": 9.266557693481445,
+        "foreground_mae": 23.784038543701172,
+        "p95": 43.0,
+        "over_10": 0.23629150390625,
+        "frame_mae": [
+          7.950780391693115,
+          9.545263290405273,
+          10.476312637329102,
+          9.093883514404297
+        ],
+        "single_ms": 0.40448519866913557,
+        "batch4_ms": 0.5995208048261702
+      },
+      "rigid": {
+        "mae": 9.044792175292969,
+        "foreground_mae": 23.019264221191406,
+        "p95": 42.0,
+        "over_10": 0.229306640625,
+        "frame_mae": [
+          7.676576614379883,
+          9.276471138000488,
+          10.317164421081543,
+          8.90896987915039
+        ],
+        "single_ms": 0.46999399783089757,
+        "batch4_ms": 0.6916870013810694
+      },
+      "warp": {
+        "mae": 8.137863159179688,
+        "foreground_mae": 19.79477882385254,
+        "p95": 37.0,
+        "over_10": 0.2033544921875,
+        "frame_mae": [
+          6.736757755279541,
+          8.262727737426758,
+          9.531143188476562,
+          8.020824432373047
+        ],
+        "single_ms": 0.8185552025679499,
+        "batch4_ms": 1.9820607965812087
+      },
+      "lod_batch4_ms": 0.2578523999545723,
+      "mixed": {
+        "mae": 8.137863159179688,
+        "foreground_mae": 19.79477882385254,
+        "p95": 37.0,
+        "over_10": 0.2033544921875,
+        "frame_mae": [
+          6.736757755279541,
+          8.262727737426758,
+          9.531143188476562,
+          8.020824432373047
+        ],
+        "single_ms": 0.8195703965611756,
+        "batch4_ms": 1.9714739988557994
+      }
+    },
+    "left": {
+      "name": "cam_left_wrist",
+      "triangles": 34588,
+      "vertices": 29994,
+      "calibrated_vertices": 363,
+      "extrinsic_change": 1.2672792739988359,
+      "mask_fraction": 0.5345556640625,
+      "overflow_tiles": 0,
+      "original": {
+        "mae": 50.44215393066406,
+        "foreground_mae": 85.68697357177734,
+        "p95": 173.0,
+        "over_10": 0.6139103190104167,
+        "frame_mae": [
+          66.54755401611328,
+          53.593772888183594,
+          31.31182289123535,
+          50.315547943115234
+        ]
+      },
+      "calibrated": {
+        "mae": 24.516481399536133,
+        "foreground_mae": 40.762229919433594,
+        "p95": 123.0,
+        "over_10": 0.4293416341145833,
+        "frame_mae": [
+          7.661374568939209,
+          25.812564849853516,
+          46.453372955322266,
+          18.138614654541016
+        ]
+      },
+      "repeat": {
+        "mae": 0.0,
+        "foreground_mae": 0.0,
+        "p95": 0.0,
+        "over_10": 0.0,
+        "frame_mae": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "plate_only": {
+        "mae": 42.96112823486328,
+        "foreground_mae": 77.26689147949219,
+        "p95": 156.0,
+        "over_10": 0.60707275390625,
+        "frame_mae": [
+          20.887332916259766,
+          75.31106567382812,
+          44.537864685058594,
+          31.108278274536133
+        ]
+      },
+      "batch5_ms": 0.10432859999127686,
+      "single_ms": 0.06461460143327713,
+      "native_repeat": {
+        "mae": 2.4945154190063477,
+        "foreground_mae": 2.4254860877990723,
+        "p95": 9.0,
+        "over_10": 0.04604736328125,
+        "frame_mae": [
+          1.2463215589523315,
+          2.892194986343384,
+          2.9166548252105713,
+          2.9228906631469727
+        ]
+      },
+      "native_4x3_ms": 187.79314501443878,
+      "plane_xy": [
+        3.59,
+        -3.65,
+        1.0,
+        1.1
+      ],
+      "from_camera": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "bg_depth_med": 10000.0,
+      "depth_ok": 0.36237239583333336,
+      "depth": {
+        "mae": 24.196941375732422,
+        "foreground_mae": 40.11921310424805,
+        "p95": 123.0,
+        "over_10": 0.4189583333333333,
+        "frame_mae": [
+          7.661374568939209,
+          25.812564849853516,
+          45.175201416015625,
+          18.138614654541016
+        ],
+        "single_ms": 0.07095379987731576,
+        "batch4_ms": 0.10115400073118508
+      },
+      "surface": {
+        "mae": 24.51226043701172,
+        "foreground_mae": 40.75539016723633,
+        "p95": 123.0,
+        "over_10": 0.4293668619791667,
+        "frame_mae": [
+          7.661203384399414,
+          25.813112258911133,
+          46.43630599975586,
+          18.138427734375
+        ],
+        "single_ms": 0.17846819828264415,
+        "batch4_ms": 0.2821229980327189
+      },
+      "rigid": {
+        "mae": 25.054187774658203,
+        "foreground_mae": 41.76918029785156,
+        "p95": 123.0,
+        "over_10": 0.429638671875,
+        "frame_mae": [
+          7.661203384399414,
+          25.813112258911133,
+          48.604026794433594,
+          18.138427734375
+        ],
+        "single_ms": 0.30077359988354146,
+        "batch4_ms": 0.3735862032044679
+      },
+      "warp": {
+        "mae": 23.065589904785156,
+        "foreground_mae": 38.266719818115234,
+        "p95": 123.0,
+        "over_10": 0.38955485026041664,
+        "frame_mae": [
+          4.16825532913208,
+          23.150590896606445,
+          48.604026794433594,
+          16.339500427246094
+        ],
+        "single_ms": 0.6111734022852033,
+        "batch4_ms": 1.6561004042159766
+      },
+      "lod_batch4_ms": 0.10126539855264127,
+      "mixed": {
+        "mae": 13.890707015991211,
+        "foreground_mae": 21.100210189819336,
+        "p95": 67.0,
+        "over_10": 0.3662923177083333,
+        "frame_mae": [
+          4.16825532913208,
+          23.15294647216797,
+          17.19410514831543,
+          11.047499656677246
+        ],
+        "single_ms": 0.6080721970647573,
+        "batch4_ms": 1.6553241992369294
+      }
+    },
+    "right": {
+      "name": "cam_right_wrist",
+      "triangles": 34588,
+      "vertices": 29994,
+      "calibrated_vertices": 313,
+      "extrinsic_change": 0.02383381447421029,
+      "mask_fraction": 0.23221435546875,
+      "overflow_tiles": 0,
+      "original": {
+        "mae": 35.172306060791016,
+        "foreground_mae": 144.756591796875,
+        "p95": 169.0,
+        "over_10": 0.2594523111979167,
+        "frame_mae": [
+          34.90300369262695,
+          34.960960388183594,
+          35.755332946777344,
+          35.06983184814453
+        ]
+      },
+      "calibrated": {
+        "mae": 10.056829452514648,
+        "foreground_mae": 36.54648208618164,
+        "p95": 76.0,
+        "over_10": 0.20196451822916667,
+        "frame_mae": [
+          9.966239929199219,
+          9.917795181274414,
+          10.425176620483398,
+          9.918109893798828
+        ]
+      },
+      "repeat": {
+        "mae": 0.0,
+        "foreground_mae": 0.0,
+        "p95": 0.0,
+        "over_10": 0.0,
+        "frame_mae": [
+          0.0,
+          0.0,
+          0.0,
+          0.0
+        ]
+      },
+      "plate_only": {
+        "mae": 22.145957946777344,
+        "foreground_mae": 88.82921600341797,
+        "p95": 136.0,
+        "over_10": 0.2603865559895833,
+        "frame_mae": [
+          22.09454917907715,
+          21.973241806030273,
+          22.45659637451172,
+          22.059457778930664
+        ]
+      },
+      "batch5_ms": 0.10001619812101126,
+      "single_ms": 0.07135840132832527,
+      "native_repeat": {
+        "mae": 1.6897170543670654,
+        "foreground_mae": 1.5613789558410645,
+        "p95": 5.0,
+        "over_10": 0.018448079427083333,
+        "frame_mae": [
+          1.688719630241394,
+          1.5924034118652344,
+          1.7486534118652344,
+          1.729091763496399
+        ]
+      },
+      "native_4x3_ms": 187.79314501443878,
+      "plane_xy": [
+        3.59,
+        -3.65,
+        1.0,
+        1.1
+      ],
+      "from_camera": [
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "bg_depth_med": 41.75871658325195,
+      "depth_ok": 0.6701015625,
+      "depth": {
+        "mae": 10.058797836303711,
+        "foreground_mae": 36.540042877197266,
+        "p95": 76.0,
+        "over_10": 0.20411702473958335,
+        "frame_mae": [
+          9.966239929199219,
+          9.917795181274414,
+          10.433050155639648,
+          9.918109893798828
+        ],
+        "single_ms": 0.07324719917960465,
+        "batch4_ms": 0.09738600347191095
+      },
+      "surface": {
+        "mae": 10.057021141052246,
+        "foreground_mae": 36.54731369018555,
+        "p95": 76.0,
+        "over_10": 0.20196451822916667,
+        "frame_mae": [
+          9.966419219970703,
+          9.917949676513672,
+          10.425317764282227,
+          9.918412208557129
+        ],
+        "single_ms": 0.17680799937807024,
+        "batch4_ms": 0.27749239816330373
+      },
+      "rigid": {
+        "mae": 3.829171895980835,
+        "foreground_mae": 9.727865219116211,
+        "p95": 12.0,
+        "over_10": 0.09361653645833333,
+        "frame_mae": [
+          3.756234884262085,
+          3.675297260284424,
+          4.151390075683594,
+          3.733765125274658
+        ],
+        "single_ms": 0.2970780013129115,
+        "batch4_ms": 0.3702070040162653
+      },
+      "warp": {
+        "mae": 2.432554244995117,
+        "foreground_mae": 3.9094932079315186,
+        "p95": 9.0,
+        "over_10": 0.058272298177083334,
+        "frame_mae": [
+          2.3248958587646484,
+          2.258554697036743,
+          2.7955806255340576,
+          2.3511860370635986
+        ],
+        "single_ms": 1.0088149982038885,
+        "batch4_ms": 1.6656666004564613
+      },
+      "lod_batch4_ms": 0.09743879782035947,
+      "mixed": {
+        "mae": 2.432554244995117,
+        "foreground_mae": 3.9094932079315186,
+        "p95": 9.0,
+        "over_10": 0.058272298177083334,
+        "frame_mae": [
+          2.3248958587646484,
+          2.258554697036743,
+          2.7955806255340576,
+          2.3511860370635986
+        ],
+        "single_ms": 0.7718614011537284,
+        "batch4_ms": 1.6528937965631485
+      }
+    }
+  },
+  "policy": {
+    "native_native": {
+      "arm_rms_degrees": 0.0,
+      "by_step": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "jaw_mae": 0.0
+    },
+    "repeat_native": {
+      "arm_rms_degrees": 0.5899551510810852,
+      "by_step": [
+        0.24611279368400574,
+        0.24412785470485687,
+        0.18399013578891754,
+        1.1127289533615112
+      ],
+      "jaw_mae": 0.0016496569151058793
+    },
+    "repeat_repeat": {
+      "arm_rms_degrees": 0.5459215044975281,
+      "by_step": [
+        0.3101688027381897,
+        0.5771286487579346,
+        0.7657240629196167,
+        0.42012542486190796
+      ],
+      "jaw_mae": 0.0025742172729223967
+    },
+    "raw_native": {
+      "arm_rms_degrees": 4.577403545379639,
+      "by_step": [
+        2.2294046878814697,
+        3.62644100189209,
+        5.228764057159424,
+        6.19267463684082
+      ],
+      "jaw_mae": 0.025539863854646683
+    },
+    "baked_native": {
+      "arm_rms_degrees": 3.7737033367156982,
+      "by_step": [
+        3.663766860961914,
+        2.2639927864074707,
+        1.7580156326293945,
+        5.943389415740967
+      ],
+      "jaw_mae": 0.014773763716220856
+    },
+    "baked_baked": {
+      "arm_rms_degrees": 4.759796619415283,
+      "by_step": [
+        3.397845506668091,
+        3.9989876747131348,
+        5.74430513381958,
+        5.48528528213501
+      ],
+      "jaw_mae": 0.01599065586924553
+    },
+    "depth_native": {
+      "arm_rms_degrees": 4.0197930335998535,
+      "by_step": [
+        4.061315059661865,
+        2.6699275970458984,
+        1.4765772819519043,
+        6.231522560119629
+      ],
+      "jaw_mae": 0.01671304553747177
+    },
+    "native_depth": {
+      "arm_rms_degrees": 3.3839309215545654,
+      "by_step": [
+        0.500956654548645,
+        2.982295274734497,
+        5.705813407897949,
+        2.0254874229431152
+      ],
+      "jaw_mae": 0.01051152590662241
+    },
+    "depth_depth": {
+      "arm_rms_degrees": 4.726131439208984,
+      "by_step": [
+        3.7765023708343506,
+        3.568861722946167,
+        5.3288350105285645,
+        5.826666831970215
+      ],
+      "jaw_mae": 0.01624121144413948
+    },
+    "surface_native": {
+      "arm_rms_degrees": 4.0293803215026855,
+      "by_step": [
+        4.226831436157227,
+        2.711172103881836,
+        1.579283356666565,
+        6.101879119873047
+      ],
+      "jaw_mae": 0.01629846729338169
+    },
+    "native_surface": {
+      "arm_rms_degrees": 3.3508753776550293,
+      "by_step": [
+        0.4982070326805115,
+        2.8821048736572266,
+        5.6905717849731445,
+        1.9940208196640015
+      ],
+      "jaw_mae": 0.011133930645883083
+    },
+    "surface_surface": {
+      "arm_rms_degrees": 4.734335899353027,
+      "by_step": [
+        3.9456124305725098,
+        3.3811163902282715,
+        5.57387638092041,
+        5.620307445526123
+      ],
+      "jaw_mae": 0.016792749986052513
+    },
+    "rigid_native": {
+      "arm_rms_degrees": 3.9119248390197754,
+      "by_step": [
+        4.049566745758057,
+        2.4496936798095703,
+        1.5619874000549316,
+        6.030989170074463
+      ],
+      "jaw_mae": 0.01626625284552574
+    },
+    "native_rigid": {
+      "arm_rms_degrees": 3.0516510009765625,
+      "by_step": [
+        0.5466347932815552,
+        2.4844322204589844,
+        5.099214553833008,
+        2.185657024383545
+      ],
+      "jaw_mae": 0.008706127293407917
+    },
+    "rigid_rigid": {
+      "arm_rms_degrees": 4.5729475021362305,
+      "by_step": [
+        3.7688589096069336,
+        3.229144811630249,
+        4.7720136642456055,
+        6.020266056060791
+      ],
+      "jaw_mae": 0.015731139108538628
+    },
+    "warp_native": {
+      "arm_rms_degrees": 3.7219552993774414,
+      "by_step": [
+        3.9378151893615723,
+        2.367574453353882,
+        1.4980497360229492,
+        5.6617889404296875
+      ],
+      "jaw_mae": 0.01571318507194519
+    },
+    "native_warp": {
+      "arm_rms_degrees": 2.7247908115386963,
+      "by_step": [
+        0.4320826828479767,
+        1.2136430740356445,
+        5.121368408203125,
+        1.3453253507614136
+      ],
+      "jaw_mae": 0.007749550510197878
+    },
+    "warp_warp": {
+      "arm_rms_degrees": 4.153261184692383,
+      "by_step": [
+        3.666616678237915,
+        2.7247066497802734,
+        4.6182475090026855,
+        5.177064895629883
+      ],
+      "jaw_mae": 0.014617417007684708
+    },
+    "mixed_native": {
+      "arm_rms_degrees": 3.7219552993774414,
+      "by_step": [
+        3.9378151893615723,
+        2.367574453353882,
+        1.4980497360229492,
+        5.6617889404296875
+      ],
+      "jaw_mae": 0.01571318507194519
+    },
+    "native_mixed": {
+      "arm_rms_degrees": 1.3378562927246094,
+      "by_step": [
+        0.4320826828479767,
+        1.1709542274475098,
+        2.1558947563171387,
+        0.9765893816947937
+      ],
+      "jaw_mae": 0.006157617550343275
+    },
+    "mixed_mixed": {
+      "arm_rms_degrees": 3.6769654750823975,
+      "by_step": [
+        3.666616678237915,
+        2.7050621509552,
+        1.6588077545166016,
+        5.5287628173828125
+      ],
+      "jaw_mae": 0.013536388985812664
+    }
+  },
+  "measurement.json": {
+    "gpu": 6,
+    "steps": 200,
+    "reset_s": 109.77773327499744,
+    "step_s": 75.42642511695158,
+    "peak_sample_gib": 8.80279541015625
+  }
+}
