@@ -1,0 +1,207 @@
+{
+  "prompt-task-256-cspd-adamw": {
+    "step": 50000,
+    "conf": {
+      "global_batch_size": 32,
+      "micro_batch_size": 16,
+      "size_retained_layers": [
+        2,
+        5,
+        8,
+        11,
+        14,
+        17
+      ],
+      "size_saved_mlp_layers": [
+        4,
+        10
+      ],
+      "size_shared_vision": true,
+      "size_vision_cache_gib": 144,
+      "size_action_loss_only": false,
+      "size_share_joint_angles": null,
+      "size_trim_text": null,
+      "size_prefetch_frames": null
+    },
+    "paths": {
+      "model": [
+        "$FAST/models/rlinf-native/sidney-pi05-robotwin-e49e2ab",
+        "/data"
+      ],
+      "manifest": [
+        "$FAST/models/size-ranking-1207/working/prompt-task-256-cspd-adamw/training-pools-810bf5bff92f1282.json",
+        "/data"
+      ],
+      "tb": [
+        "$FAST/models/size-ranking-1207/working/tensorboard/events.out.tfevents.1796879000.admin.954841.0",
+        "/data"
+      ],
+      "ckpt": [
+        "$FAST/models/size-ranking-1207/working/prompt-task-256-cspd-adamw/checkpoints",
+        "/data"
+      ],
+      "dataset": [
+        "$FAST/datasets/robotwin2/canonical/blocks-ranking-size-aloha-clean50-20261023",
+        "/data"
+      ],
+      "data": [
+        "$FAST/datasets/robotwin2/canonical/blocks-ranking-size-aloha-clean50-20261023/data/chunk-000/episode_000039.parquet",
+        "/data"
+      ],
+      "images": [
+        "$FAST/datasets/robotwin2/canonical/blocks-ranking-size-aloha-clean50-20261023/images/observation.images.cam_left_wrist/episode_000030/frame_000361.png",
+        "/data"
+      ]
+    },
+    "cache": [
+      {
+        "frames": 23170,
+        "total": 23170,
+        "bank": "ae542202c58751a98ba5f05fce2756b54f13b87797ea745d15b2178c40bebb83",
+        "opened_frames": 23170,
+        "published_views": 0,
+        "shared": true,
+        "batches": 7500,
+        "warm_batches": 7500,
+        "h2d_bytes": 377487360000,
+        "disabled": false
+      },
+      {
+        "frames": 23170,
+        "total": 23170,
+        "bank": "ae542202c58751a98ba5f05fce2756b54f13b87797ea745d15b2178c40bebb83",
+        "opened_frames": 23170,
+        "published_views": 0,
+        "shared": true,
+        "batches": 7500,
+        "warm_batches": 7500,
+        "h2d_bytes": 377487360000,
+        "disabled": false
+      }
+    ],
+    "wall_mean": 1.0248367965221405,
+    "wall_med": 1.0049618482589722,
+    "mean_times": {
+      "time/step": 1.021828385591507,
+      "time/training": 1.0192583850026131
+    },
+    "save": {
+      "step": 50000,
+      "stage": "prompt-task-256-cspd-adamw",
+      "save_seconds": 0.03213988500647247,
+      "storage": "fast-working-v1"
+    },
+    "cachefiles": "$FAST/models/size-ranking-1207/working/prompt-task-256-cspd-adamw",
+    "event_tags": [
+      "time/step",
+      "time/training",
+      "train/grad_norm",
+      "train/learning_rate",
+      "train/loss"
+    ]
+  },
+  "slot2-small-256-adamw": {
+    "step": 21149,
+    "conf": {
+      "global_batch_size": 32,
+      "micro_batch_size": 8,
+      "size_retained_layers": [],
+      "size_saved_mlp_layers": [],
+      "size_shared_vision": false,
+      "size_vision_cache_gib": 144,
+      "size_action_loss_only": false,
+      "size_share_joint_angles": null,
+      "size_trim_text": null,
+      "size_prefetch_frames": null
+    },
+    "paths": {
+      "model": [
+        "$FAST/models/rlinf-native/sidney-pi05-robotwin-e49e2ab",
+        "/data"
+      ],
+      "manifest": [
+        "$FAST/deployment-20261202/visual-steering56/size-ranking-1207/slot2-training/slot2-small-256-adamw/subtask-windows.json",
+        "/data"
+      ],
+      "tb": [
+        "$FAST/models/size-ranking-1207/working/tensorboard/events.out.tfevents.1796922555.admin.2493794.0",
+        "/data"
+      ],
+      "ckpt": [
+        "$FAST/deployment-20261202/visual-steering56/size-ranking-1207/slot2-training/slot2-small-256-adamw/checkpoints",
+        "/data"
+      ],
+      "log": [
+        "$FAST/deployment-20261202/visual-steering56/size-ranking-1207/slot2-training/slot2-small-256-adamw/launches/1796922508501757070/driver.log",
+        "/data"
+      ],
+      "frozen_prompt": [
+        "$FAST/models/size-ranking-1207/eval192/prompt-task-256-cspd-adamw/step-50000/size_prompt.pt",
+        "/data"
+      ],
+      "dataset": [
+        "$FAST/datasets/robotwin2/canonical/blocks-ranking-size-aloha-clean50-20261023",
+        "/data"
+      ],
+      "data": [
+        "$FAST/datasets/robotwin2/canonical/blocks-ranking-size-aloha-clean50-20261023/data/chunk-000/episode_000039.parquet",
+        "/data"
+      ],
+      "images": [
+        "$FAST/datasets/robotwin2/canonical/blocks-ranking-size-aloha-clean50-20261023/images/observation.images.cam_left_wrist/episode_000030/frame_000361.png",
+        "/data"
+      ]
+    },
+    "cache": [
+      {
+        "frames": 6926,
+        "stored_bytes": 21787312128,
+        "batches": 42000,
+        "warm_batches": 39082,
+        "h2d_bytes": 983530733568,
+        "disabled": false
+      },
+      {
+        "frames": 6926,
+        "stored_bytes": 21787312128,
+        "batches": 42000,
+        "warm_batches": 39082,
+        "h2d_bytes": 983530733568,
+        "disabled": false
+      }
+    ],
+    "wall_mean": 1.6620246186256409,
+    "wall_med": 1.6220333576202393,
+    "mean_times": {
+      "time/step": 1.6588504841327667,
+      "time/training": 1.6563799048662187
+    },
+    "save": {
+      "step": 21000,
+      "stage": "slot2-small-256-adamw",
+      "save_seconds": 0.02400991995818913
+    },
+    "cachefiles": "$FAST/deployment-20261202/visual-steering56/size-ranking-1207/slot2-training/slot2-small-256-adamw",
+    "event_tags": [
+      "time/step",
+      "time/training",
+      "train/grad_norm",
+      "train/learning_rate",
+      "train/loss"
+    ],
+    "tail": [
+      [
+        20000,
+        0.0028705512774176893
+      ],
+      [
+        20500,
+        0.0027749156216159464
+      ],
+      [
+        21000,
+        0.0028077611171174795
+      ]
+    ]
+  }
+}
