@@ -29,6 +29,12 @@
 - 可恢复软提示存档共 1,692 份，另有 9 份仅推理提示。完整模型推理权重按 36 个动作专家步点和 4 个全参数试验步点归档，46k 直接复用[原发模型目录](https://www.modelscope.cn/models/yutenjiNyamu/SidneyXie-pi05_robotwin-backup)。[还原脚本](../../../exports/visual-steering-1202/ops/restore_paired_expert.py)按相同张量复用 46k，其余按字节恢复并逐张量校验。45k 和 50k 额外与原文件逐个比较了整份 SHA-256。
 - 当前条目描述打包范围。ModelScope 目录先发布，较大的权重、恢复尝试和轨迹分批传输；以公开树中的分片和回执为准。复现入口见[代码](../../../exports/visual-steering-1202/ops/paired_runs_archive.py)、[逐步记录](../../../exports/visual-steering-1202/ops/paired_runs_evidence.py)、[评测打包](../../../exports/visual-steering-1202/ops/paired_runs_traces.py)、[提示打包](../../../exports/visual-steering-1202/ops/paired_runs_prompts.py)、[大权重打包](../../../exports/visual-steering-1202/ops/paired_runs_experts.py)。
 
+## 运行版本
+
+[抽屉 6 次启动](archive-261214/drawer-configs.json)和[排序 45 次启动](archive-261214/sorting-configs.json)按训练及启动顺序保留解析后的 actor、data、步数、存档周期和恢复位置。共 15 个作业、51 份启动配置，含中断续训。机器路径用 $FAST、$DISK、$PROJECT、$RESULTS、$DRAWER 替代。
+
+[现场版本清单](archive-261214/runtime.json)以 Git 分支中的 62f076f2 为参照。[运行版本差异](archive-261214/runtime-patch.json)保存服务器相对该版本的 11 份差异文件及 14 份未入仓的旧探针和加载配置，按 JSON 行列表连接并补末尾换行即可还原差异。主要差异是生产入口没有使用后期测试用的输入预取分支。需要复核时在该提交的副本查看补丁，先替换路径占位符。原项目入口和正在运行的训练均保持原样。
+
 ## 归档状态怎么看
 
 - [状态表](archive-261214/receipts/status.json)中 `verified` 只列公开树中大小和 SHA-256 都已对上的批次，`awaiting_verification` 列正在打包、上传或待核的批次。两仓分别按路径去重，全部通过才会写入 `complete=true`。
