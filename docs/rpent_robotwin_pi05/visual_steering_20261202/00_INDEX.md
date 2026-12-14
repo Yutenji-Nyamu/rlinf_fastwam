@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [RoboTwin 与 RoboDojo · 独评、GRPO 的历史实测、首轮回放和采用条件](142_SIMULATION_SPEED.md)
+
 - [抽屉与尺寸排序归档 · 15 项训练、37 组正式评测、逐局结果、权重与数据入口](141_EXPERIMENT_ARCHIVE.md)
 
 - [抽屉七组成绩 · 877 魔方和 929 鼠标的单槽与重抓实图对照](140_DRAWER_REGRASP_CASES.md)

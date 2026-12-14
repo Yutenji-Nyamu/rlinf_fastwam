@@ -301,6 +301,9 @@ def evaluate(bank,key,weight):
 
 
 def main():
+    if (q.STATE/"sim-261214/request.json").is_file():
+        from sim_trial_queue import after_regrasp
+        after_regrasp(q,ROOT)
     bank=read(BANK)
     scores=[evaluate(bank,"cabinet-base",q.BASE)]
     save(DIR/"results.json",dict(protocol=bank["sha256"],rows=scores))
