@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [12 月 15 日晚 · 128 路采样、56 路复测与 96 路完整预热](160_CONCURRENCY_DIAGNOSIS.md) · [机械臂缺色与放瓶第 600 步](161_SPATIALRT_ROOT.md)
+
 - [12 月 15 日 · 高并发与重置逐项测试](158_CAPACITY_RESET.md) · [双仿真器画面与策略对照](159_CAMERA_ALIGNMENT.md)
 
 - [12 月 15 日 · 抽屉 64 路、放瓶 32 路与采样预热](156_SIM_CAPACITY.md) · [旧阴影、局部对照和放瓶闭环](157_DOJO_CONTACT.md) · [磁盘位置](122_STORAGE_LOCATIONS.md)
