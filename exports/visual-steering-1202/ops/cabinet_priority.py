@@ -13,6 +13,9 @@ def main():
     extension=recovery/"extend-50k"
     if (extension/"request.json").is_file() and not (extension/"complete.json").exists():
         subprocess.run([q.PY,"-uB",str(q.OPS/"cabinet_regrasp_experiment.py"),"--continue-50k"],cwd=q.B,check=True)
+    center=ROOT/"recenter-v1"
+    if (center/"start.json").exists() and not (center/"complete.json").exists():
+        subprocess.run([q.PY,"-uB",str(q.OPS/"cabinet_recenter_experiment.py")],cwd=q.B,check=True)
     if (ROOT/"complete.json").exists():
         return
     DIR.mkdir(parents=True,exist_ok=True)

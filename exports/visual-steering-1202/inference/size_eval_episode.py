@@ -169,6 +169,10 @@ class Episode:
                 from cabinet_regrasp_slots import RegraspSlots
                 assert entry["episode_info"]["{a}"]=="left"
                 self.oracle_slots=RegraspSlots(self.task)
+            if self.slot_scheduler == "cabinet-recenter-v1":
+                from cabinet_recenter_slots import RecenterSlots
+                assert entry["episode_info"]["{a}"]=="left"
+                self.oracle_slots=RecenterSlots(self.task)
         self.slots = None
         order = getattr(args,"slot_order",None)
         if order:
@@ -361,7 +365,11 @@ class Episode:
                                             {a:state[f"{a}_gripper"] for a in ARMS},
                                             {a:state[f"{a}_tcp_pose"][:3] for a in ARMS})
                 block_xyz = points(self.task)
-                route_changed = self.oracle_slots is not None and self.oracle_slots.update(self.step, block_xyz, previous, state)
+                if self.slot_scheduler == "cabinet-recenter-v1":
+                    route_changed = self.oracle_slots.update_with_plan(
+                        self.step,block_xyz,previous,state,actions[self.step-start:])
+                else:
+                    route_changed = self.oracle_slots is not None and self.oracle_slots.update(self.step, block_xyz, previous, state)
                 previous=state
                 states.append(dict(qpos_target14=state["qpos_target14"]))
                 # The privileged router and the post-hoc scorer use the same pose sample.
@@ -400,7 +408,7 @@ class Episode:
                 break
         final,_=self.observe()
         Image.fromarray(final["views"]["head"]["rgb"]).save(self.out/"final.png")
-        if self.slot_scheduler in ("privileged-placement-v2","cabinet-v1-slot2","cabinet-v1-slot3","cabinet-regrasp-v1"):
+        if self.slot_scheduler in ("privileged-placement-v2","cabinet-v1-slot2","cabinet-v1-slot3","cabinet-regrasp-v1","cabinet-recenter-v1"):
             log=dict(scheduler=self.slot_scheduler,events=self.oracle_slots.events)
             if hasattr(self.oracle_slots,"contacts"):log["contacts"]=self.oracle_slots.contacts
             save(self.out/"slot-events.json",log)

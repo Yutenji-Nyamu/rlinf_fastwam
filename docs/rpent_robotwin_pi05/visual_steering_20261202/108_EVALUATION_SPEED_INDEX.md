@@ -1,5 +1,7 @@
 # 推理与仿真评测加速索引
 
+- [抽屉共享渲染与放瓶并发](153_SHARED_DISPLAY.md) · [放瓶相机实测](155_DOJO_HEAD.md) · [左手回中教师与训练](154_CABINET_RECENTER.md)
+
 - [两波分别计时与重置分解](150_TWO_WAVES.md) · [抽屉和放瓶相机对照](151_SPATIALRT_TWIN.md)
 
 - [按卡并发与重置计时](148_FULL_WIDTH.md) · [三相机误差定位、材料与去残影对照](149_SPATIALRT_PARITY.md)

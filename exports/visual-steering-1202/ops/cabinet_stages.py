@@ -31,9 +31,9 @@ def make_cfg(slot,phase,parent):
     launches=q.OUT/"training"/TEMPLATES[slot]/"launches"
     src=sorted(launches.glob("*/size_ranking.yaml"))[-1]
     cfg=OmegaConf.load(src)
-    regrasp=slot==2 and phase=="regrasp"
+    regrasp=slot==2 and phase in ("regrasp","recenter")
     if regrasp:
-        pool=read(ROOT/"regrasp-v1/manifest.json")
+        pool=read(ROOT/(phase+"-v1")/"manifest.json")
         assert set(pool)=={"raw","critical","recovery"} and pool["recovery"]
     elif slot==1:
         pool=raw_manifest(TASK)
@@ -243,7 +243,7 @@ def train(slot,phase,parent):
     if not selection.exists() or read(selection)["candidates"][-1]["step"]!=STEPS[slot]:
         q.select_by_loss(job,STEPS[slot])
     candidates=read(selection)["candidates"]
-    if phase=="regrasp" and STEPS[slot]>30000:
+    if phase in ("regrasp","recenter") and STEPS[slot]>30000:
         candidates=[c for c in candidates if c["step"]>30000]
     return choose(candidates,STEPS[slot],parent,slot)
 

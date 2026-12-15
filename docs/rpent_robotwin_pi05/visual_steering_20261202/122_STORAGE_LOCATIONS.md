@@ -1,5 +1,12 @@
 # 深圳 1 机大文件位置索引
 
+## 2026-12-15 · 实测目录与建议
+
+- 新提示的训练窗口、四条接手前记录和教师轨迹在快盘部署目录下的 `size-ranking-1207/cabinet-priority/recenter-v1`。真正进入训练的恢复数据用 `recovery`。每局由 `seed-*/chosen.json` 指定成功目录，前段通过链接复用第一次验证的真实录像，不能按尝试次数删除目录。训练断点在快盘 `models/cabinet-clean-192/slot2-recenter-256-adamw`。相机试验在 `size-ranking-1207/sim-261214/accel61`。
+- 快盘优先考虑结束的 `results/rlinf-rlt` 与 `results/fresh-rlt-20261119`，64.72 与 29.35 GiB。旧蒸馏和推理结果 `results/pi05-distill` 与 `results/pi05-policy-eval` 另有 33.04 与 22.17 GiB。
+- 家目录历史放瓶分片训练和打分实验 `results/bottle-stage-shards56`、`results/bottle-score56` 分别 74.12、53.70 GiB。上述只建议校验后换盘并保留原入口。
+- 机械盘 `results/size-ranking-1207/training/.pre-fast-action-expert-raw/checkpoints` 的 13、18、23、28、38k 为五个实际中间目录，每份 51.47 GiB。另 `training/raw/checkpoints` 下 500 和 1500 步两份早期全量 SFT，仅续训分片占约 123.5 GiB。建议优先保留最终、最低 loss、参与评估、保护清单和稀疏里程碑。以上尚未移动或删除。
+
 ## 抽屉任务增量
 
 - 快盘 `/data/$USER`。原始示教在 `datasets/robotwin2/canonical/put-object-cabinet-aloha-clean50-20261023`。部署目录 `deployment-20261202/visual-steering56/size-ranking-1207/cabinet-priority` 存分段窗口、校准标记版 `aligned-v2`、试验回执、预热与调度状态。训练、断点与三组候选直接使用 `models/cabinet-clean-192`。部署前空余约 200 GiB。七项仅保存软提示、优化器与随机状态，按实际槽数规划约 10 GiB，三个候选直接引用完整断点。

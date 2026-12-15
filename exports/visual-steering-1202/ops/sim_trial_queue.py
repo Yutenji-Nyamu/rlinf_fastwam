@@ -73,7 +73,7 @@ def dojo_policy(card, route, mode):
                  env, src, route/f"{mode}.log", 360, card)
 
 
-def dojo(case, route, change, card, prepare=False, shard=None):
+def dojo(case, route, change, card, prepare=False, shard=None, eval_width=None):
     """Rebuild the archived native private-GPU command with an isolated output/cache."""
     plan = read(FORMAL/"plan.json")
     assert plan["task"] == "put_bottles_into_dustbin" and plan["gpus"]==[5,6]
@@ -101,6 +101,9 @@ def dojo(case, route, change, card, prepare=False, shard=None):
         original = FORMAL/(f"native-g{card}-eval-p{shard}" if route=="DE" else f"native-g{card}-p{shard}")
         for name in (["geometry-baseline.json"] if route=="DE" else ["geometry-train-2.json"]):
             shutil.copyfile(original/name,worker/name)
+    if eval_width is not None:
+        assert route=='DE' and shard is not None and eval_width in (8,16)
+        width=eval_width
     cfg.update(num_envs=width,train_sim_processes=1,eval_sim_processes=1,eval_envs_per_card=width,
                fresh_process_per_wave=False,output=str(worker),socket=str(case/"rpc.sock"),sim_trial=spec)
     cfg_file = case/"native.json"
@@ -134,6 +137,8 @@ def dojo(case, route, change, card, prepare=False, shard=None):
            "--num_envs",width,"--env_cfg_type","arx_x5","--device_id",card,"--policy_name","Pi_05",
            "--port",62110+card+(shard or 0)*10,"--host","127.0.0.1","--additional_info","grpo_clean",
            "--seed",1,"--enable_cameras","--headless","--kit_args",opts]
+    if change=="head_pair":
+        cmd[cmd.index(OPS/"sim_trial_dojo.py")]=OPS/"sim_kit61.py"
     if change=="kit":
         assert route=="DE" and hashlib.sha256(KIT.read_bytes()).hexdigest()==KIT_HASH
         cmd += ["--experience", KIT]
