@@ -106,6 +106,9 @@ def dojo(case, route, change, card, prepare=False, shard=None, eval_width=None):
         width=eval_width
     cfg.update(num_envs=width,train_sim_processes=1,eval_sim_processes=1,eval_envs_per_card=width,
                fresh_process_per_wave=False,output=str(worker),socket=str(case/"rpc.sock"),sim_trial=spec)
+    if change=="eval_stride20":
+        assert route=="DE" and shard is not None
+        cfg["eval_reset_camera_stride"]=20
     cfg_file = case/"native.json"
     save(cfg_file,cfg)
     cache = case.parent / "cache"
@@ -139,6 +142,8 @@ def dojo(case, route, change, card, prepare=False, shard=None, eval_width=None):
            "--seed",1,"--enable_cameras","--headless","--kit_args",opts]
     if change=="head_pair":
         cmd[cmd.index(OPS/"sim_trial_dojo.py")]=OPS/"sim_kit61.py"
+    if change=="head_pair65":
+        cmd[cmd.index(OPS/"sim_trial_dojo.py")]=OPS/"sim_kit65.py"
     if change=="kit":
         assert route=="DE" and hashlib.sha256(KIT.read_bytes()).hexdigest()==KIT_HASH
         cmd += ["--experience", KIT]
@@ -146,7 +151,9 @@ def dojo(case, route, change, card, prepare=False, shard=None, eval_width=None):
         assert all(Path(x).exists() for x in [*ext,py,plan["vulkan_compat"],tools/"device_entry.py",
                     tools/"native_entry.py",OPS/"sim_trial_dojo.py",cfg["layout_root"],plan["model"]])
         return width, str(cfg["device_view"]["uuid"]), "--experience" in cmd
-    return bound(cmd,env,repo,case/"native.log",1200 if shard is not None else 720,card)
+    # Paired policy trials execute up to 700 actions vs. 50 in the capacity sweep.
+    timeout = 2100 if change=="head_pair65" else (1200 if shard is not None else 720)
+    return bound(cmd,env,repo,case/"native.log",timeout,card)
 
 
 def compare(route, ref, test):
