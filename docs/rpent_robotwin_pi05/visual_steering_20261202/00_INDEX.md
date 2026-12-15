@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [两波分别计时与重置分解](150_TWO_WAVES.md) · [抽屉和放瓶相机对照](151_SPATIALRT_TWIN.md) · [抽屉八局与重拉判断](152_DRAWER_EIGHT.md)
+
 - [四路仿真按历史并发回放](148_FULL_WIDTH.md) · [三相机误差定位、材料与去残影对照](149_SPATIALRT_PARITY.md)
 
 - [抽屉重抓 50k · 46,500 步 184/192，接手前缀与六档对照](143_CABINET_REGRASP_50K.md) · [公开推理组合](https://www.modelscope.cn/models/yutenjiNyamu/SidneyXie-pi05_robotwin-backup/files?path=prompts/put_object_cabinet/regrasp-256-adamw-step46500)

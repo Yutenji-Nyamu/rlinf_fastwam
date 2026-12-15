@@ -72,6 +72,8 @@ def record(loop):
         info["pacing"]=settings.get("/app/runLoops/main/rateLimitEnabled")
         if spec["change"]=="threads4":
             assert info["dispatcher"]==True and info["threads"]==4 and info["persistent"]==False
+    import sys
+    info['sim_callers']={}
     sizes = []
     events = {}
     def metric(obj, name, label):
@@ -79,13 +81,48 @@ def record(loop):
         rec = events[label] = dict(calls=0, seconds=0.)
         def wrapped(*args, **kwargs):
             rec["calls"] += 1
+            if label=="sim_step" and spec["change"] in ("unpaced","threads4"):
+                site=sys._getframe(1)
+                key=f"{Path(site.f_code.co_filename).name}:{site.f_lineno}/{site.f_code.co_name}"
+                caller=info['sim_callers'].setdefault(key,dict(calls=0,seconds=0.))
+                caller["calls"]+=1
             start = time.perf_counter()
             try:
                 return original(*args, **kwargs)
             finally:
-                rec["seconds"] += time.perf_counter() - start
+                elapsed=time.perf_counter()-start
+                rec["seconds"] += elapsed
+                if label=="sim_step" and spec["change"] in ("unpaced","threads4"):
+                    caller["seconds"]+=elapsed
         setattr(obj, name, wrapped)
 
+    if spec["change"]=="unpaced":
+        # MINT-SJTU/RoboScope-Kit unpaced-render.patch, only inside a manual tick.
+        import math
+        render_native=loop.env.render
+        key="/app/runLoops/main/rateLimitEnabled"
+        info.update(manual=None,unpaced=0)
+        def render_unpaced(*args,**kwargs):
+            if loop.env.sim is None:
+                return render_native(*args,**kwargs)
+            import omni.kit.loop._loop as omni_loop
+            clock=omni_loop.acquire_loop_interface()
+            sim=loop.env.sim.sim
+            dt=sim.get_rendering_dt()
+            info["manual"]=bool(clock.get_manual_mode())
+            prev=settings.get(key)
+            if not (clock.get_manual_mode() and math.isclose(clock.get_manual_step_size(),dt,rel_tol=1e-9,abs_tol=1e-12) and prev is True):
+                return render_native(*args,**kwargs)
+            tick=sim.current_time_step_index
+            try:
+                settings.set_bool(key,False)
+                out=render_native(*args,**kwargs)
+            finally:
+                settings.set_bool(key,prev)
+            assert sim.current_time_step_index==tick and math.isclose(dt,sim.get_rendering_dt())
+            info["unpaced"]+=1
+            return out
+        loop.env.render=render_unpaced
     metric(loop.env, "render", "static")
     metric(loop.env.obs_manager, "render_for_capture", "capture")
     if scaled:metric(loop.env.obs_manager, "get_obs", "obs")
@@ -93,6 +130,7 @@ def record(loop):
     started = time.monotonic()
     request = 2026112911 if mode == "eval" else ids[0]+1
     first = loop.reset(dict(mode=mode, layout_ids=ids, group_size=1 if mode == "eval" else 8, request_id=request))
+    info["reset_callers"] = {k:v.copy()for k,v in info["sim_callers"].items()}
     info["reset_s"] = time.monotonic() - started
     info["reset_nested"] = {k: v.copy() for k,v in events.items()}
     if first["audit"]["layout_ids"] != ids:
@@ -147,5 +185,12 @@ if __name__ == "__main__":
     if config["gpu"] not in (5,6) or os.environ.get("DOJO_PRIVATE_GPU_VIEW") != config["device_view"]["uuid"]:
         raise RuntimeError("Wrong private GPU binding")
     import native_entry
-    native_entry.NativeLoop.serve = record
+    def logged(loop):
+        try:
+            return record(loop)
+        except Exception:
+            import traceback
+            (loop.output/"record-error.txt").write_text(traceback.format_exc())
+            raise
+    native_entry.NativeLoop.serve = logged
     native_entry.main()

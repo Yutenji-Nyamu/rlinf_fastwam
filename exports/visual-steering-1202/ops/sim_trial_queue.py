@@ -127,7 +127,7 @@ def dojo(case, route, change, card, prepare=False, shard=None):
             f"--portable --portable-root {cache}/kit --/app/userConfigPath={case}/user.config.json "
             f"--/log/file={case}/kit.log " + " ".join(f"--ext-folder {v}" for v in ext))
     if change=="threads4":
-        opts+=" --/persistent/physics/numThreads=4 --/app/settings/persistent=false"
+        opts+=" --/persistent/physics/numThreads=4 --/app/settings/persistent=false --/physics/physxDispatcher=true"
     py = plan["native_python"]
     cmd = [py,"-uB",tools/"device_entry.py",cfg_file,"--",py,plan["vulkan_compat"],"--isaac51",
            "--gpu-index","0","--",py,"-u","-B",OPS/"sim_trial_dojo.py","--task_name",plan["task"],

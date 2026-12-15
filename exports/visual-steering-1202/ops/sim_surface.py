@@ -114,11 +114,11 @@ def test(reg,side,idx,bg,plate,repeats,view,mats,f,poses,cams,indices,live,truth
             if mode=="depth":
                 return direct(poses[a:b],cams[a:b],indices[a:b])
             return combined(poses[a:b],cams[a:b],indices[a:b],slice(a,b),mode)
-        frames=go(0,5).cpu().numpy().copy()
+        frames=go(0,N).cpu().numpy().copy()
         stat=metrics(frames,truth,real)
         stat["single_ms"]=benchmark(lambda:go(2,3))
         stat["batch4_ms"]=benchmark(lambda:go(1,5))
         stats["mixed" if only_warp and mode=="warp" else mode]=stat
         outputs[side+"_"+mode]=frames
         print("refine",side,mode,round(stat["mae"],3),round(stat["batch4_ms"],3),flush=True)
-    stats["lod_batch4_ms"]=benchmark(lambda:direct(poses[1:],cams[1:],indices[1:]))
+    stats["lod_batch4_ms"]=benchmark(lambda:direct(poses[1:5],cams[1:5],indices[1:5]))

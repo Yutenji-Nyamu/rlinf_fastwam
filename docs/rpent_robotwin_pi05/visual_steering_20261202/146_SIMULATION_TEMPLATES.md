@@ -1,5 +1,7 @@
 # 四个仿真性能模板
 
+- [两波分别计时与重置分解](150_TWO_WAVES.md) · [抽屉和放瓶相机对照](151_SPATIALRT_TWIN.md)
+
 - [正式并发模板 48 / 32 / 16 / 64 环境每卡](148_FULL_WIDTH.md) · [三相机误差定位、材料与去残影对照](149_SPATIALRT_PARITY.md)
 
 [主索引](00_INDEX.md) · [推理和仿真](108_EVALUATION_SPEED_INDEX.md) · [历史方案](142_SIMULATION_SPEED.md) · [单项计时](144_SIMULATOR_REPLAY_RESULTS.md) · [本次数据](sim-261214-templates.json) · [首帧与渲染](147_RESET_AND_RGBD.md)
@@ -46,4 +48,4 @@ python ops/sim_performance.py --compare --run TE TG DE DG
 
 [模板入口](../../../exports/visual-steering-1202/ops/sim_performance.py) · [抽屉回放](../../../exports/visual-steering-1202/ops/sim_trial_twin.py) · [分段计时](../../../exports/visual-steering-1202/ops/sim_profile_build.py) · [Dojo回放](../../../exports/visual-steering-1202/ops/sim_trial_dojo.py) · [相机和动作](../../../exports/visual-steering-1202/ops/sim_trial_policy.py) · [CPU检查](../../../exports/visual-steering-1202/ops/test_sim_trial_queue.py)
 
-下一轮先量首次取图能否复用，随后在相同物理状态上对照三图和动作。闭环按任务固定场景、动作噪声、模型和批次。GRPO 分开量建场、采样、更新及保存，记录同组奖励、优势和一次更新后的参数。
+两轮实测与正式并发入口已移至 [波次计时](150_TWO_WAVES.md)。抽屉采样按同一布局验证原生渲染复用，放瓶采样保留原生对照。后续闭环固定场景、动作噪声、模型和批次。GRPO 分开量建场、采样、更新及保存，记录同组奖励、优势和一次更新后的参数。

@@ -1,5 +1,7 @@
 # 推理与仿真评测加速索引
 
+- [两波分别计时与重置分解](150_TWO_WAVES.md) · [抽屉和放瓶相机对照](151_SPATIALRT_TWIN.md)
+
 - [按卡并发与重置计时](148_FULL_WIDTH.md) · [三相机误差定位、材料与去残影对照](149_SPATIALRT_PARITY.md)
 
 - [当前四个仿真性能模板](146_SIMULATION_TEMPLATES.md) · [首帧耗时和 SpatialRT 深度遮挡验证](147_RESET_AND_RGBD.md)
