@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [12 月 15 日 · 抽屉 64 路、放瓶 32 路与采样预热](156_SIM_CAPACITY.md) · [旧阴影、局部对照和放瓶闭环](157_DOJO_CONTACT.md) · [磁盘位置](122_STORAGE_LOCATIONS.md)
+
 - [抽屉共享渲染与放瓶并发](153_SHARED_DISPLAY.md) · [放瓶相机实测](155_DOJO_HEAD.md) · [左手回中教师与训练](154_CABINET_RECENTER.md)
 
 - [两波分别计时与重置分解](150_TWO_WAVES.md) · [抽屉和放瓶相机对照](151_SPATIALRT_TWIN.md) · [抽屉八局与重拉判断](152_DRAWER_EIGHT.md)

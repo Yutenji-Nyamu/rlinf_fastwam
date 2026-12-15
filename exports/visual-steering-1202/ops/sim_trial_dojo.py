@@ -25,6 +25,10 @@ def warmup(env, change):
         raw = "            self.obs_manager.get_obs()\n"
         if source.count(raw)!=1:raise RuntimeError("warm-up read changed")
         source=source.replace(raw,"")
+    elif change == "short_static":
+        static="    for _ in range(10):\n"
+        if source.count(static)!=1:raise RuntimeError("static draw count changed")
+        source=source.replace(static,"    for _ in range(2):\n")
     elif change not in ("ref", "repeat"):
         raise ValueError(change)
     scope = dict(vars(camera_warmup))
@@ -47,7 +51,7 @@ def record(loop):
             actions=f["actions"].copy()
         if mode=="train":
             assert all(len(set(ids[k:k+8]))==1 for k in (0,8))
-            warmup(loop.env,"skip_reads" if spec["change"]=="skip_reads" else "ref")
+            warmup(loop.env,spec["change"] if spec["change"] in ("short_static","skip_reads") else "ref")
     elif mode == "eval":
         with np.load(spec["tape"], allow_pickle=False) as a:
             ids = a["layouts"][[0, 8, 16, 24]].tolist()

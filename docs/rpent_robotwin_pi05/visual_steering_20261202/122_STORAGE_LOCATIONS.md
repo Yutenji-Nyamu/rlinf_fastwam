@@ -1,5 +1,20 @@
 # 深圳 1 机大文件位置索引
 
+## 2026-12-15 13:51 · 已完成
+
+四组旧结果已转到 /data2 下本人 archives/cold-results-dec15/，目标名与原目录同名。原路径均为有效符号链接。按目录保留硬链接、校验文件内容和目录差异后切换，临时源目录已移除。全程仅处理本人指定实验。当前回中训练与仿真缓存仍在 /data 和主存。
+
+|原位置|用途|原占用 GiB|
+|---|---|---:|
+|/data 下 results/fresh-rlt-20261119|11 月 RLT 对照|29.35|
+|/data 下 results/rlinf-rlt|RLT 历史训练，含 click_bell|64.72|
+|/home 下 results/bottle-stage-shards56|放瓶分阶段训练|74.12|
+|/home 下 results/bottle-score56|历史放瓶评分|53.70|
+
+- 排序动作专家清理 13、18、23、28、38k 五个中间版本及五个对应旧链接，约 257.37 GiB。45、46、50k 评测权重和保护目录保留。
+- 旧全参数 SFT 500 和 1,500 步移除四个续训分片，约 123.48 GiB。各保留 full_weights.pt，逐份检查到 813 个张量。两份只用于推理。
+- 核对了 click_bell 2,750 步源权重、恢复入口、特征模型及独立保护副本。迁移后原路径均有效。13:51 实测可用 /data 约 238 GiB、/home 310 GiB、/data2 1,310 GiB。下方 12 月 15 日较早记录仅为当时计划。
+
 ## 2026-12-15 · 实测目录与建议
 
 - 新提示的训练窗口、四条接手前记录和教师轨迹在快盘部署目录下的 `size-ranking-1207/cabinet-priority/recenter-v1`。真正进入训练的恢复数据用 `recovery`。每局由 `seed-*/chosen.json` 指定成功目录，前段通过链接复用第一次验证的真实录像，不能按尝试次数删除目录。训练断点在快盘 `models/cabinet-clean-192/slot2-recenter-256-adamw`。相机试验在 `size-ranking-1207/sim-261214/accel61`。
