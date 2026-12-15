@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [12 月 15 日 · 四模板连续运行、相机排队与显存](162_RESIDENT_ROUNDS.md) · [跨场景机械臂与放瓶分区动作对照](163_SPATIALRT_SURFACES.md)
+
 - [12 月 15 日晚 · 128 路采样、56 路复测与 96 路完整预热](160_CONCURRENCY_DIAGNOSIS.md) · [机械臂缺色与放瓶第 600 步](161_SPATIALRT_ROOT.md)
 
 - [12 月 15 日 · 高并发与重置逐项测试](158_CAPACITY_RESET.md) · [双仿真器画面与策略对照](159_CAMERA_ALIGNMENT.md)

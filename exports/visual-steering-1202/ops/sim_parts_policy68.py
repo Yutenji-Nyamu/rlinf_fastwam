@@ -1,0 +1,107 @@
+"""Localize policy sensitivity using paired, saved Dojo observations. No physics or training."""
+import json
+from pathlib import Path
+import sys
+
+import numpy as np
+from omegaconf import OmegaConf
+import torch
+from openpi.models.model import Observation
+from rlinf.models.embodiment.openpi import get_model
+
+
+@torch.inference_mode()
+def main(formal,root,folder):
+    model = get_model(OmegaConf.load(formal / "config/formal.yaml").actor.model).cuda().eval()
+    model.requires_grad_(False)
+
+    def predict(head, wrists, state, prompts, key, paired=True):
+        x = dict(main_images=torch.from_numpy(head), wrist_images=torch.from_numpy(wrists),
+                 states=torch.from_numpy(state), task_descriptions=prompts, extra_view_images=None)
+        obs = Observation.from_dict(model.precision_processor(model.input_transform(model.obs_processor(x), transpose=False)))
+        z = np.random.default_rng([20261130, key, 0]).standard_normal((len(prompts),50,32),dtype=np.float32)
+        if len(prompts)==8 and paired:z[4:]=z[:4]
+        output = model.sample_actions(obs, noise=torch.from_numpy(z).cuda(), mode="eval", compute_values=False)
+        act = model.output_transform({"actions": output["actions"], "state": obs.state})["actions"]
+        return act.detach().float().cpu().numpy()
+
+
+
+    from pathlib import Path
+    a=root.parent/'accel60'
+    p=root.parent/'accel65'
+    def get(src,idx,extra=""):
+        w=src/str(idx)/'case/worker'
+        meta=json.loads((w/('measurement'+extra+'.json')).read_bytes())
+        with np.load(w/('observations'+extra+'.npz'))as f:
+            return dict(ids=meta['ids'],text=meta['prompts'],h=f['0_main_images'],w=f['0_wrist_images'],s=f['0_states'])
+    def deg(x):
+        return np.degrees(np.sqrt(np.mean(x[:,:,[0,1,2,3,4,5,7,8,9,10,11,12]]**2,axis=(1,2)))).tolist()
+    def mae(x,y):
+        return np.mean(abs(x.astype('f')-y),axis=(-3,-2,-1)).tolist()
+    def call(x,offset=0,key=None):
+        part=slice(offset,offset+8)
+        return predict(x['h'][part],x['w'][part],x['s'][part],x['text'][part],x['ids'][offset] if key is None else key,False)
+    def check(x,y,b):
+        assert x['ids']==y['ids'] and x['text']==y['text']
+        part=slice(b,b+8)
+        return dict(head=mae(x['h'][part],y['h'][part]),wrist=mae(x['w'][part],y['w'][part]),
+                    state=float(np.max(abs(x['s'][part]-y['s'][part]))))
+    for tick in (600,550):
+        d=dict(np.load(folder/f'input{tick}.npz'))
+        masks=dict(np.load(root/f'zone{tick}.npz'))
+        native=d['main'][7]
+        synthetic=np.load(p/f'filtered-uv-{tick}.npy')
+        def respond(im,key=tick):
+            return predict(np.repeat(im[None],8,axis=0),np.repeat(d['wrists'][7:8],8,axis=0),
+                           np.repeat(d['state'][7:8],8,axis=0),[d['labels'][7].item()]*8,key,False)
+        ref=respond(native)
+        def evaluate(im):
+            delta=respond(im)-ref
+            return dict(deg=deg(delta),left=np.degrees(np.sqrt(np.mean(delta[:,:,:6]**2,axis=(1,2)))).tolist(),
+                    right=np.degrees(np.sqrt(np.mean(delta[:,:,7:13]**2,axis=(1,2)))).tolist(),
+                    joint=np.degrees(np.max(abs(delta[3]),axis=0)).tolist())
+        results={'synthetic':evaluate(synthetic),'ref':evaluate(native)}
+        for k,mask in masks.items():
+            if not mask.any():continue
+            results[k]=dict(n=int(mask.sum()),insert=evaluate(np.where(mask[...,None],synthetic,native)),
+                              repair=evaluate(np.where(mask[...,None],native,synthetic)))
+        if tick==600:
+            for j in range(3):
+                for i in range(4):
+                    mask=np.zeros(native.shape[:2],bool)
+                    mask[j*160:(j+1)*160,i*160:(i+1)*160]=True
+                    results[f'y{j}x{i}']=dict(insert=evaluate(np.where(mask[...,None],synthetic,native)),
+                                                repair=evaluate(np.where(mask[...,None],native,synthetic)))
+        (root/f'ablation{tick}.json').write_text(json.dumps(results))
+        print('step',tick,'complete',flush=True)
+    for tick in (600,550):
+        d=dict(np.load(folder/f'input{tick}.npz'))
+        original=d['main'][7]
+        alt=np.load(p/f'filtered-uv-{tick}.npy')
+        def action(im,key=tick):
+            return predict(np.repeat(im[None],8,axis=0),np.repeat(d['wrists'][7:8],8,axis=0),
+               np.repeat(d['state'][7:8],8,axis=0),[d['labels'][7].item()]*8,key,False)
+        res={}
+        ref=action(original)
+        for name,m in np.load(root/f'parts{tick}.npz').items():
+            res[name]=dict(insert=deg(action(np.where(m[...,None],alt,original))-ref),
+                           restore=deg(action(np.where(m[...,None],original,alt))-ref),n=int(m.sum()))
+        tests=dict(np.load(root/f'alts{tick}.npz'))
+        tests['previous']=alt
+        for name,im in tests.items():
+            res[name]=dict(mae=float(abs(im.astype('f')-original).mean()),deg=[])
+            for k in [tick,tick+10000,tick+20000,tick+30000]:
+                res[name]['deg']+=deg(action(im,k)-action(original,k))
+        (root/f'parts{tick}.json').write_text(json.dumps(res))
+    for name,k in [('oneDE','DE'),('oneDG','DG')]:
+        if not (root/name/'0/case/worker/measurement-repeat.json').exists():continue
+        x=get(root/name,0)
+        y=get(root/name,0,'-repeat')
+        rec=[]
+        for b in range(0,len(x['ids']),8):
+            rec.append(dict(drift=check(x,y,b),deg=deg(call(dict(y,s=x['s']),b)-call(x,b))))
+        (root/(name+'-policy.json')).write_text(json.dumps(rec))
+if __name__=='__main__':
+    d=Path(sys.argv[2])
+    main(Path(sys.argv[1]),d,d.parent/'accel61/policy3/0/case/worker')
