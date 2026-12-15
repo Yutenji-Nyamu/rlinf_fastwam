@@ -54,3 +54,5 @@
 24,000 步后使用空的运行缓存，独评 1×8、采样 1×16 分别在一张卡启动，两者仍在 SimulationApp 初始化约 12 秒时出现图形设备丢失，没有得到第二轮有效耗时。只读核查 17:00–22:02 的 5、6 卡内核事件。21:40:01 首次出现上下文切换超时，至 22:00:07 共 21 条 Xid 109、4 条 Xid 31，没有 Xid 154。两卡 CUDA 乘法、原生 SAPIEN、离线策略和回中续训已有成功记录。按 [NVIDIA Xid 诊断表](https://docs.nvidia.com/deploy/xid-errors/latest/analyzing-xid-catalog.html) 分开处理应用失败和需要设备恢复的情形。未重置设备或修改共享服务。单进程也复现，旧的实验缓存和高并发均不足以单独解释后续故障。Isaac Sim 待在维护窗口核验一进程首帧，失败即保留首份 GPU dump 与 Kit 日志，避免再次整批重试。
 
 已修正本次诊断入口。满宽回放只执行第一波，同进程重置分支仅保留在独立单进程对照。撤掉图形故障后的自动分批重试，遇到设备错误保留已采集的输入做离线策略对照。4 种目录的轮数、隔离脚本编译和历史错误日志识别已核实。最新一轮结束后原训练从 24,000 步续跑，已验证梯度、更新和第 24,016 步的进度。
+
+本次新入口使用 `--/crashreporter/enabled=false`，关闭 Kit 默认的自动上报，仍可检查本地日志。先前分批重试触发了 Kit 的自动转储上报。配置只作用于测试进程，未修改共享环境。参见 [Carbonite Crash Reporter](https://docs.omniverse.nvidia.com/kit/docs/carbonite/210.1.5/docs/CrashReporter.html)。

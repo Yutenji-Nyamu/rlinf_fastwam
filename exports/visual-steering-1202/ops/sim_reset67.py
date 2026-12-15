@@ -97,8 +97,21 @@ def one(root,key,i):
         print(time.ctime(),key,i,row,flush=True)
     except Exception:traceback.print_exc()
 
+def local_diagnostics(bound):
+    def launch(cmd,env,cwd,log,seconds,card):
+        if log.name=='native.log':
+            cmd=list(cmd)
+            cmd[cmd.index('--kit_args')+1]+=' --/crashreporter/enabled=false'
+        return bound(cmd,env,cwd,log,seconds,card)
+    return launch
+
 def run(root):
     instrument(HERE)
-    with cf.ThreadPoolExecutor(13)as pool:
-        tasks=[pool.submit(one,root,key,i)for key,n in [('DE',7),('DG',6)] for i in range(n)]
-        for task in tasks:task.result()
+    previous=s.bound
+    s.bound=local_diagnostics(previous)
+    try:
+        with cf.ThreadPoolExecutor(13)as pool:
+            tasks=[pool.submit(one,root,key,i)for key,n in [('DE',7),('DG',6)] for i in range(n)]
+            for task in tasks:task.result()
+    finally:
+        s.bound=previous
