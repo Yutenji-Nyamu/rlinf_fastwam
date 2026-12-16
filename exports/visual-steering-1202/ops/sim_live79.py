@@ -7,7 +7,7 @@ import size_experiment_queue as q
 
 OPS=B/'ops'
 ROOT=B/'size-ranking-1207/sim-261214/accel79'
-JOBS=Path('/data/chenyiteng/models/cabinet-clean-192')
+JOBS=B.parents[1]/'models/cabinet-clean-192'
 BANK='-cabinet-train-origin192-v1'
 
 
@@ -116,12 +116,18 @@ def compare(out,base,seeds):
     return result
 
 
-def run(dest,card,kind,tag,seeds):
+def run(dest,card,kind,tag,seeds,*,bank=None):
     assert kind in ('native','central') and card in (5,6)
-    assert tag in ('fixed73-recenter-30000','fixed73-regrasp-35000','fixed73-recenter-44500',
-        'fixed73-regrasp-46500','cabinet-placement75-route-only-44500')
+    if bank is None:
+        assert tag in ('fixed73-recenter-30000','fixed73-regrasp-35000','fixed73-recenter-44500',
+                     'fixed73-regrasp-46500','cabinet-placement75-route-only-44500')
+    else:
+        # A prospective trial reads the new bank but never the target evaluation.
+        import re
+        assert kind=='native' and re.fullmatch(r'cabinet-(?:placement75|retry75|prevent75)-(?:final|best|early)-[0-9]+',tag)
+        assert bank.resolve()==Path(dest).parent.resolve()/tag and ROOT in bank.resolve().parents
     assert seeds and len(seeds)==len(set(seeds)) and set(seeds)<=set(q.read(B/'public/cabinet-train-origin192-v1.json')['seeds'])
-    model=JOBS/tag
+    model=JOBS/tag if bank is None else bank
     assert (model/'size_slots.json').is_file()
     name=(tag if tag.startswith('cabinet-')else 'cabinet-'+tag)+BANK
     base=EVALUATION/name/'formal/A'
@@ -158,7 +164,7 @@ def run(dest,card,kind,tag,seeds):
             trial=q.wave(card,'A',seeds,folder,model,port,None)
             assert set(trial['completed'])==set(seeds) and not trial['invalid'] and not trial['stalled'] and trial['code']==0
         done=time.monotonic()
-    reference=compare(folder,base,seeds)
+    reference=compare(folder,base,seeds) if bank is None else []
     widths=[r['numerical_width']for line in (root/'batches.jsonl').read_bytes().splitlines()for r in json.loads(line)['requests']]
     assert set(widths)=={16}
     elapsed=time.monotonic()-start
