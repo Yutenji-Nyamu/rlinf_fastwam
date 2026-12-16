@@ -1,6 +1,6 @@
-"""Run either score path using the existing four-worker Dojo split template.
+"""Run independent score and motor ablations in the existing Dojo split template.
 
-The worker wrapper changes the predicate only after native scene initialization.
+The worker wrapper binds optional methods only after native scene initialization.
 The sampler, physics, rendering, recording, scoring order and gripper rules stay
 in the installed implementation. 'prepare' checks arguments without starting Kit.
 """
@@ -11,10 +11,19 @@ OPS=Path(__file__).resolve().parent
 SRC=OPS.parent/'size-ranking-1207/sim-261214/accel71/src'
 
 
+VARIANTS=('reference','shape','motor','shape-motor')
+
+
+def bind_motor(manager, variant, meta):
+    if variant in ('motor','shape-motor'):
+        from sim_joint88 import bind as install
+        install(manager,meta,'pair')
+
+
 def bind(manager, variant, read_box, project, rows):
     from sim_bottle80 import short_step
     run=manager.step
-    if variant=='shape':
+    if variant in ('shape','shape-motor'):
         run=short_step(manager,project,read_box)
     def observed(*args,**kwargs):
         start=time.perf_counter()
@@ -30,7 +39,7 @@ def worker():
     assert cfg['gpu'] in (5,6) and cfg['device_view']['uuid']==os.environ['DOJO_PRIVATE_GPU_VIEW']
     assert cfg['task']=='put_bottles_into_dustbin'
     variant=os.environ['DOJO_SCORE80']
-    assert variant in ('reference','shape')
+    assert variant in VARIANTS
     import native_entry
     reset=native_entry.NativeLoop.reset
     step=native_entry.NativeLoop.step
@@ -45,6 +54,9 @@ def worker():
         layout=manager.func_parser.layout_manager
         boxes=static_box_reader(layout) if self.geometry_receipt['static_box_cache'] else layout.get_instance_bbox_vertices
         bind(manager,variant,boxes,calc_polygon,rows)
+        if variant in ('motor','shape-motor'):
+            from env.robot_manager.control_manager import MetaControl
+            bind_motor(self.env.robot_manager,variant,MetaControl)
         return original
 
     def measured(self,*args,**kwargs):
@@ -61,7 +73,7 @@ def worker():
 
 
 def harness(output,route,variant,n,prepare):
-    assert route in ('DE','DG') and variant in ('reference','shape')
+    assert route in ('DE','DG') and variant in VARIANTS
     assert output.parent.resolve()==SRC.parent.parent.resolve()
     sys.path.insert(0,str(SRC))
     import sim_split70 as split
