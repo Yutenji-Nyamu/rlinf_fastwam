@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [回中五个接管现场](166_RECENTER_DECISIONS.md) · [冷启动与重复开销](167_TEMPLATE_STUDY.md) · [放瓶初值与相机干预](168_CAMERA_FORKS.md)
+
 - [12 月 16 日 · 首图复用、分波与重置分叉](164_INITIAL_OBSERVATIONS.md) · [材质来源和策略敏感性](165_MATERIAL_POLICY.md)
 
 - [12 月 15 日 · 四模板连续运行、相机排队与显存](162_RESIDENT_ROUNDS.md) · [跨场景机械臂与放瓶分区动作对照](163_SPATIALRT_SURFACES.md)
