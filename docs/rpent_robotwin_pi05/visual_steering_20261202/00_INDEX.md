@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [13 份权重、回中 44.5k 归档与四局动作对照](177_DRAWER_STABILITY.md) · [四模板耗时、动态阴影与相机位姿](178_SIM_SHADOW_AND_POSE.md)
+
 - [三池 261216、固定批量 15 组与权重位置](175_DRAWER_POOLS.md) · [抽屉 CPU 预演、跨种子速度与放瓶成像](176_SIM_CPU_AND_WARM.md)
 
 - [抽屉三份槽 2 迭代、固定批量与权重归档](173_DRAWER_ITERATION.md) · [四模板耗时分解与静态背景实测](174_SIM_DECISIONS.md)

@@ -52,7 +52,7 @@ python iterations/261216/placement75/read_pools.py
 
 前两路从训练过的提示继续，新建 AdamW。旧回中和重抓的末 500 步平均损失从 20k 到 30k 分别下降 19% 和 15%，30k 到 50k 分别只再降约 6%。固定批量的后期成绩也基本持平。将已有能力各追加 25k，新练的防推落从槽 1 复制初值给 30k。每步双卡合计批量 32，每路约有 40 万、40 万、48 万次恢复窗口抽样。步数是本轮预算。三路都冻结槽 1，保持加速配置，余弦 0.01→0.001，各评三份不同存档，取终点、其余中末 500 步平均训练损失最低、再从剩余选约 90% 处。
 
-服务器保留槽 1、重抓、回中分别 500、100、100 份带完成标记和提示权重的保存点。已在 [ModelScope 权重仓库](https://www.modelscope.cn/models/yutenjiNyamu/SidneyXie-pi05_robotwin-backup/files?path=prompts/put_object_cabinet) 验证槽 1 50k、重抓 27k 和 46.5k。回中 44.5k 仅保存在服务器。详见[哈希](cabinet-75.json)。
+服务器保留槽 1、重抓、回中分别 500、100、100 份带完成标记和提示权重的保存点。已在 [ModelScope 权重仓库](https://www.modelscope.cn/models/yutenjiNyamu/SidneyXie-pi05_robotwin-backup/files?path=prompts/put_object_cabinet) 验证槽 1 50k、重抓 27k 和 46.5k。回中 44.5k 已另行[归档并回读验证](177_DRAWER_STABILITY.md)。详见[哈希](cabinet-75.json)。
 
 固定对照 12 月 16 日 12:32 至 17:42 完成 15 组，共 2,880 局。仿真每卡 48 路。[普通抽屉评测](../../../exports/visual-steering-1202/ops/size_runtime.py) 默认固定计算宽度 16，按同一路提示合批，缺的复制最后一条输入和相应噪声，丢弃补齐输出。普通入口设置 `CABINET_BATCH_MODE=dynamic` 可复现原动态合批。对照队列显式固定宽度，保留同一场景、指令、动作噪声和原生相机。[PyTorch 数值说明](https://docs.pytorch.org/docs/stable/notes/numerical_accuracy.html) 解释了批量形状变化可能带来的舍入差异。
 

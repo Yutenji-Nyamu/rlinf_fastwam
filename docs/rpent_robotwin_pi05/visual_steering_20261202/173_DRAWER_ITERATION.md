@@ -76,4 +76,4 @@
 
 ## 权重归档
 
-[ModelScope 抽屉目录](https://www.modelscope.cn/models/yutenjiNyamu/SidneyXie-pi05_robotwin-backup/files?path=prompts/put_object_cabinet) 逐文件下载并与服务器 SHA-256 比对，槽 1 50k 为 3,147,653 字节，重抓 27k、46.5k 各 6,293,893 字节。三个文件全部相同于各自原件。回中 44.5k 留服务器，未上传。校验值见本页开头的 JSON。
+[ModelScope 抽屉目录](https://www.modelscope.cn/models/yutenjiNyamu/SidneyXie-pi05_robotwin-backup/files?path=prompts/put_object_cabinet) 逐文件下载并与服务器 SHA-256 比对，槽 1 50k 为 3,147,653 字节，重抓 27k、46.5k 各 6,293,893 字节。三个文件全部相同于各自原件。回中 44.5k 已另行[归档并回读验证](177_DRAWER_STABILITY.md)。校验值见本页开头的 JSON。
