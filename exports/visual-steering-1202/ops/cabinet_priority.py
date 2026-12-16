@@ -7,6 +7,9 @@ from cabinet_experiment import BANK, DIR, TASK, read, save, screen
 ROOT = q.STATE/"cabinet-priority"
 
 def main():
+    controlled=ROOT/"controlled-73"
+    if (controlled/"request.json").is_file() and not (controlled/"complete.json").exists():
+        subprocess.run([q.PY,"-uB",str(q.OPS/"cabinet_sweep73.py")],cwd=q.B,check=True)
     recovery=ROOT/"regrasp-v1"
     if (recovery/"start.json").exists() and not (recovery/"complete.json").exists():
         subprocess.run([q.PY,"-uB",str(q.OPS/"cabinet_regrasp_experiment.py")],cwd=q.B,check=True)
