@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [SpatialRT · 只换回原生桌面的动作对照](185_DOJO_TABLE.md) · [逐次记录](sim-84.json) · 未进默认模板。
+
 - **[四个仿真性能模板，默认启用与未采用项](146_SIMULATION_TEMPLATES.md)** · [固定输入和运行入口](184_SIM_DEFAULTS.md) · [配置核对结果](sim-83.json)
 
 - [放瓶 · 控制器每小步只用一次已算好的关节指令](183_DOJO_MOTOR.md) · [13 组并发复测](sim-82.json)
