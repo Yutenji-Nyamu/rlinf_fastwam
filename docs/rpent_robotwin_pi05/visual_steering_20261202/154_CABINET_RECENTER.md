@@ -1,5 +1,7 @@
 # 抽屉任务 · 左手持物回中
 
+- [抽屉固定批量实评、接触与防推落](171_CABINET_CONTACT_AND_RECOVERY.md) · [跨种子测试与静态背景](172_WARM_AND_PLATE.md)
+
 - [抽屉早期权重对照与 35 次失败](169_CABINET_FIXED_COMPARISON.md) · [性能模板采用与排除](170_TEMPLATE_DECISIONS.md)
 
 [192 局对照与五次原地重规划](166_RECENTER_DECISIONS.md) · 同一接管状态下，两种方案各成功 3 次，563 和 1805 的结果相反。

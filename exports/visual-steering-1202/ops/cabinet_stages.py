@@ -301,6 +301,13 @@ def evaluate(bank,key,weight):
 
 
 def main():
+    trial=q.STATE/"sim-261214/accel74"
+    if (trial/"once.json").is_file() and (ROOT/"controlled-73/complete.json").is_file():
+        q.status("simulator_replay", cases=["TE","TG"], directory=str(trial), cards=[5,6])
+        with (trial/"run.log").open("ab") as log:
+            result=subprocess.run([sys.executable,"-uB",str(trial/"src/sim_warm74.py"),"run"],
+                                  cwd=B, stdout=log, stderr=subprocess.STDOUT)
+        save(trial/"returned.json",dict(code=result.returncode, time=time.time()))
     if (q.STATE/"sim-261214/request.json").is_file():
         from sim_trial_queue import after_regrasp
         after_regrasp(q,ROOT)

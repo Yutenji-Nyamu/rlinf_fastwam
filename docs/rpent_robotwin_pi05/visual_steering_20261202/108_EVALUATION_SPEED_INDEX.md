@@ -1,5 +1,7 @@
 # 推理与仿真评测加速索引
 
+- [抽屉固定批量实评、接触与防推落](171_CABINET_CONTACT_AND_RECOVERY.md) · [跨种子测试与静态背景](172_WARM_AND_PLATE.md)
+
 - [抽屉早期权重对照与 35 次失败](169_CABINET_FIXED_COMPARISON.md) · [性能模板采用与排除](170_TEMPLATE_DECISIONS.md)
 
 - [回中五个接管现场](166_RECENTER_DECISIONS.md) · [冷启动与重复开销](167_TEMPLATE_STUDY.md) · [放瓶初值与相机干预](168_CAMERA_FORKS.md)
