@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [抽屉哪些场景需要重跑、CPU 并发和放瓶输入对照](180_DRAWER_CPU.md) · [逐项计时](sim-79.json)
+
 - [抽屉放置调度、192 局判分复验与 SpatialRT 取舍](179_RT_DECISIONS.md) · [轻量记录](sim-78.json)
 
 - [13 份权重、回中 44.5k 归档与四局动作对照](177_DRAWER_STABILITY.md) · [四模板耗时、动态阴影与相机位姿](178_SIM_SHADOW_AND_POSE.md)
