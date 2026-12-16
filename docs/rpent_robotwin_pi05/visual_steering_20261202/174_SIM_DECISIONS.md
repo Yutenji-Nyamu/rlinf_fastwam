@@ -1,5 +1,7 @@
 # 四个模板 · 按整轮耗时选择优化
 
+- [三池 261216、固定批量 15 组与权重位置](175_DRAWER_POOLS.md) · [抽屉 CPU 预演、跨种子速度与放瓶成像](176_SIM_CPU_AND_WARM.md)
+
 [模板索引](146_SIMULATION_TEMPLATES.md) · [上一轮](172_WARM_AND_PLATE.md) · [计时及几何复核](sim-75.json) · [抽屉训练优先级](173_DRAWER_ITERATION.md)
 
 ## 当前采用、排除、排队
@@ -46,6 +48,6 @@
 
 **抽屉。** SAPIEN 渲染部件和物理部件可以分开操作。[官方 API](https://sapien-sim.github.io/docs/api/sapien.pysapien.html)。上一轮隐藏模型后背景深度不动，颜色仍然改变。现在加了物理回放结束后的独立探针，直接从测试场景移除动态渲染部件，在六个姿态重新拍摄，分别量背景漂移、深度和原生露出部分的颜色。正式环境不拆部件。
 
-两个探针接在跨种子实测之后，各卡最长 360 秒，输出独立保存。两项新 GPU 测试均等待抽屉评测释放设备。正式相机不变。
+以上是短测前的设计。17:47 两个探针均已取得结果，跨种子抽屉 GRPO 通过，独评第二个进程退出异常。见[正式计时和取舍](176_SIM_CPU_AND_WARM.md)。正式相机不变。
 
 [计时及几何复算](../../../exports/visual-steering-1202/ops/sim_dojo75.py) · [交叉对照](../../../exports/visual-steering-1202/ops/sim_cross75.py) · [抽屉捕获](../../../exports/visual-steering-1202/ops/sim_twin_rt.py) · [队列入口](../../../exports/visual-steering-1202/ops/sim_follow75.py)

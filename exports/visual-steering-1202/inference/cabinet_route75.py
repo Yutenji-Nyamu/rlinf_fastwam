@@ -50,8 +50,11 @@ class Drawer75(RecenterSlots):
             if carrying(self.initial[1][1]-xyz[1,1],xyz[0,2]-self.initial[0][2]):kind='carry'
         if kind:
             assert len(self.tape)==start
-            self.alarm=preview(kind,self.seed,np.vstack((np.array(self.tape).reshape(-1,14),actions)),xyz)
-            self.checks.append(dict(start=start,kind=kind,alert=self.alarm))
+            from cabinet_cache76 import lookup
+            tape=np.vstack((np.array(self.tape).reshape(-1,14),actions))
+            saved=lookup(kind,self.seed,tape,xyz)
+            self.alarm=preview(kind,self.seed,tape,xyz) if saved is None else saved['alert']
+            self.checks.append(dict(start=start,kind=kind,alert=self.alarm,cached=saved is not None))
             if self.alarm and self.alarm==['release',start] and state['left_gripper']>.02:
                 self.center=True
                 self.events.append(dict(step=start,kind='release',boundary=True))

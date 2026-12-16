@@ -59,6 +59,22 @@ def environment(card):
     return env
 
 
+def policy_command(args):
+    # New drawer evaluations keep identical compute width inside each prompt route.
+    # Historical runs can explicitly select their original dynamic packing.
+    cmd=[setting("--pi05-python"),"-uB"]
+    if "--metrics" in args:
+        output=Path(args[args.index("--metrics")+1]).parent
+        if output.parent.parent.name.endswith("-cabinet-train-origin192-v1") and output.name=="A":
+            mode=os.environ.get("CABINET_BATCH_MODE","fixed16")
+            if mode not in ("fixed16","dynamic"):raise ValueError(mode)
+            if mode=="fixed16":
+                args=list(args)
+                args[args.index("--max-batch")+1]="16"
+                return cmd+[str(B/"ops/cabinet_policy73.py"),"serve","normal",*args]
+    return cmd+[str(B/"inference/size_policy_service.py"),*args]
+
+
 if __name__ == "__main__":
     card, kind, *args = sys.argv[1:]
     from size_queue_handoff import retiring_parent
@@ -66,7 +82,7 @@ if __name__ == "__main__":
         # The active wave can finish. Decline the retiring owner's next service or episode.
         raise SystemExit(75)
     if kind=="policy":
-        cmd = [setting("--pi05-python"),"-uB",str(B/"inference/size_policy_service.py"),*args]
+        cmd = policy_command(args)
     elif kind=="episode":
         # The SSH login soft limit is 1024. Concurrent SAPIEN scenes each open
         # their own render assets and sockets; lift only this worker's soft limit.

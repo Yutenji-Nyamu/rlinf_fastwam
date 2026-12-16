@@ -89,9 +89,33 @@ def correct(seed,out,opt):
             stages=[dict(stage='center',skill=kind,arm='left',start=cut,stop=stop)]))
     finally:env.offload(clear_cache=True)
 
+def pending_capture(dest,opt):
+    # The front queue may catch up with another teacher that is recording the
+    # exact same trial. Join only this attempt. No model/physics calls are changed.
+    import time,shutil
+    if dest.parents[2].name!='iteration75':return False
+    other=dest.parents[3]/'teacher-prefetch76'/opt['iteration']/dest.parent.name/dest.name
+    if not (other/'options.json').exists() or read(other/'options.json')!=opt:return False
+    while (other/'run.log').exists():
+        if (other/'success.json').exists():
+            trace=read(other/'success.json')
+            assert trace['seed']==opt['seed'] and trace['options']==opt and trace['native_success']
+            assert trace['max_state_error']<1e-5
+            shutil.copytree(other/'native_steps',dest/'native_steps',copy_function=os.link)
+            for f in ['entry.json','stages.json','success.json']:
+                if (other/f).is_file():os.link(other/f,dest/f)
+            print('Reused identical teacher trial',opt['seed'])
+            return True
+        if (other/'failed.json').exists():
+            raise RuntimeError('StageFailure in identical teacher run: '+read(other/'failed.json')['reason'][-280:])
+        if time.time()-(other/'run.log').stat().st_mtime>300:break
+        time.sleep(1)
+    return False
+
 if __name__=='__main__':
     dest=Path(sys.argv[1])
     opt=read(dest/'options.json')
+    if pending_capture(dest,opt):sys.exit(0)
     if opt['iteration']=='placement75':correct(opt['seed'],dest,opt)
     else:
         from cabinet_regrasp_teacher import replay
