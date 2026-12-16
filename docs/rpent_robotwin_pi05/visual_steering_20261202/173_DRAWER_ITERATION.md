@@ -68,6 +68,10 @@
 
 [采集训练与对照入口](../../../exports/visual-steering-1202/ops/cabinet_iteration75.py) · [分池抽样](../../../exports/visual-steering-1202/training/size_pools.py)
 
+## 正式入口的预演检查
+
+纯 CPU 预演子进程原先继承了父进程的图形设备配置，独立回放通过，接到正式启动环境时却退出。现已隔离子进程的图形初始化，正式渲染仍按原卡绑定。分别从 5、6 卡对应的启动环境读入同一套历史动作，两侧均识别出 819 在第 51 步防推落、1097 在第 250 步动作块开头拦截释放。这里只验证预演入口和时机，完整成败按独立 192 局评测统计。
+
 ## 权重归档
 
 [ModelScope 抽屉目录](https://www.modelscope.cn/models/yutenjiNyamu/SidneyXie-pi05_robotwin-backup/files?path=prompts/put_object_cabinet) 逐文件下载并与服务器 SHA-256 比对，槽 1 50k 为 3,147,653 字节，重抓 27k、46.5k 各 6,293,893 字节。三个文件全部相同于各自原件。回中 44.5k 留服务器，未上传。校验值见本页开头的 JSON。

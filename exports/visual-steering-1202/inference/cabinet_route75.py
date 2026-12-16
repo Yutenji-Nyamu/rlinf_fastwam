@@ -9,7 +9,12 @@ def preview(mode,seed,tape,xyz):
     script=Path(__file__).resolve().parents[1]/'ops'/'cabinet_preview75.py'
     env={**os.environ,'CUDA_VISIBLE_DEVICES':'','NVIDIA_VISIBLE_DEVICES':'none',
          'VK_ICD_FILENAMES':'/dev/null','VK_DRIVER_FILES':'/dev/null'}
+    # This child builds only PhysxCpuSystem. Pair the CPU-only device mask
+    # with its own module path, independent of the renderer bootstrap.
+    base=script.parents[1]
+    env['PYTHONPATH']=os.pathsep.join(str(base/name) for name in ('rpent','ops','inference','training'))
     env.pop('LD_PRELOAD',None)
+    env.pop('RLINF_OPENDW_GPU_SCOPE_MANIFEST',None)
     with tempfile.TemporaryDirectory() as d:
         p=Path(d)/'actions.npy'
         out=p.with_suffix('.json')
