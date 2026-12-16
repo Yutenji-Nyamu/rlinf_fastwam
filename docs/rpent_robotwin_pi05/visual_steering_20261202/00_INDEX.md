@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [放瓶整轮瓶颈、几何判分和共享内存传图](181_DOJO_RUNTIME.md) · [逐项证据](sim-80.json)
+
 - [抽屉哪些场景需要重跑、CPU 并发和放瓶输入对照](180_DRAWER_CPU.md) · [逐项计时](sim-79.json)
 
 - [抽屉放置调度、192 局判分复验与 SpatialRT 取舍](179_RT_DECISIONS.md) · [轻量记录](sim-78.json)
