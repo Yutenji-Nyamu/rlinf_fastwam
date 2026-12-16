@@ -124,6 +124,35 @@ def capture(out):
     except Exception:
         import traceback
         traceback.print_exc()
+    if os.getenv("RT_STATIC75")=="1":
+        # Disposable renderer after the episode. No visual is detached during a physical step.
+        first=None; report=[]
+        components=[(part.entity,part) for part,_ in views]
+        for entity,component in components:entity.remove_component(component)
+        for i,(qpos,pose,_) in enumerate(packets):
+            for art_body,q in zip(art,qpos):art_body.set_qpos(q)
+            item.set_pose(pose)
+            task.scene.update_render()
+            head=cameras[0]
+            head.take_picture()
+            now=picture(head);z=depth(head)
+            if first is None:
+                first=now.copy();firstz=z.copy()
+                np.savez(out/"fixed-plate.npz",rgb=first,z=firstz)
+            with np.load(out/f'f{i*50}.npz')as archive:
+                invisible=archive["blank"][0]
+                oldz=archive["empty_z"][0]
+                subject=archive["rgb"][0]
+                valid=(abs(archive["z"][0]-z)<.001)&(z<99)
+                report.append(dict(step=i*50,links=len(components),
+                    drift=float(abs(now.astype('f')-first).mean()),
+                    depth_moved=float((abs(z-firstz)>.001).mean()),
+                    depth_vs_hidden=float((abs(z-oldz)>.001).mean()),
+                    hidden_vs_detached=float(abs(now.astype('f')-invisible).mean()),
+                    fixed_error_on_exposed=float(abs(first.astype('f')-subject)[valid].mean()),
+                    hidden_error_on_exposed=float(abs(invisible.astype('f')-subject)[valid].mean())))
+            np.save(out/f"detached-{i*50}.npy",now)
+        (out/"plate75.json").write_text(json.dumps(report,indent=2))
     try:ep.env.offload(clear_cache=True)
     finally:os._exit(0)
 

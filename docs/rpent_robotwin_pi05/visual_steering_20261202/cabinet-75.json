@@ -1,0 +1,716 @@
+{
+  "training": {
+    "targets": {
+      "placement75": [
+        563,
+        1008,
+        1176,
+        1842,
+        223,
+        1097,
+        1954
+      ],
+      "retry75": [
+        70,
+        940,
+        964,
+        658,
+        1242
+      ],
+      "prevent75": [
+        281,
+        819,
+        877,
+        61,
+        70,
+        1008
+      ]
+    },
+    "order": [
+      "placement75",
+      "retry75",
+      "prevent75"
+    ],
+    "after": "controlled-73/complete.json + reserved simulator comparison",
+    "before": "resume stage place 29000",
+    "cards": [
+      5,
+      6
+    ],
+    "steps": {
+      "placement75": 25000,
+      "retry75": 25000,
+      "prevent75": 30000
+    },
+    "init": [
+      "recenter-44500",
+      "regrasp-46500",
+      "task-50000"
+    ],
+    "draw": [
+      1,
+      2,
+      3
+    ],
+    "eval": {
+      "width": 16,
+      "cases": 192,
+      "roles": [
+        "final",
+        "best",
+        "early"
+      ],
+      "control": "route-only"
+    },
+    "cosine_to_step": {
+      "placement75": 25000,
+      "retry75": 25000,
+      "prevent75": 30000
+    },
+    "optimizer": "fresh AdamW"
+  },
+  "fixed": {
+    "regrasp-46500": {
+      "success": 175,
+      "gains": null,
+      "losses": null
+    },
+    "recenter-30000": {
+      "success": 178,
+      "gains": [
+        1471,
+        1519,
+        1805
+      ],
+      "losses": []
+    },
+    "recenter-35500": {
+      "success": 178,
+      "gains": [
+        1176,
+        1471,
+        1805
+      ],
+      "losses": []
+    },
+    "recenter-39000": {
+      "success": 178,
+      "gains": [
+        1176,
+        1471,
+        1805
+      ],
+      "losses": []
+    },
+    "recenter-44500": {
+      "success": 178,
+      "gains": [
+        1471,
+        1519,
+        1805
+      ],
+      "losses": []
+    },
+    "replan": {
+      "success": 177,
+      "gains": [
+        1471,
+        1519
+      ],
+      "losses": []
+    },
+    "recenter-45000": {
+      "success": 178,
+      "gains": [
+        1471,
+        1519,
+        1805
+      ],
+      "losses": []
+    },
+    "recenter-50000": {
+      "success": 178,
+      "gains": [
+        1176,
+        1471,
+        1805
+      ],
+      "losses": []
+    },
+    "task-50000": {
+      "success": 172,
+      "gains": [],
+      "losses": [
+        929,
+        1242,
+        1895
+      ]
+    },
+    "regrasp-27000": {
+      "success": 175,
+      "gains": [],
+      "losses": []
+    }
+  },
+  "push": {
+    "records": 768,
+    "tp": 12,
+    "tn": 756,
+    "fp": 0,
+    "fn": 0,
+    "max_position_error": 0,
+    "cases": [
+      [
+        "regrasp50k-best",
+        281,
+        35
+      ],
+      [
+        "fixed73-recenter-44500",
+        877,
+        35
+      ],
+      [
+        "fixed73-recenter-44500",
+        819,
+        51
+      ],
+      [
+        "recenter-best",
+        281,
+        35
+      ],
+      [
+        "recenter-best",
+        61,
+        37
+      ],
+      [
+        "recenter-best",
+        70,
+        43
+      ],
+      [
+        "fixed73-recenter-44500",
+        281,
+        35
+      ],
+      [
+        "regrasp50k-best",
+        819,
+        51
+      ],
+      [
+        "regrasp50k-best",
+        1008,
+        36
+      ],
+      [
+        "recenter-best",
+        819,
+        51
+      ],
+      [
+        "recenter-final",
+        281,
+        35
+      ],
+      [
+        "recenter-final",
+        1008,
+        36
+      ]
+    ]
+  },
+  "placement": {
+    "records": 192,
+    "would_interrupt_success": 0,
+    "max_position_error": 0,
+    "cases": {
+      "223": {
+        "step": 250,
+        "kind": "release",
+        "boundary": true
+      },
+      "563": {
+        "step": 243,
+        "kind": "align"
+      },
+      "1008": {
+        "step": 347,
+        "kind": "align"
+      },
+      "1097": {
+        "step": 250,
+        "kind": "release",
+        "boundary": true
+      },
+      "1176": {
+        "step": 343,
+        "kind": "align"
+      },
+      "1471": {
+        "step": 233,
+        "kind": "align"
+      },
+      "1519": {
+        "step": 236,
+        "kind": "align"
+      },
+      "1805": {
+        "step": 234,
+        "kind": "align"
+      },
+      "1842": {
+        "step": 202,
+        "kind": "carry"
+      },
+      "1954": {
+        "step": 240,
+        "kind": "release"
+      }
+    }
+  },
+  "handoff": {
+    "223": {
+      "bits": 3,
+      "native": true,
+      "step": 254,
+      "entry": 0,
+      "command": "float64",
+      "target": "float64",
+      "diff": [
+        1.2002590255022483e-8,
+        6.319083034611594e-10,
+        5.077567521993842e-8,
+        5.095084665285299e-8,
+        4.320600127671881e-11,
+        2.258127929088971e-8,
+        0.05599999999999994,
+        0.0014213236401015017,
+        0.00006640432948756825,
+        0.0009427780147696074,
+        0.0005953280415262885,
+        0.00044827415018455774,
+        0.0019036621263244236,
+        0.011321265152693827
+      ]
+    },
+    "563": {
+      "bits": 3,
+      "native": true,
+      "step": 286,
+      "entry": 0,
+      "command": "float64",
+      "target": "float64",
+      "diff": [
+        0.001500943626856932,
+        0.006928011222177233,
+        0.001602933452131694,
+        0.001966227791379005,
+        0.000948719065593906,
+        0.0009827026323987464,
+        0.03743130875254719,
+        0.0016619899327918741,
+        0.008547698373580825,
+        0.003669344049938128,
+        0.0007073764269751592,
+        0.0006621704111817728,
+        0.001989571257519529,
+        0.008250024702992964
+      ]
+    },
+    "1008": {
+      "bits": 3,
+      "native": true,
+      "step": 390,
+      "entry": 0,
+      "command": "float64",
+      "target": "float64",
+      "diff": [
+        0.00009543968721037466,
+        0.0023006063930153253,
+        0.0026007679246524695,
+        0.0037020093287041256,
+        0.0003895522892784914,
+        0.001417637008946926,
+        0.034756392531252844,
+        0.0011746430313590572,
+        0.004130950102490871,
+        0.0028627903148622513,
+        0.00039073591127225527,
+        0.00039317486707668436,
+        0.00005156791888061285,
+        0.005294281141850599
+      ]
+    },
+    "1097": {
+      "bits": 3,
+      "native": true,
+      "step": 258,
+      "entry": 0,
+      "command": "float64",
+      "target": "float64",
+      "diff": [
+        2.493985173934732e-8,
+        7.183361816487377e-8,
+        5.708420403038872e-9,
+        5.549915016445084e-8,
+        8.861797129444682e-10,
+        2.474543481234548e-8,
+        0.04599999999999993,
+        0.0003198879550350142,
+        0.001511079864159548,
+        0.002451114889691852,
+        0.0004385555328352275,
+        0.0007242687006840942,
+        0.0009206605862428496,
+        0.010228821302040059
+      ]
+    },
+    "1176": {
+      "bits": 3,
+      "native": true,
+      "step": 395,
+      "entry": 0,
+      "command": "float64",
+      "target": "float64",
+      "diff": [
+        2.8739803537014552e-8,
+        1.1553964451849197e-7,
+        1.1920928955078125e-7,
+        5.801518754289248e-8,
+        7.1603102613782e-10,
+        2.9764679276844674e-8,
+        0.008399999999999963,
+        5.5705482893131375e-8,
+        1.1687876977362066e-7,
+        2.949604871460565e-8,
+        5.9159181997614496e-8,
+        5.905104050185628e-8,
+        5.960100701862814e-8,
+        0.009526394128502536
+      ]
+    },
+    "1842": {
+      "bits": 3,
+      "native": true,
+      "step": 258,
+      "entry": 0,
+      "command": "float64",
+      "target": "float64",
+      "diff": [
+        2.900407491956969e-8,
+        1.1582681036514941e-7,
+        1.1875466299215987e-7,
+        5.682396730932737e-8,
+        3.092883588129425e-10,
+        2.9670800816283815e-8,
+        0.009104484666812906,
+        5.825937532399905e-8,
+        1.1387238085802665e-7,
+        2.8354617875869792e-8,
+        5.876716691055606e-8,
+        5.951018211547421e-8,
+        5.9439328792265655e-8,
+        0.009640388269440359
+      ]
+    },
+    "1954": {
+      "bits": 3,
+      "native": true,
+      "step": 254,
+      "entry": 0,
+      "command": "float64",
+      "target": "float64",
+      "diff": [
+        1.3936779397205612e-8,
+        6.868299440299097e-8,
+        1.0457265453567288e-7,
+        2.7381528822090218e-8,
+        1.2091418144510868e-10,
+        1.4483640620177596e-8,
+        0.045599999999999974,
+        0.0019818386327989934,
+        0.010988527100495915,
+        0.0017352396949241733,
+        0.0014206412578419148,
+        0.00037671454022025763,
+        0.002035831397140919,
+        0.0054015665880533525
+      ]
+    },
+    "prevent75-819": {
+      "alert": null,
+      "step": 51,
+      "err": 0,
+      "height": 0.00530087947845459,
+      "grip": 0.6956669973402031,
+      "top": true
+    },
+    "retry75-940": {
+      "alert": [
+        192,
+        "empty_lift"
+      ],
+      "step": 250,
+      "err": 0,
+      "height": 0.000039577484130859375,
+      "grip": 1,
+      "top": true
+    },
+    "retry75-964": {
+      "alert": [
+        41,
+        "pushed"
+      ],
+      "step": 100,
+      "err": 0,
+      "height": 0.05723106861114502,
+      "grip": 0.9932082761215577,
+      "top": true
+    },
+    "prevent75-1008": {
+      "alert": null,
+      "step": 36,
+      "err": 0,
+      "height": 0,
+      "grip": 1,
+      "top": true
+    },
+    "prevent75-877": {
+      "alert": null,
+      "step": 35,
+      "err": 0,
+      "height": 0.00028449296951293945,
+      "grip": 1,
+      "top": true
+    },
+    "retry75-70": {
+      "alert": [
+        41,
+        "pushed"
+      ],
+      "step": 100,
+      "err": 0,
+      "height": -1.7881393432617188e-7,
+      "grip": 1,
+      "top": true
+    },
+    "prevent75-281": {
+      "alert": null,
+      "step": 35,
+      "err": 0,
+      "height": 5.960464477539063e-8,
+      "grip": 0.9999715069794364,
+      "top": true
+    },
+    "retry75-1242": {
+      "alert": [
+        195,
+        "empty_lift"
+      ],
+      "step": 250,
+      "err": 0,
+      "height": 0.031204700469970703,
+      "grip": 0.38259738108973795,
+      "top": true
+    },
+    "retry75-658": {
+      "alert": [
+        195,
+        "empty_lift"
+      ],
+      "step": 250,
+      "err": 0,
+      "height": 0.00003898143768310547,
+      "grip": 0.6018379450125968,
+      "top": true
+    },
+    "prevent75-61": {
+      "alert": null,
+      "step": 37,
+      "err": 0,
+      "height": 0,
+      "grip": 0.9994575224840565,
+      "top": true
+    },
+    "prevent75-70": {
+      "alert": null,
+      "step": 43,
+      "err": 0,
+      "height": 0.030575156211853027,
+      "grip": 0.992011989957807,
+      "top": true
+    }
+  },
+  "regrasp46500_width": {
+    "dynamic": 184,
+    "fixed16": 175,
+    "identical_inputs": 192,
+    "different_first_plans": 144,
+    "flips": [
+      {
+        "seed": 70,
+        "dynamic": true,
+        "fixed": false,
+        "first_batch": [
+          2,
+          16
+        ]
+      },
+      {
+        "seed": 223,
+        "dynamic": true,
+        "fixed": false,
+        "first_batch": [
+          9,
+          16
+        ]
+      },
+      {
+        "seed": 563,
+        "dynamic": true,
+        "fixed": false,
+        "first_batch": [
+          10,
+          16
+        ]
+      },
+      {
+        "seed": 877,
+        "dynamic": true,
+        "fixed": false,
+        "first_batch": [
+          10,
+          16
+        ]
+      },
+      {
+        "seed": 892,
+        "dynamic": true,
+        "fixed": false,
+        "first_batch": [
+          9,
+          16
+        ]
+      },
+      {
+        "seed": 940,
+        "dynamic": true,
+        "fixed": false,
+        "first_batch": [
+          11,
+          16
+        ]
+      },
+      {
+        "seed": 964,
+        "dynamic": true,
+        "fixed": false,
+        "first_batch": [
+          11,
+          16
+        ]
+      },
+      {
+        "seed": 1097,
+        "dynamic": true,
+        "fixed": false,
+        "first_batch": [
+          2,
+          16
+        ]
+      },
+      {
+        "seed": 1519,
+        "dynamic": true,
+        "fixed": false,
+        "first_batch": [
+          10,
+          16
+        ]
+      },
+      {
+        "seed": 1681,
+        "dynamic": false,
+        "fixed": true,
+        "first_batch": [
+          12,
+          16
+        ]
+      },
+      {
+        "seed": 1954,
+        "dynamic": true,
+        "fixed": false,
+        "first_batch": [
+          11,
+          16
+        ]
+      }
+    ]
+  },
+  "archive": [
+    {
+      "name": "prompts/put_object_cabinet/regrasp-256-adamw-step27000/size_prompt.pt",
+      "bytes": 6293893,
+      "sha256": "84fb0a8312aa9939c98a15e8217a1262c6a65af657cd1b50e73c7fbb00c881cf",
+      "equal": true
+    },
+    {
+      "name": "prompts/put_object_cabinet/regrasp-256-adamw-step46500/size_prompt.pt",
+      "bytes": 6293893,
+      "sha256": "6408c5b61bf077f2ad1f5868b8edb22d942d77ac9655d75c96002de0d0d3b46f",
+      "equal": true
+    },
+    {
+      "name": "prompts/put_object_cabinet/slot1-256-adamw-step50000/size_prompt.pt",
+      "bytes": 3147653,
+      "sha256": "8a9e0a2ada9d052d9cf79ac13892299ebbe5e30c287ed64df56b0d6128d70a6a",
+      "equal": true
+    }
+  ],
+  "loss500": {
+    "steps": [
+      20000,
+      25000,
+      30000,
+      50000
+    ],
+    "regrasp": [
+      0.0035815,
+      0.003344,
+      0.0030591,
+      0.0028631
+    ],
+    "recenter": [
+      0.0032446,
+      0.0029054,
+      0.0026303,
+      0.0024697
+    ]
+  },
+  "validation": {
+    "pack": "PASS",
+    "old_scenes_checked": {
+      "regrasp": 8,
+      "recenter": 4
+    },
+    "trial_episodes": {
+      "regrasp": [
+        877,
+        964
+      ],
+      "recenter": [
+        1176,
+        1471
+      ]
+    },
+    "windows_in_3_batches": [
+      16,
+      32,
+      48
+    ]
+  }
+}

@@ -25,8 +25,7 @@ def chosen(seed):
 
 
 def convert(args):
-    seed,ep,offset,raw,out=args
-    folder=chosen(seed)
+    seed,ep,offset,raw,out,folder=args
     trace=read(folder/"success.json")
     prefix,n=trace["prefix"],trace["stop"]
     assert trace["seed"]==seed and trace["native_success"] and trace["max_state_error"]<1e-5
@@ -92,8 +91,8 @@ def convert(args):
     return label,dict(episode_index=ep,stats=stats)
 
 
-def pack(seeds,target):
-    assert seeds and all(i in CANDIDATES for i in seeds)
+def pack(seeds,target,*,extra=(),prefix=None):
+    assert (seeds or extra) and all(i in CANDIDATES for i in seeds)
     pool=read(WORK/"clean-pools.json")
     raw=Path(pool["raw"][0]["root"])
     info=read(raw/"meta/info.json")
@@ -102,9 +101,11 @@ def pack(seeds,target):
     pending=target.with_name(target.name+".building")
     assert not target.exists()
     args=[]
-    for ep,seed in enumerate(seeds):
-        args.append((seed,ep,total,raw,pending))
-        total+=read(chosen(seed)/"success.json")["stop"]
+    paths=[chosen(seed) for seed in seeds]+list(extra)
+    for ep,folder in enumerate(paths):
+        trace=read(folder/"success.json")
+        args.append((trace["seed"],ep,total,raw,pending,folder))
+        total+=trace["stop"]
     with ProcessPoolExecutor(max_workers=min(4,len(args))) as poolcpu:
         rows=list(poolcpu.map(convert,args))
     info.update(total_episodes=len(rows),total_frames=total,total_tasks=len(rows),splits={"train":f"0:{len(rows)}"})
@@ -114,7 +115,7 @@ def pack(seeds,target):
     write_jsonl(meta/"episodes.jsonl",[dict(episode_index=i,tasks=[a["command"]],length=a["stop"])for i,(a,_) in enumerate(rows)])
     write_jsonl(meta/"tasks.jsonl",[dict(task_index=i,task=a["command"])for i,(a,_) in enumerate(rows)])
     write_jsonl(meta/"episodes_stats.jsonl",[r for _,r in rows])
-    pool["recovery"]=[dict(root=str(target),scene=f"regrasp-{row['seed']}",offset=args[i][2],spans=row["spans"])
+    pool["recovery"]=[dict(root=str(target),scene=(f"{prefix}-{i}-{row['seed']}" if prefix else f"regrasp-{row['seed']}"),offset=args[i][2],spans=row["spans"])
                       for i,(row,_) in enumerate(rows)]
     for j in [0,500,29500]:
         sampler=PoolWindows(pool,{},123,j,j+3)
@@ -128,7 +129,7 @@ def pack(seeds,target):
     print("totals",{k:sum(e-b for r in v for b,e in r["spans"])for k,v in pool.items()},flush=True)
     pending.rename(target)
     if target.name=="recovery":
-        save(WORK/"manifest.json",pool)
+        save(target.parent/"manifest.json",pool)
 
 
 if __name__=="__main__":

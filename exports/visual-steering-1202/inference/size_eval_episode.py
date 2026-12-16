@@ -169,6 +169,10 @@ class Episode:
                 from cabinet_regrasp_slots import RegraspSlots
                 assert entry["episode_info"]["{a}"]=="left"
                 self.oracle_slots=RegraspSlots(self.task)
+            if self.slot_scheduler in ("cabinet-placement75","cabinet-prevent75"):
+                from cabinet_route75 import Drawer75
+                assert entry["episode_info"]["{a}"]=="left"
+                self.oracle_slots=Drawer75(self.task,seed,self.slot_scheduler.split("-")[1][:-2])
             if self.slot_scheduler == "cabinet-recenter-v1":
                 from cabinet_recenter_slots import RecenterSlots
                 assert entry["episode_info"]["{a}"]=="left"
@@ -334,6 +338,16 @@ class Episode:
             if result["request"]!=req or actions.shape!=(50,14) or not np.isfinite(actions).all():
                 raise RuntimeError("Mismatched or invalid policy response")
             before=observation["robot_state"]
+            if self.slot_scheduler in ("cabinet-placement75","cabinet-prevent75"):
+                if self.oracle_slots.plan(self.step,points(self.task),before,actions):
+                    # Same observation and noise. Preserve the discarded proposal separately.
+                    np.save(self.out/f"veto-{self.step:04d}.npy",actions)
+                    req=dict(req,prompt_route=list(self.oracle_slots.keys()))
+                    packed["_collection_request"]=req
+                    result=self.policy.predict(packed)
+                    actions=np.asarray(result["action"])
+                    if result["request"]!=req or actions.shape!=(50,14) or not np.isfinite(actions).all():
+                        raise RuntimeError("Invalid corrective response")
             previous=before
             states=[]
             start=self.step
@@ -365,7 +379,9 @@ class Episode:
                                             {a:state[f"{a}_gripper"] for a in ARMS},
                                             {a:state[f"{a}_tcp_pose"][:3] for a in ARMS})
                 block_xyz = points(self.task)
-                if self.slot_scheduler == "cabinet-recenter-v1":
+                if self.slot_scheduler in ("cabinet-placement75","cabinet-prevent75"):
+                    route_changed=self.oracle_slots.after(self.step,block_xyz,state,action,actions[self.step-start:])
+                elif self.slot_scheduler == "cabinet-recenter-v1":
                     route_changed = self.oracle_slots.update_with_plan(
                         self.step,block_xyz,previous,state,actions[self.step-start:])
                 else:
@@ -408,9 +424,10 @@ class Episode:
                 break
         final,_=self.observe()
         Image.fromarray(final["views"]["head"]["rgb"]).save(self.out/"final.png")
-        if self.slot_scheduler in ("privileged-placement-v2","cabinet-v1-slot2","cabinet-v1-slot3","cabinet-regrasp-v1","cabinet-recenter-v1"):
+        if self.slot_scheduler in ("privileged-placement-v2","cabinet-v1-slot2","cabinet-v1-slot3","cabinet-regrasp-v1","cabinet-recenter-v1","cabinet-placement75","cabinet-prevent75"):
             log=dict(scheduler=self.slot_scheduler,events=self.oracle_slots.events)
             if hasattr(self.oracle_slots,"contacts"):log["contacts"]=self.oracle_slots.contacts
+            if hasattr(self.oracle_slots,"checks"):log["checks"]=self.oracle_slots.checks
             save(self.out/"slot-events.json",log)
         np.savez_compressed(self.out/"scorer.npz",step_xyz_tcp_grip_qpos=np.asarray(self.geometry))
         name="rollout-result.json" if stream is not None else "result.json"

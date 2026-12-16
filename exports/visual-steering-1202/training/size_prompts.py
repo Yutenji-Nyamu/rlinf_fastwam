@@ -158,6 +158,13 @@ def train_prompt(model, length, task_prompt=None, *, initialize_from_task=False)
     if initialize_from_task:
         # Clone the most specific parent at both ends, retaining a frozen copy.
         source = saved[saved["order"][0]]
+        # The old boolean selects the closest frozen parent. A checkpoint path
+        # initializes just the trainable guide, with a fresh optimizer.
+        if isinstance(initialize_from_task, str):
+            prior = _read(initialize_from_task)
+            assert saved["order"] == ["task"] and prior["order"] == ["guide", "task"]
+            assert all(torch.equal(saved["task"][k], prior["task"][k]) for k in ("vision", "action"))
+            source = prior["guide"]
         if source["vision"].shape[0] != length:
             raise ValueError("The new and parent prompt lengths must match")
         vision = source["vision"].to(device)

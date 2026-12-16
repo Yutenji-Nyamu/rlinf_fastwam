@@ -31,9 +31,11 @@ def make_cfg(slot,phase,parent):
     launches=q.OUT/"training"/TEMPLATES[slot]/"launches"
     src=sorted(launches.glob("*/size_ranking.yaml"))[-1]
     cfg=OmegaConf.load(src)
-    regrasp=slot==2 and phase in ("regrasp","recenter")
+    revision=slot==2 and phase in ("placement75","retry75","prevent75")
+    regrasp=slot==2 and (revision or phase in ("regrasp","recenter"))
     if regrasp:
-        pool=read(ROOT/(phase+"-v1")/"manifest.json")
+        folder=ROOT/"iteration75"/phase if revision else ROOT/(phase+"-v1")
+        pool=read(folder/"manifest.json")
         assert set(pool)=={"raw","critical","recovery"} and pool["recovery"]
     elif slot==1:
         pool=raw_manifest(TASK)
@@ -49,10 +51,15 @@ def make_cfg(slot,phase,parent):
     cfg.runner.max_steps=STEPS[slot]
     cfg.runner.save_interval=100 if slot==1 else 500
     # An extension continues on the floor of the original cosine schedule.
-    cfg.actor.optim.total_training_steps=40000 if slot==1 else (30000 if regrasp else STEPS[slot])
+    cfg.actor.optim.total_training_steps=40000 if slot==1 else (30000 if regrasp and not revision else STEPS[slot])
     cfg.actor.frozen_prompt=str(parent/"size_prompt.pt") if parent else None
     with open_dict(cfg.actor):
         cfg.actor.size_initial_guide_from_task=bool(parent)
+        if revision and phase!="prevent75":
+            prev,step=("recenter",44500) if phase=="placement75" else ("regrasp",46500)
+            prior=FAST/f"slot2-{prev}-256-adamw/checkpoints/global_step_{step}/size_prompt.pt"
+            assert prior.is_file()
+            cfg.actor.size_initial_guide_from_task=str(prior)
         cfg.actor.pop("size_profile_update",None)
         # A sorting cache hash cannot identify a drawer frame. The new key is
         # built by source_identity + the actual frozen tower for each view.
@@ -308,6 +315,18 @@ def main():
             result=subprocess.run([sys.executable,"-uB",str(trial/"src/sim_warm74.py"),"run"],
                                   cwd=B, stdout=log, stderr=subprocess.STDOUT)
         save(trial/"returned.json",dict(code=result.returncode, time=time.time()))
+    probe=q.STATE/"sim-261214/accel75"
+    if (probe/"once.json").is_file() and (ROOT/"controlled-73/complete.json").is_file():
+        q.status("simulator_replay", cases=["static-background","paired-inputs"], directory=str(probe), cards=[5,6])
+        with (probe/"run.log").open("ab") as log:
+            result=subprocess.run([q.PY,"-uB",str(q.OPS/"sim_follow75.py"),"run"],
+                                  cwd=B, stdout=log, stderr=subprocess.STDOUT)
+        save(probe/"exit.json",dict(code=result.returncode, time=time.time()))
+    iteration=ROOT/"iteration75"
+    if (iteration/"request.json").is_file() and not (iteration/"complete.json").exists():
+        with (iteration/"queue.log").open("ab") as log:
+            subprocess.run([q.PY,"-uB",str(q.OPS/"cabinet_iteration75.py"),"run"],
+                           cwd=B, stdout=log, stderr=subprocess.STDOUT, check=True)
     if (q.STATE/"sim-261214/request.json").is_file():
         from sim_trial_queue import after_regrasp
         after_regrasp(q,ROOT)

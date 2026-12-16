@@ -1,5 +1,7 @@
 # 推理与仿真评测加速索引
 
+- [抽屉三份槽 2 迭代、固定批量与权重归档](173_DRAWER_ITERATION.md) · [四模板耗时分解与静态背景实测](174_SIM_DECISIONS.md)
+
 - [抽屉固定批量实评、接触与防推落](171_CABINET_CONTACT_AND_RECOVERY.md) · [跨种子测试与静态背景](172_WARM_AND_PLATE.md)
 
 - [抽屉早期权重对照与 35 次失败](169_CABINET_FIXED_COMPARISON.md) · [性能模板采用与排除](170_TEMPLATE_DECISIONS.md)

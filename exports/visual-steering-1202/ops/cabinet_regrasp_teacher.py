@@ -58,12 +58,17 @@ def replay(seed, output, options):
     from cabinet_slot1_review import FirstFault
     from robotwin.envs.utils import ArmTag
     enable()
+    revision=options.get('iteration')
     src = BASE / f'seed-{seed}'
+    if revision:
+        assert revision in ('retry75','prevent75') and options['arm'] in ('recenter-best','fixed73-recenter-44500','recenter-final')
+        src = EVALUATION/f"cabinet-{options['arm']}-cabinet-train-origin192-v1/formal/A/seed-{seed}"
     initial, result = read(src/'initial.json'), read(src/'result.json')
     bank = read(BANK)
     entry = bank['by_seed'][str(seed)]
     assert not result['native_success'] and result['language_protocol'] == bank['sha256']
-    assert initial['goal'] == entry['text'] and initial['checkpoint'] == read(WORK.parent/'slot1-selected.json')['parents']['task']
+    assert initial['goal'] == entry['text']
+    if not revision:assert initial['checkpoint'] == read(WORK.parent/'slot1-selected.json')['parents']['task']
     assert initial['limit'] == 700 and entry['episode_info']['{a}'] == 'left'
     with np.load(src/'scorer.npz') as d:
         expected = d['step_xyz_tcp_grip_qpos']
@@ -83,7 +88,15 @@ def replay(seed, output, options):
         contacts = touched(task, [task.object,task.cabinet])
         watch = FirstFault(origin[0])
         prefix = int(options.get('prefix', 200 if seed in (929,1681,1895) else 50))
-        assert prefix in (50,200)
+        if revision:
+            routes={c["start"]:c["route"] for c in map(json.loads,(src/'chunks.jsonl').read_bytes().splitlines())}
+            if revision=='retry75':
+                assert routes[prefix]==['regrasp','task'] and routes[prefix-50]==['regrasp','task']
+            else:
+                assert prefix==options['forecast']['cut'] and options['forecast']['max_error']<1.e-5
+                assert options['forecast']['seed']==seed and options['forecast']['tag']==options['arm']
+        else:assert prefix in (50,200)
+        imgerr=[]
         flags = dict(phase='prefix_replay',task_name=TASK,task_config='demo_clean',seed=seed,
                      original_instruction=initial['goal'],instruction=initial['goal'],arm='left')
         state = lambda: env._robot_state(sub)
@@ -95,9 +108,9 @@ def replay(seed, output, options):
             if t%50 == 0:
                 with np.load(src/f'input-{t:04d}.npz') as d:
                     actions=d['actions'].copy()
-                    assert np.array_equal(before['head'],d['head'])
-                    assert np.array_equal(before['left_wrist'],d['wrists'][0])
-                    assert np.array_equal(before['right_wrist'],d['wrists'][1])
+                    for k,v in [('head',d['head']),('left_wrist',d['wrists'][0]),('right_wrist',d['wrists'][1])]:
+                        imgerr.append(float(np.mean(abs(before[k].astype('f')-v))))
+                        if not revision:assert np.array_equal(before[k],v)
             action=actions[t%50]
             hasher.update(action.tobytes())
             task.take_action(action.astype(np.float64),action_type='qpos')
@@ -109,15 +122,20 @@ def replay(seed, output, options):
             watch.update(t+1,xyz[0],xyz[1],after['left_tcp_pose'][:3],after['left_gripper'],contacts()[0,0]==3)
             record_step(output/'native_steps',flags,t,before,action,after,env._episode_status(sub))
         assert task.take_action_cnt==prefix and not task.eval_success and max_error<1e-5
-        assert watch.alert and watch.alert[1] in ('pushed','empty_lift') and (watch.alert[0]+49)//50*50 == prefix
-        with np.load(src/f'input-{prefix:04d}.npz') as f:
-            before=capture_before(env,sub,camera)
-            assert all(np.array_equal(before[k],v) for k,v in (
-                ('head',f['head']),('left_wrist',f['wrists'][0]),('right_wrist',f['wrists'][1])))
-        info=dict(seed=seed,prefix=prefix,trigger=watch.alert,object=entry['episode_info']['{A}'],
+        if not revision:
+            assert watch.alert and watch.alert[1] in ('pushed','empty_lift') and (watch.alert[0]+49)//50*50 == prefix
+            with np.load(src/f'input-{prefix:04d}.npz') as f:
+                before=capture_before(env,sub,camera)
+                assert all(np.array_equal(before[k],v) for k,v in (
+                    ('head',f['head']),('left_wrist',f['wrists'][0]),('right_wrist',f['wrists'][1])))
+        elif revision=='retry75':
+            assert watch.alert and watch.alert[1] in ('pushed','empty_lift')
+            assert xyz[0,2]>=origin[0,2]-.10
+        info=dict(seed=seed,prefix=prefix,trigger=[prefix,revision] if revision else watch.alert,
+                  input_max_mae=max(imgerr),object=entry['episode_info']['{A}'],
                   goal=initial['goal'],origin=initial['xyz'],handoff=points(task).tolist(),
                   drawer_at_entry=travel(),max_state_error=max_error,action_sha256=hasher.hexdigest(),
-                  options=options,checkpoint='slot1-final-50000',cohort=bank['sha256'])
+                  options=options,checkpoint=options.get('arm','slot1-final-50000'),cohort=bank['sha256'])
         print('entry',info,flush=True)
         save(output/'entry.json',info)
         teacher=SizeTeacher(env,sub,camera,initial,output)
