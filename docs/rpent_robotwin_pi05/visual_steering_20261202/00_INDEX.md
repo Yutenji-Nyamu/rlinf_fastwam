@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- 12 月 17 日晚 · [抽屉 192 局原生图重建、真实策略对照和换波清理取舍](201_NATIVE_SUFFIX.md) · [四路模板采用情况](146_SIMULATION_TEMPLATES.md)
+
 - 12 月 17 日晚 · [抽屉换波实测与驱动锁](200_PAIRED.md) · [抽屉建场拆解](197_TWIN_AUDIT.md) · [放瓶控制和判分](198_DOJO_NATIVE.md) · [六局按动作查原生图](199_RT_PREFIX.md)
 
 - 12 月 17 日晚 · [四套默认配置和采用结论](146_SIMULATION_TEMPLATES.md) · [抽屉 96 路在线双波、独评换波显存](194_TWIN_NATIVE.md) · [放瓶判分与终止检查](195_DOJO_SCORE.md) · [低分辨率相机、传图和 SpatialRT](196_RT_HEAD.md)
