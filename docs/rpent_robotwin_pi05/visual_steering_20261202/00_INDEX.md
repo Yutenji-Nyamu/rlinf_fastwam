@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- 12 月 17 日 · [抽屉四组权重与按需快速评测](190_DRAWER_QUICK.md) · [四套默认配置](146_SIMULATION_TEMPLATES.md) · [抽屉两波与第三波](193_TWIN_WAVES.md) · [放瓶判分](191_DOJO_SCORE.md) · [双仿真 SpatialRT 对照](192_RT_COMPARE.md) · [大文件索引](122_STORAGE_LOCATIONS.md)
+
 - 12 月 17 日 · [放置 25k 选定权重和推理复现](187_PLACEMENT_25K.md) · [三路续训至 40k、组合调度与双卡重跑](189_DRAWER_40K.md) · [放瓶 GRPO 八轮耗时分析](188_SIM_PRIORITY.md)
 
 - [12 月 17 日 · 抽屉六组新权重、54 局物理复验与放瓶 180 次策略对照](186_SIM_PROGRESS.md) · [逐组和逐帧数据](sim-92.json)
