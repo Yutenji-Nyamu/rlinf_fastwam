@@ -52,6 +52,9 @@ def make_cfg(slot,phase,parent):
     cfg.runner.save_interval=100 if slot==1 else 500
     # An extension continues on the floor of the original cosine schedule.
     cfg.actor.optim.total_training_steps=40000 if slot==1 else (30000 if regrasp and not revision else STEPS[slot])
+    if revision and STEPS[slot]==40000:
+        # Resume the same cosine schedule, including its original floor.
+        cfg.actor.optim.total_training_steps=read(ROOT/'iteration75/request.json')['steps'][phase]
     cfg.actor.frozen_prompt=str(parent/"size_prompt.pt") if parent else None
     with open_dict(cfg.actor):
         cfg.actor.size_initial_guide_from_task=bool(parent)
@@ -252,6 +255,9 @@ def train(slot,phase,parent):
     candidates=read(selection)["candidates"]
     if phase in ("regrasp","recenter") and STEPS[slot]>30000:
         candidates=[c for c in candidates if c["step"]>30000]
+    if phase in ('placement75','retry75','prevent75') and STEPS[slot]==40000:
+        original=read(ROOT/'iteration75/request.json')['steps'][phase]
+        candidates=[c for c in candidates if c['step']>original]
     return choose(candidates,STEPS[slot],parent,slot)
 
 

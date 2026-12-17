@@ -111,12 +111,18 @@ def prepare(phase):
     assert len(prior)==dict(placement75=4,retry75=8,prevent75=0)[phase]
     pack.pack(prior,dst/'recovery',extra=chosen,prefix=phase)
 
-def test(phase,role,path):
+def test(phase,role,path,*,report_root=ROOT,joint=None):
     table=read(cs.FAST/'regrasp50k-best/size_slots.json')
     name=dict(placement75='recenter',retry75='regrasp',prevent75='prevent')[phase]
     table['tables'][name]=dict(checkpoint=str(path),table='guide')
     if phase!='retry75':table['scheduler']='cabinet-'+phase
     tag=f"cabinet-{phase}-{role}-{path.name.removeprefix('global_step_')}"
+    if joint is not None:
+        assert set(joint)==set(STEPS)
+        table['scheduler']='cabinet-joint93'
+        for key,p in (('regrasp','retry75'),('prevent','prevent75'),('recenter','placement75')):
+            table['tables'][key]=dict(checkpoint=str(joint[p]),table='guide')
+        tag='cabinet-joint93-'+role+'-'+'-'.join(joint[p].name[12:] for p in STEPS)
     wt=cs.FAST/tag
     spec=wt/'size_slots.json'
     if spec.exists():assert read(spec)==table
@@ -147,7 +153,10 @@ def test(phase,role,path):
     report=dict(step=path.name,success=len(wins),triggered=sorted(used),triggered_wins=sorted(used&wins),
                 gained=sorted(wins-ref),lost=sorted(ref-wins),outside_sources=[len(wins-sources),192-len(sources)],
                 unmatched=sorted((wins^ref)-used)if phase!='retry75'else None)
-    save(ROOT/phase/f'{role}.json',report)
+    if joint is not None:
+        report=dict(success=len(wins),failed=sorted(set(cohort['seeds'])-wins),tag=tag,
+                    steps={k:v.name for k,v in joint.items()},scheduler=table['scheduler'])
+    save(report_root/('joint' if joint is not None else phase)/f'{role}.json',report)
     return report
 
 def check():
@@ -172,6 +181,28 @@ def check():
     import cabinet_recenter_pack, cabinet_regrasp_pack
     return parent
 
+def extend93(parent,request):
+    dest=ROOT/'extend93'
+    order=['prevent75','placement75','retry75']
+    assert request==dict(order=order,decay=STEPS,target=40000,roles=list(cs.ORDER),scenes=192,width=16)
+    cs.STEPS[2]=request['target']
+    summary={}
+    chosen={}
+    for phase in order:
+        weights=cs.train(2,phase,parent)
+        assert len(set(weights.values()))==3
+        chosen[phase]=weights
+        summary[phase]={role:test(phase,role,weights[role],report_root=dest) for role in cs.ORDER}
+        save(dest/'progress.json',summary)
+    summary['joint']={}
+    for role in cs.ORDER:
+        joint={phase:chosen[phase][role]for phase in order}
+        summary['joint'][role]=test('placement75',role,joint['placement75'],report_root=dest,joint=joint)
+        save(dest/'progress.json',summary)
+    save(dest/'complete.json',summary)
+    save(ROOT/'complete.json',summary)
+
+
 def run():
     parent=check()
     assert len(read(CONTROL/'complete.json'))==15
@@ -181,6 +212,8 @@ def run():
     for phase in ORDER:
         if not (ROOT/phase/'collection.json').exists() or not (ROOT/phase/'manifest.json').exists():
             prepare(phase)
+    request=ROOT/'extend93/request.json'
+    if request.exists():return extend93(parent,read(request))
     summary={}
     for phase in ORDER:
         if not (ROOT/phase/'manifest.json').exists():

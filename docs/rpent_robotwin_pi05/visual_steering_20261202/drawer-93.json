@@ -1,0 +1,133 @@
+{
+  "test": "fixed width 16, put_object_cabinet, first live single-table comparison",
+  "full_time_basis": "prompt specification creation to summary",
+  "trial_time_basis": "two services through comparison, including loading",
+  "base": "cabinet-placement75-route-only-44500",
+  "target": "cabinet-placement75-final-25000",
+  "scheduler": "cabinet-placement75",
+  "route": "recenter",
+  "old": "9cdb640c7291a2aadcd02991d815fe5160b9661c9856f1ef63606a9cd01ef995",
+  "new": "c0f528ee8058589437021b64c7efca45b074464027cbbd828a9c67ab58b6c0b6",
+  "fixed": {
+    "task": "8a9e0a2ada9d052d9cf79ac13892299ebbe5e30c287ed64df56b0d6128d70a6a",
+    "regrasp": "6408c5b61bf077f2ad1f5868b8edb22d942d77ac9655d75c96002de0d0d3b46f"
+  },
+  "active": [
+    223,
+    563,
+    1008,
+    1097,
+    1176,
+    1471,
+    1519,
+    1805,
+    1842,
+    1954
+  ],
+  "fresh": 10,
+  "carried": 182,
+  "score": 184,
+  "before": 181,
+  "gained": [
+    563,
+    1008,
+    1176,
+    1954
+  ],
+  "lost": [
+    1519
+  ],
+  "seconds": 324.37945438799215,
+  "differences": {
+    "outcome": [],
+    "trajectory": []
+  },
+  "equal": true,
+  "services": [
+    {
+      "seeds": [
+        223,
+        1008,
+        1176,
+        1519,
+        1842
+      ],
+      "numerical_width": 16,
+      "calls": 47,
+      "load_s": 56.03409798495704,
+      "main_s": 267.4373548210133,
+      "total_s": 323.47145280597033
+    },
+    {
+      "seeds": [
+        563,
+        1097,
+        1471,
+        1805,
+        1954
+      ],
+      "numerical_width": 16,
+      "calls": 31,
+      "load_s": 56.04077891499037,
+      "main_s": 250.86661229201127,
+      "total_s": 306.90739120700164
+    }
+  ],
+  "full_s": 1168.1686401367188,
+  "full_main_s": 1117.1171169281006,
+  "combined_router_cpu_replay": {
+    "seeds": 192,
+    "seconds": 101.4758429020294,
+    "completions": 189,
+    "routes": {
+      "task": 192,
+      "regrasp": 8,
+      "recenter": 10
+    },
+    "stopped": {
+      "281": 35,
+      "819": 51,
+      "877": 35
+    },
+    "actions": 50723,
+    "checks": 609,
+    "hits": 609
+  },
+  "request": {
+    "order": [
+      "prevent75",
+      "placement75",
+      "retry75"
+    ],
+    "decay": {
+      "placement75": 25000,
+      "retry75": 25000,
+      "prevent75": 30000
+    },
+    "target": 40000,
+    "roles": [
+      "final",
+      "best",
+      "early"
+    ],
+    "scenes": 192,
+    "width": 16
+  },
+  "last_1000_means_from_driver": {
+    "steps": [
+      20000,
+      22500,
+      25000
+    ],
+    "placement75": [
+      0.0026629,
+      0.0025049,
+      0.0025036
+    ],
+    "retry75": [
+      0.0030014,
+      0.0028276,
+      0.0027088
+    ]
+  }
+}

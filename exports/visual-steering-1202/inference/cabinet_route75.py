@@ -44,9 +44,9 @@ class Drawer75(RecenterSlots):
         self.alarm=None
         if self.center or self.active:return False
         kind=None
-        if self.mode=='prevent' and start in (0,50) and not self.decided:
+        if self.mode in ('prevent','joint') and start in (0,50) and not self.decided:
             kind='push'
-        elif self.mode=='placement' and self.contacts and self.contacts[-1][0]==3 and state['left_gripper']<.5:
+        elif self.mode in ('placement','joint') and self.contacts and self.contacts[-1][0]==3 and state['left_gripper']<.5:
             if carrying(self.initial[1][1]-xyz[1,1],xyz[0,2]-self.initial[0][2]):kind='carry'
         if kind:
             assert len(self.tape)==start
@@ -74,7 +74,7 @@ class Drawer75(RecenterSlots):
         if self.observe(step,xyz[0],xyz[1],state['left_tcp_pose'][:3],state['left_gripper'],both):
             if self.prevent and not self.active:self.done[-1]='prevent'
             return True
-        if self.active or self.mode!='placement':return False
+        if self.active or self.mode not in ('placement','joint'):return False
         event=placement(xyz[0],xyz[1],state['left_tcp_pose'][:3],self.initial,state['left_gripper'],both,remaining)
         if self.alarm==['carry',step] and both:event='carry'
         if event=='release' and not (self.alarm and self.alarm[0]=='release'):return False

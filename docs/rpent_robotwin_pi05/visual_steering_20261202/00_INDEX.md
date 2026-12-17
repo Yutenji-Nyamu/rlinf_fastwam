@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- 12 月 17 日 · [放置 25k 选定权重和推理复现](187_PLACEMENT_25K.md) · [三路续训至 40k、组合调度与双卡重跑](189_DRAWER_40K.md) · [放瓶 GRPO 八轮耗时分析](188_SIM_PRIORITY.md)
+
 - [12 月 17 日 · 抽屉六组新权重、54 局物理复验与放瓶 180 次策略对照](186_SIM_PROGRESS.md) · [逐组和逐帧数据](sim-92.json)
 
 - [SpatialRT · 只换回原生桌面的动作对照](185_DOJO_TABLE.md) · [逐次记录](sim-84.json) · 未进默认模板。
