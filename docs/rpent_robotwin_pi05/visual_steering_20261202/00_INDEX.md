@@ -1,5 +1,8 @@
 # Agent＋VLA · 项目索引
 
+- 12 月 17 日晚 · [抽屉原生画面复用，192 局在线对账和两个快速选项](202_CAMERA104.md) · [放瓶静态细节对照](203_DOJO104.md) · [抽屉机械臂网格与动作](204_TWIN104.md) · [四套性能模板](146_SIMULATION_TEMPLATES.md)
+- [抽屉示教的窗口及开合时间统计](gar/05_data.md)
+
 - 12 月 17 日晚 · [抽屉 192 局原生图重建、真实策略对照和换波清理取舍](201_NATIVE_SUFFIX.md) · [四路模板采用情况](146_SIMULATION_TEMPLATES.md)
 
 - 12 月 17 日晚 · [抽屉换波实测与驱动锁](200_PAIRED.md) · [抽屉建场拆解](197_TWIN_AUDIT.md) · [放瓶控制和判分](198_DOJO_NATIVE.md) · [六局按动作查原生图](199_RT_PREFIX.md)
