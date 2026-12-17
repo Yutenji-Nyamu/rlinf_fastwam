@@ -11,7 +11,37 @@ OPS=Path(__file__).resolve().parent
 SRC=OPS.parent/'size-ranking-1207/sim-261214/accel71/src'
 
 
-VARIANTS=('reference','shape','motor','shape-motor')
+VARIANTS=('reference','shape','motor','shape-motor','jaws')
+
+
+def bind_jaws(mgr,robot):
+    # For this task only, RewardManager.step reads jaws and never advances the sim.
+    # Re-read the CPU tensor after each action, keep native float32 mean and threshold.
+    run=mgr.step
+    def step(*args,**kw):
+        orig=robot.get_end_effector_real_val
+        views={}
+        def get(robot,env_idx_list=None):
+            if env_idx_list is None or len(env_idx_list)!=1:
+                return orig(robot,env_idx_list)
+            arm=robot
+            if arm.gripper_joint_indices!=[6,7]:
+                return orig(robot,env_idx_list)
+            if arm.arm_name not in views:
+                key=arms.robot_key[arms.robot_list.index(arm)]
+                q=key.data.joint_pos
+                if q.device.type!='cpu':
+                    return orig(robot,env_idx_list)
+                views[arm.arm_name]=q.detach().numpy()[:,6:8]
+            i=env_idx_list[0]
+            return {i:views[arm.arm_name][i]}
+        arms=robot
+        robot.get_end_effector_real_val=get
+        try:
+            return run(*args,**kw)
+        finally:
+            robot.get_end_effector_real_val=orig
+    mgr.step=step
 
 
 def bind_motor(manager, variant, meta):
@@ -23,7 +53,7 @@ def bind_motor(manager, variant, meta):
 def bind(manager, variant, read_box, project, rows):
     from sim_bottle80 import short_step
     run=manager.step
-    if variant in ('shape','shape-motor'):
+    if variant in ('shape','shape-motor','jaws'):
         run=short_step(manager,project,read_box)
     def observed(*args,**kwargs):
         start=time.perf_counter()
@@ -32,6 +62,8 @@ def bind(manager, variant, read_box, project, rows):
         rows.append((elapsed,tuple(map(len,manager.check_list)),tuple(manager.score_completed_count)))
         return val
     manager.step=observed
+    if variant=='jaws':
+        bind_jaws(manager,manager.func_parser.robot_manager)
 
 
 def worker():
@@ -52,7 +84,8 @@ def worker():
         from utils.transformer import calc_polygon
         manager=self.env.reward_manager
         layout=manager.func_parser.layout_manager
-        boxes=static_box_reader(layout) if self.geometry_receipt['static_box_cache'] else layout.get_instance_bbox_vertices
+        static=self.geometry_receipt['static_box_cache'] or variant=='jaws'
+        boxes=static_box_reader(layout) if static else layout.get_instance_bbox_vertices
         bind(manager,variant,boxes,calc_polygon,rows)
         if variant in ('motor','shape-motor'):
             from env.robot_manager.control_manager import MetaControl

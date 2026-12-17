@@ -97,7 +97,22 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('mode', choices=('check', 'run'))
     parser.add_argument('route', nargs='?', choices=ROUTES)
+    parser.add_argument('--waves', type=int, choices=(1, 2), default=1,
+                        help='Number of TG waves. Two waves reuse the same 12 workers.')
     args = parser.parse_args()
+    if args.waves == 2:
+        if args.route != 'TG':
+            parser.error('--waves 2 requires TG')
+        os.environ['SIM_TWIN_TASK'] = 'put_object_cabinet'
+        from sim_twin94_native import run
+        from sim_cpu79 import save
+        out = HOME/f'four91-TG-{time.time_ns()}'
+        prepare = args.mode == 'check'
+        print(out, flush=True)
+        result = run(out, 'check' if prepare else 'resident')
+        save(out/('check.json' if prepare else 'result.json'), result)
+        print('TG', result, flush=True)
+        return
     if args.mode == 'run' and not args.route:
         parser.error('choose a single route for run')
     sys.path.insert(0, str(SRC))

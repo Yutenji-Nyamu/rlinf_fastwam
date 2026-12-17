@@ -12,21 +12,32 @@ def read(path):
 def rank(i, wave):
     return (i + wave) % 4
 
-def pair(box, i, waves):
+def pair(box, i, waves, dry=False):
     import faulthandler
     faulthandler.enable()
     sys.path.insert(0, str(box.parent/'src'))
     import sim_warm74 as warm
     folder=box/str(i)
     ranks=[rank(i,w) for w in waves]
+    if dry:
+        # Exercise actual entry point, imports, iteration and barriers. No simulator.
+        import sim_bench61
+        assert not os.environ.get('CUDA_VISIBLE_DEVICES')
+        def replay_ledger(case, share):
+            key = int(os.environ['SIM_REPLAY_SHARD'])
+            assert key==int(case.parent.name) and share
+            src=HOME/'accel65/TG96'/str(key)/'case'
+            shutil.copyfile(src/'lane-0.json',case/'lane-0.json')
+        sim_bench61.trial=replay_ledger
     original=warm.s.save
     def at_boundary(path, record):
         original(path,record)
         if path.name=='clock.json' and len(ranks)==2 and path.parent.parent.name==str(ranks[0]):
             # All groups finish wave 0 before starting the next seed.
-            (folder/'ready').touch()
+            save(folder/'ready', {'time':time.monotonic()})
             deadline=time.monotonic()+1500
             while not all((box/str(j)/'ready').is_file()for j in range(12)):
+                if (box/'failed').exists():raise RuntimeError('a peer exited')
                 if time.monotonic()>deadline:raise TimeoutError('first wave')
                 time.sleep(.1)
     warm.s.save=at_boundary
@@ -56,14 +67,19 @@ def stage(out):
     assert not os.environ.get('SIM_PAIR_TE')
     return s
 
-def run(out,live):
+def run(out,mode):
     import numpy as np
     import hashlib
     s=stage(out)
     env=twin_env(s,'TG')
+    dry=mode=='check'
+    if dry:
+        from sim_live79 import cpu_env
+        env=dict(cpu_env(),SIM_BENCH_TRACE='1',SIM_TWIN_TASK='put_object_cabinet')
     env['PYTHONPATH']=str(out/'src')+os.pathsep+env['PYTHONPATH']
     def case(name,i,w):return out/name/str(i)/str(rank(i,w))/'case'
     plans=[('cold0',[0]),('resident',[0,1]),('cold1',[1])]
+    if mode in ('resident','check'):plans=[('resident',[0,1])]
     schedule=[]
     for name,waves in plans:
         for i in range(12):
@@ -81,32 +97,66 @@ def run(out,live):
                     for row,act in zip(rows,data['actions'],strict=True):
                         assert act.shape==(50,14) and hashlib.sha256(act.tobytes()).hexdigest()==row['actions']
                 schedule.append([name,i,wave,k,rows[0]['seed']])
-    assert len(schedule)==48 and all(rank(i,0)!=rank(i,1)for i in range(12))
+    assert len(schedule)==sum(12*len(w)for _,w in plans) and all(rank(i,0)!=rank(i,1)for i in range(12))
     save(out/'schedule.json',schedule)
-    if not live:
+    if mode=='archive':
         rows=sum(verify(HOME/'accel70/tg32'/str(i%4)/'case',HOME/'accel65/TG96'/str(i)/'case') for i in range(12))
         return dict(schedule_rows=len(schedule),historical_native_episodes=rows,
                     rgb_triplets=rows*4,groups_per_wave=12,unique_groups=4,workers=12)
     def launch(name,waves):
         def lane(i):
             log=out/name/str(i)/'runner.log'
-            s.bound([s.AP,'-Bu',__file__,'pair',out/name,i,*waves],env,s.B/'rpent',log,1500*len(waves),6)
-            return s.read(log.with_suffix('.memory.json'))['sampled_card_peak_mib']
+            cmd=[s.AP,'-Bu',Path(__file__).resolve(),'ledger' if dry else 'pair',out/name,i,*waves]
+            try:
+                if dry:
+                    import subprocess
+                    with log.open('xb') as f:
+                        subprocess.run(list(map(str,cmd)),env=env,cwd=s.B/'rpent',stdout=f,stderr=subprocess.STDOUT,check=True,timeout=150)
+                    return None
+                s.bound(cmd,env,s.B/'rpent',log,1500*len(waves),6)
+                return s.read(log.with_suffix('.memory.json'))['sampled_card_peak_mib']
+            except Exception:
+                (out/name/'failed').touch()
+                raise
         start=time.monotonic()
         with ThreadPoolExecutor(12)as pool:peaks=list(pool.map(lane,range(12)))
-        return dict(wall_s=time.monotonic()-start,peak_mib=max(peaks))
+        elapsed=time.monotonic()-start
+        timing=dict(wall_s=elapsed,peak_mib=max((p for p in peaks if p is not None),default=None))
+        if len(waves)==2:
+            split=max(read(out/name/str(i)/'ready')['time'] for i in range(12))-start
+            assert 0 < split < elapsed
+            timing.update(first_s=split,second_s=elapsed-split)
+        return timing
     timing={name:launch(name,waves) for name,waves in plans}
-    total=sum(verify(case(f'cold{w}',i,w),case('resident',i,w))for i in range(12) for w in (0,1))
-    return dict(verified=total,timing=timing,
-        saved=1-timing['resident']['wall_s']/(timing['cold0']['wall_s']+timing['cold1']['wall_s']))
+    save(out/'timing.json',timing)
+    # Every lane in wave two rotates to the next seed; pair to the corresponding archived lane.
+    total=0
+    for i in range(12):
+        for w in (0,1):
+            ref=HOME/'accel65/TG96'/str((i+w)%12)/'case'
+            cand=case('resident',i,w)
+            clock=read(cand/'clock.json')
+            assert clock['seeds']==[read(ref/'lane-0.json')['episodes'][0]['seed']]*8
+            if dry:
+                assert not any(s.compare('TG',ref,cand).values())
+                total+=8
+            else:
+                total+=verify(ref,cand)
+    result=dict(verified=total,source='archived ledger' if dry else 'live native',
+                historical_rgb_triplets_checked=0 if dry else total*4,timing=timing)
+    if mode=='native':
+        result['fresh_verified']=sum(verify(case(f'cold{w}',i,w),case('resident',i,w))for i in range(12) for w in (0,1))
+        result['saved']=1-timing['resident']['wall_s']/(timing['cold0']['wall_s']+timing['cold1']['wall_s'])
+    return result
 
 if __name__=='__main__':
     mode=sys.argv[1]
-    if mode=='pair':
-        pair(Path(sys.argv[2]),int(sys.argv[3]),list(map(int,sys.argv[4:])))
+    if mode in ('pair','ledger'):
+        pair(Path(sys.argv[2]),int(sys.argv[3]),list(map(int,sys.argv[4:])),mode=='ledger')
     else:
-        assert mode in ('archive','native')
+        assert mode in ('archive','native','resident','check')
         out=HOME/'accel79'/f'tg94-{mode}-{time.time_ns()}'
-        result=run(out,mode=='native')
+        print(out,flush=True)
+        result=run(out,mode)
         save(out/'result.json',result)
         print(out.name,result)

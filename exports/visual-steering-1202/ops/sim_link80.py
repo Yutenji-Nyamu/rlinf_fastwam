@@ -32,6 +32,14 @@ def tape(route,rank):
 def camera(folder,route,ref,rank,mode):
     n,w=CASES[route]
     frames=[reply(Path(os.environ['WIRE_FRAMES']),route,rank,t)for t in (0,50)]
+    if wire.head_shape() != wire.SHAPE:
+        # Replay from existing sources. Resize outside the measured transfers.
+        from PIL import Image
+        h,w_head,_=wire.head_shape()
+        for frame in frames:
+            obs=frame['obs']
+            obs['main_images']=np.stack([np.asarray(Image.fromarray(x).resize(
+                (w_head,h),Image.Resampling.BOX)) for x in obs['main_images']])
     expected=tape(route,rank)
     class Loop:
         env=SimpleNamespace(num_envs=w)
@@ -111,8 +119,12 @@ def run(d,route,reps):
     values=[]
     with process(d,route,True)as a,process(d,route,False)as b:
         states=[]
+        def check_sizes(obs):
+            assert obs['main_images'].shape==(jobs,*wire.head_shape())
+            assert obs['wrist_images'].shape==(jobs,2,*wire.SHAPE)
         for client in [a,b]:
             obs=client._rpc('reset',layout_ids=[i//group for i in range(jobs)],group_size=group,request_id=1)
+            check_sizes(obs['obs'])
             states.append(digest(obs))
         assert len(set(states))==1
         keep=None
@@ -122,6 +134,7 @@ def run(d,route,reps):
                 start=time.monotonic()
                 ans=env._rpc('step',actions=actions,tick=k)
                 end=time.monotonic()
+                check_sizes(ans['obs'])
                 h=digest(ans)
                 assert common.setdefault(k%2,h)==h
                 if k==0 and env is b:
@@ -134,7 +147,7 @@ def run(d,route,reps):
         nums=[r['s']for r in values if r['name']==key and r['i']>=0]
         print(route,key,len(nums),statistics.median(nums),statistics.mean(nums),flush=True)
     (Path(os.environ['WIRE_OUT'])/(route+'.json')).write_text(json.dumps(dict(route=route,lanes=jobs,reset=states[0],
-        frames=common,calls=values,old_tensor_retained=True)))
+        frames=common,calls=values,head=list(wire.head_shape()),old_tensor_retained=True)))
 
 
 if __name__=='__main__':

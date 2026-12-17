@@ -1,4 +1,4 @@
-"""Lossless three-view IPC for the local 640x480 RoboDojo native shard runtime.
+"""Lossless RoboDojo IPC. The native head camera can run at full or half resolution.
 
 Bind client(RoboDojoEnv), broker(native_shards), and worker(NativeLoop) once in
 the corresponding processes. Every observation owns its mapping. The tmpfs name
@@ -7,13 +7,21 @@ keeps the underlying mapping alive, including during later requests.
 """
 from pathlib import Path
 from tempfile import TemporaryDirectory
-import os
+import os, json
 import numpy as np
 
 KEY='_local_dojo_three_views'
 FIELDS=('main_images','wrist_images')
 ROOT=Path('/dev/shm')
 SHAPE=(480,640,3)
+
+
+def head_shape():
+    sizes=json.loads(os.environ.get('ROBODOJO_CAMERA_RESOLUTIONS') or '{}')
+    w,h=sizes.get('cam_head',(640,480))
+    if (w,h) not in ((640,480),(320,240)):
+        raise ValueError('Unverified head-camera size')
+    return (h,w,3)
 
 
 def mapping(name,n,create):
@@ -23,12 +31,17 @@ def mapping(name,n,create):
     if folder.stat().st_uid!=os.getuid() or (folder.stat().st_mode&0o077):
         raise PermissionError('private tmpfs directory required')
     file=folder/'images'
-    size=n*3*480*640*3
+    head=head_shape()
+    boundary=n*int(np.prod(head))
+    size=boundary+2*n*int(np.prod(SHAPE))
     if create:
         with file.open('xb')as f:
             os.posix_fallocate(f.fileno(),0,size)
-    image=np.memmap(file,dtype='u1',mode='r+',shape=(3*n,*SHAPE))
-    return {FIELDS[0]:np.asarray(image[:n]),FIELDS[1]:np.asarray(image[n:]).reshape(n,2,*SHAPE)}
+    elif file.stat().st_size != size:
+        raise ValueError('Client and worker camera sizes differ')
+    image=np.asarray(np.memmap(file,dtype='u1',mode='r+',shape=(size,)))
+    return {FIELDS[0]:image[:boundary].reshape(n,*head),
+            FIELDS[1]:image[boundary:].reshape(n,2,*SHAPE)}
 
 
 def client(env_cls):
