@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- 12 月 17 日晚 · [抽屉换波实测与驱动锁](200_PAIRED.md) · [抽屉建场拆解](197_TWIN_AUDIT.md) · [放瓶控制和判分](198_DOJO_NATIVE.md) · [六局按动作查原生图](199_RT_PREFIX.md)
+
 - 12 月 17 日晚 · [四套默认配置和采用结论](146_SIMULATION_TEMPLATES.md) · [抽屉 96 路在线双波、独评换波显存](194_TWIN_NATIVE.md) · [放瓶判分与终止检查](195_DOJO_SCORE.md) · [低分辨率相机、传图和 SpatialRT](196_RT_HEAD.md)
 
 - 12 月 17 日 · [抽屉四组权重与按需快速评测](190_DRAWER_QUICK.md) · [四套默认配置](146_SIMULATION_TEMPLATES.md) · [抽屉两波与第三波](193_TWIN_WAVES.md) · [放瓶判分](191_DOJO_SCORE.md) · [双仿真 SpatialRT 对照](192_RT_COMPARE.md) · [大文件索引](122_STORAGE_LOCATIONS.md)

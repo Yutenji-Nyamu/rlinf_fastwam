@@ -1,0 +1,193 @@
+{
+  "setup": "placement75-final-25000 full second-wave replay, identical 48 scenes, same B16 routes",
+  "previous_bootstrap": "three distinct prompt routes twice each, exact actions, both devices",
+  "measured": [
+    {
+      "card": 5,
+      "allocator": {
+        "mode": "control",
+        "before": {
+          "allocated": 7563653120,
+          "reserved": 14480834560,
+          "free": 68603936768,
+          "retries": 0
+        },
+        "after": {
+          "allocated": 7563653120,
+          "reserved": 14480834560,
+          "free": 68603936768,
+          "retries": 0
+        },
+        "seconds": 0.029634683043695986,
+        "released_mib": 0
+      },
+      "seconds": 859.9194034259999,
+      "audit": {
+        "n": 48,
+        "steps": 12527,
+        "calls": 279,
+        "wins": 48,
+        "mismatch": []
+      },
+      "waves": [
+        {
+          "loaded": 47,
+          "won": 47,
+          "steps": 12285,
+          "seconds": 796.7277205650462,
+          "peak_mib": 75741,
+          "to_first_request_s": 467.0234110355377,
+          "after_first_request_s": 329.70430952950846,
+          "batches": 87,
+          "calls": 274,
+          "policy_seconds": 193.51173971244134,
+          "first_four_groups_s": [
+            121.57567286491394,
+            150.2551941871643,
+            176.71877193450928,
+            209.4662742614746,
+            250.96568036079407,
+            292.03713035583496,
+            329.50865840911865,
+            364.3242440223694,
+            394.719899892807,
+            426.4915566444397,
+            460.61120557785034
+          ],
+          "to_first_s": 111.63984417915344,
+          "to_last_s": 488.2109341621399
+        },
+        {
+          "loaded": 1,
+          "won": 1,
+          "steps": 242,
+          "seconds": 63.188261853007134,
+          "peak_mib": 19857,
+          "to_first_request_s": 31.660669565200806,
+          "after_first_request_s": 31.52759228780633,
+          "batches": 5,
+          "calls": 5,
+          "policy_seconds": 3.6959746290231124,
+          "first_four_groups_s": [],
+          "to_first_s": 30.42023205757141,
+          "to_last_s": 30.42023205757141
+        }
+      ]
+    },
+    {
+      "card": 6,
+      "allocator": {
+        "mode": "release",
+        "before": {
+          "allocated": 7563653120,
+          "reserved": 14480834560,
+          "free": 68602298368,
+          "retries": 0
+        },
+        "after": {
+          "allocated": 7563653120,
+          "reserved": 7591690240,
+          "free": 75491442688,
+          "retries": 0
+        },
+        "seconds": 0.03536664700368419,
+        "released_mib": 6570
+      },
+      "seconds": 820.8617408369901,
+      "audit": {
+        "n": 48,
+        "steps": 12527,
+        "calls": 279,
+        "wins": 48,
+        "mismatch": []
+      },
+      "waves": [
+        {
+          "loaded": 48,
+          "won": 48,
+          "steps": 12527,
+          "seconds": 820.858204795979,
+          "peak_mib": 76503,
+          "to_first_request_s": 490.4813153743744,
+          "after_first_request_s": 330.3768894216046,
+          "batches": 69,
+          "calls": 279,
+          "policy_seconds": 182.41489634587197,
+          "first_four_groups_s": [
+            121.95841145515442,
+            150.22993969917297,
+            176.7375168800354,
+            210.57300305366516,
+            250.6324303150177,
+            290.8838903903961,
+            327.2634310722351,
+            362.31901240348816,
+            393.1746621131897,
+            425.6583106517792,
+            454.4380130767822,
+            493.5776278972626
+          ],
+          "to_first_s": 119.66245079040527,
+          "to_last_s": 493.5776278972626
+        }
+      ]
+    }
+  ],
+  "driver_build": "580.178.04",
+  "main_thread_wait_channels": {
+    "setup1": {
+      "rwsem_down_write_slowpath": 191,
+      "os_acquire_rwlock_read": 103,
+      "futex_wait_queue_me": 61,
+      "running_or_other": 58,
+      "pipe_read": 49,
+      "poll": 17,
+      "down": 1
+    },
+    "setup2": {
+      "rwsem_down_write_slowpath": 254,
+      "os_acquire_rwlock_read": 143,
+      "running_or_other": 105,
+      "pipe_read": 80,
+      "futex_wait_queue_me": 75,
+      "poll": 22,
+      "down": 1
+    },
+    "transition": {
+      "futex_wait_queue_me": 324,
+      "poll": 36,
+      "running_or_other": 32,
+      "os_acquire_rwlock_read": 31,
+      "rwsem_down_write_slowpath": 17
+    },
+    "after_setup": {
+      "futex_wait_queue_me": 680
+    }
+  },
+  "single_kernel_snapshot": {
+    "workers": 8,
+    "rmapiLockAcquire": 5,
+    "serverFreeResourceTreeLockAndFindResource": 3,
+    "serverControl": 1,
+    "nvidia_close_callback": 1
+  },
+  "warm_start_check": {
+    "archive_episodes": 192,
+    "calls": 1153,
+    "wins": 184,
+    "batches_by_card": [
+      [
+        48,
+        48
+      ],
+      [
+        46,
+        46
+      ],
+      [
+        2,
+        2
+      ]
+    ]
+  }
+}

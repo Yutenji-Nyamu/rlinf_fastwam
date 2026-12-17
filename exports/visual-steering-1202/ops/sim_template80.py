@@ -11,7 +11,13 @@ OPS=Path(__file__).resolve().parent
 SRC=OPS.parent/'size-ranking-1207/sim-261214/accel71/src'
 
 
-VARIANTS=('reference','shape','motor','shape-motor','jaws')
+VARIANTS=('reference','shape','motor','shape-motor','motor_static','jaws')
+
+
+def score_settings(variant, cached):
+    """Share the CPU-tested option between archive replay and the native sampler."""
+    return ('shape-motor' if variant == 'motor_static' else variant,
+            cached or variant in ('jaws','motor_static'))
 
 
 def bind_jaws(mgr,robot):
@@ -84,12 +90,12 @@ def worker():
         from utils.transformer import calc_polygon
         manager=self.env.reward_manager
         layout=manager.func_parser.layout_manager
-        static=self.geometry_receipt['static_box_cache'] or variant=='jaws'
+        active,static=score_settings(variant,self.geometry_receipt['static_box_cache'])
         boxes=static_box_reader(layout) if static else layout.get_instance_bbox_vertices
-        bind(manager,variant,boxes,calc_polygon,rows)
-        if variant in ('motor','shape-motor'):
+        bind(manager,active,boxes,calc_polygon,rows)
+        if active in ('motor','shape-motor'):
             from env.robot_manager.control_manager import MetaControl
-            bind_motor(self.env.robot_manager,variant,MetaControl)
+            bind_motor(self.env.robot_manager,active,MetaControl)
         return original
 
     def measured(self,*args,**kwargs):

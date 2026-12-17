@@ -99,7 +99,24 @@ def main():
     parser.add_argument('route', nargs='?', choices=ROUTES)
     parser.add_argument('--waves', type=int, choices=(1, 2), default=1,
                         help='Number of TG waves. Two waves reuse the same 12 workers.')
+    parser.add_argument('--policy', action='store_true',
+                        help='TE only. Both cards, full 192 episodes, placement 25k, B16. '
+                             'Release unused policy cache once at the first wave boundary.')
     args = parser.parse_args()
+    if args.policy:
+        if args.route != 'TE' or args.waves != 1:
+            parser.error('--policy requires TE and controls its own waves')
+        os.environ['SIM_TWIN_TASK'] = 'put_object_cabinet'
+        from sim_twin94_cache import TAG, audit, run
+        if args.mode == 'check':
+            from sim_screen81 import location, signature
+            signature(TAG, 'recenter')
+            result = audit(location(TAG))
+            assert result['n'] == 192 and not result['mismatch']
+            print('TE policy, release after wave one, historical reference', result)
+        else:
+            run('release')
+        return
     if args.waves == 2:
         if args.route != 'TG':
             parser.error('--waves 2 requires TG')
