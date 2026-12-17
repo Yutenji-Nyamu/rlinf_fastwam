@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- [12 月 17 日 · 抽屉六组新权重、54 局物理复验与放瓶 180 次策略对照](186_SIM_PROGRESS.md) · [逐组和逐帧数据](sim-92.json)
+
 - [SpatialRT · 只换回原生桌面的动作对照](185_DOJO_TABLE.md) · [逐次记录](sim-84.json) · 未进默认模板。
 
 - **[四个仿真性能模板，默认启用与未采用项](146_SIMULATION_TEMPLATES.md)** · [固定输入和运行入口](184_SIM_DEFAULTS.md) · [配置核对结果](sim-83.json)
