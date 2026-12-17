@@ -1,5 +1,22 @@
 # 深圳 1 机大文件位置索引
 
+## 2026-12-17 · 三盘调整
+
+**已核实净释放 /home 102.87 GiB、/data 96.92 GiB、/data2 304.74 GiB。** 7 个入口均可用，原目录与归档共核对 20,722 个条目。16:58 整盘可用依次为 276.8、297.0、559.3 GiB。净释放按本次操作统计，整盘可用也受同机其他写入影响。
+
+容量用文件实际占用的块数计算。迁移目录的实体都在 `/data2/$USER/archives/cold-results-dec17/<原目录名>`，旧路径留符号链接。每个目录复制后先核对文件校验和、目录和文件清单，确认没有被使用，再切换入口并移除已核对的源副本。下表原路径均相对各盘的本人目录。
+
+|原盘|原路径|对应实验|迁入 GiB|
+|---|---|---|---:|
+|/home|`results/rlt-next-short-20261114`|11 月 RLT 短实验|57.23|
+|/home|`results/rlt-standby-storage-1126`|11 月 RLT 备用结果|45.64|
+|/data|`models/size-ranking-1207/action-expert-raw/global_step_{47000,47500}`|尺寸排序，未入选评测的两份推理权重|30.87|
+|/data|`projects/robodojo-openwam-sz1/checkpoints/Pi_05`|放瓶旧 JAX 权重|34.76|
+|/data|`projects/robodojo-openwam-sz1/checkpoints/OpenWAM-Alpha-Sim-RoboDojo`|早期 OpenWAM 权重|23.13|
+|/data|`results/pi05-noise-video`|早期噪声视频实验|8.16|
+
+**只清理排序动作专家的续训分片。** 在 `/data2/$USER/results/size-ranking-1207/training/.pre-fast-action-expert-raw/` 的 `checkpoints` 和 `checkpoint-archives` 下，1、2、3、4、15、25、33、34、36、39、41、42、43、44k 共 14 个点改成仅推理，释放 504.53 GiB。各份 `full_weights.pt` 均保留，续训标志改为 `inference-only.json`，两份归档索引同步更新。5、10、20、30、35、40、45、46、50k 保留完整断点。正式评测、保护副本、当前抽屉训练和视觉缓存保持原位置。
+
 ## 2026-12-15 13:51 · 已完成
 
 四组旧结果已转到 /data2 下本人 archives/cold-results-dec15/，目标名与原目录同名。原路径均为有效符号链接。按目录保留硬链接、校验文件内容和目录差异后切换，临时源目录已移除。全程仅处理本人指定实验。当前回中训练与仿真缓存仍在 /data 和主存。
