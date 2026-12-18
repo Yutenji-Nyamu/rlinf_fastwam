@@ -43,7 +43,7 @@ for h in (50, 75, 100, 150):
 
 模型一次预测的长度记为 H，实际连续执行上限记为 C，每次生成内部去噪次数记为 N。H 决定能否共同规划搬运和释放，C 决定隔多久看一次新画面，N 决定一块要调用几次动作网络。可先排整段双臂目标，在每次观察时截取未来 H 步。引导点数与三个量独立。
 
-原模型[按配置创建动作噪声和掩码](../../../../exports/visual-steering-1202/training/upstream/openpi/models_pytorch/pi0_pytorch.py#L307-L380)，[推理先缓存图文，再重复动作网络](../../../../exports/visual-steering-1202/training/upstream/rlinf/models/embodiment/openpi/openpi_action_model.py#L994-L1098)。长度可配，现有任务实现仍有几处写死了 50。
+原模型[按配置创建动作噪声和掩码](https://github.com/Physical-Intelligence/openpi/blob/main/src/openpi/models_pytorch/pi0_pytorch.py)，[推理先缓存图文，再重复动作网络](https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/8ae2d21d1d58240b7edd9c80783e76083f60b20b/rlinf/models/embodiment/openpi/openpi_action_model.py#L994-L1098)。长度可配，现有任务实现仍有几处写死了 50。
 
 - 训练需要同步修改[窗口取数和有效长度](../../../../exports/visual-steering-1202/training/size_pools.py#L179-L240)。若只把模型改到 100，旧的有效长度上限仍是 50，使用阶段裁剪时后半段可能收不到监督。尾段保留有效动作，排除补齐位置。
 - 推理同步修改[加载配置](../../../../exports/visual-steering-1202/inference/pi05_deployed_base.py#L114-L120)、[批量返回形状](../../../../exports/visual-steering-1202/inference/batched_pi05.py#L125-L137)和[逐局入口](../../../../exports/visual-steering-1202/inference/size_eval_episode.py#L330-L350)。执行器按 C 截取，阶段改变仍允许提前重看。
