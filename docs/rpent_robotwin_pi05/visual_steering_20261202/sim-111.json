@@ -1,0 +1,651 @@
+{
+  "description": "RoboTwin isolated performance template only. Dojo prior is the previous CPU candidate. Views reuse spans one control pop. No live GPU or Kit.",
+  "twin": {
+    "release": "48bd42f1164fcb",
+    "sha256": {
+      "sim_te109_native.py": "2b42ec3af8a65ce4dc821641b1ce6ed26bd4f3c0e6077eaf8f227124f6f3fdfa",
+      "sim_control110.py": "047f931f35c2f10abfe9b8498bf05753d2afdace80a0211bec7960a42715b96a",
+      "sim_test111.py": "39eafcfbd7f94a69996079f9e117978a2f1c785316276576e26d990a10bf6915",
+      "sim_four91.py": "b52dd0b69e36c281a6bc63325ae88f9b644b6670f33bc50c62ab2217dac3e4b5"
+    },
+    "previous_entry": "af30fc520be8b873e81ec558b72da84d1f65564762d81722118477e6daa2669e",
+    "dry_run": [
+      "['check']",
+      "['check', 'TE', '--original-gripper']",
+      "['check', 'TG', '--original-gripper']",
+      "['check', 'TE', '--policy']",
+      "['check', 'TE', '--policy', '--original-gripper']",
+      "['check', 'TG', '--waves', '2']",
+      "['check', 'TG', '--waves', '2', '--original-gripper']"
+    ],
+    "default": {
+      "TE": 48,
+      "TG": 96,
+      "DE": [
+        32,
+        24
+      ],
+      "DG": [
+        64,
+        32
+      ]
+    },
+    "archived_tg_waves": 192,
+    "archived_te_policy": {
+      "episodes": 192,
+      "requests": 1153,
+      "mismatch": 0
+    },
+    "cpu": [
+      {
+        "route": "TE",
+        "fast": true,
+        "driver": "sim_control110",
+        "actions": 50,
+        "ticks": 4879,
+        "digest": "707ed9a2f8324e13d25dce3c98bd80e64d2f00043a77fbbfb2a5d35ac5bc3623"
+      },
+      {
+        "route": "TE",
+        "fast": false,
+        "driver": "robotwin.envs.robot.robot",
+        "actions": 50,
+        "ticks": 4879,
+        "digest": "707ed9a2f8324e13d25dce3c98bd80e64d2f00043a77fbbfb2a5d35ac5bc3623"
+      },
+      {
+        "route": "TG",
+        "fast": true,
+        "driver": "sim_control110",
+        "actions": 50,
+        "ticks": 500,
+        "digest": "98f8fa7b809c56f702c194940c76ca1d4fe0e850c15b452718f06b233ff29daf"
+      },
+      {
+        "route": "TG",
+        "fast": false,
+        "driver": "robotwin.envs.robot.robot",
+        "actions": 50,
+        "ticks": 500,
+        "digest": "98f8fa7b809c56f702c194940c76ca1d4fe0e850c15b452718f06b233ff29daf"
+      }
+    ]
+  },
+  "dojo": {
+    "columns": "By-shard sums of medians and samples are [CPU rollout seconds, reward_step seconds]. Wave times use first start and last completion of each group. Percent fields are time reductions.",
+    "by_shard": {
+      "stats": {
+        "DE": {
+          "regular": [
+            784000,
+            21000
+          ],
+          "sparse": [
+            395920,
+            21000
+          ],
+          "prior": [2.2098050000000002, 0.18162399999999995],
+          "views": [1.7897545, 0.182249],
+          "pct": 19.008487174207687,
+          "faster": 7
+        },
+        "DG": {
+          "regular": [
+            1344000,
+            18000
+          ],
+          "sparse": [
+            651840,
+            18000
+          ],
+          "prior": [3.6670325, 0.286065],
+          "views": [2.7910325, 0.2802215],
+          "pct": 23.888525667552706,
+          "faster": 6
+        }
+      },
+      "rec": [
+        {
+          "route": "DE",
+          "k": 0,
+          "regular": {
+            "values": 112000,
+            "setters": 3000,
+            "digest": "37b49f28a23b1cd32ea791eadeaa5fb259260fd3d0453ecb60314e92308325d1"
+          },
+          "sparse": {
+            "values": 56560,
+            "setters": 3000,
+            "digest": "81a27f87dc2c538aba4f1454e1a679781e7052a08e8938fb5a36e309c0689449"
+          },
+          "samples": {
+            "prior": [
+              [0.311115, 0.025571],
+              [0.308025, 0.025584],
+              [0.330247, 0.027681],
+              [0.309856, 0.025473]
+            ],
+            "views": [
+              [0.248625, 0.027784],
+              [0.282624, 0.028431],
+              [0.257221, 0.026644],
+              [0.279268, 0.025728]
+            ]
+          }
+        },
+        {
+          "route": "DE",
+          "k": 1,
+          "regular": {
+            "values": 112000,
+            "setters": 3000,
+            "digest": "aae245af98cb6c90390cae4281407cf1019db39505502f0b712e460b85cd83dd"
+          },
+          "sparse": {
+            "values": 56560,
+            "setters": 3000,
+            "digest": "d478a38bb4aa624aacae37589c7d5f31dd0d2e588a7fb64aa1c441496afe61de"
+          },
+          "samples": {
+            "prior": [
+              [0.31748, 0.025958],
+              [0.321389, 0.026941],
+              [0.345537, 0.029296],
+              [0.332333, 0.027224]
+            ],
+            "views": [
+              [0.251752, 0.026052],
+              [0.25018, 0.025913],
+              [0.248243, 0.025764],
+              [0.282772, 0.026241]
+            ]
+          }
+        },
+        {
+          "route": "DE",
+          "k": 2,
+          "regular": {
+            "values": 112000,
+            "setters": 3000,
+            "digest": "37b49f28a23b1cd32ea791eadeaa5fb259260fd3d0453ecb60314e92308325d1"
+          },
+          "sparse": {
+            "values": 56560,
+            "setters": 3000,
+            "digest": "81a27f87dc2c538aba4f1454e1a679781e7052a08e8938fb5a36e309c0689449"
+          },
+          "samples": {
+            "prior": [
+              [0.310466, 0.025336],
+              [0.308563, 0.025466],
+              [0.359908, 0.028496],
+              [0.304169, 0.024772]
+            ],
+            "views": [
+              [0.247413, 0.025483],
+              [0.251048, 0.025636],
+              [0.309096, 0.030811],
+              [0.276613, 0.024895]
+            ]
+          }
+        },
+        {
+          "route": "DE",
+          "k": 3,
+          "regular": {
+            "values": 112000,
+            "setters": 3000,
+            "digest": "aae245af98cb6c90390cae4281407cf1019db39505502f0b712e460b85cd83dd"
+          },
+          "sparse": {
+            "values": 56560,
+            "setters": 3000,
+            "digest": "d478a38bb4aa624aacae37589c7d5f31dd0d2e588a7fb64aa1c441496afe61de"
+          },
+          "samples": {
+            "prior": [
+              [0.315919, 0.025341],
+              [0.314115, 0.025705],
+              [0.33131, 0.027707],
+              [0.329771, 0.026872]
+            ],
+            "views": [
+              [0.256354, 0.025623],
+              [0.253087, 0.025653],
+              [0.255676, 0.026145],
+              [0.302719, 0.026828]
+            ]
+          }
+        },
+        {
+          "route": "DE",
+          "k": 4,
+          "regular": {
+            "values": 112000,
+            "setters": 3000,
+            "digest": "37b49f28a23b1cd32ea791eadeaa5fb259260fd3d0453ecb60314e92308325d1"
+          },
+          "sparse": {
+            "values": 56560,
+            "setters": 3000,
+            "digest": "81a27f87dc2c538aba4f1454e1a679781e7052a08e8938fb5a36e309c0689449"
+          },
+          "samples": {
+            "prior": [
+              [0.314345, 0.025639],
+              [0.344112, 0.028167],
+              [0.311244, 0.025722],
+              [0.314559, 0.025536]
+            ],
+            "views": [
+              [0.250172, 0.025687],
+              [0.250557, 0.025791],
+              [0.249337, 0.025678],
+              [0.285068, 0.025911]
+            ]
+          }
+        },
+        {
+          "route": "DE",
+          "k": 5,
+          "regular": {
+            "values": 112000,
+            "setters": 3000,
+            "digest": "aae245af98cb6c90390cae4281407cf1019db39505502f0b712e460b85cd83dd"
+          },
+          "sparse": {
+            "values": 56560,
+            "setters": 3000,
+            "digest": "d478a38bb4aa624aacae37589c7d5f31dd0d2e588a7fb64aa1c441496afe61de"
+          },
+          "samples": {
+            "prior": [
+              [0.312001, 0.025951],
+              [0.312939, 0.026184],
+              [0.314044, 0.026126],
+              [0.316542, 0.026489]
+            ],
+            "views": [
+              [0.288673, 0.02636],
+              [0.253992, 0.026368],
+              [0.253781, 0.026252],
+              [0.250693, 0.026086]
+            ]
+          }
+        },
+        {
+          "route": "DE",
+          "k": 6,
+          "regular": {
+            "values": 112000,
+            "setters": 3000,
+            "digest": "37b49f28a23b1cd32ea791eadeaa5fb259260fd3d0453ecb60314e92308325d1"
+          },
+          "sparse": {
+            "values": 56560,
+            "setters": 3000,
+            "digest": "81a27f87dc2c538aba4f1454e1a679781e7052a08e8938fb5a36e309c0689449"
+          },
+          "samples": {
+            "prior": [
+              [0.308958, 0.025394],
+              [0.310075, 0.02531],
+              [0.314236, 0.025484],
+              [0.323289, 0.026396]
+            ],
+            "views": [
+              [0.284277, 0.02561],
+              [0.245634, 0.025349],
+              [0.245768, 0.025488],
+              [0.247127, 0.025731]
+            ]
+          }
+        },
+        {
+          "route": "DG",
+          "k": 0,
+          "regular": {
+            "values": 224000,
+            "setters": 3000,
+            "digest": "10123087c2d115848fe86a703a7313d77a610a841062d16f65488e69d73e2773"
+          },
+          "sparse": {
+            "values": 108640,
+            "setters": 3000,
+            "digest": "ed5145e0cd2fad11297ad452703284034c2f179aafe63fbf5748c93636b4af8e"
+          },
+          "samples": {
+            "prior": [
+              [0.61434, 0.044856],
+              [0.585725, 0.045332],
+              [0.70674, 0.05614],
+              [0.613964, 0.044723]
+            ],
+            "views": [
+              [0.453415, 0.044772],
+              [0.453374, 0.045168],
+              [0.4496, 0.044817],
+              [0.455579, 0.044849]
+            ]
+          }
+        },
+        {
+          "route": "DG",
+          "k": 1,
+          "regular": {
+            "values": 224000,
+            "setters": 3000,
+            "digest": "e9c882b25beb33ab8e15a0872c2364fb62a1ff91bc0803f961b4ca86810881c2"
+          },
+          "sparse": {
+            "values": 108640,
+            "setters": 3000,
+            "digest": "a227f9f4dd1baa543fd3559e87e47e366493ce9127f2476a0560e8ac213f9b1c"
+          },
+          "samples": {
+            "prior": [
+              [0.632056, 0.047044],
+              [0.603977, 0.047301],
+              [0.650351, 0.04697],
+              [0.641566, 0.047106]
+            ],
+            "views": [
+              [0.46148, 0.045924],
+              [0.467175, 0.045937],
+              [0.470233, 0.046571],
+              [0.469127, 0.046393]
+            ]
+          }
+        },
+        {
+          "route": "DG",
+          "k": 2,
+          "regular": {
+            "values": 224000,
+            "setters": 3000,
+            "digest": "26d44d93207c150d3bfc7f76d6d1550ce4e2bcd15ad5fd57530c50dcb8d8ede3"
+          },
+          "sparse": {
+            "values": 108640,
+            "setters": 3000,
+            "digest": "bc774edd321ccc2d5d33ac73533794630a8d6fea664b86738bd84abfa9a35b3a"
+          },
+          "samples": {
+            "prior": [
+              [0.631778, 0.046127],
+              [0.605463, 0.048011],
+              [0.593156, 0.045917],
+              [0.641168, 0.047365]
+            ],
+            "views": [
+              [0.461345, 0.045858],
+              [0.457705, 0.045602],
+              [0.461518, 0.046087],
+              [0.458673, 0.04583]
+            ]
+          }
+        },
+        {
+          "route": "DG",
+          "k": 3,
+          "regular": {
+            "values": 224000,
+            "setters": 3000,
+            "digest": "7ff7781fce83f5adf93058c44ea13d4bde9c804d95a59d86b2921e9b10644ead"
+          },
+          "sparse": {
+            "values": 108640,
+            "setters": 3000,
+            "digest": "851762700b0d11a2a407cc97f1121b187cc29f3e27b7d99abcf026169917676a"
+          },
+          "samples": {
+            "prior": [
+              [0.601017, 0.050843],
+              [0.607299, 0.05196],
+              [0.605371, 0.053436],
+              [0.644117, 0.05543]
+            ],
+            "views": [
+              [0.461269, 0.050142],
+              [0.502068, 0.052846],
+              [0.461083, 0.050536],
+              [0.544953, 0.056201]
+            ]
+          }
+        },
+        {
+          "route": "DG",
+          "k": 4,
+          "regular": {
+            "values": 224000,
+            "setters": 3000,
+            "digest": "10123087c2d115848fe86a703a7313d77a610a841062d16f65488e69d73e2773"
+          },
+          "sparse": {
+            "values": 108640,
+            "setters": 3000,
+            "digest": "ed5145e0cd2fad11297ad452703284034c2f179aafe63fbf5748c93636b4af8e"
+          },
+          "samples": {
+            "prior": [
+              [0.597565, 0.046267],
+              [0.595346, 0.046374],
+              [0.610811, 0.047628],
+              [0.594014, 0.046509]
+            ],
+            "views": [
+              [0.453549, 0.045424],
+              [0.493777, 0.045712],
+              [0.45308, 0.045776],
+              [0.499016, 0.046309]
+            ]
+          }
+        },
+        {
+          "route": "DG",
+          "k": 5,
+          "regular": {
+            "values": 224000,
+            "setters": 3000,
+            "digest": "e9c882b25beb33ab8e15a0872c2364fb62a1ff91bc0803f961b4ca86810881c2"
+          },
+          "sparse": {
+            "values": 108640,
+            "setters": 3000,
+            "digest": "a227f9f4dd1baa543fd3559e87e47e366493ce9127f2476a0560e8ac213f9b1c"
+          },
+          "samples": {
+            "prior": [
+              [0.5977, 0.047633],
+              [0.590931, 0.046071],
+              [0.646558, 0.048515],
+              [0.591617, 0.048388]
+            ],
+            "views": [
+              [0.494111, 0.048709],
+              [0.455466, 0.046173],
+              [0.451769, 0.045705],
+              [0.452827, 0.045716]
+            ]
+          }
+        }
+      ]
+    },
+    "by_wave": {
+      "waves": [
+        {
+          "route": "DE",
+          "start": 0,
+          "count": 4,
+          "samples": {
+            "prior": [
+              0.316585,
+              0.343409,
+              0.317347,
+              0.360925
+            ],
+            "views": [
+              0.253616,
+              0.254988,
+              0.272833,
+              0.253135
+            ]
+          },
+          "medians": {
+            "prior": 0.330378,
+            "views": 0.25430200000000003
+          },
+          "signatures": {
+            "0": [
+              "37b49f28a23b1cd32ea791eadeaa5fb259260fd3d0453ecb60314e92308325d1",
+              "81a27f87dc2c538aba4f1454e1a679781e7052a08e8938fb5a36e309c0689449"
+            ],
+            "1": [
+              "aae245af98cb6c90390cae4281407cf1019db39505502f0b712e460b85cd83dd",
+              "d478a38bb4aa624aacae37589c7d5f31dd0d2e588a7fb64aa1c441496afe61de"
+            ],
+            "2": [
+              "37b49f28a23b1cd32ea791eadeaa5fb259260fd3d0453ecb60314e92308325d1",
+              "81a27f87dc2c538aba4f1454e1a679781e7052a08e8938fb5a36e309c0689449"
+            ],
+            "3": [
+              "aae245af98cb6c90390cae4281407cf1019db39505502f0b712e460b85cd83dd",
+              "d478a38bb4aa624aacae37589c7d5f31dd0d2e588a7fb64aa1c441496afe61de"
+            ]
+          }
+        },
+        {
+          "route": "DE",
+          "start": 4,
+          "count": 3,
+          "samples": {
+            "prior": [
+              0.318515,
+              0.319204,
+              0.351751,
+              0.378647
+            ],
+            "views": [
+              0.256927,
+              0.256079,
+              0.256886,
+              0.258968
+            ]
+          },
+          "medians": {
+            "prior": 0.3354775,
+            "views": 0.25690650000000004
+          },
+          "signatures": {
+            "4": [
+              "37b49f28a23b1cd32ea791eadeaa5fb259260fd3d0453ecb60314e92308325d1",
+              "81a27f87dc2c538aba4f1454e1a679781e7052a08e8938fb5a36e309c0689449"
+            ],
+            "5": [
+              "aae245af98cb6c90390cae4281407cf1019db39505502f0b712e460b85cd83dd",
+              "d478a38bb4aa624aacae37589c7d5f31dd0d2e588a7fb64aa1c441496afe61de"
+            ],
+            "6": [
+              "37b49f28a23b1cd32ea791eadeaa5fb259260fd3d0453ecb60314e92308325d1",
+              "81a27f87dc2c538aba4f1454e1a679781e7052a08e8938fb5a36e309c0689449"
+            ]
+          }
+        },
+        {
+          "route": "DG",
+          "start": 0,
+          "count": 4,
+          "samples": {
+            "prior": [
+              0.599619,
+              0.662108,
+              0.601387,
+              0.622287
+            ],
+            "views": [
+              0.508271,
+              0.468156,
+              0.462507,
+              0.508771
+            ]
+          },
+          "medians": {
+            "prior": 0.611837,
+            "views": 0.4882135
+          },
+          "signatures": {
+            "0": [
+              "10123087c2d115848fe86a703a7313d77a610a841062d16f65488e69d73e2773",
+              "ed5145e0cd2fad11297ad452703284034c2f179aafe63fbf5748c93636b4af8e"
+            ],
+            "1": [
+              "e9c882b25beb33ab8e15a0872c2364fb62a1ff91bc0803f961b4ca86810881c2",
+              "a227f9f4dd1baa543fd3559e87e47e366493ce9127f2476a0560e8ac213f9b1c"
+            ],
+            "2": [
+              "26d44d93207c150d3bfc7f76d6d1550ce4e2bcd15ad5fd57530c50dcb8d8ede3",
+              "bc774edd321ccc2d5d33ac73533794630a8d6fea664b86738bd84abfa9a35b3a"
+            ],
+            "3": [
+              "7ff7781fce83f5adf93058c44ea13d4bde9c804d95a59d86b2921e9b10644ead",
+              "851762700b0d11a2a407cc97f1121b187cc29f3e27b7d99abcf026169917676a"
+            ]
+          }
+        },
+        {
+          "route": "DG",
+          "start": 4,
+          "count": 2,
+          "samples": {
+            "prior": [
+              0.604979,
+              0.650743,
+              0.615943,
+              0.611656
+            ],
+            "views": [
+              0.470702,
+              0.472309,
+              0.467728,
+              0.512296
+            ]
+          },
+          "medians": {
+            "prior": 0.6137995,
+            "views": 0.4715055
+          },
+          "signatures": {
+            "4": [
+              "10123087c2d115848fe86a703a7313d77a610a841062d16f65488e69d73e2773",
+              "ed5145e0cd2fad11297ad452703284034c2f179aafe63fbf5748c93636b4af8e"
+            ],
+            "5": [
+              "e9c882b25beb33ab8e15a0872c2364fb62a1ff91bc0803f961b4ca86810881c2",
+              "a227f9f4dd1baa543fd3559e87e47e366493ce9127f2476a0560e8ac213f9b1c"
+            ]
+          }
+        }
+      ],
+      "summary": {
+        "DE": {
+          "prior": 0.6658554999999999,
+          "views": 0.5112085000000001,
+          "pct": 23.225309395206594,
+          "repeat": [
+            4,
+            4
+          ]
+        },
+        "DG": {
+          "prior": 1.2256365,
+          "views": 0.959719,
+          "pct": 21.696277811569743,
+          "repeat": [
+            4,
+            4
+          ]
+        }
+      }
+    }
+  }
+}

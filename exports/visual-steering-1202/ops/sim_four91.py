@@ -4,9 +4,12 @@ import hashlib
 import os
 import shutil
 from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 from pathlib import Path
 import sys
+from tempfile import TemporaryDirectory
 import time
+from unittest.mock import patch
 
 from sim_template80 import SRC, harness
 
@@ -25,7 +28,7 @@ def twin_env(s, route):
     return env
 
 
-def stage_twin(out):
+def stage_twin(out, *, fast_gripper=False):
     # Build from the clean capacity runner. The timing experiment in accel71
     # deliberately photographs A-B-B-A at reset, which must NOT run here.
     from sim_initial70 import install
@@ -35,6 +38,17 @@ def stage_twin(out):
         shutil.copyfile(HOME/f'accel65/src/{name}.py', src/f'{name}.py')
     shutil.copyfile(SRC/'sim_initial70.py', src/'sim_initial70.py')
     install(src)
+    # Only the independent benchmark's worker copy sees this change. Older
+    # experiment drivers calling stage_twin directly keep their original controls.
+    if fast_gripper:
+        target = src/'sim_trial_twin.py'
+        body = target.read_text()
+        marker = '    method = task.take_action if route == "TE" else task.gen_sparse_reward_data'
+        if body.count(marker) != 1:
+            raise RuntimeError('Unexpected native control setup')
+        shutil.copyfile(Path(__file__).with_name('sim_control110.py'), src/'sim_control110.py')
+        target.write_text(body.replace(marker, marker +
+                          '\n    import sim_control110\n    sim_control110.install(task.robot)'))
     for f in src.glob('*.py'):
         compile(f.read_bytes(), str(f), 'exec')
     assert 'paired.check(' not in (src/'sim_trial_twin.py').read_text()
@@ -97,36 +111,49 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('mode', choices=('check', 'run'))
     parser.add_argument('route', nargs='?', choices=ROUTES)
+    parser.add_argument('--original-gripper', action='store_true',
+                        help='TE or TG only. Use the old gripper calculation for comparison.')
     parser.add_argument('--waves', type=int, choices=(1, 2), default=1,
                         help='Number of TG waves. Two waves reuse the same 12 workers.')
     parser.add_argument('--policy', action='store_true',
                         help='TE only. Both cards, full 192 episodes, placement 25k, B16. '
                              'Release unused policy cache once at the first wave boundary.')
     args = parser.parse_args()
+    if args.original_gripper and args.route in ('DE','DG'):
+        parser.error('--original-gripper applies to TE and TG')
+    fast = not args.original_gripper
+    if args.route not in ('DE','DG'):
+        print('RoboTwin gripper:', 'active hand' if fast else 'original', flush=True)
     if args.policy:
         if args.route != 'TE' or args.waves != 1:
             parser.error('--policy requires TE and controls its own waves')
         os.environ['SIM_TWIN_TASK'] = 'put_object_cabinet'
-        from sim_twin94_cache import TAG, audit, run
-        if args.mode == 'check':
-            from sim_screen81 import location, signature
-            signature(TAG, 'recenter')
-            result = audit(location(TAG))
-            assert result['n'] == 192 and not result['mismatch']
-            print('TE policy, release after wave one, historical reference', result)
-        else:
-            run('release')
+        import sim_twin94_cache as policy
+        from sim_te109_native import stage
+        with TemporaryDirectory(prefix='te111-') as tmp:
+            stage(Path(tmp), 'gripper' if fast else 'control')
+            if args.mode == 'check':
+                from sim_screen81 import location, signature
+                signature(policy.TAG, 'recenter')
+                result = policy.audit(location(policy.TAG))
+                assert result['n'] == 192 and not result['mismatch']
+                print('TE policy, release after wave one, historical reference', result)
+            else:
+                with patch.object(policy.q, 'OPS', Path(tmp)):
+                    policy.run('release')
         return
     if args.waves == 2:
         if args.route != 'TG':
             parser.error('--waves 2 requires TG')
         os.environ['SIM_TWIN_TASK'] = 'put_object_cabinet'
-        from sim_twin94_native import run
+        import sim_twin94_native as native
         from sim_cpu79 import save
         out = HOME/f'four91-TG-{time.time_ns()}'
         prepare = args.mode == 'check'
         print(out, flush=True)
-        result = run(out, 'check' if prepare else 'resident')
+        with patch.object(native, 'stage_twin', partial(stage_twin, fast_gripper=fast)):
+            result = native.run(out, 'check' if prepare else 'resident')
+        result['fast_gripper'] = fast
         save(out/('check.json' if prepare else 'result.json'), result)
         print('TG', result, flush=True)
         return
@@ -151,9 +178,10 @@ def main():
                 report = dict(workers=n, waves=[k*records[0]['width'] for k in plan(route,n)],
                               ticks=50, matched_reference=len(records))
         else:
-            src = stage_twin(out)
+            src = stage_twin(out, fast_gripper=fast)
             if prepare:
                 report = check_twin(s, route)
+                report['fast_gripper'] = fast
             elif route == 'TE':
                 evaluation(s, out)
             else:
