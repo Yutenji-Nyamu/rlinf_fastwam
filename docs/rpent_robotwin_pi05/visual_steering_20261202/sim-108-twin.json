@@ -1,0 +1,34 @@
+{
+  "archive": "tg94-resident-1797499377256655402",
+  "unit": "seconds",
+  "waves": [
+    {
+      "n": 96,
+      "step": 8.443957627112468,
+      "with_audit": 14.051957875863687,
+      "extra": 5.608000248751219,
+      "slow_step": 13.715659556750325,
+      "slow_total": 17.98870440783503,
+      "min_gap": 1.4794638890307397
+    },
+    {
+      "n": 96,
+      "step": 11.70106238892428,
+      "with_audit": 19.733766948707853,
+      "extra": 8.032704559783573,
+      "slow_step": 19.510907505085925,
+      "slow_total": 25.608408177417004,
+      "min_gap": 2.230226412997581
+    }
+  ],
+  "reproduce": [
+    "for wave in range(2):",
+    " rows=[read(next((root/str(i)/str((i+wave)%4)/'case').glob('lane-*.json')))['episodes'] for i in range(12)]",
+    " assert all(len(x)==8 for x in rows)",
+    " allrows=sum(rows,[])",
+    " print(list(allrows[0]),list(allrows[0]['timers']))",
+    " x=[r['timers']['env_step'] for r in allrows]",
+    " y=[r['seconds'] for r in allrows]",
+    " print(json.dumps(dict(n=len(x),step=statistics.mean(x),with_audit=statistics.mean(y),extra=statistics.mean(y)-statistics.mean(x),slow_step=statistics.mean(max(r['timers']['env_step'] for r in z) for z in rows),slow_total=statistics.mean(max(r['seconds'] for r in z) for z in rows),min_gap=min(v-u for u,v in zip(x,y)))))"
+  ]
+}

@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- 12 月 18 日 17 时 · [联合三组与混搭回执](211_MIXED_QUEUE.md) · [逐局得失与三个恢复池](213_JOINT_CASES.md) · [GAR 第一阶段](gar/19_stage_one.md) · [左手视觉定位](gar/20_object.md) · [1176 交互示意](gar/21_preview_1176.md) · [四模板实测](212_SIM_PROGRESS.md)
+
 - 12 月 18 日傍晚 · [GAR 单任务函数、视觉与训练设计](gar/README.md) · [九组单项与联合队列](209_DRAWER_QUEUE.md) · [15 组评测耗时及优化取舍](210_SIM_OUTCOMES.md)
 
 - 12 月 18 日下午 · [放置 36k 完整复现和 ModelScope](206_PLACEMENT_36K.md) · [三盘归档](207_STORAGE_1218.md) · [抽屉和放瓶性能实验](208_SIM_1218.md)
