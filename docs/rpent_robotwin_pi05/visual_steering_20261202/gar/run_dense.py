@@ -17,17 +17,20 @@ api['enable']()
 ev=api['EVALUATION']
 
 from demo_playback import replay,compress,preserve_events
-from right_open import trial
+from right_open import trial,paired
 actions=dict(json.loads(Path(sys.argv[3]).read_bytes()))
-if mode=='open':
+if mode in ('open','paired'):
     bank=json.loads((p/'public/cabinet-train-origin192-v1.json').read_bytes())
     ref_x=bank['by_seed']['0']['initial_xyz'][1][0]
     folder=ev/'cabinet-placement75-early-36000-cabinet-train-origin192-v1/formal/A'
     cal=json.loads(Path(__file__).with_name('vision107.json').read_bytes())['calibration']
     part,parts=map(int,sys.argv[4:6])
-    seeds=list(map(int,bank['seeds']))[part::parts]
+    seeds=(list(actions) if mode=='paired' else list(map(int,bank['seeds'])))[part::parts]
     for seed in seeds:
-        print(json.dumps(trial(api,seed,actions[0],ref_x,folder/f'seed-{seed}',cal)))
+        if mode=='paired':
+            print(json.dumps(paired(api,seed,actions[seed],actions[0],ref_x,folder/f'seed-{seed}',cal)))
+        else:
+            print(json.dumps(trial(api,seed,actions[0],ref_x,folder/f'seed-{seed}',cal)))
 elif mode=='teacher':
     n=sys.argv[4]
     for seed,a in actions.items():

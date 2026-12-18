@@ -70,6 +70,7 @@ do
     "$SIM_PY" run_dense.py "$Z" teacher "$LOCAL/demo34.json" "$k"
 done
 "$SIM_PY" run_dense.py "$Z" open "$LOCAL/demo34.json" 0 1
+"$SIM_PY" run_dense.py "$Z" paired "$LOCAL/demo34.json" 0 1
 "$SIM_PY" replay_fixed.py "$Z" privileged 1176 563 1008 1519 1805 1954 223 1097 1471 1842
 "$SIM_PY" replay_fixed.py "$Z" rgb 1176 563 1008 1519 1805 1954 223 1097 1471 1842
 ```
