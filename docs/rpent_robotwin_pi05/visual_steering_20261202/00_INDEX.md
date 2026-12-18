@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- 12 月 18 日 23 时更新 · [GAR 3＋3＋2 通过 192 局](gar/38_bound.md) · [实图与删点](gar/example114.html) · [七个专家姿态与 50 步上限](gar/39_labels.md) · [两套恢复数据逐帧通过](225_CAPTURE113.md) · [训练及基线进度](226_TRAIN113.md)
+
 - 12 月 18 日 23 时 · [GAR 三组实图选点](gar/example113.html) · [语义选点与执行](gar/34_semantic.md) · [主干训练只标专家示教](gar/35_sampling.md) · [两套三池采集](225_CAPTURE113.md) · [两份提示训练和七次对照](226_TRAIN113.md) · [四模板当前状态](146_SIMULATION_TEMPLATES.md)
 
 - 12 月 18 日 21 时 · [GAR 四个实图窗口与两种删点对照](gar/32_density.md) · [7 个重抓现场和 1 个持物接力](gar/33_retry112.md) · [三种软提示任务的区别、恢复触发与更新后的池子](223_PROMPT112.md) · [四个性能模板的选择和原生相机测试入口](224_SIM112.md)

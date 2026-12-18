@@ -7,7 +7,9 @@ py=str(py)
 q=B/'size-ranking-1207'
 z=q/'cabinet-priority'
 exp=z/'iteration113'
-cfg= json.loads((exp/'handoff.json').read_bytes())
+attempt=exp / (sys.argv[2] if len(sys.argv)>2 else '.')
+assert attempt.parent==exp or attempt==exp
+cfg=json.loads((attempt/'handoff.json').read_bytes())
 job=Path(cfg['directory'])
 launch=job/'launches'/cfg['launch']
 target=cfg['target']
@@ -36,14 +38,15 @@ def verify():
  assert s['pid']==cfg['stage'][0] and s['phase']=='grasp' and s['slot']==3 and s['directory']==str(job)
  assert not any(done(h) for h in handles)
  assert job.name=='slot3-grasp-256-adamw' and target%500==0 and 0<target<s['target']
- assert cfg==read(exp/'handoff.json') and not (exp/'returned.json').exists()
+ assert cfg==read(attempt/'handoff.json') and not (attempt/'returned.json').exists()
+ assert not (exp/'finished.json').exists()
  assert len(list(exp.glob('*113/seed-*/tape.json')))==10
  assert all((B/'ops'/name).is_file() for name in ['cabinet_train113.py','cabinet_collect113.py'])
 def resume():
  with (q/'cabinet-controller.log').open('ab')as f:
   proc=subprocess.Popen([py,'-uB',str(B/'ops'/'size_experiment_queue.py')],env=env,cwd=B,
         stdin=subprocess.DEVNULL,stdout=f,stderr=subprocess.STDOUT,start_new_session=True)
- say('queue resumed',proc.pid);save(exp/'returned.json',dict(pid=proc.pid,time=time.time()))
+ say('queue resumed',proc.pid);save(attempt/'returned.json',dict(pid=proc.pid,time=time.time()))
 top=check(*cfg['top'],1,'size_experiment_queue.py')
 middle=check(*cfg['middle'],cfg['top'][0],'cabinet_priority.py')
 stage=check(*cfg['stage'],cfg['middle'][0],'cabinet_stages.py')
@@ -82,6 +85,7 @@ try:
   train=str(B/'ops/cabinet_train113.py')
   for name,cmd in [('capture',[setting('--pi05-python'),'-Bu',capture,'capture','--cards','5,6']),
                    ('pack',[setting('--pi05-python'),'-Bu',capture,'pack']),
+                   ('audit',[setting('--pi05-python'),'-Bu',str(B/'ops/cabinet_collect113_audit.py')]),
                    ('check',[py,'-Bu',train,'check']),('joint',[py,'-Bu',train,'run'])]:
    save(q/'queue.json',dict(stage='cabinet_recovery113',phase=name,task='put_object_cabinet',pid=os.getpid(),
                             time=time.time(),return_to=str(folder),directory=str(exp),cards=[5,6]))
@@ -93,7 +97,7 @@ try:
   save(exp/'finished.json',dict(time=time.time(),return_to=str(folder)))
 except Exception:
  traceback.print_exc()
- save(exp/'error.json',dict(time=time.time(),return_to=str(folder)))
+ save(attempt/'error.json',dict(time=time.time(),return_to=str(folder)))
  raise
 finally:
  resume()

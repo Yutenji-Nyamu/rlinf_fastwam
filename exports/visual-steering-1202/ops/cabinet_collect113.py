@@ -141,7 +141,16 @@ def worker(s,card=None):
     with log.open('ab') as f:
         p=subprocess.run([AP,'-Bu',str(SCRIPT),name,'--seed',str(s['seed'])],cwd=B/'rpent',
                          env=env,stdout=f,stderr=subprocess.STDOUT)
-    if p.returncode or not receipt.is_file():
+    if card is not None and p.returncode==-11 and receipt.is_file():
+        # An isolated worker can fault when dropping scene handles after both
+        # atomic receipts have closed. Pack still validates every image and action.
+        trial=root/read(receipt)['directory']
+        ok=read(trial/'success.json')
+        assert ok['spec']==s and ok['tape_sha256']==verified(root,s)['digest']
+        assert ok['action_sha256']==s['action_sha256'] and all(ok['stable']) and ok['native_success']
+        assert len(list((trial/'native_steps').glob('*/*.npz')))==s['end']
+        print('late exit after verified capture',s['seed'],p.returncode,flush=True)
+    elif p.returncode or not receipt.is_file():
         raise RuntimeError(f"{log} status {p.returncode} "+log.read_bytes()[-1800:].decode(errors='replace'))
     print('done',name,s['seed'],card,round(time.monotonic()-begin,2),flush=True)
 
@@ -268,6 +277,9 @@ def capture_one(s):
         env.offload(clear_cache=True)
     save(out/'success.json',receipt)
     save(root/'chosen.json',dict(directory=out.name))
+    # Exit in this single-episode worker before Python releases native handles.
+    # Both receipts are closed and offload already ran.
+    os._exit(0)
 
 
 def convert(args):
