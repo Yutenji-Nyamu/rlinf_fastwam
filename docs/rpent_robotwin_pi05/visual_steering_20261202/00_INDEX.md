@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- 12 月 18 日 21 时 · [GAR 四个实图窗口与两种删点对照](gar/32_density.md) · [7 个重抓现场和 1 个持物接力](gar/33_retry112.md) · [三种软提示任务的区别、恢复触发与更新后的池子](223_PROMPT112.md) · [四个性能模板的选择和原生相机测试入口](224_SIM112.md)
+
 - 12 月 18 日 19 时 · [GAR 第一阶段定版](gar/29_baseline.md) · [第二阶段数据试跑](gar/30_training.md) · [视觉重抓与八组原图](gar/31_retry.md) · [软提示四个失败与两套三池](221_PROMPT_POOLS.md) · [四模板启用情况](220_SIM_GRIPPER.md) · [两套 SpatialRT 模型对照](222_RT_POLICY.md)
 
 - 12 月 18 日 18 时 · [抽屉 188/192 云端权重与配方](217_DRAWER_BEST188.md) · [最高组四个失败现场](219_BEST_PREFIX.md) · [GAR 固定函数 192/192](gar/26_carry.md) · [空拉和卡爪](gar/27_visual_feedback.md) · [重抓 8 组实图](gar/28_retry.md) · [独立通用控制对照](218_SIM_CONTROL.md) · [模板的适用范围](146_SIMULATION_TEMPLATES.md)
