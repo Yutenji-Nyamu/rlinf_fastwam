@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- 12 月 18 日 18 时 · [抽屉 188/192 云端权重与配方](217_DRAWER_BEST188.md) · [最高组四个失败现场](219_BEST_PREFIX.md) · [GAR 固定函数 192/192](gar/26_carry.md) · [空拉和卡爪](gar/27_visual_feedback.md) · [重抓 8 组实图](gar/28_retry.md) · [独立通用控制对照](218_SIM_CONTROL.md) · [模板的适用范围](146_SIMULATION_TEMPLATES.md)
+
 - 12 月 18 日晚 · [全 36k 推理组合与复现](214_DRAWER_JOINT_36K.md) · [补测最佳 188 和四种现场](215_DRAWER_CASES.md) · [GAR 双臂执行与落稳](gar/23_execution.md) · [左手视觉抓姿](gar/24_visual_grasp.md) · [去特权计划](gar/25_transfer.md) · [早期研究与交互页](gar/EARLY.md) · [四模板与完整回放](216_SIM_DECISIONS.md)
 
 - 12 月 18 日 17 时 · [联合三组与混搭回执](211_MIXED_QUEUE.md) · [逐局得失与三个恢复池](213_JOINT_CASES.md) · [GAR 第一阶段](gar/19_stage_one.md) · [左手视觉定位](gar/20_object.md) · [1176 交互示意](gar/21_preview_1176.md) · [四模板实测](212_SIM_PROGRESS.md)

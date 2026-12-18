@@ -2,7 +2,7 @@
 
 [ModelScope 四份权重与配方](https://www.modelscope.cn/models/yutenjiNyamu/SidneyXie-pi05_robotwin-backup/files?path=prompts/put_object_cabinet/joint93-256-adamw-step36000) · [下载校验回执](joint109-public.json) · [14 组逐局结果](joint109-scorecard.json) · [失败接管与物理复查](215_DRAWER_CASES.md) · [三池数据](175_DRAWER_POOLS.md)
 
-**指定归档是全 36k 的 187/192。补测最高为 188/192。** 本次仅发布指定组合。补测中的新版重抓 40k 和防推落 34.5k 留服务器。2026 年 12 月 18 日 17 时 51 分，补测完整退出，返回码 0。三项训练各三组、三组联合与两组补测合计 14 组、2,688 局。每组均核对正式 A 组的 192 份终局和请求实际数值宽度 16。
+**指定归档是全 36k 的 187/192。补测最高为 188/192。** 此页保留原发布。用户随后指定的[最高组合已另存 ModelScope](217_DRAWER_BEST188.md)。2026 年 12 月 18 日 17 时 51 分，补测完整退出，返回码 0。三项训练各三组、三组联合与两组补测合计 14 组、2,688 局。每组均核对正式 A 组的 192 份终局和请求实际数值宽度 16。
 
 ## 加载的四份提示
 

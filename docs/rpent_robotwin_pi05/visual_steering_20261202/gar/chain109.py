@@ -46,7 +46,7 @@ class Release(Placement):
         super().check(obs)
 
 
-def episode(api,seed,proposal,reference,ref_x,folder,calibration,variant):
+def episode(api,seed,proposal,reference,ref_x,folder,calibration,variant,controller=Release):
     """proposal is an XY estimate in legacy mode and a seven-component TCP otherwise."""
     with contextlib.redirect_stdout(io.StringIO()):
         ep=api['restore'](seed)
@@ -84,7 +84,7 @@ def episode(api,seed,proposal,reference,ref_x,folder,calibration,variant):
         ans=dict(seed=seed,grasp=grasp,opened=opened,height=round(lift*1000,1),held=bool(obs['contacts'][0,0]==3),ok=False)
         if lift<.08 or not ans['held'] or not opened:return ans
         try:
-            ctrl=Release(obs,xyz0,*functions(task.robot),relax=variant in ('legacy_relax','relax','lift','settle'))
+            ctrl=controller(obs,xyz0,*functions(task.robot),relax=variant in ('legacy_relax','relax','lift','settle'))
             ctrl.soft=variant=='settle'
             for k in range(100):
                 cmd=ctrl.step(obs)
@@ -107,7 +107,7 @@ def episode(api,seed,proposal,reference,ref_x,folder,calibration,variant):
         return ans
 
 
-def main():
+def main(pose_finder=grasp_pose, controller=Release):
     z=Path(sys.argv[1])
     path=z.parents[1]/"ops/cabinet_cpu_replay.py"
     api=dict(__name__="__main__",__file__=str(path))
@@ -125,8 +125,8 @@ def main():
     selected=set(map(int,sys.argv[6:]))
     for seed,rgb,camera,_ in samples[part::parts]:
         if selected and seed not in selected:continue
-        xy=finder.locate(rgb,camera) if variant.startswith("legacy") else grasp_pose(rgb,camera,finder)
-        result=episode(api,seed,xy,ref,bank["by_seed"]["0"]["initial_xyz"][1][0],dest/f"seed-{seed}",cal,variant)
+        xy=finder.locate(rgb,camera) if variant.startswith("legacy") else pose_finder(rgb,camera,finder)
+        result=episode(api,seed,xy,ref,bank["by_seed"]["0"]["initial_xyz"][1][0],dest/f"seed-{seed}",cal,variant,controller)
         print(json.dumps(result),flush=True)
 
 
