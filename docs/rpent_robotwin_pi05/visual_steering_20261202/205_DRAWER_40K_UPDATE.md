@@ -37,4 +37,4 @@
 
 ## 复查
 
-[队列](../../../exports/visual-steering-1202/ops/cabinet_iteration75.py) · [调度](../../../exports/visual-steering-1202/inference/cabinet_route75.py) · [评测入口](../../../exports/visual-steering-1202/inference/size_eval_episode.py) · [动作点选择](gar/06_timing.md)。记录阶段为十二组中的前六组。后续三组重抓、三组组合均按原计划运行。36k 是本批候选，未替换发布权重。
+[队列](../../../exports/visual-steering-1202/ops/cabinet_iteration75.py) · [调度](../../../exports/visual-steering-1202/inference/cabinet_route75.py) · [评测入口](../../../exports/visual-steering-1202/inference/size_eval_episode.py) · [动作点选择](gar/06_timing.md)。记录阶段为十二组中的前六组。后续三组重抓、三组组合均按原计划运行。放置 36k 已单独发布，[权重、调度、三池和校验](206_PLACEMENT_36K.md)均已登记。25k 仍保留。

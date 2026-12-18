@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- 12 月 18 日下午 · [放置 36k 完整复现和 ModelScope](206_PLACEMENT_36K.md) · [三盘归档](207_STORAGE_1218.md) · [抽屉和放瓶性能实验](208_SIM_1218.md)
+
 - 12 月 18 日 · [抽屉 40k 前六组和放置 36k 的 185/192](205_DRAWER_40K_UPDATE.md) · [保形曲线与开合时机](gar/06_timing.md) · [四模板与渲染取舍](146_SIMULATION_TEMPLATES.md)
 
 - 12 月 17 日晚 · [抽屉原生画面复用，192 局在线对账和两个快速选项](202_CAMERA104.md) · [放瓶静态细节对照](203_DOJO104.md) · [抽屉机械臂网格与动作](204_TWIN104.md) · [四套性能模板](146_SIMULATION_TEMPLATES.md)
