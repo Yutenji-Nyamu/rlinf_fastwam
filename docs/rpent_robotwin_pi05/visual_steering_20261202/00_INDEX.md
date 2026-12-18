@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- 12 月 18 日 · [抽屉 40k 前六组和放置 36k 的 185/192](205_DRAWER_40K_UPDATE.md) · [保形曲线与开合时机](gar/06_timing.md) · [四模板与渲染取舍](146_SIMULATION_TEMPLATES.md)
+
 - 12 月 17 日晚 · [抽屉原生画面复用，192 局在线对账和两个快速选项](202_CAMERA104.md) · [放瓶静态细节对照](203_DOJO104.md) · [抽屉机械臂网格与动作](204_TWIN104.md) · [四套性能模板](146_SIMULATION_TEMPLATES.md)
 - [抽屉示教的窗口及开合时间统计](gar/05_data.md)
 
