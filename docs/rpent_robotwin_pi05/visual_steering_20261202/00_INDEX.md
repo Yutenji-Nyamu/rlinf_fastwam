@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- 12 月 18 日傍晚 · [GAR 单任务函数、视觉与训练设计](gar/README.md) · [九组单项与联合队列](209_DRAWER_QUEUE.md) · [15 组评测耗时及优化取舍](210_SIM_OUTCOMES.md)
+
 - 12 月 18 日下午 · [放置 36k 完整复现和 ModelScope](206_PLACEMENT_36K.md) · [三盘归档](207_STORAGE_1218.md) · [抽屉和放瓶性能实验](208_SIM_1218.md)
 
 - 12 月 18 日 · [抽屉 40k 前六组和放置 36k 的 185/192](205_DRAWER_40K_UPDATE.md) · [保形曲线与开合时机](gar/06_timing.md) · [四模板与渲染取舍](146_SIMULATION_TEMPLATES.md)
