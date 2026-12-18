@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- 12 月 18 日 23 时 · [GAR 三组实图选点](gar/example113.html) · [语义选点与执行](gar/34_semantic.md) · [主干训练只标专家示教](gar/35_sampling.md) · [两套三池采集](225_CAPTURE113.md) · [两份提示训练和七次对照](226_TRAIN113.md) · [四模板当前状态](146_SIMULATION_TEMPLATES.md)
+
 - 12 月 18 日 21 时 · [GAR 四个实图窗口与两种删点对照](gar/32_density.md) · [7 个重抓现场和 1 个持物接力](gar/33_retry112.md) · [三种软提示任务的区别、恢复触发与更新后的池子](223_PROMPT112.md) · [四个性能模板的选择和原生相机测试入口](224_SIM112.md)
 
 - 12 月 18 日 19 时 · [GAR 第一阶段定版](gar/29_baseline.md) · [第二阶段数据试跑](gar/30_training.md) · [视觉重抓与八组原图](gar/31_retry.md) · [软提示四个失败与两套三池](221_PROMPT_POOLS.md) · [四模板启用情况](220_SIM_GRIPPER.md) · [两套 SpatialRT 模型对照](222_RT_POLICY.md)
