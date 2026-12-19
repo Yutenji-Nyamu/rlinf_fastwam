@@ -1,5 +1,7 @@
 # Agent＋VLA · 项目索引
 
+- 12 月 19 日 · [GAR 真实训练样本](gar/41_samples.md) · [四段交互实图](gar/example115.html) · [位置与腕向](gar/40_ik.md) · [训练与现场顺序](gar/42_alignment.md) · [换序物理对照](gar/43_order.md) · [恢复防推 191/192](229_RECOVERY115.md) · [训练曲线](recovery-115.html) · [抽屉建场](227_TWIN115.md) · [放瓶渲染与重置](228_DOJO115.md)
+
 - 12 月 18 日 23 时更新 · [GAR 3＋3＋2 通过 192 局](gar/38_bound.md) · [实图与删点](gar/example114.html) · [七个专家姿态与 50 步上限](gar/39_labels.md) · [两套恢复数据逐帧通过](225_CAPTURE113.md) · [训练及基线进度](226_TRAIN113.md)
 
 - 12 月 18 日 23 时 · [GAR 三组实图选点](gar/example113.html) · [语义选点与执行](gar/34_semantic.md) · [主干训练只标专家示教](gar/35_sampling.md) · [两套三池采集](225_CAPTURE113.md) · [两份提示训练和七次对照](226_TRAIN113.md) · [四模板当前状态](146_SIMULATION_TEMPLATES.md)
