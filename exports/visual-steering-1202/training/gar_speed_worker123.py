@@ -1,5 +1,6 @@
 """Disposable dual-rank A/B: identical B32, compare two updates, then time without copying gradients."""
 import copy
+from contextlib import nullcontext
 import json
 import math
 from pathlib import Path
@@ -62,10 +63,16 @@ def measure(worker, gar):
     layers = list(a.size_retained_layers)
     modes = ["base", "stop", "stop_plus", "repeat"] if gar else ["base", "defer", "repeat"]
     grid = gar and job.parent.name == "layers123"
+    trials = None
     if grid:
-        modes = ["base", "retain12", "retain15", "repeat"]
+        from gar_modes124 import Experiments, variants
+        modes = variants()
+        trials = Experiments(worker, batches)
+        report["planned"] = modes
+        report["skipped"] = {}
     additions = {"stop_plus": [7, 13], "retain12": [1, 4, 7, 10, 13, 16],
                  "retain15": [1, 4, 7, 10, 13, 16, 3, 9, 15]}
+    additions["retain18"] = [i for i in range(18) if i not in layers]
     last = 0
     for mode in modes:
         extra = additions.get(mode, [])
@@ -74,7 +81,9 @@ def measure(worker, gar):
             spare = torch.tensor(torch.cuda.mem_get_info()[0] + torch.cuda.memory_reserved()
                                  - torch.cuda.max_memory_allocated(), device="cuda")
             dist.all_reduce(spare, op=dist.ReduceOp.MIN)
-            if spare.item() < (8 + 3.3 * (len(extra) - last)) * 2**30:
+            required = 8 + 3.3 * (len(extra) - last)
+            if spare.item() < required * 2**30:
+                report.setdefault("skipped", {})[mode] = dict(spare_gib=spare.item()/2**30, need_gib=required)
                 continue
             last = len(extra)
         worker.optimizer.zero_grad(set_to_none=True)
@@ -95,6 +104,8 @@ def measure(worker, gar):
         a.size_retained_layers = layers + extra
         torch.cuda.empty_cache()
         handles = stop_image_text_gradient(worker.model.module) if mode.startswith("stop") else []
+        if trials:
+            trials.prepare(mode)
         checked = {}
         digests = []
         def verify(tag, current):
@@ -110,7 +121,7 @@ def measure(worker, gar):
             def capture():
                 verify(f"grad{i}", snapshots(params, True))
                 return step_fn()
-            with patch.object(worker, "optimizer_step", new=capture):
+            with (trials.step(mode, i) if trials else nullcontext()), patch.object(worker, "optimizer_step", new=capture):
                 metrics = run_update(worker, batches[i], i, digests)
             verify(f"weights{i}", snapshots(params, False))
             losses.append(float(metrics["loss"]))
@@ -127,7 +138,8 @@ def measure(worker, gar):
                 out = forward_fn(batch)
                 events[1].record()
                 return out
-            with patch.object(worker, "get_train_model_output", new=forward), patch.object(worker, "optimizer_step", new=update):
+            with (trials.step(mode, i) if trials else nullcontext()), patch.object(
+                    worker, "get_train_model_output", new=forward), patch.object(worker, "optimizer_step", new=update):
                 dist.barrier()
                 torch.cuda.synchronize()
                 begin = time.perf_counter()
@@ -148,8 +160,16 @@ def measure(worker, gar):
                                 reserved_gib=torch.cuda.max_memory_reserved()/2**30)
         row["equal"] = all(s["equal"] for s in checked.values()) and all(
             row[k] == rows["base"][k] for k in ("loss", "inputs", "hist"))
+        if trials:
+            trials.finish(mode, row)
         (job / f"speed-rank-{rank}.json").write_text(json.dumps(report, indent=2))
         print(job.name, mode, row["equal"], row["allocated_gib"], flush=True)
+    if grid and job.name == "raw":
+        from gar_resume124 import restore_ab
+        refs.clear()
+        del trials
+        torch.cuda.empty_cache()
+        restore_ab(worker, job, batches, params, snapshots)
 
 
 def trial_loader(worker, fn, data_paths, eval_dataset):

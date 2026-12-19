@@ -55,7 +55,8 @@ def launch(stage, folder):
         proc = subprocess.Popen(cmd, cwd=B, env=ENV, stdin=subprocess.DEVNULL,
                                 stdout=out, stderr=subprocess.STDOUT)
         try:
-            code = proc.wait(timeout=330 if folder.name == 'layers123' else 240)
+            limit = 480 if stage in ("raw", "guided") else 330
+            code = proc.wait(timeout=limit if folder.name == 'layers123' else 240)
         except subprocess.TimeoutExpired:
             proc.terminate()
             code = proc.wait(timeout=155)
