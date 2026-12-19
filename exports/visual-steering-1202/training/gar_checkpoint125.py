@@ -162,8 +162,10 @@ def save(worker, save_path, step):
                   gar_parent=actor.gar_parent, gar_guided=bool(actor.gar_parent))
     clear_memory()
     dist.barrier()
+    ready = time.monotonic()
     # local_shard already supplies the complete CPU model on each rank. Collect it just once.
     state = _checkpoint(worker).state_dict()
+    collected = time.monotonic()
     failures = [None, None]
     error = None
     try:
@@ -171,8 +173,10 @@ def save(worker, save_path, step):
                                            getattr(worker, "_gar_frozen125", None))
     except Exception as exc:
         error = repr(exc)
+    written = time.monotonic()
     del state
     dist.all_gather_object(failures, error)
+    agreed = time.monotonic()
     if any(failures):
         raise RuntimeError(f"GAR checkpoint write failed: {failures}")
     if worker._rank == 0:
@@ -183,3 +187,7 @@ def save(worker, save_path, step):
     dist.broadcast_object_list(failures, src=0)
     if failures[0]:
         raise RuntimeError(f"GAR checkpoint publication failed: {failures[0]}")
+    print("gar_checkpoint_timing", dict(
+        step=step, rank=worker._rank, prepare=ready-started, fsdp=collected-ready,
+        pack_write=written-collected, release_sync=agreed-written, publish_sync=time.monotonic()-agreed
+    ), flush=True)

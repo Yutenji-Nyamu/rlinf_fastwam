@@ -65,8 +65,8 @@ def production(cfg, stage):
     with open_dict(a):
         a.gar_compact125 = True
         a.gar_prefix125 = "cache_full"
-        if stage == "raw":
-            a.size_retained_layers = [2, 5, 8, 11, 14, 17, 1, 4, 7, 10, 13, 16]
+        a.gar_parallel_gather126 = False
+        a.size_retained_layers = [2, 5, 8, 11, 14, 17, 1, 4, 7, 10, 13, 16]
 
 
 def entry(run, use_prefix=False):

@@ -43,6 +43,11 @@ def launch(stage, folder):
     cls = "SoftSpeed123" if stage == "soft" else "GarSpeed123"
     src = path.read_text().replace("from gar_worker117 import GarWorker as SizeWorker",
                                   f"from gar_speed_worker123 import {cls} as SizeWorker")
+    if folder.name == "guided126":
+        assert stage == "guided"
+        src = src.replace("from gar_speed_worker123 import GarSpeed123 as SizeWorker",
+                          "from gar_guided_worker126 import Guided126 as SizeWorker")
+        cls = "Guided126"
     src = src.replace("runner.run()", "actor.measure123().wait()")
     assert cls in src and "actor.measure123().wait()" in src
     path.write_text(src)
@@ -56,7 +61,7 @@ def launch(stage, folder):
                                 stdout=out, stderr=subprocess.STDOUT)
         try:
             limit = {"raw": 600, "guided": 510, "soft": 265}[stage]
-            seconds = (440 if folder.name == "prefix125" else 490 if folder.name == "catch125"
+            seconds = (610 if folder.name == "guided126" else 440 if folder.name == "prefix125" else 490 if folder.name == "catch125"
                        else limit if folder.name == "layers123" else 240)
             code = proc.wait(timeout=seconds)
         except subprocess.TimeoutExpired:

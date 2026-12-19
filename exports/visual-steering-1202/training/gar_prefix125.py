@@ -1,9 +1,10 @@
 """Optional, rank-local GAR prefix reuse for the two-card B32 recipe.
 
 Select GarWorker125 and set actor.gar_prefix125 to the validated mode
-("cache_full" or "cache"). The bank lives only for this training process.
+"cache_full". The bank lives only for this training process.
 """
 from collections import deque
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import ExitStack, contextmanager
 import json
 from unittest.mock import patch
@@ -18,12 +19,21 @@ from gar_worker117 import GarWorker
 class LazyPrefix(PrefixCache):
     def __init__(self, worker, mode):
         super().__init__(worker)
-        if mode not in ("cache_full", "cache") or worker.gradient_accumulation != 1:
+        if mode != "cache_full" or worker.gradient_accumulation != 1:
             raise ValueError("Expected one GAR B32 update and a validated prefix mode")
         self.mode = mode
         self.batches = self.warm_batches = self.peer_misses = 0
         self.first_hit_step = None
         self.recent = deque(maxlen=100)
+        self.pool = None
+
+    def _gather(self, keys):
+        if not self.worker.cfg.actor.get("gar_parallel_gather126", False):
+            return super()._gather(keys)
+        if self.pool is None:
+            self.pool = ThreadPoolExecutor(max_workers=4, thread_name_prefix="gar-prefix")
+        # No arithmetic. Each CPU copy writes its own row. Finish all rows before H2D.
+        list(self.pool.map(torch.Tensor.copy_, self.stage, [self.bank[k] for k in keys]))
 
     @contextmanager
     def _collect(self, missing):
