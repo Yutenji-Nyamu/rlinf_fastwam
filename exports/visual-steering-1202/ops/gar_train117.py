@@ -144,6 +144,13 @@ def check():
 
 
 def run():
+    probe = ROOT / "layers123"
+    if (probe / "request.json").exists() and not (probe / "started.json").exists():
+        try:
+            from gar_speed123 import before_resume
+            before_resume()
+        except Exception as exc:
+            print("Isolated timing experiment stopped", repr(exc), flush=True)
     parent = select("raw", fit("raw"))
     seal(parent.parents[1], parent)
     guided = fit("guided", parent)

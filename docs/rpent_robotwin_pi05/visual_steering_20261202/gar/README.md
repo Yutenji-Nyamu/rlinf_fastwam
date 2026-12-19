@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[双卡训练速度、存档与后续交接](../234_SPEED123.md)
+
 **[当前训练 · 普通抽屉动作专家 → 192 局选点 → 引导补全](47_train.md)**
 
 **[同一目标放在第几步](window118.html)**　[样例与 160 万次抽样](49_cases.md) · [三份权重 × 五档现场引导](50_eval.md) · [新排程和滚动存档](51_storage.md)

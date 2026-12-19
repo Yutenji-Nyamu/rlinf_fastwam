@@ -2,6 +2,8 @@
 
 **当前入口 · 2026-12-19**
 
+- [右手重开与 GAR 训练速度复核 · 双卡逐步计时、存档去重与下次交接](234_SPEED123.md)
+
 - [右手重开 19k 进展和排期](233_REOPEN120.md) · [最新训练曲线与末段放大](reopen122.html) · [11.5k 快照与排期估算](reopen120.html)。
 
 - [GAR 三级实验树](gar/README.md)　[首版取舍与五个补救场景](gar/44_design.md) · [Kimodo 和五种抽样对照](gar/45_sampling.md) · [多任务 π0.5 实权重验证](gar/46_bridge.md)。[抽屉 50k → 三次 192 局选点 → GAR 50k](gar/47_train.md)。两段均只使用 50 条官方示教。
