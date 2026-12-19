@@ -1,5 +1,14 @@
 # Agent＋VLA · 项目索引
 
+**当前入口 · 2026-12-19**
+
+- [GAR 三级实验树](gar/README.md)　[首版取舍与五个补救场景](gar/44_design.md) · [Kimodo 和五种抽样对照](gar/45_sampling.md) · [多任务 π0.5 实权重验证](gar/46_bridge.md)。主干仅训练抽屉官方 50 条，暂无模型训练成绩。
+- [恢复软提示 191 的 ModelScope 归档及推理组合](231_DRAWER_191.md)　[新调度和三份防推权重逐局比较](229_RECOVERY115.md) · [右手重开训练](226_TRAIN113.md)。独立的阶段标点实验排在恢复评测之后。
+- [四模板与 SpatialRT 暂停交接](230_SIM_PAUSE.md)　保留已有配置、实验和代码入口。性能开发暂停。
+- [实验文档核对与维护](232_EXPERIMENT_DOCS.md)　项目方案、实验、结论用 Git，设备现场和账户信息本地管理。
+
+## 以前的进展
+
 - 12 月 19 日 · [GAR 真实训练样本](gar/41_samples.md) · [四段交互实图](gar/example115.html) · [位置与腕向](gar/40_ik.md) · [训练与现场顺序](gar/42_alignment.md) · [换序物理对照](gar/43_order.md) · [恢复防推 191/192](229_RECOVERY115.md) · [训练曲线](recovery-115.html) · [抽屉建场](227_TWIN115.md) · [放瓶渲染与重置](228_DOJO115.md)
 
 - 12 月 18 日 23 时更新 · [GAR 3＋3＋2 通过 192 局](gar/38_bound.md) · [实图与删点](gar/example114.html) · [七个专家姿态与 50 步上限](gar/39_labels.md) · [两套恢复数据逐帧通过](225_CAPTURE113.md) · [训练及基线进度](226_TRAIN113.md)

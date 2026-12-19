@@ -1,5 +1,7 @@
 # 抽屉恢复提示 · 188/192 归档
 
+后续的[新调度与防推续训 191/192](231_DRAWER_191.md)已另存。此页固定使用旧版 joint93。
+
 [ModelScope 最佳组合](https://www.modelscope.cn/models/yutenjiNyamu/SidneyXie-pi05_robotwin-backup/files?path=prompts/put_object_cabinet/joint93-256-adamw-place36000-retry40000-prevent34500) · [校验回执](joint110-public.json) · [14 组评测](joint109-scorecard.json) · [全 36k 归档](214_DRAWER_JOINT_36K.md) · [逐局分析](215_DRAWER_CASES.md) · [训练三池](175_DRAWER_POOLS.md) · [用最高组合逐步复验](219_BEST_PREFIX.md)
 
 **正式 A 组 188/192，97.9%。** 12 月 18 日 17 时 51 分，按计划完成单项 9 组、联合 3 组、补测 2 组。共 2,688 局，固定有效计算批量 16，全部重新从开局执行。各阶段专家的独立训练及评测另记，不影响这 14 组的排序。
