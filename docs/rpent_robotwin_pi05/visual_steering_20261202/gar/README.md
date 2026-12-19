@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+**[交互示例　为什么省掉第 231 步的引导，以及每个窗口实际给几处目标](walk116.html)**
+
 [项目总索引](../00_INDEX.md) / GAR　·　[第一阶段定版](38_bound.md)　·　[首版设计决策](44_design.md)　·　[训练分布](45_sampling.md)　·　[π0.5 接线](46_bridge.md)
 
 **只告诉模型一两个操作目标，它能把剩下的双臂动作补好吗？** 先在 RoboTwin 抽屉做单任务对照。开发时由 agent 写函数，测试时冻结函数。上游负责选目标，动作专家负责补动作，执行时用实际反馈重新决策。
