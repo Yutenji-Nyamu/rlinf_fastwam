@@ -1,0 +1,118 @@
+{
+  "protocol": "cpu_replay_and_offline_only",
+  "new_policy_run": false,
+  "source": "cabinet-placement75-early-36000-cabinet-train-origin192-v1/formal/A",
+  "horizon": 50,
+  "budgets": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "calibration": {
+    "head_background": "vision108.ObjectRGB.fit, first 32 reset RGBs in numeric seed order",
+    "drawer": "vision107.json/calibration",
+    "ref_x": "seed-0/initial.json: xyz[1][0]",
+    "fixed_ik_reference": "official episode 0, zero-based actions left[60,:6], right[[105,118,184],7:13]"
+  },
+  "offline_initial_views": {
+    "head_images": 192,
+    "robot": "same native robot at initial state, right gripper open",
+    "visual_ik_completed": 192,
+    "first_four_windows_available": [
+      3,
+      1,
+      4,
+      1
+    ],
+    "third_window_by_priority": [
+      [
+        "align",
+        29
+      ],
+      [
+        "grab_end",
+        45
+      ],
+      [
+        "front",
+        16
+      ],
+      [
+        "grab_start",
+        31
+      ]
+    ]
+  },
+  "offline_training_label_masks": {
+    "episodes": 50,
+    "windows": 13460,
+    "comparisons": 67300,
+    "mismatch_count": 0,
+    "reference": "label114.draw_mask"
+  },
+  "native_cpu_replay": {
+    "steps": 3496,
+    "windows": 71,
+    "checks": 355,
+    "available_count_histogram": [
+      33,
+      22,
+      0,
+      8,
+      8
+    ],
+    "third_window_with_four": 8,
+    "max_abs_error_vs_recorded_state": 0,
+    "states": "object and drawer XYZ, both TCP XYZ, grippers, qpos_target14",
+    "checks_passed": [
+      "budget",
+      "nested subsets",
+      "JSON transport",
+      "no change to physical state"
+    ],
+    "rows": [
+      {
+        "seed": 0,
+        "steps": 250,
+        "phase_and_available": "grasp3 grasp1 open4 open1 place1"
+      },
+      {
+        "seed": 53,
+        "steps": 245,
+        "phase_and_available": "grasp3 grasp1 open4 open1 place1"
+      },
+      {
+        "seed": 61,
+        "steps": 249,
+        "phase_and_available": "grasp3 grasp1 open4 open1 place1"
+      },
+      {
+        "seed": 70,
+        "steps": 700,
+        "phase_and_available": "grasp3 grasp1 open4 open1 not_open0 not_held0 not_held0 not_held0 not_held0 not_held0 not_held0 not_held0 not_held0 not_held0"
+      },
+      {
+        "seed": 1891,
+        "steps": 256,
+        "phase_and_available": "grasp3 grasp1 open4 open1 place1 not_held0"
+      },
+      {
+        "seed": 964,
+        "steps": 700,
+        "phase_and_available": "grasp3 grasp1 open4 open1 not_open0 not_open0 not_held0 not_held0 not_held0 not_held0 not_held0 not_held0 not_held0 not_held0"
+      },
+      {
+        "seed": 1176,
+        "steps": 396,
+        "phase_and_available": "grasp3 grasp1 open4 open1 not_open0 not_open0 place1 place1"
+      },
+      {
+        "seed": 892,
+        "steps": 700,
+        "phase_and_available": "grasp3 grasp1 open4 open1 not_open0 not_open0 not_open0 not_open0 not_open0 not_open0 not_open0 not_open0 not_open0 not_open0"
+      }
+    ]
+  }
+}

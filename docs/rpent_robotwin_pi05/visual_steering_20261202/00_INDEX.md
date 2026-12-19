@@ -4,7 +4,7 @@
 
 - [GAR 三级实验树](gar/README.md)　[首版取舍与五个补救场景](gar/44_design.md) · [Kimodo 和五种抽样对照](gar/45_sampling.md) · [多任务 π0.5 实权重验证](gar/46_bridge.md)。[抽屉 50k → 三次 192 局选点 → GAR 50k](gar/47_train.md)。两段均只使用 50 条官方示教。
 - [恢复软提示 191 的 ModelScope 归档及推理组合](231_DRAWER_191.md)　[新调度和三份防推权重逐局比较](229_RECOVERY115.md) · [右手重开训练](226_TRAIN113.md)。先完成右手重开及三次评测，再接续 GAR，最后恢复旧阶段标点。
-- [同一个点在第几步](gar/49_cases.md) · [魔方交互](gar/window118.html) · [GAR 评测讨论稿](gar/50_eval.md) · [训练调度与存档](gar/51_storage.md)。
+- [同一个点在第几步](gar/49_cases.md) · [魔方交互](gar/window118.html) · [三份 GAR 权重各跑 0–4 点，共 15 组](gar/50_eval.md) · [训练调度和精简滚动存档](gar/51_storage.md)。
 - [四模板与 SpatialRT 暂停交接](230_SIM_PAUSE.md)　保留已有配置、实验和代码入口。性能开发暂停。
 - [实验文档核对与维护](232_EXPERIMENT_DOCS.md)　项目方案、实验、结论用 Git，设备现场和账户信息本地管理。
 

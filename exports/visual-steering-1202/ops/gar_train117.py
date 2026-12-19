@@ -108,11 +108,12 @@ def fit(stage, parent=None):
 def select(stage, candidates):
     output = ROOT / (stage + "-selection")
     result = output / "selected.json"
-    if not result.exists():
-        q.status("gar_evaluation", task=TASK, phase=stage, cards=[5, 6], candidates=[int(p.name[12:]) for p in candidates])
-        cmd = [q.PY, "-Bu", str(q.OPS / "gar_eval117.py"), "select", "--output", str(output)]
-        if stage == "guided":
-            cmd.append("--zero-guidance")
+    guided = stage == "guided"
+    if not result.exists() or (guided and not (output / "matrix.json").is_file()):
+        q.status("gar_evaluation", task=TASK, phase=stage, cards=[5, 6],
+                 candidates=[int(p.name[12:]) for p in candidates], budgets=list(range(5)) if guided else [0])
+        runner = "gar_matrix119.py" if guided else "gar_eval117.py"
+        cmd = [q.PY, "-Bu", str(q.OPS / runner), "select", "--output", str(output)]
         subprocess.run(cmd + list(map(str, candidates)), env=ENV, cwd=B, check=True)
     selected = read(result)
     print(stage, "autonomous", selected["success"], selected["checkpoint"], flush=True)
@@ -153,7 +154,10 @@ def run():
                     "--checkpoint", str(zero_best), "--output", str(ROOT / "conditioned.json"),
                     "--device", "cuda:0", "--root", str(raw_root(TASK))],
                    cwd=B, env=dict(environment(5), HF_HUB_OFFLINE="1"), check=True)
-    save(ROOT / "finished.json", dict(raw=str(parent), zero_guidance=str(zero_best), time=time.time()))
+    matrix = ROOT / "guided-selection/matrix.json"
+    assert read(matrix)["total_episodes"] == 3 * 5 * 192
+    save(ROOT / "finished.json", dict(raw=str(parent), zero_guidance=str(zero_best),
+                                     guided_matrix=str(matrix), time=time.time()))
 
 
 if __name__ == "__main__":

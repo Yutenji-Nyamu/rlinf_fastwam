@@ -157,11 +157,9 @@ def commit(job, step, loss, keep, parent):
                      if (p / FULL).is_file() or (p / INFER).is_file())
     if present[-1] != step:
         raise ValueError("Cannot rotate over a newer checkpoint")
-    rolling = [s for s in present if (path(job, s) / FULL).is_file()][-2:]
-    for s in rolling:
-        check(job, s)
+    rolling = [step]  # Latest verified save only. Older candidates need weights, not optimizer shards.
     ranked = sorted((s for s in present if str(s) in losses), key=lambda s: (losses[str(s)], s))
-    best = ranked[:2]
+    best = ranked[:1]
     selected = list(keep)
     if job.name == GUIDED:
         other = next((s for s in ranked if s not in (50000, 45000)), 30000)
@@ -238,12 +236,8 @@ def seal(job, selected):
             Path(selected) not in [path(job, s) for s in record["evaluation"]]):
         raise ValueError("Expected a completed GAR raw job and its selected parent")
     check(job, int(Path(selected).name[12:]))
-    for step in record["full"][:-1]:
-        check(job, step)
-        inference_only(path(job, step))
-        record["inference"] = sorted(set(record["inference"]) | {step})
-    record["full"] = [50000]
-    write_json(job / "retention118.json", record)
+    if record["full"] != [50000]:
+        raise ValueError("Expected just the final full checkpoint")
 
 
 if __name__ == "__main__":

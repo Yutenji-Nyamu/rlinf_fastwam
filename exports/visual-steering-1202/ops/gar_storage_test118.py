@@ -51,9 +51,9 @@ def exercise(tmp, blocked, overlap=True):
             if not parent or not overlap:
                 loss = {15500: 0.01, 27500: 0.02}.get(step, 1.0 / step * 1e5)
             r = g.commit(job, step, loss, keep, parent)
-            assert r["full"] == ([step - 500, step] if step > 500 else [step])
+            assert r["full"] == [step] and len(r["best"]) == 1
             if step == 10000 and not parent:
-                assert not g.path(raw, 9000).exists() and g.check(raw, 9500)
+                assert not g.path(raw, 9000).exists() and not g.path(raw, 9500).exists() and g.check(raw, 10000)
             if step == 11000:
                 assert not g.check(job, 10000) and 10000 in r["pending"]
             if not blocked and (step == 11000 or (step >= 20000 and step % g.EVERY == 0)):
@@ -65,7 +65,8 @@ def exercise(tmp, blocked, overlap=True):
                 assert r["evaluation"] == [50000, 34500, 45000]
         expected = [50000, 34500 if overlap else 15500, 45000] if parent else list(RAW)
         assert g.candidates(job) == expected
-        assert r["best"] == ([50000, 45000] if parent and overlap else [15500, 27500])
+        assert r["best"] == ([50000] if parent and overlap else [15500])
+        assert not g.path(job, 27500).exists() and not g.path(job, 49500).exists()
         if blocked:
             assert r["pending"] == [10000, 30000, 50000]
             assert r["skipped"] == [20000, 40000]
@@ -83,14 +84,14 @@ def exercise(tmp, blocked, overlap=True):
         if not parent:
             g.seal(job, g.path(job, 46000))
             g.seal(job, g.path(job, 46000))
-            assert g.check(job, 50000) and not g.check(job, 49500)
+            assert g.check(job, 50000) and not g.path(job, 49500).exists()
             assert g.candidates(job) == list(RAW)
         for s in r["best"]:
             assert (g.path(job, s) / g.WEIGHTS).is_file()
         summary[job.name] = dict(peak=round(peak / GiB, 2), final=round(footprint(job) / GiB, 2),
                                  archives=len(archives), evaluation=expected)
     # The guided peak is bounded even if all optional archives are blocked.
-    assert peak < 240 * GiB and footprint(raw) + peak < 380 * GiB
+    assert peak < 170 * GiB and footprint(raw) + peak < 280 * GiB
     summary["combined_upper_GiB"] = round((footprint(raw) + peak) / GiB, 2)
     return summary
 
