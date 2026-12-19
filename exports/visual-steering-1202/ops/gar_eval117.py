@@ -127,7 +127,8 @@ def select(output, checkpoints, zero_guidance=False):
         return launch(stack, cmd, port, log)
 
     reports = []
-    with patch.dict(os.environ, CABINET_BATCH_MODE="fixed16"), patch.object(q, "start_service", start):
+    with patch.dict(os.environ, CABINET_BATCH_MODE="fixed16"), patch.object(q, "start_service", start), \
+            patch.object(q, "EVALUATION", output / "rollouts"), patch.object(q, "OUT", output.parent):
         for spec in specs:
             label = spec["label"]
             stats = q.evaluate(label, Path(spec["checkpoint"]), "A", "formal")

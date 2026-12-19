@@ -7,10 +7,11 @@ import time
 from omegaconf import OmegaConf, open_dict
 
 import cabinet_stages as cs
+from gar_storage118 import candidates as candidate_steps, seal
 from cabinet_stages import B, FAST, TR, TASK, q, read, save, raw_manifest, raw_root
 
 ROOT = cs.ROOT / "gar117"
-KEEP = {"raw": (50000, 46000, 30000), "guided": (30000, 25000, 20000)}
+KEEP = {"raw": (50000, 46000, 30000), "guided": (50000, 45000, 30000)}
 ENV = dict(os.environ, PYTHONPATH=os.pathsep.join([str(TR), str(B / "rlinf")]),
            JAX_PLATFORMS="cpu", XLA_PYTHON_CLIENT_PREALLOCATE="false",
            RLINF_CODE_WORKING_DIR=str(B / "rlinf"), RLINF_PATH_ENV_MERGE_MODE="override")
@@ -19,8 +20,15 @@ ENV = dict(os.environ, PYTHONPATH=os.pathsep.join([str(TR), str(B / "rlinf")]),
 def build(stage, parent=None):
     assert (stage == "guided") == (parent is not None)
     job = FAST / ("gar117-" + stage)
-    source = sorted((q.OUT / "training/action-expert-raw/launches").glob("*/size_ranking.yaml"))[-1]
-    cfg = OmegaConf.load(source)
+    # Both stages read the same frozen fast-disk copy. Keep the original
+    # provenance in recipe.json, including on resume from the old trainer.
+    source = read(FAST / "gar117-raw/recipe.json")["template"] if (FAST / "gar117-raw/recipe.json").exists() else str(
+        sorted((q.OUT / "training/action-expert-raw/launches").glob("*/size_ranking.yaml"))[-1])
+    template = ROOT / "size_ranking.yaml"
+    if not template.is_file():
+        ROOT.mkdir(exist_ok=True)
+        template.write_bytes(Path(source).read_bytes())
+    cfg = OmegaConf.load(template)
     a = cfg.actor
     assert a.model.openpi.train_expert_only and not a.get("prompt_length", 0)
     assert a.global_batch_size == 32 and a.micro_batch_size == 16
@@ -70,6 +78,9 @@ def fit(stage, parent=None):
                   steps=cfg.runner.max_steps, save=cfg.runner.save_interval, candidates=list(KEEP[stage]),
                   data=cfg.data.size_manifest, task=TASK, batch=32, micro=16, horizon=50,
                   optimizer=OmegaConf.to_container(cfg.actor.optim), known="probabilities116" if parent else "none")
+    if parent:
+        recipe["retained"] = recipe.pop("candidates")
+        recipe["candidates"] = [50000, "lowest_distinct_500", 45000]
     file = job / "recipe.json"
     if file.exists() and read(file) != recipe:
         raise ValueError("GAR recipe or selected parent changed")
@@ -85,9 +96,11 @@ def fit(stage, parent=None):
         print(time.ctime(), cmd, flush=True)
         with (run / "driver.log").open("ab") as stream:
             subprocess.run(cmd, env=ENV, cwd=B, stdout=stream, stderr=subprocess.STDOUT, check=True)
-    candidates = [job / f"checkpoints/global_step_{s}" for s in KEEP[stage]]
-    for ckpt, step in zip(candidates, KEEP[stage]):
-        assert read(ckpt / "size_complete.json")["step"] == step
+    steps = candidate_steps(job)
+    candidates = [job / f"checkpoints/global_step_{s}" for s in steps]
+    for ckpt, step in zip(candidates, steps):
+        assert read(ckpt / "size_policy.json")["step"] == step
+        assert (ckpt / "actor/model_state_dict/full_weights.pt").stat().st_size > 0
         assert read(ckpt / "size_policy.json")["gar_guided"] == bool(parent)
     return candidates
 
@@ -96,7 +109,7 @@ def select(stage, candidates):
     output = ROOT / (stage + "-selection")
     result = output / "selected.json"
     if not result.exists():
-        q.status("gar_evaluation", task=TASK, phase=stage, cards=[5, 6], candidates=list(KEEP[stage]))
+        q.status("gar_evaluation", task=TASK, phase=stage, cards=[5, 6], candidates=[int(p.name[12:]) for p in candidates])
         cmd = [q.PY, "-Bu", str(q.OPS / "gar_eval117.py"), "select", "--output", str(output)]
         if stage == "guided":
             cmd.append("--zero-guidance")
@@ -131,6 +144,7 @@ def check():
 
 def run():
     parent = select("raw", fit("raw"))
+    seal(parent.parents[1], parent)
     guided = fit("guided", parent)
     zero_best = select("guided", guided)
     from size_runtime import setting, environment

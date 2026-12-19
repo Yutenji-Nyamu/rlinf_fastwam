@@ -1,7 +1,6 @@
 """GAR on top of the existing Sidney action-expert SFT worker."""
 import json
 from pathlib import Path
-import shutil
 import sys
 from types import MethodType
 
@@ -11,6 +10,7 @@ from torch.utils._pytree import tree_map
 from openpi.models_pytorch.pi0_pytorch import PI0Pytorch
 from rlinf.utils.pytree import register_pytree_dataclasses
 from size_worker import SizeWorker
+from gar_storage118 import rotate
 
 GAR = (Path(__file__).resolve().parents[1] / "rlinf/docs/rpent_robotwin_pi05/visual_steering_20261202/gar")
 sys.path.append(str(GAR))
@@ -68,6 +68,7 @@ class GarWorker(SizeWorker):
         cfg = self.cfg
         assert cfg.actor.model.openpi.train_expert_only and not cfg.actor.get("prompt_length", 0)
         self.priority = None
+        self.loss118 = []
         self.hist = np.zeros(5, dtype=np.int64)
         self.step117 = int(Path(cfg.runner.resume_dir).name[12:]) if cfg.runner.resume_dir else 0
         if cfg.actor.gar_parent:
@@ -112,6 +113,7 @@ class GarWorker(SizeWorker):
         else:
             self.hist[0] += len(keys)
         result = super().get_train_model_output((obs, actions, lengths, known, keys))
+        self.loss118.append(float(result[1]["loss"]))
         self.step117 += 1
         if self.step117 <= 2 or self.step117 % 500 == 0:
             receipt = dict(step=self.step117, trainable=self.scope117, guidance_since_launch=self.hist.tolist(),
@@ -121,23 +123,5 @@ class GarWorker(SizeWorker):
 
     def save_checkpoint(self, save_path, step=0):
         super().save_checkpoint(save_path, step)
-        saved = Path(save_path).parent
-        if self._rank == 0 and saved.name == f"global_step_{step}":
-            # Rotate only this run's preceding temporary save, after both ranks
-            # finished the new save. All evaluation candidates are permanent.
-            root = self.job117 / "checkpoints"
-            assert saved.parent == root and (saved / "size_complete.json").is_file()
-            policy = saved / "size_policy.json"
-            meta = json.loads(policy.read_bytes())
-            meta.update(gar_parent=self.cfg.actor.gar_parent, gar_guided=bool(self.cfg.actor.gar_parent))
-            temp = policy.with_suffix(".tmp")
-            temp.write_text(json.dumps(meta))
-            temp.replace(policy)
-            old_step = step - self.cfg.runner.save_interval
-            old = root / f"global_step_{old_step}"
-            if old_step > 0 and old_step not in self.cfg.actor.gar_keep and old.is_dir():
-                marker = json.loads((old / "size_complete.json").read_bytes())
-                assert marker["stage"] == self.job117.name and marker["step"] == old_step
-                assert self.job117.name in ("gar117-raw", "gar117-guided") and old.resolve() == old
-                shutil.rmtree(old)
-        torch.distributed.barrier()
+        assert Path(save_path).parent == self.job117 / "checkpoints" / f"global_step_{step}"
+        rotate(self.job117, step, self.loss118, self.cfg.actor.gar_keep, self.cfg.actor.gar_parent)
