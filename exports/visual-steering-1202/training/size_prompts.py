@@ -108,6 +108,9 @@ def load_policy_prompts(model, path):
         if head.weight is embedding.weight:
             head.weight = nn.Parameter(head.weight.detach().clone(), requires_grad=False)
         weights = torch.load(path, map_location="cpu", mmap=True, weights_only=True)
+        if "gar_format" in weights:
+            from gar_checkpoint125 import expand_weights
+            weights = expand_weights(weights, path)
         model.load_state_dict(weights, strict=True)
         return model
     saved = _read(path)

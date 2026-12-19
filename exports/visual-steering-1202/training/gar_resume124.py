@@ -2,7 +2,7 @@
 from pathlib import Path
 from unittest.mock import patch
 import json
-import sys
+import gar_checkpoint125
 import time
 
 import torch
@@ -12,20 +12,14 @@ import torch.distributed as dist
 def restore_ab(worker, job, batches, params, snapshot):
     from size_batch32_probe import run_update
     root = job.parents[1]
-    work = root / "ae124"
+    work = job / "live125" / "global_step_9500"
     original = Path(json.loads((root / "returned.json").read_bytes())["resume"])
     assert original.name == "global_step_9500" and job.name == "raw" and job.parent.name == "layers123"
     meta = json.loads((original / "size_policy.json").read_bytes())
     assert not meta["gar_guided"] and meta["step"] == 9500
-    ops = str(Path(__file__).resolve().parents[1] / "ops")
-    sys.path.insert(0, ops)
-    try:
-        from gar_compact124 import rebuild, load_rank
-    finally:
-        sys.path.remove(ops)
     rank = worker._rank
     actor = original / "actor"
-    expected = actor / f"local_shard_checkpoint/checkpoint_rank_{rank}.pt"
+    compact_actor = work / "actor"
     data = {"rank": rank, "step": 9500}
     refs = {}
     for compact in (False, True):
@@ -34,23 +28,12 @@ def restore_ab(worker, job, batches, params, snapshot):
         dist.barrier()
         torch.cuda.synchronize()
         begin = time.perf_counter()
-        if compact:
-            state = load_rank(work, rank, rebuild(work, Path(meta['base_model'])))
-            native = torch.load
-            reads = []
-            def source(path, *args, **kwargs):
-                if isinstance(path, (str, Path)) and Path(path) == expected:
-                    reads.append(rank)
-                    return state
-                return native(path, *args, **kwargs)
-            with patch.object(torch, "load", source):
-                worker.load_checkpoint(str(actor))
-            assert reads == [rank]
-            del state
-        else:
-            worker.load_checkpoint(str(actor))
+        worker.load_checkpoint(str(compact_actor if compact else actor))
         torch.cuda.synchronize()
         row = data[key] = dict(load_seconds=time.perf_counter()-begin, losses=[], inputs=[], checks={})
+        if not compact:
+            gar_checkpoint125.save(worker, str(compact_actor), 9500)
+            data["saved"] = json.loads((work / "size_complete.json").read_bytes())
         worker.step117 = 9500
         worker.optimizer_steps = 9500
         worker.loss118.clear()

@@ -62,11 +62,19 @@ def measure(worker, gar):
     a = worker.cfg.actor
     layers = list(a.size_retained_layers)
     modes = ["base", "stop", "stop_plus", "repeat"] if gar else ["base", "defer", "repeat"]
-    grid = gar and job.parent.name == "layers123"
+    supplement = job.parent.name in ("catch125", "prefix125")
+    grid = gar and job.parent.name in ("layers123", "catch125", "prefix125")
     trials = None
     if grid:
         from gar_modes124 import Experiments, variants
-        modes = variants()
+        modes = variants() + ["live125"]
+        if job.name == "guided" or supplement:
+            # Prioritize testable B32/B64 and prefix reuse within the existing slot.
+            modes = ["base", "retain12", "capacity", "cache_fill", "cache_full", "cache", "live125"]
+        if supplement:
+            modes = ["base", "cache_fill", "cache_full", "live125", "prefetch", "fuse"]
+            if job.parent.name == "catch125":
+                modes.append("capacity")
         trials = Experiments(worker, batches)
         report["planned"] = modes
         report["skipped"] = {}
@@ -75,7 +83,29 @@ def measure(worker, gar):
     additions["retain18"] = [i for i in range(18) if i not in layers]
     last = 0
     for mode in modes:
+        if mode == "stage" and job.name == "raw":
+            from gar_resume124 import restore_ab
+            torch.cuda.empty_cache()
+            restore_ab(worker, job, batches, params, snapshots)
+        if mode == "live125":
+            from gar_prefix125 import prefix_update
+            choice = None
+            for candidate in ("cache_full",) if supplement else ("cache", "cache_full"):
+                ok = torch.tensor(int(rows.get(candidate, {}).get("equal", False)), device="cuda")
+                dist.all_reduce(ok, op=dist.ReduceOp.MIN)
+                if ok.item():
+                    choice = candidate
+                    break
+            if not choice:
+                report["skipped"][mode] = "No exact KV mode"
+                continue
+            report["live125_mode"] = choice
+            trials.cache = None
+            trials.step = lambda mode, i: prefix_update(worker, choice)
         extra = additions.get(mode, [])
+        # In the follow-up trial use the already checked 12-layer retention for both misses and hits.
+        if supplement and mode in ("cache_fill", "cache_full", "live125"):
+            extra = additions["retain12"]
         if extra:
             # Measure available room on both cards. Extrapolate from the prior successful level.
             spare = torch.tensor(torch.cuda.mem_get_info()[0] + torch.cuda.memory_reserved()
@@ -86,6 +116,8 @@ def measure(worker, gar):
                 report.setdefault("skipped", {})[mode] = dict(spare_gib=spare.item()/2**30, need_gib=required)
                 continue
             last = len(extra)
+        if mode.startswith("cache") and mode != "cache_fill" and "cache_fill" not in rows:
+            continue
         worker.optimizer.zero_grad(set_to_none=True)
         worker.optimizer.state.clear()
         worker.optimizer.load_state_dict(copy.deepcopy(opt))
@@ -101,7 +133,13 @@ def measure(worker, gar):
             worker.loss118.clear()
         else:
             a.size_defer_loss_read = mode == "defer"
+        if mode == "capacity":
+            from gar_batch125 import measure64
+            a.size_retained_layers = layers
+            measure64(worker, job, batches, rows["base"]["allocated_gib"])
+            continue
         a.size_retained_layers = layers + extra
+        retries125 = torch.cuda.memory_stats()["num_alloc_retries"]
         torch.cuda.empty_cache()
         handles = stop_image_text_gradient(worker.model.module) if mode.startswith("stop") else []
         if trials:
@@ -138,8 +176,8 @@ def measure(worker, gar):
                 out = forward_fn(batch)
                 events[1].record()
                 return out
-            with (trials.step(mode, i) if trials else nullcontext()), patch.object(
-                    worker, "get_train_model_output", new=forward), patch.object(worker, "optimizer_step", new=update):
+            with patch.object(worker, "get_train_model_output", new=forward), patch.object(
+                    worker, "optimizer_step", new=update), (trials.step(mode, i) if trials else nullcontext()):
                 dist.barrier()
                 torch.cuda.synchronize()
                 begin = time.perf_counter()
@@ -155,6 +193,7 @@ def measure(worker, gar):
         for handle in handles:
             handle.remove()
         row = rows[mode] = dict(loss=losses, inputs=digests, checked=checked, ms=timings,
+                                alloc_retries=torch.cuda.memory_stats()["num_alloc_retries"] - retries125,
                                 hist=worker.hist.tolist() if gar else None,
                                 allocated_gib=torch.cuda.max_memory_allocated()/2**30,
                                 reserved_gib=torch.cuda.max_memory_reserved()/2**30)
@@ -162,21 +201,40 @@ def measure(worker, gar):
             row[k] == rows["base"][k] for k in ("loss", "inputs", "hist"))
         if trials:
             trials.finish(mode, row)
+            if mode == "live125":
+                row["live"] = worker._prefix125.stats()
+                row["applied"] = row["live"]["warm_batches"] == 11
+                del worker._prefix125
+                del trials.step
         (job / f"speed-rank-{rank}.json").write_text(json.dumps(report, indent=2))
         print(job.name, mode, row["equal"], row["allocated_gib"], flush=True)
-    if grid and job.name == "raw":
-        from gar_resume124 import restore_ab
+    if grid and not supplement and "capacity" not in modes:
+        from gar_batch125 import measure64
         refs.clear()
         del trials
         torch.cuda.empty_cache()
-        restore_ab(worker, job, batches, params, snapshots)
+        a.size_retained_layers = layers
+        worker.optimizer.zero_grad(set_to_none=True)
+        worker.optimizer.state.clear()
+        worker.optimizer.load_state_dict(copy.deepcopy(opt))
+        worker.lr_scheduler.load_state_dict(copy.deepcopy(sched))
+        worker.grad_scaler.load_state_dict(copy.deepcopy(scaler))
+        worker.optimizer_steps = count
+        with torch.no_grad():
+            for name, p in params:
+                p.copy_(start[name])
+        if gar:
+            worker.hist[:] = 0
+            worker.step117 = 0
+            worker.loss118.clear()
+        measure64(worker, job, batches, rows["base"]["allocated_gib"])
 
 
 def trial_loader(worker, fn, data_paths, eval_dataset):
     # Only four batches are read in this disposable trial. The first raw trial
     # measured full worker startup. Time only the subsequently replayed batches.
     if (worker.cfg.runner.logger.experiment_name in ("guided", "soft") or
-            Path(worker.cfg.runner.logger.log_path).name == "layers123"):
+            Path(worker.cfg.runner.logger.log_path).name in ("layers123", "catch125", "prefix125")):
         worker.cfg.data.num_workers = 0
     return fn(data_paths, eval_dataset)
 

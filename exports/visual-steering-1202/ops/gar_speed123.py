@@ -55,8 +55,10 @@ def launch(stage, folder):
         proc = subprocess.Popen(cmd, cwd=B, env=ENV, stdin=subprocess.DEVNULL,
                                 stdout=out, stderr=subprocess.STDOUT)
         try:
-            limit = 480 if stage in ("raw", "guided") else 330
-            code = proc.wait(timeout=limit if folder.name == 'layers123' else 240)
+            limit = {"raw": 600, "guided": 510, "soft": 265}[stage]
+            seconds = (440 if folder.name == "prefix125" else 490 if folder.name == "catch125"
+                       else limit if folder.name == "layers123" else 240)
+            code = proc.wait(timeout=seconds)
         except subprocess.TimeoutExpired:
             proc.terminate()
             code = proc.wait(timeout=155)
@@ -66,13 +68,19 @@ def launch(stage, folder):
     return dict(code=code, seconds=outcome["duration_seconds"])
 
 
-def before_resume():
-    """Only between completed recovery evaluations and the first GAR restart."""
+def before_resume(early=False):
+    """Run once at the requested save, or at the original fallback boundary."""
     folder = ROOT / "layers123"
     request = read(folder / "request.json")
     assert request == dict(stages=["raw", "guided", "soft"], layers=[6, 12, 15, 6], cards=[5, 6], raw_step=9500)
     assert os.environ["CUDA_VISIBLE_DEVICES"] == "5,6"
-    assert (ROOT.parent / "iteration113/selected-joint.json").exists()
+    if early:
+        gate = read(ROOT / "speed125/request.json")
+        assert gate["controller"] == os.getppid() and read(q.STATE / "queue.json")["stage"] == "gar_speed125"
+        assert read(JOB / "checkpoints" / f"global_step_{gate['target']}/size_complete.json")["step"] == gate["target"]
+        assert read(Path(gate["launch"]) / "outcome.json")["cleanup_completed"]
+    else:
+        assert (ROOT.parent / "iteration113/selected-joint.json").exists()
     assert not (ROOT / "finished.json").exists()
     assert max(int(f.parent.name[12:]) for f in (JOB.parent / "gar117-raw/checkpoints").glob(
         "global_step_*/size_complete.json")) == 9500
@@ -88,7 +96,48 @@ def before_resume():
             print("Trial failed and isolated namespace was drained", stage, flush=True)
 
 
+def finish125():
+    """Use the same handoff, only when the earlier autonomous slot ran out of time."""
+    switch = ROOT / "speed125"
+    folder = switch / "catch125"
+    first = ROOT / "layers123"
+    request = read(switch / "request.json")
+    if (os.getppid() != request["controller"] or request["target"] != 25500
+            or read(switch / "resuming.json")["controller"] != os.getppid()
+            or folder.exists() or not (switch / "probe-returned.json").is_file()):
+        return
+    status = read(q.STATE / "queue.json")
+    progress = read(first / "progress.json")
+    if (set(progress) != {"raw", "guided", "soft"} or progress["raw"]["code"] != 15
+            or (first / "raw/batch64-rank-0.json").is_file()):
+        return
+    assert os.environ["CUDA_VISIBLE_DEVICES"] == "5,6"
+    if status.get("stage") != "cabinet_training" or status.get("resume") != 25500:
+        return
+    assert all(read(first / name / "outcome.json")["cleanup_completed"] for name in progress)
+    assert read(JOB / "checkpoints/global_step_25500/size_complete.json")["step"] == 25500
+    folder.mkdir()
+    q.status("gar_layer_probe", cards=[5, 6], phase="raw", directory=str(folder))
+    result = launch("raw", folder)
+    save(folder / "progress.json", dict(raw=result))
+    q.status("cabinet_training", phase="reopen113", resume=25500, cards=[5, 6], next="gar")
+
+
 def main():
+    if sys.argv[1:] == ["prefix"]:
+        folder = ROOT / "prefix125"
+        request = read(folder / "request.json")
+        assert request["controller"] == os.getppid() and request["target"] == 26000
+        assert read(q.STATE / "queue.json")["stage"] == "gar_speed125"
+        assert read(Path(request["launch"]) / "outcome.json")["cleanup_completed"]
+        assert read(JOB / "checkpoints/global_step_26000/size_complete.json")["step"] == 26000
+        assert os.environ["CUDA_VISIBLE_DEVICES"] == "5,6"
+        assert not (folder / "raw").exists()
+        q.status("gar_layer_probe", cards=[5, 6], directory=str(folder), phase="prefix")
+        save(folder / "progress.json", {"raw": launch("raw", folder)})
+        return
+    if sys.argv[1:] == ["early"]:
+        return before_resume(early=True)
     if sys.argv[1:] == ["check"]:
         from gar_speed_worker123 import GarSpeed123, SoftSpeed123
         for stage in CASES:

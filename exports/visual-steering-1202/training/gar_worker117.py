@@ -6,6 +6,7 @@ from types import MethodType
 
 import numpy as np
 import torch
+import gar_checkpoint125
 from torch.utils._pytree import tree_map
 from openpi.models_pytorch.pi0_pytorch import PI0Pytorch
 from rlinf.utils.pytree import register_pytree_dataclasses
@@ -75,7 +76,7 @@ class GarWorker(SizeWorker):
             # Fresh optimizer, same original preprocessing. Strictly restore all
             # AE weights before adding the initially zero marker projection.
             path = Path(cfg.actor.gar_parent) / "actor/model_state_dict/full_weights.pt"
-            model.load_state_dict(torch.load(path, map_location="cpu", mmap=True, weights_only=True), strict=True)
+            model.load_state_dict(gar_checkpoint125.load_weights(path), strict=True)
             bridge116.install(model)
             self.priority = priority_table(json.loads(Path(cfg.data.size_manifest).read_bytes()))
         model.sft_forward = MethodType(action_loss, model)
@@ -121,7 +122,14 @@ class GarWorker(SizeWorker):
             (self.job117 / f"gar-rank-{self._rank}.json").write_text(json.dumps(receipt))
         return result
 
+    def load_checkpoint(self, load_path):
+        if not gar_checkpoint125.resume(self, load_path):
+            return super().load_checkpoint(load_path)
+
     def save_checkpoint(self, save_path, step=0):
-        super().save_checkpoint(save_path, step)
         assert Path(save_path).parent == self.job117 / "checkpoints" / f"global_step_{step}"
+        if self.cfg.actor.get("gar_compact125", False):
+            gar_checkpoint125.save(self, save_path, step)
+        else:
+            super().save_checkpoint(save_path, step)
         rotate(self.job117, step, self.loss118, self.cfg.actor.gar_keep, self.cfg.actor.gar_parent)

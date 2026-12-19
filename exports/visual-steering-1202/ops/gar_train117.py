@@ -59,7 +59,17 @@ def build(stage, parent=None):
     return job, cfg, source
 
 
-def entry(run):
+def production(cfg, stage):
+    """Only the two formal GAR stages. Speed probes retain the baseline recipe."""
+    a = cfg.actor
+    with open_dict(a):
+        a.gar_compact125 = True
+        a.gar_prefix125 = "cache_full"
+        if stage == "raw":
+            a.size_retained_layers = [2, 5, 8, 11, 14, 17, 1, 4, 7, 10, 13, 16]
+
+
+def entry(run, use_prefix=False):
     # Keep the stable runner, resume rules and namespace cleanup intact. Only
     # this launch directory imports the GAR subclass in place of SizeWorker.
     driver = run / "acceptance_driver.py"
@@ -67,12 +77,15 @@ def entry(run):
     src = (TR / "size_entry.py").read_text()
     old = "from size_worker import SizeWorker"
     assert src.count(old) == 1
-    (run / "size_entry.py").write_text(src.replace(old, "from gar_worker117 import GarWorker as SizeWorker"))
+    selected = ("from gar_prefix125 import GarWorker125 as SizeWorker" if use_prefix else
+                "from gar_worker117 import GarWorker as SizeWorker")
+    (run / "size_entry.py").write_text(src.replace(old, selected))
     return driver
 
 
 def fit(stage, parent=None):
     job, cfg, source = build(stage, parent)
+    production(cfg, stage)
     final = job / f"checkpoints/global_step_{cfg.runner.max_steps}/size_complete.json"
     recipe = dict(stage=stage, parent=cfg.actor.gar_parent, base=cfg.actor.size_original_model, template=str(source),
                   steps=cfg.runner.max_steps, save=cfg.runner.save_interval, candidates=list(KEEP[stage]),
@@ -89,7 +102,7 @@ def fit(stage, parent=None):
         run = job / "launches" / str(time.time_ns())
         run.mkdir(parents=True)
         OmegaConf.save(cfg, run / "size_ranking.yaml")
-        cmd = [q.PY, "-Bu", str(entry(run)), "--config-dir", str(run), "--config-name", "size_ranking",
+        cmd = [q.PY, "-Bu", str(entry(run, bool(cfg.actor.get('gar_prefix125')))), "--config-dir", str(run), "--config-name", "size_ranking",
                "--runtime", str(B / "rlinf"), "--receipt-dir", str(run), "--namespace", "VisualSteeringSftGAR117"]
         q.status("gar_training", task=TASK, phase=stage, directory=str(job), target=cfg.runner.max_steps,
                  cards=[5, 6], parent=cfg.actor.gar_parent)
