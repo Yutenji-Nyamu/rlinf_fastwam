@@ -1,0 +1,109 @@
+--- a/exports/visual-steering-1202/training/size_train.py
++++ b/exports/visual-steering-1202/training/size_train.py
+@@ -242,8 +242,6 @@
+             configure_vision(config, output)
+             from size_rope_trial import configure as configure_rope
+             configure_rope(config, output)
+-            from size_input_trial import configure as configure_inputs
+-            configure_inputs(config, output)
+             if job == "prompt-task-256-cspd-muon":
+                 from size_prompt_step_trial import configure as configure_step_trial
+                 configure_step_trial(config, output)
+--- a/exports/visual-steering-1202/training/size_worker.py
++++ b/exports/visual-steering-1202/training/size_worker.py
+@@ -61,11 +61,6 @@
+         return self._run_size_microbatches()
+
+     def _run_size_microbatches(self):
+-        if self.cfg.actor.get("size_prefetch_frames", False):
+-            from size_input_staging import StagedBatches
+-            cache = self.frame_features
+-            if cache.shared is not None and not cache.disabled and not isinstance(self.data_iter, StagedBatches):
+-                self.data_iter = StagedBatches(self.data_iter, cache)
+         if self.gradient_accumulation == 1 or not self.cfg.actor.get("size_paired_flow_draws", False):
+             return super().run_training()
+         from size_batch32_policy import paired_flow_draws
+@@ -89,16 +84,15 @@
+
+     def model_provider_func(self):
+         model = super().model_provider_func()
++        skip_prefix = self.cfg.actor.get("size_action_loss_only", False)
+         share_angles = self.cfg.actor.get("size_share_joint_angles", False)
+-        skip_prefix = self.cfg.actor.get("size_action_loss_only", False)
+-        if share_angles or self.cfg.actor.get("size_reuse_residual", False) or skip_prefix:
++        if share_angles or skip_prefix:
+             from upstream.openpi.models_pytorch.gemma_pytorch import PaliGemmaWithExpertModel
+             tower = model.paligemma_with_expert
+             tower.forward = MethodType(PaliGemmaWithExpertModel.forward, tower)
+-            tower.size_reuse_residual = self.cfg.actor.get("size_reuse_residual", False)
+-            tower.size_share_joint_angles = share_angles
+             tower.size_action_loss_only = skip_prefix
+             tower.size_final_action_queries = int(self.cfg.actor.get("size_final_action_queries", 0))
++            tower.size_share_joint_angles = share_angles
+         if self.cfg.data.get("size_guided") or self.cfg.data.get("size_phase_clip"):
+             model.sft_forward = MethodType(phase_loss, model)
+         if self.cfg.actor.get("prompt_length", 0):
+@@ -138,9 +132,6 @@
+         return model
+
+     def get_train_model_output(self, batch):
+-        if self.cfg.actor.get("size_trim_text", False):
+-            from size_input_staging import text_width
+-            self.model.module.size_text_width = text_width(batch[0].tokenized_prompt_mask)
+         cache = getattr(self, 'frame_features', None)
+         if cache is not None:
+             with cache.batch(batch[-1]):
+--- a/exports/visual-steering-1202/training/size_vision_cache.py
++++ b/exports/visual-steering-1202/training/size_vision_cache.py
+@@ -42,8 +42,6 @@
+             control = torch.tensor(int(local_missing), device=torch.cuda.current_device(), dtype=torch.int32)
+             dist.all_reduce(control, op=dist.ReduceOp.MAX)
+             self.warm = int(control.item()) == 0
+-            stager = getattr(self, "stager", None)
+-            self.staged = stager.take(self.keys) if self.warm and stager else None
+             self.batch_count += 1
+             self.warm_batches += int(self.warm)
+             yield
+@@ -59,7 +57,6 @@
+                     self.stored_bytes = 0
+         finally:
+             self.keys = None
+-            self.staged = None
+
+     def embed(self, image):
+         if self.keys is None:
+@@ -69,10 +66,6 @@
+         if image.shape[0] != len(self.keys) or image.requires_grad:
+             raise ValueError('Unexpected image batch size or trainable image input')
+         if self.warm:
+-            if self.staged is not None:
+-                value = self.staged[view]
+-                self.h2d_bytes += value.numel() * value.element_size()
+-                return value
+             host = (self.shared.fetch(self.keys, view) if self.shared is not None else
+                     torch.stack([self.data[(k, view)] for k in self.keys]))
+             self.h2d_bytes += host.numel() * host.element_size()
+--- a/exports/visual-steering-1202/inference/recovery_capture.py
++++ b/exports/visual-steering-1202/inference/recovery_capture.py
+@@ -7,13 +7,11 @@
+ from pathlib import Path
+
+ import numpy as np
+-from .scene_points import capture_scene_points
+
+
+-def capture_before(env, sub_env, camera_meta, *, observation=None) -> dict:
++def capture_before(env, sub_env, camera_meta) -> dict:
+     """Copy the three current RGB views, robot state and head calibration."""
+-    if observation is None:
+-        observation = sub_env.task.get_obs()["observation"]
++    observation = sub_env.task.get_obs()["observation"]
+     state = env._robot_state(sub_env)
+     arrays = {
+         name: np.asarray(observation[camera]["rgb"]).copy()
+@@ -25,7 +23,6 @@
+     arrays.update({name: np.asarray(value).copy() for name, value in state.items()})
+     arrays["head_intrinsic_cv"] = np.asarray(camera_meta["intrinsic_K"]).copy()
+     arrays["head_extrinsic_cv"] = np.asarray(camera_meta["extrinsic_cv"]).copy()
+-    arrays["scene_points_json"] = capture_scene_points(sub_env.task)
+     return arrays

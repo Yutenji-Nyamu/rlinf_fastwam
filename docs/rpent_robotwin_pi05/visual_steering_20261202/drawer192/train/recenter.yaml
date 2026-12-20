@@ -1,0 +1,142 @@
+cluster:
+  num_nodes: 1
+  component_placement:
+    actor:
+      node_group: visual_sft
+      placement: 5,6
+  node_groups:
+  - label: visual_sft
+    node_ranks: '0'
+    env_configs:
+    - node_ranks: '0'
+      python_interpreter_path: __PY__
+      env_vars:
+      - JAX_PLATFORMS: cpu
+      - XLA_PYTHON_CLIENT_PREALLOCATE: 'false'
+      - PYTHONPATH: __WORK__/training:__WORK__/rlinf
+runner:
+  task_type: sft
+  logger:
+    log_path: __JOBS__
+    project_name: visual-steering
+    experiment_name: slot2-recenter-256-adamw
+    logger_backends:
+    - tensorboard
+  max_epochs: -1
+  max_steps: 50000
+  val_check_interval: -1
+  save_interval: 500
+  resume_dir: null
+data:
+  train_data_paths: __RAW__
+  num_workers: 4
+  size_manifest: __JOBS__/slot2-recenter-256-adamw/windows.json
+  size_guided: false
+  size_phase_clip: true
+  size_task: put_object_cabinet
+actor:
+  group_name: SizeRankingSFT
+  training_backend: fsdp
+  micro_batch_size: 16
+  global_batch_size: 32
+  seed: 1000
+  model:
+    model_type: openpi
+    model_path: __BASE__
+    precision: fp32
+    sft_fp32_master: true
+    num_action_chunks: 50
+    action_dim: 14
+    is_lora: false
+    lora_rank: 32
+    use_proprio: true
+    num_steps: 10
+    add_value_head: false
+    openpi:
+      config_name: pi05_sidney_robotwin
+      num_images_in_input: 3
+      action_chunk: 50
+      action_env_dim: 14
+      num_steps: 10
+      train_expert_only: false
+      noise_method: flow_sde
+      noise_level: 0.5
+      add_value_head: false
+      value_after_vlm: false
+      value_vlm_mode: mean_token
+      detach_critic_input: true
+      sft_image_augmentation: false
+    openpi_data:
+      norm_stats_path: __BASE__/physical-intelligence/robotwin/norm_stats.json
+      adapt_to_pi: false
+      extra_delta_transform: false
+      use_quantile_norm: false
+  optim:
+    lr: 0.01
+    adam_beta1: 0.9
+    adam_beta2: 0.999
+    adam_eps: 1.0e-08
+    weight_decay: 0
+    clip_grad: 1.0
+    total_training_steps: 30000
+    lr_warmup_steps: 0
+    lr_scheduler: cspd_cosine
+    num_cycles: 0.5
+    min_lr: 0.001
+  fsdp_config:
+    strategy: fsdp
+    sharding_strategy: full_shard
+    checkpoint_format: local_shard
+    save_full_model_weights: true
+    use_orig_params: true
+    gradient_checkpointing: false
+    cast_forward_inputs: true
+    cpu_offload: false
+    offload_pin_memory: false
+    reshard_after_forward: true
+    enable_gradient_accumulation: true
+    forward_prefetch: false
+    limit_all_gathers: false
+    backward_prefetch: null
+    use_liger_kernel: false
+    mixed_precision:
+      param_dtype: bf16
+      reduce_dtype: fp32
+      buffer_dtype: bf16
+    amp_autocast:
+      enabled: false
+      precision: bf16
+    grad_scaler:
+      enabled: false
+    wrap_policy:
+      transformer_layer_cls_to_wrap:
+      - GemmaMLP
+      - SiglipVisionEmbeddings
+      - GemmaRMSNorm
+      - GemmaRotaryEmbedding
+      no_split_names:
+      - action_in_proj
+      - action_out_proj
+      - time_mlp_in
+      - time_mlp_out
+  size_original_model: __BASE__
+  size_retained_layers:
+  - 2
+  - 5
+  - 8
+  - 11
+  - 14
+  - 17
+  size_async_checkpoint: false
+  prompt_length: 256
+  frozen_prompt: __JOBS__/prompt-task-256-adamw/checkpoints/global_step_50000/size_prompt.pt
+  size_prompt_recipe: cspd-adamw
+  size_paired_flow_draws: false
+  size_vision_cache_gib: 144
+  size_shared_vision: true
+  size_action_loss_only: false
+  size_defer_loss_read: false
+  size_cache_norm_zero: false
+  size_saved_mlp_layers: []
+  size_initial_guide_from_task: true
+  size_slot2_attention_mode: fuse-score+cast+norm+ordered+fork+dual/fwd,gpu12

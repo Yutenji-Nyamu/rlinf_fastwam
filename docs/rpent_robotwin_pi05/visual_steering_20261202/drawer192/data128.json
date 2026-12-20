@@ -1,0 +1,192 @@
+{
+  "repo": "yutenjiNyamu/RoboTwin-Put-Object-Cabinet-Regrasp-261214",
+  "revision": "0d9d56202b837cd98286980f325a4587f4a64e63",
+  "version": "iterations/261220",
+  "dataset_bytes": 8107271846,
+  "new_files": 50,
+  "new_bytes": 781022227,
+  "inputs_checked_sha256": 157,
+  "new_checked_sha256": 50,
+  "metadata_readback": 40,
+  "parquet_full_readback_sha256_matched": 10,
+  "shared_raw": 50,
+  "added_frames": 3676,
+  "added_episodes": 10,
+  "parquet_files": 97,
+  "distinct_parquet_digests": 89,
+  "manifest_sha256": "c689e1d6b01f1a59b5248185ed3cb51ceb70d6d6047abdfb84b59846d924f0d9",
+  "training_sampler": {
+    "seed": 1000,
+    "jobs": 8,
+    "windows_per_job": 288,
+    "windows_matched": 2304
+  },
+  "experiments": {
+    "task": {
+      "selected": "50k",
+      "init": null,
+      "valid_starts": {
+        "raw": 13460
+      },
+      "episodes": 0,
+      "seeds": [],
+      "frames": 0,
+      "manifest": "iterations/261220/task/manifest.json"
+    },
+    "regrasp": {
+      "selected": "46.5k",
+      "init": "task",
+      "valid_starts": {
+        "raw": 13460,
+        "critical": 3125,
+        "recovery": 1406
+      },
+      "episodes": 8,
+      "seeds": [
+        877,
+        964,
+        1008,
+        1242,
+        1176,
+        929,
+        1681,
+        1895
+      ],
+      "frames": 2734,
+      "manifest": "manifest.json"
+    },
+    "recenter": {
+      "selected": "44.5k",
+      "init": "task",
+      "valid_starts": {
+        "raw": 13460,
+        "critical": 3279,
+        "recovery": 201
+      },
+      "episodes": 4,
+      "seeds": [
+        1176,
+        1471,
+        1681,
+        1805
+      ],
+      "frames": 1330,
+      "manifest": "iterations/261220/recenter/manifest.json"
+    },
+    "retry75": {
+      "selected": "40k",
+      "init": "regrasp",
+      "valid_starts": {
+        "raw": 13460,
+        "critical": 3125,
+        "recovery": 1893
+      },
+      "episodes": 12,
+      "seeds": [
+        877,
+        964,
+        1008,
+        1242,
+        1176,
+        929,
+        1681,
+        1895,
+        70,
+        940,
+        658,
+        1242
+      ],
+      "frames": 4326,
+      "manifest": "iterations/261216/retry75/manifest.json"
+    },
+    "placement75": {
+      "selected": "36k",
+      "init": "recenter",
+      "valid_starts": {
+        "raw": 13460,
+        "critical": 3279,
+        "recovery": 421
+      },
+      "episodes": 11,
+      "seeds": [
+        1176,
+        1471,
+        1681,
+        1805,
+        563,
+        1008,
+        1176,
+        1842,
+        223,
+        1097,
+        1954
+      ],
+      "frames": 3425,
+      "manifest": "iterations/261216/placement75/manifest.json"
+    },
+    "prevent75": {
+      "selected": "34.5k",
+      "init": "task",
+      "valid_starts": {
+        "raw": 13460,
+        "critical": 3125,
+        "recovery": 1250
+      },
+      "episodes": 6,
+      "seeds": [
+        281,
+        819,
+        877,
+        61,
+        70,
+        1008
+      ],
+      "frames": 1834,
+      "manifest": "iterations/261216/prevent75/manifest.json"
+    },
+    "prevent113": {
+      "selected": "22.5k",
+      "init": "prevent75",
+      "valid_starts": {
+        "raw": 13460,
+        "critical": 3125,
+        "recovery": 1922
+      },
+      "episodes": 9,
+      "seeds": [
+        281,
+        819,
+        877,
+        61,
+        70,
+        1008,
+        70,
+        819,
+        964
+      ],
+      "frames": 2801,
+      "manifest": "iterations/261220/prevent113/manifest.json"
+    },
+    "reopen113": {
+      "selected": "27k",
+      "init": "task",
+      "valid_starts": {
+        "raw": 13460,
+        "critical": 6241,
+        "recovery": 1127
+      },
+      "episodes": 7,
+      "seeds": [
+        446,
+        617,
+        686,
+        984,
+        1347,
+        1356,
+        1461
+      ],
+      "frames": 2709,
+      "manifest": "iterations/261220/reopen113/manifest.json"
+    }
+  }
+}

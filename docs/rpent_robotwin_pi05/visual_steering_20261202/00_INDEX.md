@@ -4,6 +4,8 @@
 
 **当前入口 · 2026-12-20**
 
+- **[抽屉 192/192 复现索引 · 选定 27k](drawer192/README.md)** · [五提示复评](drawer192/01_reproduce.md) · [环境](drawer192/02_environment.md) · [三池](drawer192/03_data.md) · [训练](drawer192/04_train.md) · [视频与动作](drawer192/05_review.md)
+- [GAR 夜间与恢复后速度差异 · 缓存命中、双卡执行和功耗](gar/54_speed.md)
 - [抽屉恢复达到 192/192 · 五份提示、892 逐步对照与选点](239_DRAWER_192.md) · [开柜轨迹与训练曲线](reopen127.html)
 - [GAR 从 10k 轻量断点恢复 · 双卡损失汇总和存档轮换](gar/53_resume.md)
 

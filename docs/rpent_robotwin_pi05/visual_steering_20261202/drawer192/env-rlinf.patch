@@ -1,0 +1,51 @@
+diff --git a/rlinf/hybrid_engines/fsdp/strategy/fsdp.py b/rlinf/hybrid_engines/fsdp/strategy/fsdp.py
+index 90f526fc4..87f42a8cc 100644
+--- a/rlinf/hybrid_engines/fsdp/strategy/fsdp.py
++++ b/rlinf/hybrid_engines/fsdp/strategy/fsdp.py
+@@ -404,8 +404,13 @@ class FSDPStrategy(FSDPStrategyBase):
+                 if p.grad is not None:
+                     grads.append(p.grad)
++        zero = None
++        if norm_type != torch.inf and self.cfg.get("size_cache_norm_zero", False):
++            zero = getattr(self, "_size_norm_zero", None)
++            if zero is None or zero.device != device:
++                zero = self._size_norm_zero = torch.zeros((), device=device, dtype=torch.float32)
+         local_sharded_norm = get_grad_norm_for_mixed_precision(
+             sharded_params,
+             norm_type,
+-            torch.tensor(0.0, device=device, dtype=torch.float32),
++            zero if zero is not None else torch.tensor(0.0, device=device, dtype=torch.float32),
+             device,
+         )
+@@ -419,5 +424,5 @@ class FSDPStrategy(FSDPStrategyBase):
+                 nonsharded_params,
+                 norm_type,
+-                torch.tensor(0.0, device=device, dtype=torch.float32),
++                zero if zero is not None else torch.tensor(0.0, device=device, dtype=torch.float32),
+                 device,
+             )
+diff --git a/rlinf/workers/sft/fsdp_sft_worker.py b/rlinf/workers/sft/fsdp_sft_worker.py
+index c333d0d45..4b4ef3aa6 100644
+--- a/rlinf/workers/sft/fsdp_sft_worker.py
++++ b/rlinf/workers/sft/fsdp_sft_worker.py
+@@ -187,4 +187,6 @@ class FSDPSftWorker(FSDPModelManager, Worker):
+                 clear_memory()
+-
++
++            if self.cfg.actor.get("size_defer_loss_read", False):
++                metrics["loss"] = [v.item() if torch.is_tensor(v) else v for v in metrics["loss"]]
+             train_metrics = {key: np.mean(value) for key, value in metrics.items()}
+             train_metrics = all_reduce_dict(
+diff --git a/rlinf/workers/sft/fsdp_vla_sft_worker.py b/rlinf/workers/sft/fsdp_vla_sft_worker.py
+index 6259eb394..dda9bb490 100644
+--- a/rlinf/workers/sft/fsdp_vla_sft_worker.py
++++ b/rlinf/workers/sft/fsdp_vla_sft_worker.py
+@@ -116,5 +116,6 @@ class FSDPVlaSftWorker(FSDPSftWorker):
+             loss = output["loss"]
+-
++
+-        step_metrics = {"loss": loss.detach().item()}
++        log_loss = loss.detach()
++        step_metrics = {"loss": log_loss if self.cfg.actor.get("size_defer_loss_read", False) else log_loss.item()}
+         if isinstance(output, dict):
+             for key, value in output.items():
