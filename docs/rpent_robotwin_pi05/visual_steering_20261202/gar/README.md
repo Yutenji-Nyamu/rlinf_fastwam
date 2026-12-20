@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[自主长训 · 从 10k 轻量断点接回、修复双卡损失汇总](53_resume.md)
+
 [双卡引导段实测 · 缓存命中、两卡错开缺帧、主存并行拼批和连续两次存档](../238_SPEED126.md)
 
 **[当前训练入口和断点格式](52_runtime.md)** · [主存、显存和 B64 实测](../237_SPEED125.md) · [双卡结果](../speed125.json)

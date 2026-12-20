@@ -198,12 +198,13 @@ def commit(job, step, loss, keep, parent):
 
 def rotate(job, step, losses, keep, parent):
     """Called by both ranks after the ordinary SizeWorker save has committed."""
-    import torch
     import torch.distributed as dist
-    device = "cuda" if dist.get_backend() == "nccl" else "cpu"
-    stats = torch.tensor([math.fsum(losses), len(losses)], dtype=torch.float64, device=device)
-    dist.all_reduce(stats)
-    total, n = stats.tolist()
+    # RLinf can register a CUDA-only composite backend. Its name need not be
+    # "nccl". Use the same device-aware collective as checkpoint publication.
+    parts = [None] * dist.get_world_size()
+    dist.all_gather_object(parts, (math.fsum(losses), len(losses)))
+    total = math.fsum(pair[0] for pair in parts)
+    n = sum(pair[1] for pair in parts)
     if n != 500 * dist.get_world_size():
         raise ValueError(f"Expected one loss per B32 update on each rank, observed {n}")
     error = [None]
