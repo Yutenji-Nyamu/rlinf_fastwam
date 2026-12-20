@@ -2,6 +2,7 @@
 import argparse
 from collections import Counter
 from contextlib import contextmanager
+from functools import partial
 import json
 import math
 import os
@@ -10,6 +11,7 @@ import tempfile
 from unittest.mock import patch
 
 import size_experiment_queue as q
+from gar_memory135 import live
 from gar_eval117 import TASK, audit, candidate
 
 OPS = q.OPS
@@ -33,7 +35,10 @@ def stage(dst, budget):
                 if not np.allclose(actual, values, rtol=0, atol=1e-5):
                     raise ValueError("Decoded GAR target changed")
             before=observation["robot_state"]"""
+    free_query = '''            free=int(subprocess.check_output(["nvidia-smi","-i",card,"--query-gpu=memory.free",
+                     "--format=csv,noheader,nounits"],text=True).strip())'''
     for old, new, count in (
+        (free_query, '            from gar_memory135 import live\n            free=live(card, "free", 8000)', 1),
         ("Path(__file__).resolve().parents[1]", f"Path({str(q.B)!r})", 2),
         ("\n            packed[\"_collection_request\"]=req", "\n" + plan, 1),
         ("\n            before=observation[\"robot_state\"]", "\n" + verify, 1),
@@ -65,7 +70,9 @@ def workers(budget, output):
 
     with tempfile.TemporaryDirectory(dir=output, prefix=f"entry-k{budget}-") as tmp:
         stage(Path(tmp), budget)
+        wave = partial(q.wave, memory_used=partial(live, field="used"))
         with patch.dict(os.environ, CABINET_BATCH_MODE="fixed16", GAR_BUDGET=str(budget)), \
+                patch.object(q, "wave", wave), \
                 patch.object(q, "OPS", Path(tmp)), patch.object(q, "start_service", start), \
                 patch.object(q, "EVALUATION", output / "rollouts"), patch.object(q, "OUT", output.parent):
             yield
@@ -178,4 +185,9 @@ if __name__ == "__main__":
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("checkpoints", nargs=3, type=Path)
     args = parser.parse_args()
+    try:
+        from gar_scene135 import preflight
+        preflight(args.output)
+    except Exception as exc:
+        print("Optional reset probe skipped", repr(exc), flush=True)
     select(args.output, args.checkpoints)

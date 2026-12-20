@@ -13,8 +13,8 @@ import time
 from size_runtime import B, OUT, EVALUATION, FULL_SAVE_INTERVAL, PROMPT_SAVE_INTERVAL, SFT_STEPS, SORTING_STEPS, LANGUAGE_BANK, SEEN_PROTOCOL, seen_label, setting
 
 OPS = B / "ops"
-BASE = Path("/data/chenyiteng/models/rlinf-native/sidney-pi05-robotwin-e49e2ab")
-PY = "/home/chenyiteng/venvs/rlinf-7d07-openpi-robotwin/bin/python"
+BASE = Path("/data") / Path.home().name / "models/rlinf-native/sidney-pi05-robotwin-e49e2ab"
+PY = str(Path.home() / "venvs/rlinf-7d07-openpi-robotwin/bin/python")
 STATE = B / "size-ranking-1207"
 CARDS = (5, 6)
 STEPS = SFT_STEPS
@@ -167,7 +167,7 @@ def next_harness_probe(capacity, available_seeds):
     return dict(width=32, predicted_peak_mib=projected, guard_mib=8000)
 
 
-def wave(card, condition, seeds, out, model, policy_port, sam_port):
+def wave(card, condition, seeds, out, model, policy_port, sam_port, *, memory_used=None):
     for seed in seeds:
         reap_unfinished(out, seed)
     cmd = [sys.executable, str(OPS/"size_runtime.py"), str(card), "episode",
@@ -210,10 +210,16 @@ def wave(card, condition, seeds, out, model, policy_port, sam_port):
                 for worker in workers:
                     stop_process(worker)
                 break
-            value = subprocess.run(["nvidia-smi", "-i", str(card), "--query-gpu=memory.used",
-                                    "--format=csv,noheader,nounits"], capture_output=True, text=True)
-            if value.returncode == 0 and value.stdout.strip().isdigit():
-                peak = max(peak, int(value.stdout))
+            if memory_used is None:
+                value = subprocess.run(["nvidia-smi", "-i", str(card), "--query-gpu=memory.used",
+                                        "--format=csv,noheader,nounits"], capture_output=True, text=True)
+                if value.returncode == 0 and value.stdout.strip().isdigit():
+                    peak = max(peak, int(value.stdout))
+            else:
+                try:
+                    peak = max(peak, memory_used(card))
+                except (subprocess.CalledProcessError, ValueError):
+                    pass  # Same as a failed CLI sample. The worker's separate free-memory gate still applies.
             time.sleep(5)
     done = [s for s in seeds if (out/f"seed-{s}/result.json").exists()]
     invalid = [s for s in seeds if (out/f"seed-{s}/reset-rejected.json").exists()]

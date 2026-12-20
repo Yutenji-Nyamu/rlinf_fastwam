@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[每组 32 分钟花在哪、显存查询实测与建场并发对照](63_startup.md)
+
 [引导训练首批命中缓存的启动修复与验收](62_resume.md)
 
 [自主三组正式成绩、逐波计时与引导评测预算](61_eval_time.md)
