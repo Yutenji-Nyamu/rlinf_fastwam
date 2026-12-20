@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[17.5k 交接与双卡共享缓存实测](57_shared.md) · [GAR 评测的物理执行与完整耗时](58_eval.md)
+
 [缓存能否跨训练复用](55_reuse.md) · [13.5k 存档时的 GPU 负载对照](56_device.md)
 
 [自主训练 · 计算变慢的分段核对与实测缓存收益](54_speed.md)
