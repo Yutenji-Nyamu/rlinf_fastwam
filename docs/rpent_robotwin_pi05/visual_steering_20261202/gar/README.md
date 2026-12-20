@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[引导训练首批命中缓存的启动修复与验收](62_resume.md)
+
 [自主三组正式成绩、逐波计时与引导评测预算](61_eval_time.md)
 
 [单盘快照、冷恢复与训练对 Ray 的依赖](60_snapshot.md)

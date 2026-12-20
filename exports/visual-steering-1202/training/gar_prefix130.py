@@ -85,7 +85,11 @@ class LazyPrefix(PrefixCache):
             available = not missing
         # Skipping the frozen FSDP modules changes the collective sequence.
         # Both ranks must see a complete local batch before either skips.
-        cold = torch.tensor(int(not available), dtype=torch.int32, device="cuda")
+        # A new worker must first verify the native 18-layer path, even if
+        # the preceding training stage populated every row in the bank.
+        verify = bool(self.worker.cfg.actor.get("size_retained_layers")) and not getattr(
+            self.worker, "_retention_recorded", False)
+        cold = torch.tensor(int(not available or verify), dtype=torch.int32, device="cuda")
         dist.all_reduce(cold, op=dist.ReduceOp.MAX)
         warm = not cold.item()
         if warm:
@@ -97,7 +101,7 @@ class LazyPrefix(PrefixCache):
                 yield
         elif available:
             yield
-            self.peer_misses += 1
+            self.peer_misses += int(not verify)
         else:
             yield  # No publish on key conflict or shared storage failure.
 
