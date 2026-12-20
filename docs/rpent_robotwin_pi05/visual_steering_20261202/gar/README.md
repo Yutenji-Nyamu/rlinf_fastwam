@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[单盘快照、冷恢复与训练对 Ray 的依赖](60_snapshot.md)
+
 [双卡跨进程缓存的正式训练记录、命中率与配对耗时](59_shared_live.md)
 
 [17.5k 交接与双卡共享缓存实测](57_shared.md) · [GAR 评测的物理执行与完整耗时](58_eval.md)

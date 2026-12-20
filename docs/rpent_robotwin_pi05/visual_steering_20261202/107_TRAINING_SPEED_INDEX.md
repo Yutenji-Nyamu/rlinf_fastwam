@@ -1,5 +1,7 @@
 # 训练加速索引
 
+[GAR 满库落到一块快盘，恢复路径及校验](gar/60_snapshot.md)
+
 [GAR 共享缓存上线后，按相邻训练步核算收益](gar/59_shared_live.md)
 
 [共享图文特征上线及计算对照](gar/57_shared.md) · [评测复用三项物理优化的双卡交叉实测](gar/58_eval.md)

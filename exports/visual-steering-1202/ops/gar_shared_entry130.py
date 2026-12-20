@@ -63,7 +63,9 @@ def prepare(ckpt):
 
 def go(target):
     import gar_train117 as train
-    if (WORK / "parity.json").exists() and read(WORK / "parity.json")["enable"]:
+    parity_file = WORK / "parity.json"
+    parity = read(parity_file) if parity_file.exists() else {}
+    if parity.get("enable"):
         base, entry = train.production, train.entry
         from omegaconf import open_dict
         def configure(cfg, phase):
@@ -76,6 +78,12 @@ def go(target):
             text = path.read_text().replace("from gar_prefix125 import", "from gar_prefix130 import")
             assert "from gar_prefix130 import" in text
             path.write_text(text)
+            # Once per actual launch, before Ray actors start. A warm bank is a no-op.
+            try:
+                subprocess.run(["/usr/bin/python3", "-I", "-B", str(B / "training/gar_snapshot132.py"),
+                                "restore", str(parity.get("key", ""))], check=True)
+            except (OSError, ValueError, subprocess.CalledProcessError) as exc:
+                print("GAR snapshot restore failed; using on-demand cache:", exc, flush=True)
             return driver
         train.production, train.entry = configure, launch
     print("continuing from", target, "shared", train.production.__name__, flush=True)

@@ -1,5 +1,7 @@
 # GAR 共享图文缓存 · 自主训练满库实测
 
+后续已增加[单盘快照和启动恢复](60_snapshot.md)。本页保留原主存方案的配对实测。
+
 [总索引](README.md) · [共享库与接入条件](57_shared.md) · [抽样器](../../../../exports/visual-steering-1202/training/size_pools.py) · [双卡命中判断](../../../../exports/visual-steering-1202/training/gar_prefix130.py)
 
 2026-12-20 14:08，北京时间。**两卡已填满 13,460 行。22,201–22,600 步整批命中 400/400，两个进程均无冲突和错误，22,500 步断点保存完成。**
