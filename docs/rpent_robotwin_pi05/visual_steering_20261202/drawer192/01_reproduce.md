@@ -13,6 +13,17 @@ cd "$EXP"
 DOC="$EXP/docs/rpent_robotwin_pi05/visual_steering_20261202/drawer192"
 git apply --check "$DOC/code128.patch"
 git apply "$DOC/code128.patch"
+python - "$DOC/code128.json" <<'PY'
+from pathlib import Path
+import hashlib, json, sys
+root = Path("exports/visual-steering-1202")
+links = json.loads(Path(sys.argv[1]).read_bytes())
+for rel, target in links.items():
+    body = (root / rel).read_text(encoding="utf8").rstrip().encode()
+    if hashlib.sha256(body).hexdigest() != target:
+        raise ValueError(rel)
+print("Verified deployed files", len(links))
+PY
 ```
 
 `WORK` 指原部署布局。放入 `exports/visual-steering-1202` 下的 `training/`、`inference/`、`ops/`、`public/`，另放入 `rlinf/` 指向训练仓库根目录，`rpent/` 指向 RPent 源码。`PY` 为 SFT Python，`RUN` 为新建的实验输出根目录。以下命令使用绝对路径，输出子目录由脚本创建。
