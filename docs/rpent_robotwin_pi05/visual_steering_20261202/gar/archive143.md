@@ -24,6 +24,8 @@
 
 ## 完整性
 
+[上传回执](archive143.json)记录了 17 份文件共 7,414,314,939 字节。远端 15 个 ZIP 的 SHA-256 均与本地一致，README 和 index 已下载核对。15 组成功数、失败种子和请求数均与[原分析](cases136.json)一致。
+
 原始逐局目录 35,940 个文件，7,417,638,230 字节。保留 18,660 个模型输入和输出记录、2,880 份逐步物理记录、5,760 张首末图、逐局和逐组元数据、批量请求记录。NPZ、PNG 保留原始字节，JSON 和 JSONL 中的部署路径换成占位符。归档未纳入服务器日志、模型权重或训练片段。
 
 逐组核对初景集合、逐局结果、模型调用数、动作段数和噪声种子。每包的字节数、SHA-256、失败种子和模型请求次数见 [index.json](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-pi05-Evaluations-261214/resolve/master/gar-v1/put_object_cabinet-261221/index.json)。
