@@ -43,14 +43,16 @@ def choose(payload,batch,replica):
 
 
 @torch.no_grad()
-def generate(cfg,teacher,dst,device,replicas=1,smoke=False):
+def generate(cfg,teacher,dst,device,replicas=1,smoke=False,*,fixture_frames=2):
     if replicas<=0 or dst.exists() or not cfg.data.size_phase_clip:
         raise ValueError('Need a new destination, actual window lengths and >=1 replica')
-    count=2 if smoke else 13460
+    if fixture_frames not in (2,32) or (not smoke and fixture_frames != 2):
+        raise ValueError('Reduced bank only available for fixtures')
+    count=fixture_frames if smoke else 13460
     spec=recipe(cfg)
     if smoke:
-        cfg.actor.micro_batch_size=2
-        cfg.actor.global_batch_size=2
+        cfg.actor.micro_batch_size=min(4,count)
+        cfg.actor.global_batch_size=min(4,count)
         cfg.data.num_workers=0
     else:
         assert cfg.actor.micro_batch_size==16 and cfg.actor.global_batch_size==32
@@ -82,6 +84,7 @@ def generate(cfg,teacher,dst,device,replicas=1,smoke=False):
             data['noise'][r,cursor:cursor+n]=z[:n]
             data['target'][r,cursor:cursor+n]=goal[:n,:,:14].float().cpu()
         cursor+=n
+        if smoke:print('prepared',cursor,flush=True)
         if cursor==count:break
     assert cursor==count and torch.isfinite(data['target']).all()
     with dst.open('xb')as f:torch.save(data,f)
