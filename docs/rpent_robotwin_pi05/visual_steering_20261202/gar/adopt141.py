@@ -26,7 +26,19 @@ def certify(root, trial):
     assert ok['code']==0 and ok['cards']==[5,6]
     a,b=report['reports']
     assert (a['budget'],b['budget'])==(3,4)
-    assert b['hits']==16 and not a['hits']
+    # A batch containing a later request must go to the real model as a whole.
+    rows=[json.loads(l) for j in (trial/'paired').glob('rollouts/*-k4-*/formal/A/batches-g*.jsonl')
+          for l in j.read_bytes().splitlines()]
+    matched=set()
+    eligible=set()
+    for batch in rows:
+        entries=[(r['seed'],r['call']) for r in batch['requests']]
+        if batch.get('source')=='exact-K3':
+            assert batch['executed_model_calls']==0
+            matched.update(entries)
+        if all(c<=2 for _,c in entries):
+            eligible.update(entries)
+    assert matched==eligible and 0<len(matched)==b['hits']<=16 and not a['hits']
     for group in [a,b]:
         assert sorted(row['seed'] for row in group['cases'])==[61,553,563,1008,1176,1258,1519,1873]
         assert group['requests']==sum(r['calls'] for r in group['cases'])

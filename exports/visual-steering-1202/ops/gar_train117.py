@@ -127,6 +127,10 @@ def select(stage, candidates):
                  candidates=[int(p.name[12:]) for p in candidates], budgets=list(range(5)) if guided else [0])
         runner = "gar_matrix119.py" if guided else "gar_eval117.py"
         cmd = [q.PY, "-Bu", str(q.OPS / runner), "select", "--output", str(output)]
+        fast = ROOT / "native141"
+        if guided and (fast / "accepted.json").is_file() and os.getenv("GAR_FRESH_DISPLAY") != "1":
+            cmd = [q.PY, "-Bu", str(fast / "matrix141.py"), "select", "--ops", str(q.OPS),
+                   "--output", str(output)]
         subprocess.run(cmd + list(map(str, candidates)), env=ENV, cwd=B, check=True)
     selected = read(result)
     print(stage, "autonomous", selected["success"], selected["checkpoint"], flush=True)
