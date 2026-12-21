@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[引导为何掉分 · 训练抽样、已知格、轨迹、进度与 Kimodo](66_diagnosis.md) · [建场变慢追踪](timing137.md)
+
 [三份权重五档引导的正式成绩和耗时](64_matrix.md) · [模型如何响应目标、抓取折返和放置案例](65_cases.md)
 
 [每组 32 分钟花在哪、显存查询实测与建场并发对照](63_startup.md)

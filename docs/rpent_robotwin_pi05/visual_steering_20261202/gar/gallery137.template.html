@@ -1,0 +1,68 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GAR · 为什么抓偏，为什么放偏</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f2;color:#172735;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif}main{width:min(1040px,96%);margin:20px auto 60px}
+nav,.line,header{display:flex;gap:8px;align-items:center;flex-wrap:wrap}header,.line{justify-content:space-between}
+b{font-weight:650}h1{font-size:clamp(21px,2.5vw,29px);margin:18px 0 4px;line-height:1.26}h2{font-size:18px;margin:0}p{margin:6px 0}
+header{letter-spacing:.05em;color:#51646c}button,select{font:inherit;color:inherit;background:white;border:1px solid #cbd5d4;cursor:pointer;border-radius:8px;padding:6px 11px}button.on{color:#fff;background:#173c4d;border-color:#173c4d}
+nav{margin:12px 0}section,article{background:white;border-radius:13px;border:1px solid #dee5e3;padding:12px 16px}
+#pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:9px}article{min-width:0}article svg{display:block;width:100%;border-radius:6px;margin-top:7px;background:#172735}
+section{margin-top:10px}.caption,small{font-size:13px;color:#50626b}#why{border-left:4px solid #188773;padding:1px 12px;margin:10px 0 16px;background:#e9f3ef}label{white-space:nowrap}#legend{display:flex;flex-wrap:wrap;gap:13px;font-size:14px}.yes{color:#087456}.no{color:#b4391a}
+#time{width:100%;accent-color:#127366}#plot{display:block;width:100%;margin:0 auto}#note{margin-top:10px}input{vertical-align:middle}#detail{font-variant-numeric:tabular-nums}
+@media(max-width:690px){#pair{gap:5px}article{padding:6px}article h2{font-size:14px}main{margin-top:10px}#plot{min-width:595px}.scroll{overflow:auto}#detail{font-size:13px}section{padding:10px}}
+</style>
+<main>
+<header><b>GAR / 抽屉 · 44k</b><small>同一场景，两次独立闭环执行</small></header>
+<nav id="nav"></nav>
+<h1 id="title"></h1>
+<div id="why"></div>
+<div class="line"><div id="legend"><label><input id="cmd" type="checkbox" checked> <b style="color:#0868df">━</b> 输出指令</label><label><input id="act" type="checkbox" checked> <b style="color:#008876">┄</b> 实际运动</label><b style="color:#b8430a">✕ 函数给的点</b></div><button id="switch">看终局照片</button></div>
+<div id="pair"></div><p id="detail" class="caption"></p>
+<section><div class="line"><h2 id="metric"></h2><b id="value"></b></div>
+<div class="scroll"><svg id="plot" viewBox="0 0 920 128"></svg></div><input id="time" type="range" min="1" max="50" value="50" aria-label="动作步"><div class="line"><small id="from"></small><small>拖动查看这 50 步内的变化</small><small id="until"></small></div></section>
+<section id="note"></section>
+<p class="caption">蓝线是左手关节指令经正运动学得到的末端路线，包含强制给定的点。绿色虚线是仿真实际末端。叉号只画函数给出的手臂目标，夹爪开度单列。背景取自动作块开始时的头相机，画面外的轨迹会裁切。下方曲线来自逐步记录。档位是每 50 步给点的上限。</p>
+</main><script>
+const data=__DATA__;
+const notes={
+553:['首抓','553 鼠标 · 手腕在接触时突然折返','注意两条蓝线的末端位置很像。真正的分歧在手腕朝向，看下面的角度曲线。','第 48–50 步的腕角指令为 −49° → 111° → −37°。第 50 步物品已经移开 71.5 毫米。单独改平第 49 步腕角后，同一步位移接近零。'],
+1519:['接近','1519 手机 · 同一个抓点，两种接近方式','两边都给第 31、49 步手臂目标。右侧多给第 49 步左爪张开，导致此前生成的路线也发生变化。','三点档只换第 49 步开度，手机到第 100 步仍偏 139 毫米。保留这个开度，换成两点档前 48 步左臂路线，偏移降到 9.6 毫米，双指重新接触。'],
+563:['放偏','563 订书机 · 指令指向中央，手仍在左边','看右图，蓝线在第 236 步冲向橙色叉号，绿色实际轨迹仍留在左边。','从同一个四点档现场出发。只换成两点档的第 236 步放置姿态，仍偏左 133 毫米。换整段 201–250 步左臂动作，在第 250 步成功。'],
+1873:['双臂','1873 手机 · 左手搬运时，抽屉合上了','第 200 步两边都已经拉开抽屉。右侧只有第 227 步左手抬升目标，没约束整个搬运过程。','到第 260 步，原轨迹抽屉已关。换自主右侧动作，仍只开 51 毫米。只换自主左侧动作，开度保持 138 毫米，第 261 步成功。'],
+1258:['放正','1258 魔方 · 看强制给点之前','右侧要求第 236 步到达放置位。往前看一步，此时魔方已只偏左 9.7 毫米。','换个检验方式，保留右图前 200 步，用这一刻的画面和状态重新推理。去掉放置引导，仍然在第 263 步成功。两图的差异还来自更早的动作。'],
+61:['放正','61 牌盒 · 给手臂目标，改变了松爪时机','自主轨迹始终偏左。带引导的轨迹在第 235 步已只偏左 13.6 毫米。','保留右图前 200 步重新推理。只给左臂目标，第 246 步左爪开度由 8% 提前增加到 53%。只对调第 236 步姿态不改变成败，对调左爪开度序列，第 250 步的成败随之互换。'],
+1176:['正常','1176 牌盒 · 腕角连续，两边都成功','这局两边的腕角指令都平稳。试着拖到第 49 步，再与 553 对照。','五档均成功。给点与原动作相容时，写入目标可以保持接近过程连续。'],
+1008:['反例','1008 面包 · 大转腕也可能成功','第 49 步腕角约跳变 94°，但第 50 步物品只移了约 1 毫米。','五档均成功。角度跳变提示接触风险，实际影响还取决于抓取位置和物体。'],
+281:['腕向','281 魔方 · 两种能用的抓法','同场景专家的第六关节约 20.6°，自主为 21.3°，函数选了 114°。','两个方向最终都抓到了魔方。若上游只想指定位置，就需要给模型选择腕向的自由。']
+};
+const $=k=>document.getElementById(k), colors=['#52667e','#b74613'],order=[553,1519,563,1873,1258,61,1176,1008,281];
+let id=553,final=false;
+const label={wrist:['左腕第六关节指令','°'],shift:['物品离开原位的水平距离',' mm'],pos:['物品左右偏差 · 0 为抽屉中心',' mm'],drawer:['抽屉开度',' mm']};
+function show(k){
+ id=k;final=false;let d=data[id],n=notes[id];$('nav').innerHTML=order.map(i=>'<button class="'+(i===id?'on':'')+'" onclick="show('+i+')">'+notes[i][0]+' '+i+'</button>').join('');
+ $('title').textContent=n[1];$('why').innerHTML='<p>'+n[2]+'</p>';$('note').innerHTML='<b>怎么判断</b><p>'+n[3]+'</p>';
+ $('pair').innerHTML=d.panels.map((p,i)=>'<article><div class="line"><h2>'+['左图','右图'][i]+' · '+(p.k?p.k+' 点档':'自主')+'</h2><b class="'+(p.win?'yes':'no')+'">'+(p.win?'整局成功':'整局失败')+'</b></div><svg id="scene'+i+'" viewBox="'+(d.t?'0 20 260 161':'0 113 189 118')+'"></svg></article>').join('');
+ $('metric').textContent=label[d.kind][0];$('from').textContent='第 '+(d.t+1)+' 步';$('until').textContent='第 '+(d.t+50)+' 步';$('time').value=50;draw()
+}
+function draw(){
+ const d=data[id],n=+$('time').value,ps=d.panels, pos=d.t+n;
+ $('switch').textContent=final?'看轨迹对比':'看终局照片';
+ ps.forEach((p,i)=>{
+ let el=$('scene'+i);el.setAttribute('viewBox',final?'0 0 320 240':d.t?'0 20 260 161':'0 113 189 118');
+ let bg='<image href="data:image/png;base64,'+(final?p.final:p.image)+'" width="320" height="240"/>';
+ function trail(key,color,style){if(!$(key).checked)return '';
+ let q=p[key].slice(0,n),a=q[n-1];return '<polyline fill="none" stroke="#14283b" stroke-opacity=".58" stroke-width="2.3" points="'+q.join(' ')+'"/><polyline fill="none" stroke="'+color+'" stroke-linejoin="round" stroke-width="1.45" '+style+' points="'+q.join(' ')+'"/><circle cx="'+a[0]+'" cy="'+a[1]+'" r="1.7" stroke="white" stroke-width=".45" fill="'+color+'"/>'}
+ let marks=p.goals.map(([t,r,x,y])=>'<g transform="translate('+x+' '+y+')"><path stroke="white" stroke-width="2.7" d="M-3 -3L3 3 M-3 3L3 -3"/><path stroke="#ff5100" stroke-width="1.6" d="M-3 -3L3 3 M-3 3L3 -3"/><text x="5" y="-3" font-size="7" font-weight="bold" style="paint-order:stroke" stroke="#55220e" stroke-width="1.4" fill="#fff">'+t+'</text></g>').join('');
+ el.innerHTML=bg+(final?'':trail('cmd','#318aff','')+trail('act','#5bffd3','stroke-dasharray="2.5 1.3"')+marks)
+ });
+ $('detail').textContent=final?'两局的终局原图。下方保留当前动作块的数值。':'背景为已执行 '+d.t+' 步时的原图局部。'+(d.t?'':'左手从画面左侧进入。')+(id===1519?' 第 31 步目标在相机左边界外约半个像素。':'');
+ let unit=label[d.kind][1]; $('value').innerHTML='第 '+pos+' 步　'+ps.map((p,i)=>'<span style="color:'+colors[i]+'">'+['左 ','右 '][i]+p.curve[n-1].toFixed(1)+unit+'</span>').join('　');
+ let all=ps.flatMap(p=>p.curve),lo=Math.min(-1,...all),hi=Math.max(1,...all),x=j=>56+j*16.7,y=v=>107-90*(v-lo)/(hi-lo);
+ let v=[lo,hi];if(y(0)>30&&y(0)<95)v.push(0);
+ let svg=v.map(q=>'<path d="M56 '+y(q)+'H887" stroke="#d8dfde"/><text text-anchor="end" x="48" y="'+(y(q)+4)+'" font-size="13">'+q.toFixed(1)+'</text>').join('');
+ svg+=ps.map((p,i)=>'<polyline fill="none" points="'+p.curve.map((v,j)=>x(j)+','+y(v)).join(' ')+'" stroke="'+colors[i]+'" stroke-width="2.5"/>').join('');
+ for(let [t] of ps[1].goals){let j=t-d.t-1;svg+='<path d="M'+x(j)+' 8V111" stroke="#e2731c" stroke-dasharray="3 3"/><text x="'+x(j)+'" y="126" font-size="13" text-anchor="middle" fill="#af4309">目标 '+t+'</text>'}
+ $('plot').innerHTML=svg+'<path d="M'+x(n-1)+' 7V112" stroke="#162739"/>'+ps.map((p,i)=>'<circle r="4" fill="'+colors[i]+'" cx="'+x(n-1)+'" cy="'+y(p.curve[n-1])+'"/>').join('')
+}
+$('switch').onclick=()=>{final=!final;draw()};['act','cmd','time'].forEach(k=>$(k).oninput=()=>{final=false;draw()});show(553)
+</script></html>
