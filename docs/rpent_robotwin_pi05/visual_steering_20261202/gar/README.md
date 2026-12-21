@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[三份权重五档引导的正式成绩和耗时](64_matrix.md) · [模型如何响应目标、抓取折返和放置案例](65_cases.md)
+
 [每组 32 分钟花在哪、显存查询实测与建场并发对照](63_startup.md)
 
 [引导训练首批命中缓存的启动修复与验收](62_resume.md)

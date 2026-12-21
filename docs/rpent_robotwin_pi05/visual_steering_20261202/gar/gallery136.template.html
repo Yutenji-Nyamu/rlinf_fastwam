@@ -1,0 +1,76 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAR 44k · 引导前后，哪里变了？</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f4f0;color:#14302f;font:15px/1.55 "Segoe UI","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1440px;margin:auto;padding:24px 32px}header,nav,.line{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}small,footer,.faint{color:#58706c;font-size:13px}h1,h2,h3,p{margin:0}h1{font-size:26px}h2{font-size:21px}h3{font-size:16px}button,select{border:1px solid #cbd7d3;background:white;padding:7px 13px;border-radius:8px;color:inherit;cursor:pointer;font:inherit}button.on{background:#113f3e;color:white}button:hover,select:hover{border-color:#208780}
+nav{margin:17px 0 12px}.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.box{background:white;border-radius:14px;padding:16px 18px;margin:12px 0;border:1px solid #dee6e1}
+#note{padding:10px 14px;border-left:4px solid #087e74;background:#e0efea;border-radius:0 9px 9px 0;margin:12px 0}
+.grid{display:grid;gap:7px;grid-template-columns:90px repeat(6,minmax(0,1fr));align-items:center}.grid img,.blank{display:block;width:100%;border-radius:6px;aspect-ratio:4/3;object-fit:contain;background:#f2f3f1;cursor:zoom-in}.blank{display:grid;place-items:center;cursor:auto;color:#6b7773;font-size:12px}.cap{text-align:center;font-size:12px;color:#48615d}.yes{color:#007a63}.no{color:#bd512a}.sub{display:grid;grid-template-columns:1fr 1fr;gap:14px}.sub .box{margin:0}.chip{background:#edf3f2;border-radius:5px;display:inline-block;padding:3px 7px;font-size:13px;margin:2px}.late{background:#f2f1eb;color:#737571;text-decoration:line-through}.hit{color:#b64b1a;background:#fff2e1}
+svg{width:100%;display:block}.nums{font-size:13px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}.legend{font-size:13px;color:#58706c}.guided{color:#b84d15}.base{color:#007d77}#goals{margin:8px 0}footer{margin:16px 0}dialog{padding:8px;border:none;background:#fff;border-radius:12px;max-width:96vw}dialog::backdrop{background:#0c2120cb}dialog img{display:block;width:min(790px,87vw);height:auto;cursor:zoom-out}#status{font-size:13px}.lab{font-weight:650}.side{font-size:13px}.small{margin:6px 0 0}#notes{font-size:14px}.cap.now{font-weight:600;color:#19423d}#steps{display:flex;align-items:center;gap:10px}#steps span{border-bottom:2px solid #cbd8d5}#steps span.chosen{border-color:#db682b}.tiny{font-size:12px} @media(max-width:900px){main{padding:10px}.box{padding:10px}.sub{display:block}.sub .box{margin:10px 0}.wrap{overflow:auto}.grid{min-width:840px}.cap{font-size:11px}h1{font-size:22px}}
+</style>
+<main><header><div><small>GAR　/　RoboTwin 抽屉　/　44k 闭环实测</small><h1>给出目标后，机械臂怎么走？</h1></div><div><strong>192 个相同场景</strong><br><small>同权重 · 同指令 · 同噪声规则 · 原生判分</small></div></header>
+<nav><div class="row"><button id="prev" aria-label="上一局">‹</button><select id="which" aria-label="选择场景"></select><button id="next" aria-label="下一局">›</button></div><div class="row"><small>每 50 步最多给</small><span id="budgets" class="row"></span></div></nav>
+<section class="box"><div class="line"><h2 id="title"></h2><div id="steps"></div></div><div id="note"></div><div class="wrap"><div id="grid" class="grid"></div></div>
+<p class="faint small">同列对应同一动作步。最后一列为各自终局，步数可能不同。点击画面放大。</p></section>
+<div class="sub"><section class="box"><div class="line"><h3>左腕第六关节指令 · 前 50 步</h3><div class="legend"><span class="base">━ 自主</span>　<span class="guided">━ 加引导</span></div></div>
+<div id="wrist"></div><div class="nums" id="turn"></div></section>
+<section class="box"><div class="line"><h3>物品相对开局的水平位移 · 前 100 步</h3><small>实测，毫米</small></div><div id="motion"></div><div class="nums" id="move"></div></section></div>
+<section class="box"><div class="line"><h3>函数实际给了哪些目标</h3><small>数字为整局动作步 · 划线表示任务已提前结束</small></div><div id="goals"></div><p id="notes"></p></section>
+<footer>上图展示真实评测轨迹。腕角是模型送往控制器的关节目标，物品位移来自物理状态。曲线只连结逐步记录，不推断关节在两步之间的真实转速。开爪和闭爪单独计点。</footer>
+<dialog id="zoom"><img id="big" alt="观测放大"><div id="caption"></div></dialog></main>
+<script id="raw" type="application/json">__DATA__</script>
+<script>
+const data=JSON.parse(document.getElementById("raw").textContent), $=id=>document.getElementById(id);
+const menu=[
+[553,"鼠标","抓取时推偏","重点看第 49 步。函数给了腕角，前后两步却没有平滑衔接。鼠标在第 48 步几乎没动，到第 50 步已经被推走。",4],
+[1258,"魔方","四档都救回","看第 200 步之后。自主那局物品停在抽屉左侧。加引导后，物品进入中央附近。4 点时第 236 步给出放置目标，第 235 步横向偏差已降至约 10 mm。",4],
+[1519,"手机","少给点反而好","1、2 点成功，3、4 点失败。切换档位对比第 50 步，查看首抓阶段物品已被推走多远。",1],
+[1873,"手机","抽屉重新关闭","两路都抓起了手机。4 点时抽屉第 200 步已拉开 146 mm，第 250 步缩回到 67 mm，第 260 步关闭。此时已失去放置条件。",4],
+[1176,"牌盒","五档都成功","两条路线的抓取腕角接近。函数给出的抓取姿态与模型前后动作相容，可以平稳完成任务。",4],
+[1008,"面包","大角度跳变仍成功","4 点时第 49 步有明显的腕角变化，但物品位移很小。腕角跳变代表风险，能否抓稳还要看接触。",4],
+[514,"魔方","抓取时推偏","左腕指令在抓取点折返，物品逐渐滑走，右手仍正常开柜。",4],
+[889,"香皂","抓取时推偏","看物品曲线。4 点时香皂到第 50 步已移动约 91 mm，未能抬起。",4],
+[679,"魔方","抓取时推偏","在第 49 步腕角跳变后，物品继续移动，到了第 100 步已经明显偏离开局位置。",4],
+[859,"鼠标","抓取时推偏","同一权重自主可以抓起。加引导后抽屉拉开了，物品却留在桌上。",4],
+[1692,"香皂","两点起救回","自主放在左侧，1 点首抓推偏，2 到 4 点完成任务。注意同一个目标周围生成的轨迹也会随其他点变化。",4],
+[61,"牌盒","两点起救回","4 点时函数在第 236 步给出放置位，物品进入成功区域，第 250 步任务结束。",4],
+[281,"魔方","五档都成功","较大的腕角折返没有阻止这次成功。与 514 的魔方对照，观察物品在接触后有无持续偏移。",4],
+[1805,"鼠标","五档都失败","自主能抬起但放偏。4 点时第 50 步鼠标就已被推走约 120 mm。同一失败分数背后，失败阶段变了。",4],
+[1471,"香皂","五档都失败","自主搬运后偏左，4 点时首抓推远。增加引导改变了失败发生的步骤。",4],
+[563,"订书机","三点起失败","首抓附近腕角较平稳。4 点时到达放置阶段，第 236 步发出放置目标，但物品仍在左侧。",4]];
+let idx=0,k=4;
+const labels={approach:'物品上方',pick:'抓取姿态',close_start:'左爪张开',close_end:'左爪合拢',front:'把手前方',align:'握把姿态',grab_start:'右爪张开',grab_end:'右爪合拢',pull:'拉开抽屉',lift:'抬起物品',place:'放置位置',release_start:'保持夹紧',release_end:'松开左爪'};
+menu.forEach(([s,n,v])=>$('which').add(new Option(s+'　'+n+' · '+v,s)));
+function chart(id,a,b,unit,mark){
+ const w=560,h=146,x=t=>49+(t-1)*489/(a.length-1);
+ let lo=Math.floor(Math.min(0,...a,...b)/10)*10,hi=Math.max(10,Math.ceil(Math.max(...a,...b)/10)*10);
+ const y=v=>12+(hi-v)*104/(hi-lo);
+ const grid=[lo,(hi+lo)/2,hi].map(v=>'<path stroke="#e0e8e7" d="M49 '+y(v)+'H538"/><text x="43" y="'+(y(v)+4)+'" text-anchor="end">'+v.toFixed(0)+unit+'</text>').join('');
+ const line=(points,c)=>'<polyline stroke="'+c+'" stroke-width="2.3" stroke-linejoin="round" fill="none" points="'+points.map((v,t)=>x(t+1)+','+y(v)).join(' ')+'"/>';
+ const axis=(a.length===50?[1,10,20,31,40,49]:[1,20,40,49,64,80,100]).map(t=>'<text x="'+x(t)+'" y="137" text-anchor="middle">'+t+'</text>').join('');
+ $(''+id).innerHTML='<svg viewBox="0 0 560 146" fill="#536c67" font-size="11">'+grid+axis+line(a,'#00877f')+line(b,'#d66228')+mark.map(t=>'<path stroke-dasharray="2 3" stroke="#db7f41" d="M'+x(t)+' 12V119"/><circle cx="'+x(t)+'" cy="'+y(b[t-1])+'" r="4" fill="#d66228"/>').join('')+'</svg>';
+}
+function show(){
+ const [s,name,tag,msg]=menu[idx],runs=data[s],base=runs[0],now=runs[k];
+ $('which').value=s;$('title').textContent=s+' '+name+'　'+tag;$('note').textContent=msg;
+ $('budgets').innerHTML=[1,2,3,4].map(j=>'<button class="'+(j===k?'on':'')+'" onclick="k='+j+';show()">'+j+' 点</button>').join('');
+ $('steps').innerHTML=runs.map(x=>'<span class="'+(x.win?'yes':'no')+(x.k===k?' chosen':'')+'">'+(x.k?x.k+'点':'自主')+(x.win?' ✓':' ×')+'</span>').join('');
+ let html='<div></div>'+['开局','50 步','100 步','200 步','250 步','终局'].map(t=>'<div class="cap">'+t+'</div>').join('');
+ for(const x of [base,now]){
+ const route=x.k?x.k+' 点':'自主';
+ html+='<div class="side"><b>'+route+'</b><br><span class="'+(x.win?'yes':'no')+'">'+(x.win?'成功':'失败')+'</span><br>'+x.steps+' 步</div>';
+ for(const t of [0,50,100,200,250,-1]){
+ const img=t<0?x.final:x.frames[t];
+ html+= img?'<img alt="'+s+' '+name+' · '+route+' · '+(t<0?'终局 '+x.steps:t)+' 步" src="data:image/png;base64,'+img+'">':'<div class="blank">已结束</div>';
+ }}
+ $('grid').innerHTML=html;
+ $('grid').querySelectorAll('img').forEach(im=>im.onclick=()=>{$('big').src=im.src;$('caption').textContent=im.alt;$('zoom').showModal()});
+ const a=base.arm.map(v=>v[5]),b=now.arm.map(v=>v[5]);
+ chart('wrist',a,b,'°',k===1?[49]:[31,49]);chart('motion',base.shift,now.shift,'',[49,64]);
+ $('turn').innerHTML='<b>第 48 → 49 → 50 步</b><span class="guided">'+b.slice(47,50).map(v=>v.toFixed(1)+'°').join(' → ')+'</span>';
+ $('move').innerHTML='<b>第 48 → 49 → 50 步</b><span class="guided">'+now.shift.slice(47,50).map(v=>v.toFixed(1)).join(' → ')+' mm</span>';
+ $('goals').innerHTML=now.goals.slice().sort((x,y)=>x[0]-y[0]).map(([n,r,ok])=>'<span class="chip '+(ok?(r==='pick'||r==='place'?'hit':''):'late')+'">'+n+' '+labels[r]+'</span>').join('');
+ $('notes').textContent='物品最大抬升 '+base.lift+' → '+now.lift+' mm　｜　抽屉最大开度 '+base.pull+' → '+now.pull+' mm　｜　终局左右偏差 '+base.last[0]+' → '+now.last[0]+' mm（负数偏左）';
+}
+function jump(i){idx=(i+menu.length)%menu.length;k=menu[idx][4];show()}
+$('zoom').onclick=()=>$('zoom').close();$('which').onchange=()=>jump($('which').selectedIndex);$('prev').onclick=()=>jump(idx-1);$('next').onclick=()=>jump(idx+1);jump(0);
+</script></html>
