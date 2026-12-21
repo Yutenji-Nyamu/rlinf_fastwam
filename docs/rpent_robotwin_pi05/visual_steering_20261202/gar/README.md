@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[本轮总览](77_iteration.md) · [阶段回退](route140.md) · [首抓腕向](pose140.md) · [恢复删点](pool140.md) · [两个手机现场](pool140b.md) · [一步蒸馏和条件训练](78_one_step.md) · [渲染和计时](79_speed.md)
+
 [当前决策 · 从推理到训练](73_decisions.md) · [状态进度与物理接管](74_signals.md) · [四类恢复池](pools139.md) · [14 维训练](75_joint.md) · [400 步](cap139.md) · [时间排序与新场景加速](76_perf.md)
 
 [700 步与反应式给点](71_reaction.md) · [6 局实际接管](carry138.md) · [12 局自主腕角](wrist138.md) · [末端条件与完整监督](72_condition.md) · [8 路和 4 路建场](scene138.md)

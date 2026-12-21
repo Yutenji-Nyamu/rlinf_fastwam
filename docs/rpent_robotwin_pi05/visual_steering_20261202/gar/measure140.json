@@ -1,0 +1,761 @@
+{
+  "modelscope": {
+    "path": "experts/put_object_cabinet/gar117-raw-50000",
+    "repo": "yutenjiNyamu/SidneyXie-pi05_robotwin-backup",
+    "verified": {
+      "experts/put_object_cabinet/gar117-raw-50000/size_policy.json": {
+        "bytes": 202,
+        "sha256": "7e481b64d3c1bd12bc9568381f9697a2b0a1d50df972817a84c78e5a69fd460c"
+      },
+      "experts/put_object_cabinet/gar117-raw-50000/README.md": {
+        "bytes": 1122,
+        "sha256": "43cf387f1e792d947e6349095ad0366694f44b1ea6b92f1e15532786f2737125"
+      },
+      "experts/put_object_cabinet/gar117-raw-50000/evaluation.json": {
+        "bytes": 502,
+        "sha256": "a3737c5766146fc84b617d04cd56e9743396ebb77e8a8766c6233d7cd1df9d13"
+      },
+      "experts/put_object_cabinet/gar117-raw-50000/actor/model_state_dict/full_weights.pt": {
+        "bytes": 2773832080,
+        "sha256": "0413ff7a8e2dccdd28097b0209143aa2afb2a38be8d76e0558e0c094cd41f6e1"
+      }
+    }
+  },
+  "teacher_gpu": {
+    "batch": 16,
+    "device": "cuda:0",
+    "step": 50000,
+    "training": false,
+    "prefix_ms": 1597.496,
+    "delta": 0.0,
+    "initial_mse": 0.0007564975530840456,
+    "times": {
+      "prefix": [
+        208.024,
+        200.169,
+        200.665,
+        200.055,
+        204.879
+      ],
+      "teacher10": [
+        151.203,
+        150.423,
+        147.131,
+        148.062,
+        147.065
+      ],
+      "student1": [
+        15.211,
+        15.122,
+        15.151,
+        15.21,
+        15.226
+      ],
+      "direct1": [
+        14.829,
+        14.807,
+        14.846,
+        14.847,
+        14.798
+      ]
+    },
+    "params": 693422112,
+    "first_grad_ms": 1100.669,
+    "metrics": [
+      0.005677604582160711,
+      0.0007564975530840456,
+      0.0049211070872843266
+    ],
+    "head_grad": 0.08442053198814392,
+    "back_ms": [
+      92.906,
+      84.545,
+      94.804,
+      86.315
+    ],
+    "inactive": [
+      [
+        "paligemma_with_expert.gemma_expert.lm_head.weight",
+        263323648
+      ]
+    ],
+    "receiving_grad": 430098464,
+    "peak_gib": 16.181946754455566
+  },
+  "same": {
+    "summary": {
+      "warm": {
+        "max_init": 150.44109037099406,
+        "med_init": 137.80705741903512,
+        "med_first_camera": 30.31851586897392
+      },
+      "native": {
+        "max_init": 60.29628587490879,
+        "med_init": 57.69340401602676,
+        "med_first_camera": 48.37311861303169
+      },
+      "reuse": {
+        "max_init": 3.3616007660748437,
+        "med_init": 3.3321135345031507,
+        "med_first_camera": 0.23408899997593835
+      },
+      "state_count": 8,
+      "images_equal": 0,
+      "mae": 0.04051739728009259,
+      "after_state_count": 8,
+      "after_images_equal": 0,
+      "after_mae": 0.07095847800925927
+    },
+    "exit": {
+      "pilot": {
+        "code": 0,
+        "seconds": 92.4563148021698
+      },
+      "same": {
+        "code": 0,
+        "seconds": 288.7833037376404
+      }
+    },
+    "raw_wall_s": {
+      "warm": 195.76105708198156,
+      "native": 62.93716808804311,
+      "reuse": 6.663447736995295
+    },
+    "samples": {
+      "warm": [
+        {
+          "seed": 172,
+          "setup": 150.03008586599026,
+          "policy_observe": 0.4110045050038025
+        },
+        {
+          "seed": 195,
+          "setup": 147.78749435208738,
+          "policy_observe": 0.36949445202481
+        },
+        {
+          "seed": 963,
+          "setup": 127.67022238799836,
+          "policy_observe": 0.29645693907514215
+        },
+        {
+          "seed": 658,
+          "setup": 127.80909208999947,
+          "policy_observe": 0.24786553694866598
+        },
+        {
+          "seed": 129,
+          "setup": 144.1844241709914,
+          "policy_observe": 0.28128758806269616
+        },
+        {
+          "seed": 982,
+          "setup": 145.31190274097025,
+          "policy_observe": 0.48418484604917467
+        },
+        {
+          "seed": 929,
+          "setup": 129.8420045810053,
+          "policy_observe": 0.2642596000805497
+        },
+        {
+          "seed": 888,
+          "setup": 130.67828621494118,
+          "policy_observe": 0.4701168640749529
+        }
+      ],
+      "native": [
+        {
+          "seed": 172,
+          "setup": 57.00064325798303,
+          "policy_observe": 0.5296184220351279,
+          "equals_warm": [
+            true,
+            true,
+            true
+          ],
+          "step_s": 2.0995954209938645,
+          "step_observe_s": 0.5720900590531528
+        },
+        {
+          "seed": 195,
+          "setup": 59.66026667400729,
+          "policy_observe": 0.4358728650258854,
+          "equals_warm": [
+            true,
+            true,
+            true
+          ],
+          "step_s": 2.0981106309918687,
+          "step_observe_s": 0.26050110894721
+        },
+        {
+          "seed": 963,
+          "setup": 55.536097362986766,
+          "policy_observe": 0.4072491010883823,
+          "equals_warm": [
+            true,
+            true,
+            true
+          ],
+          "step_s": 2.2166493029799312,
+          "step_observe_s": 0.51047916803509
+        },
+        {
+          "seed": 658,
+          "setup": 57.398691731039435,
+          "policy_observe": 0.4578546209959313,
+          "equals_warm": [
+            true,
+            true,
+            true
+          ],
+          "step_s": 2.0629437079187483,
+          "step_observe_s": 0.32764836796559393
+        },
+        {
+          "seed": 129,
+          "setup": 59.81524864898529,
+          "policy_observe": 0.48103722592350096,
+          "equals_warm": [
+            true,
+            true,
+            true
+          ],
+          "step_s": 2.3155156419379637,
+          "step_observe_s": 0.30699281801935285
+        },
+        {
+          "seed": 982,
+          "setup": 58.24860417400487,
+          "policy_observe": 0.4384216070175171,
+          "equals_warm": [
+            true,
+            true,
+            true
+          ],
+          "step_s": 2.121328430948779,
+          "step_observe_s": 0.3987404740182683
+        },
+        {
+          "seed": 929,
+          "setup": 54.037924623000436,
+          "policy_observe": 0.43232261401135474,
+          "equals_warm": [
+            true,
+            true,
+            true
+          ],
+          "step_s": 2.229335438925773,
+          "step_observe_s": 0.6416752870427445
+        },
+        {
+          "seed": 888,
+          "setup": 56.00195002800319,
+          "policy_observe": 0.5297649779822677,
+          "equals_warm": [
+            true,
+            true,
+            true
+          ],
+          "step_s": 2.666798150050454,
+          "step_observe_s": 0.4526146169519052
+        }
+      ],
+      "reuse": [
+        {
+          "seed": 172,
+          "setup": 2.169837096007541,
+          "policy_observe": 1.1890092610847205,
+          "equals_warm": [
+            false,
+            false,
+            false
+          ],
+          "mae": [
+            0.05101996527777778,
+            0.036258680555555554,
+            0.035247395833333334
+          ],
+          "peak": [
+            2,
+            1,
+            3
+          ],
+          "fraction": [
+            0.05098524305555555,
+            0.036258680555555554,
+            0.035234375
+          ],
+          "step_s": 2.1052722960012034,
+          "step_observe_s": 0.987349986913614,
+          "after_mae": [
+            0.0392578125,
+            0.029422743055555554,
+            0.03393663194444444
+          ]
+        },
+        {
+          "seed": 195,
+          "setup": 2.138059288961813,
+          "policy_observe": 0.9352647080086172,
+          "equals_warm": [
+            false,
+            false,
+            false
+          ],
+          "mae": [
+            0.05054253472222222,
+            0.03484375,
+            0.037612847222222225
+          ],
+          "peak": [
+            9,
+            2,
+            1
+          ],
+          "fraction": [
+            0.05022569444444445,
+            0.034822048611111114,
+            0.037612847222222225
+          ],
+          "step_s": 2.119620322016999,
+          "step_observe_s": 1.1624551949789748,
+          "after_mae": [
+            0.03576388888888889,
+            0.03178385416666667,
+            0.03424045138888889
+          ]
+        },
+        {
+          "seed": 963,
+          "setup": 2.290919420076534,
+          "policy_observe": 1.062572450027801,
+          "equals_warm": [
+            false,
+            false,
+            false
+          ],
+          "mae": [
+            0.052786458333333335,
+            0.03896267361111111,
+            0.03655381944444445
+          ],
+          "peak": [
+            6,
+            2,
+            1
+          ],
+          "fraction": [
+            0.05251302083333333,
+            0.03894965277777778,
+            0.03655381944444445
+          ],
+          "step_s": 2.384324618964456,
+          "step_observe_s": 0.8753456049598753,
+          "after_mae": [
+            0.04569010416666667,
+            0.04032118055555556,
+            0.041028645833333335
+          ]
+        },
+        {
+          "seed": 658,
+          "setup": 2.285048610996455,
+          "policy_observe": 1.031674133031629,
+          "equals_warm": [
+            false,
+            false,
+            false
+          ],
+          "mae": [
+            0.04750434027777778,
+            0.037404513888888886,
+            0.03476996527777778
+          ],
+          "peak": [
+            4,
+            1,
+            2
+          ],
+          "fraction": [
+            0.047447916666666666,
+            0.037404513888888886,
+            0.034765625
+          ],
+          "step_s": 2.0685669910162687,
+          "step_observe_s": 0.9758951209951192,
+          "after_mae": [
+            0.05744357638888889,
+            0.044279513888888886,
+            0.034088541666666666
+          ]
+        },
+        {
+          "seed": 129,
+          "setup": 2.1652588840806857,
+          "policy_observe": 1.196341881994158,
+          "equals_warm": [
+            false,
+            false,
+            false
+          ],
+          "mae": [
+            0.04899739583333333,
+            0.035347222222222224,
+            0.03623697916666667
+          ],
+          "peak": [
+            10,
+            2,
+            1
+          ],
+          "fraction": [
+            0.048563368055555556,
+            0.03529513888888889,
+            0.03623697916666667
+          ],
+          "step_s": 2.8577881950186566,
+          "step_observe_s": 0.4221013259375468,
+          "after_mae": [
+            0.0796484375,
+            0.4211545138888889,
+            0.035277777777777776
+          ]
+        },
+        {
+          "seed": 982,
+          "setup": 2.139424270950258,
+          "policy_observe": 0.9421316890511662,
+          "equals_warm": [
+            false,
+            false,
+            false
+          ],
+          "mae": [
+            0.049765625,
+            0.03411024305555556,
+            0.03523871527777778
+          ],
+          "peak": [
+            2,
+            1,
+            4
+          ],
+          "fraction": [
+            0.04973958333333333,
+            0.03411024305555556,
+            0.035203993055555556
+          ],
+          "step_s": 2.0710010210750625,
+          "step_observe_s": 1.2109452639706433,
+          "after_mae": [
+            0.09600694444444445,
+            0.2813888888888889,
+            0.037434895833333336
+          ]
+        },
+        {
+          "seed": 929,
+          "setup": 2.2882591530214995,
+          "policy_observe": 1.059245171956718,
+          "equals_warm": [
+            false,
+            false,
+            false
+          ],
+          "mae": [
+            0.04869357638888889,
+            0.03442274305555556,
+            0.034652777777777775
+          ],
+          "peak": [
+            5,
+            1,
+            1
+          ],
+          "fraction": [
+            0.048541666666666664,
+            0.03442274305555556,
+            0.034652777777777775
+          ],
+          "step_s": 2.1780897949356586,
+          "step_observe_s": 0.9284898339537904,
+          "after_mae": [
+            0.04255208333333333,
+            0.030386284722222223,
+            0.03368489583333333
+          ]
+        },
+        {
+          "seed": 888,
+          "setup": 2.2882119190180674,
+          "policy_observe": 0.9888162510469556,
+          "equals_warm": [
+            false,
+            false,
+            false
+          ],
+          "mae": [
+            0.04934461805555555,
+            0.035902777777777777,
+            0.03619791666666667
+          ],
+          "peak": [
+            5,
+            1,
+            3
+          ],
+          "fraction": [
+            0.04917534722222222,
+            0.035902777777777777,
+            0.03615451388888889
+          ],
+          "step_s": 2.0795989700127393,
+          "step_observe_s": 0.9980723349144682,
+          "after_mae": [
+            0.0766796875,
+            0.06387586805555556,
+            0.03765625
+          ]
+        }
+      ]
+    },
+    "hits": [
+      {
+        "seed": 172,
+        "state": true,
+        "rgb": [
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "seed": 195,
+        "state": true,
+        "rgb": [
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "seed": 963,
+        "state": true,
+        "rgb": [
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "seed": 658,
+        "state": true,
+        "rgb": [
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "seed": 129,
+        "state": true,
+        "rgb": [
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "seed": 982,
+        "state": true,
+        "rgb": [
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "seed": 929,
+        "state": true,
+        "rgb": [
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "seed": 888,
+        "state": true,
+        "rgb": [
+          false,
+          false,
+          false
+        ]
+      }
+    ],
+    "after_hits": [
+      {
+        "seed": 172,
+        "state": true,
+        "rgb": [
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "seed": 195,
+        "state": true,
+        "rgb": [
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "seed": 963,
+        "state": true,
+        "rgb": [
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "seed": 658,
+        "state": true,
+        "rgb": [
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "seed": 129,
+        "state": true,
+        "rgb": [
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "seed": 982,
+        "state": true,
+        "rgb": [
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "seed": 929,
+        "state": true,
+        "rgb": [
+          false,
+          false,
+          false
+        ]
+      },
+      {
+        "seed": 888,
+        "state": true,
+        "rgb": [
+          false,
+          false,
+          false
+        ]
+      }
+    ]
+  },
+  "teacher_cpu": {
+    "batch": 1,
+    "cpu": true,
+    "episode": 0,
+    "start": 0,
+    "seed": 140,
+    "teacher_sha256": "0413ff7a8e2dccdd28097b0209143aa2afb2a38be8d76e0558e0c094cd41f6e1",
+    "params": 693422112,
+    "inactive": [
+      [
+        "paligemma_with_expert.gemma_expert.lm_head.weight",
+        263323648
+      ]
+    ],
+    "initial": 0.0003442467423155904,
+    "lr": 1e-06,
+    "updates": [
+      {
+        "kd": 0.00034424668410792947,
+        "fm": 0.00033704814268276095,
+        "norm": 0.06202186271548271,
+        "endpoint_after": 0.0003282085235696286
+      },
+      {
+        "kd": 0.00032820849446579814,
+        "fm": 0.000301847408991307,
+        "norm": 0.05627528578042984,
+        "endpoint_after": 0.00030310070724226534
+      }
+    ]
+  },
+  "visible_cpu": {
+    "episode": 0,
+    "step": 45,
+    "mask_parameters": 14336,
+    "valid": 700,
+    "known": 6,
+    "zero_unmodified": true,
+    "hidden_noise_invariant": true,
+    "target_only_grad": 0.004585972987115383,
+    "known_before": 0.00013655639486387372,
+    "known_after": 0.00010022181231761351,
+    "full_before": 0.0001144331690738909,
+    "full_after": 0.00011350508430041373
+  },
+  "cpu_mix": {
+    "reference": [
+      0.0016431715339422226,
+      0.0003142294299323112,
+      0.0013289421331137419
+    ],
+    "first": [
+      0.0009475222905166447,
+      0.0003614203305914998,
+      0.0005861019599251449
+    ],
+    "second": [
+      0.0023388208355754614,
+      0.00026703852927312255,
+      0.002071782248094678
+    ],
+    "paired_s": 19.991469739936292,
+    "mixed_s": [
+      9.852819112944417,
+      10.425839278963394
+    ],
+    "selector": [
+      true,
+      false
+    ],
+    "max_loss_error": 2.9103830456733704e-11,
+    "max_gradient_error": 2.7939677238464355e-09,
+    "ref_peak": 0.010658356361091137
+  },
+  "cpu_loader": {
+    "rows": 2,
+    "replicas": 2,
+    "bytes": 39269,
+    "distill": 0.0003382883733138442,
+    "fm": 0.0008918251260183752,
+    "projection_gradient_norm": 0.09611828625202179
+  },
+  "worker_cpu": {
+    "rows": 2,
+    "replicas": 2,
+    "loss": 0.0033337457571178675,
+    "output_grad": 0.21540378034114838
+  }
+}
