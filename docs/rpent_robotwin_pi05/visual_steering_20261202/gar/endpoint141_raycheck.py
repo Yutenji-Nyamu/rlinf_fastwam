@@ -35,7 +35,8 @@ def main(driver, config):
             import os
             from endpoint141_runtime import actor_environment
             from endpoint141_recipe import make_config
-            from endpoint141_direct import sample_pair
+            from endpoint141_direct import sample_pair, pair_bits, read_pair
+            from torch.distributed.fsdp._runtime_utils import _cast_forward_inputs
             from endpoint141_probe import Probe141
             from endpoint141_student import Fresh141
             from targets140 import recipe
@@ -61,6 +62,10 @@ def main(driver, config):
                 pair = sample_pair(payload,(obs,actions,torch.full((16,),50),keys),
                                    int(cfg.actor.seed),rank,0)
                 assert all(x.shape==(16,50,32) and torch.isfinite(x).all() for x in pair)
+                _, kwargs = _cast_forward_inputs(torch.bfloat16,data=(obs,*pair_bits(*pair)))
+                decoded = read_pair(*kwargs["data"][1:])
+                assert all(torch.equal(x.view(torch.int32),y.view(torch.int32))
+                           for x,y in zip(decoded,pair))
                 matches += len(keys)
             # Exercise the formal recipe too, without building a driver or changing the queue.
             trial = make_config(config,directory,directory,target)
@@ -69,7 +74,8 @@ def main(driver, config):
             assert path.split(os.pathsep)[0] == str(directory)
             return dict(cuda_visible=torch.cuda.device_count(), modules=list(names),
                         steps=trial.runner.max_steps, probe_has_method=hasattr(Probe141,"measure141"),
-                        bank_rows=len(payload["digests"]), loader_rows_matched=matches)
+                        bank_rows=len(payload["digests"]), loader_rows_matched=matches,
+                        fsdp_pair_bits_checked=matches)
 
     ray.init(address=prior["ray_address"],namespace="Endpoint141Check"+uuid.uuid4().hex,log_to_driver=False)
     try:

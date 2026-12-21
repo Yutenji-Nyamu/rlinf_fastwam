@@ -4,7 +4,7 @@ from pathlib import Path
 from types import MethodType
 import torch
 from endpoint141_bank import get_pair, spec
-from endpoint141_direct import Direct141, forward
+from endpoint141_direct import Direct141, forward, pair_bits
 from gar_prefix130 import GarWorker125
 from gar_checkpoint125 import WEIGHTS, load_weights
 from size_worker import SizeWorker
@@ -44,7 +44,7 @@ class Fresh141(Direct141):
         if self._world_size != 2 or self.gradient_accumulation != 1 or len(batch[-1]) != 16:
             raise ValueError("B32 with two ranks required")
         z, goal = get_pair(self.bank141,batch,self._rank,self.step117)
-        result = SizeWorker.get_train_model_output(self,(batch[0],z,goal,batch[-1]))
+        result = SizeWorker.get_train_model_output(self,(batch[0],*pair_bits(z,goal),batch[-1]))
         self.loss118.append(float(result[1]["loss"]))
         self.step117 += 1
         return result

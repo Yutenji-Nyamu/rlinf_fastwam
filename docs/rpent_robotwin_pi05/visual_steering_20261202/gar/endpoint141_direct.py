@@ -32,8 +32,23 @@ class FullWindows(size_pools.PoolWindows):
         return "raw", self.pools["raw"][ep], frame, 50
 
 
+def pair_bits(z, target):
+    # FSDP casts floating-point inputs to BF16 before net.sft_forward runs.
+    # Keep the exact FP32 bit patterns without copying or changing FSDP settings.
+    if z.dtype != torch.float32 or target.dtype != torch.float32:
+        raise TypeError("Expected FP32 noise and teacher actions before FSDP")
+    return z.detach().view(torch.int32), target.detach().view(torch.int32)
+
+
+def read_pair(z, target):
+    if z.dtype != torch.int32 or target.dtype != torch.int32:
+        raise TypeError("Direct pairs must cross FSDP as int32 views")
+    return z.view(torch.float32), target.view(torch.float32)
+
+
 def forward(net, data, **kwargs):
-    obs, z, target = data
+    obs, *bits = data
+    z, target = read_pair(*bits)
     device = next(net.parameters()).device
     if z.shape != target.shape or z.shape[1:] != (50, 32):
         raise ValueError("Expected paired 50x32 inputs")
@@ -76,7 +91,7 @@ class Direct141(Student140):
             raise ValueError("Use B32 with two ranks")
         z, teacher = sample_pair(self.targets140, batch, int(self.cfg.actor.seed),
                                  self._rank, self.step117)
-        value = SizeWorker.get_train_model_output(self, (batch[0], z, teacher, batch[-1]))
+        value = SizeWorker.get_train_model_output(self, (batch[0], *pair_bits(z,teacher), batch[-1]))
         self.loss118.append(float(value[1]["loss"]))
         self.step117 += 1
         return value

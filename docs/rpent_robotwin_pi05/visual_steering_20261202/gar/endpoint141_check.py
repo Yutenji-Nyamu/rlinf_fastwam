@@ -5,7 +5,7 @@ import sys
 from tempfile import TemporaryDirectory
 import torch
 from omegaconf import OmegaConf
-from endpoint141_direct import FullWindows, forward, sample_pair
+from endpoint141_direct import FullWindows, forward, sample_pair, pair_bits
 from targets140 import generate, on_device
 from dist140 import predict_once
 
@@ -52,7 +52,7 @@ def test(cfg, teacher):
             unpaired = (predictions-bank["target"].roll(1,0)).square().mean()
             report.update(paired=float(paired), wrong_noise=float(unpaired))
         net.action_out_proj.weight.requires_grad_(True)
-        sft = forward(net,(obs,z,y))
+        sft = forward(net,(obs,*pair_bits(z,y)))
         sft.backward()
         g = net.action_out_proj.weight.grad
         report.update(sft=float(sft.detach()), abs_delta=float(abs(sft.detach()-ref)),
@@ -65,7 +65,7 @@ def test(cfg, teacher):
             handle = net.action_out_proj.register_forward_hook(
                 lambda module, inputs, output: out.append(output.detach().clone()))
             try:
-                loss = forward(net,(obs,z,y))
+                loss = forward(net,(obs,*pair_bits(z,y)))
             finally:
                 handle.remove()
             delta = ((z-out[-1]-y)[...,:14].square().mean()-loss).abs()
