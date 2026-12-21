@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[700 步与反应式给点](71_reaction.md) · [6 局实际接管](carry138.md) · [12 局自主腕角](wrist138.md) · [末端条件与完整监督](72_condition.md) · [8 路和 4 路建场](scene138.md)
+
 [引导为何掉分 · 训练抽样、已知格、轨迹、进度与 Kimodo](66_diagnosis.md) · [建场变慢追踪](timing137.md)
 
 [三份权重五档引导的正式成绩和耗时](64_matrix.md) · [模型如何响应目标、抓取折返和放置案例](65_cases.md)

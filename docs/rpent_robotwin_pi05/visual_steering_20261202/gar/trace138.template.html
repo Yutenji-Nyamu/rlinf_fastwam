@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAR · 松手前还有多少机会</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5f6;color:#183343;font:16px/1.6 system-ui,"Microsoft YaHei",sans-serif}main{max-width:960px;margin:auto;padding:26px 18px}h1{font-size:clamp(22px,4vw,32px);margin:.3em 0}p{margin:.45em 0 .85em}small{color:#516574}nav{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}button{border:1px solid #c7d3da;font:inherit;padding:5px 13px;border-radius:5px;background:white;cursor:pointer;color:inherit}button[aria-pressed=true]{background:#17384e;color:white}article{background:white;border-radius:12px;padding:18px 22px}h2{font-size:19px;margin:0 0 .25em}svg{width:100%;display:block}text{font:14px system-ui;fill:#385364}input{width:100%;accent-color:#156f71;cursor:pointer}output{display:block;font-weight:bold;font-variant-numeric:tabular-nums;padding:8px 0}strong{color:#a8410b}aside{border-left:4px solid #087773;background:#e2f4ef;padding:12px 16px;margin:18px 0 0}footer{margin:18px 0;color:#526779;font-size:14px}@media(max-width:650px){article{padding:14px}nav{gap:4px}button{padding:4px 9px}text{font-size:18px}}
+</style>
+<main>
+<small>GAR　／　抽屉任务　／　原生物理回放</small>
+<h1>如果放偏了，再多给几百步有用吗？</h1>
+<p>看 1258。机器人准备松手时，魔方离抽屉中心还有 14 厘米。原策略一直走到 700 步也没成功。换成放置函数后，34 步就够了。</p>
+<nav id="cases"></nav>
+<article>
+<h2 id="head"></h2>
+<small>蓝线为原轨迹的水平偏差，取前后、左右两轴较大值。淡绿区域为水平合格范围，橙线标出即将松手时的观测。</small>
+<svg id="plot" viewBox="0 0 830 260" role="img" aria-label="原始执行时物品与抽屉中心的水平偏差"></svg>
+<input type="range" aria-label="查看原始执行的动作步" min="200" max="700" id="time">
+<output id="readout"></output>
+<button id="back">回到松手前</button> <button id="last">看原轨迹最后一步</button>
+<aside id="res"></aside>
+</article>
+<footer>前六例取 44k 自主档全部失败。按原指令逐步复现到开爪前，随后单独测旧函数接管。蓝线始终是原轨迹，接管结果单列。第七例来自 50k 一点档。官方成功还要满足高度与夹爪条件。</footer>
+</main>
+<script>
+const traces=__TRACES__,rows=__ROWS__,el=s=>document.getElementById(s);
+const names={1258:'1258',1692:'1692',1471:'1471',1805:'1805',61:'61 卡爪',1519:'1519 脱手',fp:'61 自行恢复'};
+let values,stop;const fmt=n=>Number(n).toFixed(1);
+function show(){const row=values[+el('time').value-200], [t,x,y,z,j]=row;
+el('readout').textContent='第 '+t+' 步　左右偏差 '+fmt(Math.abs(x))+' mm　前后偏差 '+fmt(Math.abs(y))+' mm　抬高 '+fmt(z)+' mm　左爪开度 '+fmt(j)+'%';
+el('cursor').setAttribute('cx',X(t));el('cursor').setAttribute('cy',Y(Math.max(Math.abs(x),Math.abs(y))))}
+function X(t){return 54+755*(t-200)/(values.at(-1)[0]-200)}
+function Y(d){return 216-0.568*Math.min(d,350)}
+function select(s){
+const a=rows.find(r=>r.seed==s);values=traces[s];stop=a?a.prefix:247;
+for(const b of el('cases').children)b.setAttribute('aria-pressed',b.dataset.key===s);
+el('time').max=values.at(-1)[0];el('time').value=stop;
+el('head').textContent=(a?'44k 自主 · '+s:'50k 一点 · 61')+'　原轨迹'+(a?'未成功':'第 289 步成功');
+const line=values.map(([t,x,y])=>X(t)+','+Y(Math.max(Math.abs(x),Math.abs(y)))).join(' ');
+const end=values.at(-1)[0], ticks=a?[200,300,400,500,600,700]:[200,220,240,260,289];
+el('plot').innerHTML='<rect x="54" y="'+Y(50)+'" width="755" height="28.4" fill="#e0f2eb"/>'+
+[0,50,150,250,350].map(n=>'<text x="44" y="'+(Y(n)+5)+'" text-anchor="end">'+n+'</text><path stroke="#d3e1e6" d="M54 '+Y(n)+'H809"/>').join('')+
+ticks.map(n=>'<text x="'+X(n)+'" y="244" text-anchor="middle">'+n+'</text>').join('')+
+'<polyline points="'+line+'" stroke="#1e6094" stroke-width="2.7" fill="none"/><path stroke="#d6681f" stroke-width="2" stroke-dasharray="5 3" d="M'+X(stop)+' 16V216"/><text x="'+(X(stop)+8)+'" y="34">第 '+stop+' 步</text><circle id="cursor" r="6" stroke="white" stroke-width="2" fill="#d6681f"/>';
+el('res').textContent=!a?'唯一一次误报。第 247 步还偏左 136.9 mm，随后模型自己收爪调整，第 255 步只偏左 19.5 mm，第 289 步成功。若直接接管则到 700 步仍卡爪。':a.success_at?'改用原放置函数。保留前 '+stop+' 步，纠偏 '+a.added+' 步，第 '+a.success_at+' 步成功，距离 700 步上限还剩 '+(700-a.success_at)+' 步。':s==='61'?'接管后向中心对齐，发出松爪指令却仍有双指接触。到第 700 步物体还高出约 199 mm。':'松手前已失去接触。此时要重新定位和抓取，单独纠正放置位置没有作用。'; show()}
+for(const s of ['1258','1692','1471','1805','61','1519','fp']){const b=document.createElement('button');b.textContent=names[s];b.dataset.key=s;b.onclick=()=>select(s);el('cases').append(b)}
+el('time').oninput=show;el('back').onclick=()=>{el('time').value=stop;show()};el('last').onclick=()=>{el('time').value=el('time').max;show()};select('1258')
+</script></html>
