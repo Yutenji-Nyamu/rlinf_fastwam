@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[143 重训与速度](90_run143.md) · [108 条完整数据](dataset143.md) · [反应式与评测入口](91_reactive143.md) · [上一版 2,880 局归档](archive143.md) · [本轮核验记录](proof143.json)
+
 [142 一步 GAR](87_one.md) · [训练与双卡实测](train142.md) · [19 组评测](88_matrix.md) · [逐局视频](record142.md) · [新增 19 个恢复现场](route142.md) · [性能和归档](89_runtime.md)
 
 [141 进度总览](81_overview.md) · [纯端点蒸馏](endpoint141.md) · [引导如何监督](82_x0.md) · [恢复判断](84_recovery.md) · [抓姿](pose141.md) · [训练数据](mix141.md) · [显示复用](83_render.md)
