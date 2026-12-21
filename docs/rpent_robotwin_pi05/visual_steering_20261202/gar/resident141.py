@@ -29,6 +29,19 @@ def infer(service, rows, run, unpack, route):
     import numpy as np
     tick = time.monotonic()
     requests = [r[REQ] for r in rows]
+    # Lanes finish at different times. The queue has no concept of guidance budgets.
+    groups = {}
+    for i, req in enumerate(requests):
+        groups.setdefault(req['gar']['budget'], []).append(i)
+    if len(groups) > 1:
+        if 'routes' not in route or len(rows) > 16:
+            raise ValueError('Invalid mixed-budget batch')
+        result = [None] * len(rows)
+        for indices in groups.values():
+            values = infer(service, [rows[j] for j in indices], run, unpack, route)
+            for j, value in zip(indices, values, strict=True):
+                result[j] = value
+        return result
     k = requests[0]['gar']['budget']
     if 'routes' in route:
         route=dict(metrics=route['routes'][str(k)],budget=k)

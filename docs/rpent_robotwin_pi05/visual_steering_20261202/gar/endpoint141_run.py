@@ -1,6 +1,6 @@
 """Call only from a checkpoint handoff. This entry never changes queue ownership."""
 from pathlib import Path
-import hashlib
+from endpoint141_runtime import add_endpoint_path
 import json
 import os
 import subprocess
@@ -22,6 +22,7 @@ def main(mode, here, base):
     teacher = Path(selected["checkpoint"])
     assert selected["success"] == 184 and teacher.name == "global_step_50000"
     cfg = OmegaConf.load(sorted(teacher.parents[1].glob("launches/*/size_ranking.yaml"))[-1])
+    add_endpoint_path(cfg)
     root = here / "runs" / str(time.time_ns())
     job = root / "endpoint141-probe"
     cfg.runner.logger.log_path = str(root)
@@ -74,7 +75,7 @@ def main(mode, here, base):
     with (job/"driver.log").open("xb") as stream:
         proc = subprocess.Popen(cmd,cwd=base,env=env,stdin=subprocess.DEVNULL,stdout=stream,stderr=subprocess.STDOUT)
         try:
-            rc = proc.wait(timeout=320)
+            rc = proc.wait(timeout=420)
         except subprocess.TimeoutExpired:
             proc.terminate()
             rc = proc.wait(timeout=155)

@@ -107,13 +107,15 @@ def worker(root,card,lane,manifest):
             print('group done',index,k,seeds,round(finished-begin,2),flush=True)
         for i,ep in enumerate(held.values()):ep.env.offload(clear_cache=i==len(held)-1)
 
-def plan(root, model, selected, budgets, width, ref):
+def plan(root, model, selected, budgets, width, ref, specs=None):
     import gar_matrix119 as a
     q=a.q
+    root.mkdir(exist_ok=True,parents=True)
     entries=[]
     for k in budgets:
-        spec=a.candidate(model,root,f'group141-k{k}')
-        out=root/'rollouts'/spec['label']/'formal/A'
+        spec=a.candidate(model,root,f'group141-k{k}') if specs is None else specs[k]
+        dest=root if specs is None else root.parent
+        out=dest/'rollouts'/spec['label']/'formal/A'
         out.mkdir(parents=True,exist_ok=False)
         d=root/f'k{k}'
         d.mkdir()
@@ -178,7 +180,8 @@ def execute(root, cfg, ops):
                          success=sum(t['native_success'] for t in totals),callbacks=sum(t['callbacks'] for t in totals),
                          interventions=sum(t['interventions'] for t in totals),agent_errors=sum(t['agent_unavailable'] for t in totals))
             checks=a.audit(out,bank,metrics)
-            a.audit_guidance(out,bank,item['budget'],checks['calls'])
+            info=a.audit_guidance(out,bank,item['budget'],checks['calls'])
+            metrics.update(info,unassisted_success=metrics['success'])
             save(out/'verified.json',dict(**metrics,**checks))
         reports.append(dict(budget=item['budget'],cases=audits,requests=sum(len(r['requests']) for r in rows),
                      hits=sum(len(r['requests']) for r in rows if r.get('source')=='exact-K3')))

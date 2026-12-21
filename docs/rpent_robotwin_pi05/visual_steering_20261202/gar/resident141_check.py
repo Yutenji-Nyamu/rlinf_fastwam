@@ -27,6 +27,22 @@ def launch_check(root):
     assert trace.count('start')==trace.count('stop')==6
     return trace.count('start')
 
+def mixed(folder):
+    # Interleave two PC clients as the FIFO queue would, preserving per-row routing.
+    service=SimpleNamespace(memo141={},batch_id=0)
+    plan=dict(routes={str(i):str(folder/f'k{i}.jsonl') for i in range(5)})
+    trace=[]
+    def predict(rows):
+        k=int(os.environ['GAR_BUDGET'])
+        assert service.metrics.name==f'k{k}.jsonl'
+        assert all(r[REQ]['gar']['budget']==k for r in rows)
+        trace.append(k)
+        return [r[REQ]['call'] for r in rows]
+    rows=[{REQ:dict(gar=dict(budget=i%5),call=i+3)} for i in range(16)]
+    assert infer(service,rows,predict,None,plan)==list(range(3,19))
+    assert trace==list(range(5))
+    return len(rows)
+
 def archive(folder,g):
     import gar_policy119 as policy
     selection=g/'guided-selection'
@@ -77,4 +93,4 @@ def archive(folder,g):
 
 if __name__=='__main__':
     with tempfile.TemporaryDirectory() as tmp:
-        print(json.dumps(dict(mock_service_launches=launch_check(Path(tmp)),**archive(Path(tmp),Path(sys.argv[1])))))
+        print(json.dumps(dict(mixed_rows=mixed(Path(tmp)),mock_service_launches=launch_check(Path(tmp)),**archive(Path(tmp),Path(sys.argv[1])))))

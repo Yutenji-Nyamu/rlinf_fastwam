@@ -21,7 +21,9 @@ def compare(job):
                  HF_HUB_OFFLINE='1',TRANSFORMERS_OFFLINE='1')
         return subprocess.call([setting('--pi05-python'),'-Bu',str(direct/'endpoint141_run.py'),'run'],
                                env=env,cwd=B)
-    for name,run in [('group',evaluate),('student',train)]:
+    phases = {'group':evaluate, 'student':train}
+    for name in selected:
+        run = phases[name]
         start=time.time()
         if not eligible():return
         print(time.ctime(),name,flush=True)
@@ -31,6 +33,9 @@ def compare(job):
 
 if __name__=='__main__':
     mode,step,identity=sys.argv[1],int(sys.argv[2]),json.loads(sys.argv[3])
+    selected=sys.argv[4:] or ['group','student']
+    if not set(selected) <= {'group','student'} or len(selected)!=len(set(selected)):
+        raise ValueError('Use group, student or both once')
     assert step%500==0 and 0<step<30000 and folder.parent==g
     src=(folder/'scene138.py').read_text()
     for old,new in [('/scene138"', '/'+folder.name+'"'),('"grasp"','"open"'),('slot3-grasp-','slot3-open-'),

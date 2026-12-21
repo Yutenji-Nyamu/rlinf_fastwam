@@ -6,6 +6,7 @@ import sys
 from omegaconf import OmegaConf, open_dict
 
 from endpoint141_student import Fresh141
+from endpoint141_runtime import add_endpoint_path
 from endpoint141_bank import spec, sha, TEACHER
 from gar_checkpoint125 import WEIGHTS
 import torch
@@ -13,6 +14,7 @@ import torch
 
 def make_config(template, teacher, root, bank):
     cfg = OmegaConf.load(template)
+    add_endpoint_path(cfg)
     assert str(cfg.cluster.component_placement.actor.placement) == "5,6"
     cfg.runner.max_steps = 6000
     cfg.runner.save_interval = 500
