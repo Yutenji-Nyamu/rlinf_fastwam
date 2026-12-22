@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-Hans"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="data:,"><title>抽屉任务 · 反应式引导逐局对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f5f5f1;color:#152b3a;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+body>header{background:#102535;color:#fff}header>div,main{max-width:1510px;margin:auto;padding:16px 30px}header>div,.row,nav,.controls,.tops,.group{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header>div,.row,.group{justify-content:space-between}
+#brand{color:#87efcf;letter-spacing:2px;font-weight:700}h1,h2,h3,p{margin:0}h1{font-size:21px;font-weight:600}h2{font-size:24px;line-height:1.35}h3{font-size:16px}
+button,input,a{font:inherit;color:inherit}button,a.dl,input{cursor:pointer;border:1px solid #d4dcd9;border-radius:7px;padding:6px 12px;background:white;text-decoration:none}input{width:100%;cursor:text}button:hover,a.dl:hover{border-color:#097866}button:focus-visible{outline:3px solid #dc8c32}nav button{background:#203947;color:#eef7fa;border-color:#375464;font-size:14px}nav button.on{color:#0e302c;background:#8ce9d1;border-color:#8ce9d1;font-weight:bold}
+#summary{margin:4px 0 15px;font-size:16px;color:#415564}.layout{display:grid;grid-template-columns:282px minmax(0,1fr);gap:22px}aside{position:sticky;top:12px;height:calc(100vh - 36px);overflow:auto;padding-right:7px;scrollbar-width:thin}.group{margin:16px 0 6px;font-weight:700;font-size:14px}.group span{color:#647682}.case{display:flex;align-items:center;width:100%;gap:8px;margin-bottom:4px;border:1px solid transparent;border-left:4px solid transparent;text-align:left;padding:7px 9px}.case small{margin-left:auto}.case.active{background:#e1f4ef;border-color:#9fd8c8;border-left-color:#087c6b}.case b{width:40px}.case i{font-style:normal;font-size:12px;color:#586977}.save{color:#00755a}.loss{color:#b54031}.failed{color:#955000}.miss{color:#72539c}.same{color:#3c617e}
+#panel{min-width:0}.controls{font-size:14px}.controls button,.dl{padding:5px 11px}#note{font-weight:550;min-height:2.1em;margin:8px 0;color:#223f50}.media{background:#0b1825;border-radius:10px;overflow:hidden}video{display:block;width:100%;height:auto;max-height:69vh;aspect-ratio:1344/856}.bar{background:#fff;padding:12px;border:1px solid #e0e4e1;border-radius:9px;margin:12px 0}.bar .controls button{padding:3px 8px}#step{font-weight:bold;color:#076855}small,.sub{font-size:13px;color:#5d707e}.sub{margin:7px 0}.target{color:#aa165c;font-weight:bold}.ev{margin-top:8px;border-top:1px solid #dde5e4;padding:9px 0 0}.ev button{padding:4px 7px;margin:3px 5px 2px 0;font-size:13px}.ev small{display:block;text-align:left}.why{border-left:3px solid #008775;background:white;padding:11px 14px;margin:12px 0}
+#stills{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-top:7px}#stills button{font-size:13px;padding:0;overflow:hidden}canvas{width:100%;height:auto;display:block}footer{margin:25px auto;font-size:13px;color:#5d707e}
+@media(max-width:910px){header>div,main{padding:12px}.layout{grid-template-columns:minmax(0,1fr)}aside{position:static;height:155px;padding:2px}.case{width:auto;display:inline-flex;gap:4px;margin-right:4px;padding:4px 6px}.group{margin:6px 0 4px}h2{font-size:20px}#summary{font-size:14px}#stills{grid-template-columns:repeat(2,minmax(0,1fr))}.controls button{padding:4px 9px}}
+</style></head>
+<body><header><div><div class="tops"><span id="brand">GAR / 01</span><h1>抽屉任务 · 反应式引导对照</h1></div><nav id="nav"></nav></div></header>
+<main><p id="summary"></p><div class="layout"><aside><input type="search" placeholder="搜初景、物品或干预方式" aria-label="检索案例" id="query"><div id="list"></div></aside>
+<section id="panel"><div class="row"><h2 id="title"></h2><div class="controls"><button id="prev">上一局</button><button id="next">下一局</button><a class="dl" id="dl" download>下载视频</a></div></div>
+<p id="note"></p><div class="media"><video id="movie" playsinline controls muted preload="auto"></video></div>
+<div class="bar"><div class="row"><div class="controls" id="jump"></div><span id="step"></span></div>
+<p class="sub">左右按同一步对齐，先完成的一侧停在终局。头图按采集时刻切换，轨迹按动作更新，决策附近放慢。蓝线与绿线是两边实测的手部路径，橙线是物品。<span class="target">◆ 只标函数给出的目标。</span>夹爪目标用开度表示。</p>
+<div id="events"></div></div>
+<div class="why" id="why"></div>
+<h3>关键时刻 · 上排自主，下排反应式</h3><div id="stills"></div>
+<footer>同一权重、同一初景逐对比较。成功按环境首次判定计，最多 700 步。分类以第一次给点为准，后续可能有多次干预。<a id="doc" href="https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/gar-48k-20261222">原始评测和复现材料</a></footer></section></div></main>
+<script>
+const rows=__DATA__,brief=__DETAILS__,only=rows.length===19,$=x=>document.getElementById(x),media=$('movie');
+const way={release:'及时松爪',prevent:'提前防推',place:'放置纠偏',regrasp:'重新抓取',reaxis:'调整抓轴',review:'只复查'},goal={clear_open:'张爪',full_open:'完全张开',clear_lip:'避开柜沿',center:'居中',lower:'下降',unload:'卸力',approach_pick:'回到物品上方',clear:'撤手',approach_handle:'接近把手',pick:'抓取',approach:'接近'},
+cat={save:'引导救回',loss:'新增失败',failed:'给点仍失败',miss:'未给点失败',same:'两边都成功'};
+const tabs=only?{saves:'全部 19 次救回'}:{main:'48k 重点 10 局',saves:'救回 19 次',fail:'三类失败 21 次',all:'全部 65 对'};
+const summaries={main:'48k 同一批 192 个初景，自主 184 局成功，反应式 186 局成功。这里看救回的 4 局和剩余的 6 局。',saves:'45k、48k、50k 共救回 19 次，涉及 15 个初景。按第一次干预分成四类，同一初景在不同权重下单独计算。',fail:'三份权重合计 5 次新增失败、12 次给点仍失败、4 次未给点失败。只看 48k 时，分别是 2 次、3 次、1 次。',all:'三份权重共 576 对。这里展示 61 对实际给点和 4 对未给点失败。另有 511 对都成功且未给点。'};
+function el(id,t,txt,fn,cl){const n=document.createElement(t);n.textContent=txt;if(fn)n.onclick=fn;if(cl)n.className=cl;(typeof id==='string'?$(id):id).append(n);return n}
+let tab='main',item,shown=[],serial=0;
+function switchTab(t,id){
+ tab=only?'saves':t;$('query').value='';$('nav').replaceChildren();
+ for(const [k,v]of Object.entries(tabs))el('nav','button',v,()=>switchTab(k),k===tab?'on':'');
+ $('summary').textContent=summaries[tab];build();choose(shown.find(x=>x.id===id)||shown[0]);$('list').parentNode.scrollTop=0;
+}
+function build(){
+ const q=$('query').value.trim().toLowerCase();shown=[];$('list').replaceChildren();
+ const sub=rows.filter(x=>(tab==='all'||(tab==='main'?x.weight===48&&x.label!=='same':tab==='saves'?x.label==='save':['loss','failed','miss'].includes(x.label)))&&(x.id+x.name+way[x.kind]+cat[x.label]+x.weight+'k').toLowerCase().includes(q));
+ const by=tab==='saves'?'kind':'label',groups=tab==='saves'?way:cat;
+ for(const key of Object.keys(groups)){
+ const group=sub.filter(x=>x[by]===key);if(!group.length)continue;
+ const h=el('list','div',groups[key],null,'group '+key);el(h,'span',group.length+' 局');
+ for(const x of group){shown.push(x);const b=el('list','button','',()=>choose(x),'case'+(item===x?' active':''));b.dataset.id=x.id;
+ el(b,'i',x.weight+'k');el(b,'b',x.seed);el(b,'span',x.name);el(b,'small',tab==='saves'?x.n[1]+' 步':way[x.kind]);}}
+ if(!shown.length)el('list','p','没有匹配的案例');
+}
+function secs(x,step){let i=x.frames.findIndex(t=>t>=step);return ((i<0?x.frames.length-1:i)+.24)/x.fps}
+function seek(t){media.pause();media.currentTime=secs(item,t)}
+function selectHash(){
+ const id=location.hash.slice(1);
+ if(Object.hasOwn(tabs,id))return switchTab(id);
+ const r=rows.find(x=>x.id===id);switchTab(!r||r.weight===48&&r.label!=='same'?'main':r.label==='save'?'saves':r.label==='same'?'all':'fail',id)
+}
+function choose(x){
+ if(!x)return;item=x;let seq=++serial;
+ try{history.replaceState(null,'','#'+x.id)}catch(e){}
+ for(const n of document.querySelectorAll('.case'))n.classList.toggle('active',n.dataset.id===x.id);
+ $('title').textContent=x.weight+'k · '+x.seed+' '+x.name+'　'+cat[x.label];$('note').textContent=x.note;
+ const src='films/'+x.id+'.mp4';media.src=src;$('dl').href=src;$('dl').download=x.id+'.mp4';
+ media.onloadedmetadata=()=>{if(serial===seq)seek(Math.max(x.focus-8,0))};
+ media.ontimeupdate=()=>{$('step').textContent='第 '+x.frames[Math.min(x.frames.length-1,Math.floor(media.currentTime*x.fps))]+' 步'};
+ $('events').replaceChildren();$('jump').replaceChildren();
+ for(const [t,title]of [[0,'开局'],[Math.max(x.focus-20,0),'介入前'],[x.focus,x.events.length?'首次给点':'首次复查'],[Math.min(x.focus+25,Math.max(...x.n)),'随后'],[Math.max(...x.n),'终局']])el('jump','button',title,()=>seek(t));
+ if(!x.events.length)el('events','p',x.review.length+' 次复查均无可执行方案，函数没有给点。');
+ for(const e of x.events){
+ const b=el('events','div','',null,'ev');
+ el(b,'strong','第 '+e.t+' 步后 · '+way[e.route]+(e.kind==='reobserved'?' · 重新观察':' · 原地重算')+'　');
+ for(const g of e.goals){
+ const btn=el(b,'button',g.step+' 步 '+(goal[g.role]||g.role),()=>seek(g.step));
+ const v=g.arm?'关节最大差 '+g.error.toFixed(1)+'°':'要求 '+(g.target[0]*100).toFixed(0)+'% / 生成 '+(g.generated[0]*100).toFixed(1)+'%';
+ el(btn,'small',v+(g.executed?'':' · 未执行至此'));}}
+ $('why').textContent=brief[x.id]||('两路前 '+x.common+' 步控制相同。自主'+(x.outcomes[0]?'第 '+x.n[0]+' 步成功':'用完 700 步')+'，反应式'+(x.outcomes[1]?'第 '+x.n[1]+' 步成功':'用完 700 步')+'。');
+ stills(x,seq,src);
+}
+async function stills(x,seq,src){
+ const v=document.createElement('video');v.muted=true;v.preload='auto';v.src=src;
+ $('stills').replaceChildren();const wait=t=>new Promise((res,rej)=>{v['on'+t]=res;v.onerror=rej});
+ try{await wait('loadeddata');
+ let t=x.focus,h=x.events[0],last=Math.max(...x.n);
+ for(const time of [Math.max(t-15,0),t,Math.min(h?.goals[0]?.step||t+25,last),last]){
+ if(seq!==serial)return;const pos=secs(x,time);if(Math.abs(v.currentTime-pos)>.0001){const task=wait('seeked');v.currentTime=pos;await task}
+ if(seq!==serial)return;const b=el('stills','button','第 '+time+' 步',()=>seek(time)),canvas=el(b,'canvas','');canvas.width=640;canvas.height=960;
+ for(let i=0;i<2;i++)canvas.getContext('2d').drawImage(v,24+i*656,126,640,480,0,i*480,640,480);
+ }}finally{v.removeAttribute('src');v.load()}
+}
+function move(d){if(!shown.length)return;let i=shown.indexOf(item);choose(shown[(i+d+shown.length)%shown.length]);let b=document.querySelector('.case.active');if(b)b.scrollIntoView({block:'nearest'})}
+$('query').oninput=build;$('next').onclick=()=>move(1);$('prev').onclick=()=>move(-1);addEventListener('hashchange',selectHash);selectHash();
+</script></body></html>
