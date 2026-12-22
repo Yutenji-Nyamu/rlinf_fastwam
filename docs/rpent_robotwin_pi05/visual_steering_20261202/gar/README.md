@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[152 风格实测](116_style152.md) · [标签、配比与 CFG](117_cfg152.md) · [重抓与放置](118_recovery152.md) · [50k 和 19 组评测](119_queue152.md) · [训练速度与长期计划](120_perf152.md)
+
 [151 新反应式 187 分、192 局录像和 8 局接管](111_results151.md) · [点数、腕角与重抓实测](112_sampling151.md) · [三种风格与 CFG](113_styles151.md) · [100 / 200 步](114_horizon151.md) · [缓存修复和继续提速](115_perf151.md)
 
 [150 新反应式 187/192 与评测计划](106_panel150.md) · [SFT 和评测耗时](107_speed150.md) · [原专家听得懂引导吗](108_steer150.md) · [局部速度、平滑与 CFG](109_conditions150.md) · [论文与实验设计](110_reading150.md)
