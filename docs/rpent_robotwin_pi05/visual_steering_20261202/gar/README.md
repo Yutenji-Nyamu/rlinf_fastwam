@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[151 新反应式 187 分、192 局录像和 8 局接管](111_results151.md) · [点数、腕角与重抓实测](112_sampling151.md) · [三种风格与 CFG](113_styles151.md) · [100 / 200 步](114_horizon151.md) · [缓存修复和继续提速](115_perf151.md)
+
 [150 新反应式 187/192 与评测计划](106_panel150.md) · [SFT 和评测耗时](107_speed150.md) · [原专家听得懂引导吗](108_steer150.md) · [局部速度、平滑与 CFG](109_conditions150.md) · [论文与实验设计](110_reading150.md)
 
 [149 新反应式评测与两组训练](103_queue149.md) · [看懂末端虚线](104_render149.md) · [视频、动作和末端轨迹完整包](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/download/gar-48k-20261222/GAR-25-render.zip) · [新数据与复现](105_data149.md)
