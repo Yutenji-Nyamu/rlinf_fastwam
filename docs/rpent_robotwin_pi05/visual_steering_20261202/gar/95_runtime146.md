@@ -29,7 +29,7 @@ G="$DEPLOY/size-ranking-1207/cabinet-priority/gar117"
 python load143.py "$GAR108" "$G/train143/mix143.json"
 ```
 
-`GAR108` 指向私有数据集根目录。保留 `SHA256SUMS` 和 `reproduction/gar143-one-261222` 子目录。[load143.py](load143.py)校验文件，按六个 LeRobot 数据根重写路径，保留原始采样顺序。不要将恢复后生成的目录覆盖到正在训练的作业。
+`GAR108` 指向公开数据集根目录。保留 `SHA256SUMS` 和 `reproduction/gar143-one-261222` 子目录。[load143.py](load143.py)校验文件，按六个 LeRobot 数据根重写路径，保留原始采样顺序。不要将恢复后生成的目录覆盖到正在训练的作业。
 
 ## 3　权重与评测入口
 

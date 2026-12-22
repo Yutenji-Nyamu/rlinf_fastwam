@@ -18,7 +18,7 @@
 
 - [48k 推理权重](https://www.modelscope.cn/models/yutenjiNyamu/SidneyXie-pi05_robotwin-backup/files?path=experts%2Fput_object_cabinet%2Fgar143-one-48000)包括 210 个训练张量、加载配置、训练配方和评测摘要。搭配同仓 Sidney 基座使用。推理文件 2,773,889,747 字节，五个文件已逐个回读。断点的 48k 指引导训练步数。
 - [自主父权重 50k](https://www.modelscope.cn/models/yutenjiNyamu/SidneyXie-pi05_robotwin-backup/files?path=experts%2Fput_object_cabinet%2Fgar117-raw-50000)用于初始化训练。末步优化器和 48k 推理文件分开保留。
-- [108 条示范](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221)在原私有数据集。训练和复现还原见[数据说明](dataset143.md)及[三个评测依赖](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/files?path=reproduction%2Fgar143-one-261222)。
+- [108 条示范](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221)和复现附件现已公开。训练和复现还原见[数据说明](dataset143.md)及[三个评测依赖](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/files?path=reproduction%2Fgar143-one-261222)。
 - [19 组原始评测](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/files?path=evaluation%2Fgar143-one-261222)与训练数据分目录存放。每组单独一个 ZIP，另附说明和索引，共 11,617,592,259 字节。3,648 局包含视频、决策、动作和物理状态。远端目录中 21 份文件大小和 19 份 ZIP 的 SHA-256 均已核对。
 
 ## 这次能得出什么

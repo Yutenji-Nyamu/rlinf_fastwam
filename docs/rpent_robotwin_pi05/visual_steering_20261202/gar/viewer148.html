@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GAR · 主相机逐步对照</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f6;color:#142e37;font:15px/1.6 "Microsoft YaHei",system-ui,sans-serif}main{max-width:1340px;margin:22px auto;padding:0 22px}button,select,a{color:inherit;font:inherit;border-radius:7px;background:#fff;border:1px solid #cbd7db;padding:6px 12px;cursor:pointer;text-decoration:none}button:hover,a:hover{border-color:#16877b}button.on{background:#104e50;color:white;border-color:#104e50}h1{font-size:24px;margin:0}header,nav,footer,.row,.controls,.captions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,footer,.row,.captions{justify-content:space-between}small,footer{color:#516870;font-size:13px}nav{margin:14px 0}select{margin-left:auto}.grid{display:grid;grid-template-columns:238px 1fr;gap:20px}#cases{display:flex;flex-direction:column;gap:6px;max-height:min(74vh,680px);overflow:auto;padding-right:4px}#cases button{text-align:left;padding:9px 11px}#cases span{display:block;font-size:13px;color:#506972}#cases button.on span{color:#c5ebdf}section{min-width:0}h2{font-size:18px;margin:0;font-weight:650}.captions{margin:11px 0 6px;font-weight:bold}.captions div{width:49%;text-align:center}.captions i{margin-left:10px;font-size:13px;font-style:normal;font-weight:500}.yes{color:#08765f}.no{color:#a64428}video{display:block;width:100%;aspect-ratio:8/3;background:#14262b}input{width:100%;accent-color:#0b786b;cursor:pointer}output{font-variant-numeric:tabular-nums;min-width:80px}.controls button,.controls a{font-size:14px;padding:5px 9px}.controls a{margin-left:auto}.controls{margin:5px 0 10px}p{background:white;border-left:3px solid #18796b;padding:12px 15px;margin:12px 0}#status{color:#9c3b2e}.k{font-variant-numeric:tabular-nums}footer{margin-top:15px}
+@media(max-width:860px){main{padding:0 10px}.grid{display:flex;flex-direction:column;gap:8px}#cases{flex-direction:row;max-width:100%;padding-bottom:6px}#cases button{min-width:148px}select{margin-left:0}header small{display:none}.captions i{display:block;margin:0}.controls a{margin-left:0}}
+#cuebar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;font-size:13px;margin:5px 0 8px}#cuebar button{padding:2px 8px;color:#9b1942;border-color:#e3bfcb;background:#fff}#cuebar button.active{background:#992247;color:#fff;border-color:#992247}#cuebar small{margin-right:3px}
+</style>
+<main>
+<header><h1>GAR <span style="color:#0c796b">/</span> 主相机逐步对照</h1><small>抽屉任务　·　同一权重、同一初景　·　25 帧/秒</small></header>
+<nav><button data-tab="best">48k 救回 4 局</button><button data-tab="ten">48k 重点 10 局</button><button data-tab="saved">全部救回 19 局</button><select aria-label="筛选干预类型" id="types"></select></nav>
+<div class="grid"><aside id="cases"></aside><section>
+<div class="row"><h2 id="title"></h2><small id="why"></small></div>
+<div class="captions"><div>左 · 自主<i id="a"></i></div><div>右 · 反应式<i id="b"></i></div></div>
+<video playsinline preload="auto" id="v" aria-label="主相机左右对照"></video>
+<div class="captions"><small id="sideL"></small><small id="sideR"></small></div>
+<input id="bar" type="range" min="0" step="1" aria-label="动作编号">
+<div id="cuebar"></div>
+<div class="controls"><button id="play">播放</button><button id="back">−1 步</button><button id="next">+1 步</button><output id="count"></output><button id="focusAt"></button><button id="speed">1×</button><button id="full">全屏</button><a id="save" download>下载原片</a></div>
+<div class="row"><div><button id="mode" class="on">标记已开</button> <button id="whole">从头看全程</button></div><small id="legend">蓝线 自主左手　绿线 反应式左手　橙线 物体　<span style="color:#bb134c">◆ 姿态目标　[ ] 开爪要求　◀ 画外方向</span></small></div>
+<div id="status"></div><p id="note"></p>
+<small>第 0 帧为初景，每执行一个动作取一帧。先结束的一侧停在末帧。按空格播放，方向键逐步查看。</small></section></div>
+<footer><span>原动作逐步物理重放 · 只画实测轨迹与实际发出的引导</span><span>两组共 25 对，其中 4 对重叠</span></footer></main>
+<script>
+const items=__DATA__, $=id=>document.getElementById(id), V=$("v"),labels={save:"引导救回",loss:"新增失败",failed:"给点失败",miss:"未给点失败"},types={place:"放置纠偏",release:"松爪纠偏",regrasp:"重新抓取",prevent:"提前防推",review:"未给点复查"};
+let tab="best", current, source, rate=.5, marked=true, critical=true, endAt=700;
+function setSource(t,run=false){
+ V.pause();source=(marked?"marked-":"clean-")+current.id+".mp4";
+ $("save").href=source;$("save").textContent=marked?"下载标记版":"下载纯画面";
+ $("mode").textContent=marked?"标记已开":"标记已关";$("mode").classList.toggle("on",marked);$("legend").hidden=!marked;
+ V.onloadedmetadata=()=>{V.playbackRate=rate;go(t);if(run)V.play().catch(()=>{})};V.src=source
+}
+function cues(x){
+ const box=$("cuebar");box.replaceChildren();
+ let title=document.createElement("small");title.textContent=x.cues.length?"跳到引导":"本局只复查，未发引导，左右执行指令一致";box.append(title);
+ const interventions={release:"松爪",place:"放置",regrasp:"重抓",prevent:"防推"};
+ const roles={full_open:"全开",clear_open:"张爪",center:"居中",clear_lip:"过柜沿",clear:"撤手",approach_pick:"重新接近",unload:"卸力",lower:"下降"};
+ for(const [i,e] of x.cues.entries()){
+  const b=document.createElement("button");b.textContent=e.start+" 步 · "+(interventions[e.kind]||e.kind);
+  b.title=e.steps.map(([s,r,a],n)=>(n+1)+" · 第 "+s+" 步 "+roles[r]+(a===null?"":" "+a+"%")).join("  ");
+  b.onclick=()=>{critical=false;$("focusAt").classList.remove("on");$("whole").classList.remove("on");go(e.start)};
+  box.append(b)
+ }
+ const detail=document.createElement("small");detail.id="explain";box.append(detail);
+}
+function cueNow(n){
+ const slots=current.cues, i=slots.findLastIndex(x=>n>=x.start);
+ const j=Math.max(0,i),e=slots[j];if(!e)return;
+ $("cuebar").querySelectorAll("button").forEach((b,k)=>b.classList.toggle("active",i===k));
+ const jaw=e.steps.find(p=>p[2]!=null);
+ const action={full_open:"全开",center:"居中",clear_lip:"过柜沿",clear:"撤手",approach_pick:"接近",unload:"卸力",lower:"下降",clear_open:"张爪"};
+ $("explain").textContent=(i<0?"下一组　":"")+e.steps.map(([s,r],h)=>(h+1)+" "+action[r]+" "+s+"步").join("　")+(jaw?("　·　要求全开，模型输出 "+jaw[2]+"%"):"");
+}
+function segment(){
+ critical=true;rate=.5;V.playbackRate=rate;$("speed").textContent="0.5×";
+ const x=current, t=Math.max(0,x.focus-(x.kind==="release"?13:26));
+ endAt=Math.min(Math.max(...x.n), Math.max(x.focus+45,x.outcomes[1]?x.n[1]+22:x.focus+60));
+ $("focusAt").classList.add("on");$("whole").classList.remove("on");return t
+}
+function choose(x){
+ current=x;$("status").textContent="";
+ $("save").href=source;$("title").textContent=x.seed+" "+x.name+"　·　"+x.weight+"k";$("why").textContent=labels[x.label]+"　/　"+types[x.kind];
+ for(let i=0;i<2;i++){let w=$(i?"b":"a");w.textContent=(x.outcomes[i]?"成功":"失败")+" · "+x.n[i]+" 步";w.className=x.outcomes[i]?"yes":"no"}
+ $("note").textContent=x.note;$("bar").max=Math.max(...x.n);$("focusAt").textContent="关键段 · "+x.focus+" 步";cues(x);segment();let t=x.focus;refresh(t);setSource(t);
+ for(let w of $("cases").children)w.classList.toggle("on",w.dataset.key===x.id);
+ history.replaceState(null,"","#"+tab+"/"+x.id)
+}
+function picker(mode,keep,requested){
+ tab=mode;const a=items.filter(x=>tab==="ten"?x.weight===48:x.label==="save"&&(tab==="saved"||x.weight===48));
+ for(let w of document.querySelectorAll("[data-tab]"))w.classList.toggle("on",w.dataset.tab===tab);
+ if(!keep){$("types").innerHTML='<option value="">全部干预类型</option>';for(let k of Object.keys(types)){let n=a.filter(x=>x.kind===k).length;if(n)$("types").add(new Option(types[k]+" · "+n,k))}}
+ let s=a.filter(x=>!$("types").value||x.kind===$("types").value);$("cases").replaceChildren();
+ for(let x of s){let b=document.createElement("button");b.dataset.key=x.id;b.innerHTML='<strong>'+x.seed+' '+x.name+'</strong>　'+x.weight+'k<span>'+labels[x.label]+' · '+types[x.kind]+'</span>';b.onclick=()=>choose(x);$("cases").appendChild(b)}
+ choose(s.find(x=>x.id===requested)||s[0])
+}
+function refresh(t){let n=Math.min(+$("bar").max,t);$("bar").value=n;$("count").textContent=n+" / "+$("bar").max;cueNow(n);
+ for(const [i,el] of ["sideL","sideR"].entries()){const u=current.n[i];$(el).textContent=(i?"反应式":"自主")+" · 第 "+Math.min(n,u)+" 步"+(n>=u?(current.outcomes[i]?"　已成功，保留末帧":"　已结束"):"")}}
+function go(i){V.pause();i=Math.max(0,Math.min(i,+$("bar").max));V.currentTime=(i+.15)/25;refresh(i)}
+function toggle(){if(V.paused){if(critical&&(V.currentTime*25>=endAt||Math.floor(V.currentTime*25)===current.focus))go(segment());else if(V.ended)go(0);V.play().catch(()=>{})}else V.pause()}
+function tick(){if(!V.paused){const n=Math.floor(V.currentTime*25+1e-4);if(critical&&n>=endAt){go(endAt);return}refresh(n);requestAnimationFrame(tick)}}
+V.onplay=()=>{$("play").textContent="暂停";tick()};V.onpause=()=>{$("play").textContent="播放"};V.onended=()=>refresh(+$("bar").max);V.onerror=()=>{$("status").textContent="本片正在同步，请稍后重选。"};V.onclick=toggle;
+$("play").onclick=toggle;$("bar").oninput=e=>{critical=false;$("focusAt").classList.remove("on");go(+e.target.value)};$("focusAt").onclick=()=>{go(segment());toggle()};$("back").onclick=()=>go(+$("bar").value-1);$("next").onclick=()=>go(+$("bar").value+1);
+$("mode").onclick=()=>{marked=!marked;setSource(+$("bar").value,!V.paused)};
+$("whole").onclick=()=>{critical=false;rate=1;$("speed").textContent="1×";V.playbackRate=1;$("whole").classList.add("on");$("focusAt").classList.remove("on");go(0);toggle()};
+$("full").onclick=()=>V.requestFullscreen();$("speed").onclick=()=>{rate=rate===1?.5:rate===.5?.25:rate===.25?2:1;V.playbackRate=rate;$("speed").textContent=rate+"×"};
+document.addEventListener("keydown",e=>{if(e.target.tagName==="SELECT")return;if(["ArrowLeft","ArrowRight"," "].includes(e.key)){e.preventDefault();if(e.key===" ")toggle();else go(+$("bar").value+(e.key==="ArrowRight"?1:-1))}});
+for(let w of document.querySelectorAll("[data-tab]"))w.onclick=()=>picker(w.dataset.tab,false,current.id);$("types").onchange=()=>picker(tab,true,current.id);
+let [part,id]=location.hash.slice(1).split("/");picker(["best","ten","saved"].includes(part)?part:"best",false,id)
+</script></html>
