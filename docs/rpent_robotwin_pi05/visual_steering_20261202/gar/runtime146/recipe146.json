@@ -1,0 +1,35 @@
+{
+  "name": "gar143-one",
+  "steps": 50000,
+  "save": 500,
+  "parent": "$JOBS/gar117-raw/checkpoints/global_step_50000",
+  "policy": "one_step_all_valid_v1",
+  "data": "a785fc15a023655519df5d0283e100eccdd17ab6d593c62901f0cbad8e92d599",
+  "addition": "076634c241b3ff1bf3ad1bb55b9c434d32315dc0d4c450fccca4f9bf3c1f89f5",
+  "batch": 32,
+  "micro": 16,
+  "seed": 1000,
+  "optimizer": {
+    "lr": 2.5e-05,
+    "adam_beta1": 0.9,
+    "adam_beta2": 0.95,
+    "adam_eps": 1e-08,
+    "weight_decay": 0.01,
+    "clip_grad": 1.0,
+    "total_training_steps": 30000,
+    "lr_warmup_steps": 1000,
+    "lr_scheduler": "lerobot_cosine_decay_with_warmup",
+    "num_cycles": 0.5,
+    "min_lr": 2.5e-06
+  },
+  "candidates": [
+    50000,
+    "lowest_distinct_500",
+    45000
+  ],
+  "retained": [
+    50000,
+    45000,
+    30000
+  ]
+}

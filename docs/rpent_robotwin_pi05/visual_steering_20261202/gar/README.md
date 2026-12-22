@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[146 里程碑 · 48k 反应式 186/192](93_milestone146.md) · [给点得失与对照](94_cases146.md) · [训推复现与加速](95_runtime146.md) · [逐局索引](96_episodes146.md)
+
 [145 一步 GAR 正式评测与 48k 案例](92_results145.md) · [19 组成绩与动作对照](results145.json) · [复算脚本](audit145.py)
 
 [143 重训与速度](90_run143.md) · [108 条完整数据](dataset143.md) · [反应式与评测入口](91_reactive143.md) · [上一版 2,880 局归档](archive143.md) · [本轮核验记录](proof143.json)
