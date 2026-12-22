@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[149 新反应式评测与两组训练](103_queue149.md) · [看懂末端虚线](104_render149.md) · [视频、动作和末端轨迹完整包](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/download/gar-48k-20261222/GAR-25-render.zip) · [新数据与复现](105_data149.md)
+
 [148 主相机逐动作对照与标记](100_video148.md) · [重新观察、重抓判断与采样](101_policy148.md) · [公开数据和历史录像](102_archive148.md)
 
 [147 两栏视频与 48k 诊断](97_review147.md) · [19 次救回](rescues147.md) · [六局失败逐项对照](98_pairs147.md) · [发布包与复现索引](99_archive147.md)
