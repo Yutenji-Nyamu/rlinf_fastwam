@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[158 · 逐步拍摄和完整轨迹](138_dense158.md) · [follow 与抽样](139_follow158.md) · [双卡预检与缓存](140_speed158.md) · [370 条索引](ledger158.json)
+
 [157 · 实测与恢复](135_eval157.md) · [训练起点和十万步抽样](136_data157.md) · [follow 区间和数据预览](137_range157.md)
 
 [156 · 评测并发、预演加速与正式入口](133_eval156.md) · [数据版本、风格标签及 follow 抽样](134_data156.md)
