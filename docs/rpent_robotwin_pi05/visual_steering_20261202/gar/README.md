@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[154 · fast 里程碑、代码与权重](125_milestone154.md) · [11×192 闭环和 140 次实测](126_cases154.md) · [follow 93 对与版本清单](127_follow154.md) · [并发整改及 80k 队列](128_perf154.md)
+
 [153 训练曲线与 44k 配对实测](121_results153.md) · [反应式控制和 CFG](122_control153.md) · [同场景多种轨迹](123_pairs153.md) · [训练、采样和 4 行推理](124_perf153.md)
 
 [152 风格实测](116_style152.md) · [标签、配比与 CFG](117_cfg152.md) · [重抓与放置](118_recovery152.md) · [50k 和 19 组评测](119_queue152.md) · [训练速度与长期计划](120_perf152.md)
