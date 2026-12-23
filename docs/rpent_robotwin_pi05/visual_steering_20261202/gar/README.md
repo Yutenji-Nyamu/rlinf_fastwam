@@ -1,6 +1,6 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
-[159 · 10 万步与配套评测优先队列](143_queue159.md) · [整轨迹归档、六类采样](141_episodes159.md) · [双卡预检与选档](142_speed159.md)
+[159 · 10 万步与配套评测优先队列](143_queue159.md) · [整轨迹归档、六类采样](141_episodes159.md) · [双卡预检与选档](142_speed159.md) · [93 组旧模型跟随度](144_follow159.md)
 
 [158 · 逐步拍摄和完整轨迹](138_dense158.md) · [follow 与抽样](139_follow158.md) · [双卡预检与缓存](140_speed158.md) · [370 条索引](ledger158.json)
 
