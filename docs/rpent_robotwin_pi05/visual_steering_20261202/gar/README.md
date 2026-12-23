@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[161 · 公开资产与下载入口](147_assets161.md) · [视频密度与动作配套](148_quality161.md) · [54 组数据索引](assets161.json)
+
 [160 · 78,500 存档交接及真实双卡选档](145_batch160.md) · [ModelScope 数据与分卷](146_release160.md) · [进度查询](status160.py)
 
 [159 · 10 万步与配套评测优先队列](143_queue159.md) · [整轨迹归档、六类采样](141_episodes159.md) · [双卡预检与选档](142_speed159.md) · [93 组旧模型跟随度](144_follow159.md)
