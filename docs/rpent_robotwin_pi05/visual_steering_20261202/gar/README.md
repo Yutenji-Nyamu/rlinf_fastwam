@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[157 · 实测与恢复](135_eval157.md) · [训练起点和十万步抽样](136_data157.md) · [follow 区间和数据预览](137_range157.md)
+
 [156 · 评测并发、预演加速与正式入口](133_eval156.md) · [数据版本、风格标签及 follow 抽样](134_data156.md)
 
 [155 · 19 组全量与下一版数据验收](132_check155.md)
