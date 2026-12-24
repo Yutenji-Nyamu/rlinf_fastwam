@@ -1,6 +1,6 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
-[168 · 44k 三档搬运，连续三机录像、原数据与重画代码](160_carry168.md)
+[168 · 44k 三档搬运，连续三机录像、原数据与重画代码](160_carry168.md) · [分段采样、学习率与 320 万次抽样对照](161_sampler168.md)
 
 [167 · 同一起点的三档搬运与物理回放](158_carry167.md) · [训练内存、缓存切换和快盘核查](159_memory167.md)
 
