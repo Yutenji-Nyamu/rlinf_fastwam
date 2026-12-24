@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[162 · 80k 与 A 组 41 组新成绩](149_results162.md) · [60 组逐局数据](matrix162.json) · [采集与 10 万步排期修复](150_queue162.md)
+
 [161 · 公开资产与下载入口](147_assets161.md) · [视频密度与动作配套](148_quality161.md) · [54 组数据索引](assets161.json)
 
 [160 · 78,500 存档交接及真实双卡选档](145_batch160.md) · [ModelScope 数据与分卷](146_release160.md) · [进度查询](status160.py)
