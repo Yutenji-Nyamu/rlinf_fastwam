@@ -33,6 +33,11 @@ def build(w,l):
     end=src.index("    return root/name,cfg",start)
     edit(f,src[start:end],"""    from style_data152 import edges,block
     schedule=edges(int(a.global_batch_size))
+    # A cache boundary never sets the duration of the optimizer schedule.
+    # Preserve a previously recorded recipe on resume, including the 30k baseline.
+    recipe_file=root/name/'recipe.json'
+    a.optim.total_training_steps=(int(READ(recipe_file)['optimizer']['total_training_steps'])
+        if recipe_file.is_file() else int(schedule[-1]))
     loc=HERE.parent/'handoff159'
     active=READ(HERE/'active159.json')
     part=active['part']
