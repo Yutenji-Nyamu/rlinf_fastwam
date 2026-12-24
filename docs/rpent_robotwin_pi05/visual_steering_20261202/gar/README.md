@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[171 · 下一步做什么和当前队列](167_roadmap171.md) · [交互式复算图](review171.html) · [引导与训练](168_training171.md) · [速度、窗口与交互](169_execution171.md) · [对照、展示和文献](170_studies171.md) · [多任务与额外监督](171_supervision171.md)
+
 [170 · 十万步正式重训和两套评测](165_train170.md) · [99 组评测与五份权重](166_assets170.md) · [可筛选网页](assets170.html)
 
 [170 · 三栏录像只保留模型控制的搬运与放置](164_model170.md)

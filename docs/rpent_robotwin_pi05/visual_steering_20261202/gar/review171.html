@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GAR 171 · 改一个点，动作改多少</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5ef;color:#152c2a;font:15px/1.65 "Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1100px;margin:auto;padding:30px 24px 42px}header,nav,.legend,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header{justify-content:space-between;border-bottom:1px solid #bbcac1;padding-bottom:13px;margin-bottom:22px}
+small,.dim,footer{color:#526a66;font-size:13px}b{font-weight:700}h1{font-size:clamp(25px,3vw,35px);line-height:1.36;letter-spacing:-1px;margin:5px 0}h2{font-size:21px;line-height:1.4;margin:4px 0 10px}p{margin:7px 0 14px}
+header b, .tag{font:700 13px/1.6 Consolas,monospace;letter-spacing:1px;color:#146557}
+header b:before{content:'';display:inline-block;width:10px;height:10px;border-radius:2px;background:#167364;margin-right:9px}
+section{border:1px solid #d5dbd3;background:white;border-radius:14px;padding:22px 24px;margin-top:17px}
+nav{gap:6px}button{border:1px solid #cfd8cf;font:inherit;font-size:14px;padding:6px 13px;border-radius:7px;color:#22433f;cursor:pointer;background:white}button[aria-pressed=true]{background:#154f45;color:white;border-color:transparent}button:hover{box-shadow:0 0 0 2px #c1dbd6}
+.grid{display:grid;grid-template-columns:1.58fr 1fr;align-items:center;gap:20px;margin-top:10px}
+svg{display:block;width:100%;height:auto}svg text{font:14px Arial,sans-serif;fill:#415954}
+.legend{font-size:13px;color:#526a66;margin:8px 0 0;justify-content:center}.gray:before,.blue:before{content:"";display:inline-block;vertical-align:middle;width:25px;border-bottom:2px dashed #909d94;margin-right:6px}.blue:before{border-bottom:3px solid #16685e}
+aside{padding:16px 19px;background:#f2f6f2;border-radius:10px}aside span{display:block;font-size:13px;color:#476260}.big{font-weight:700;font-size:26px;color:#115c51}.warn{color:#9c470f}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:14px}th,td{padding:8px 5px;border-bottom:1px solid #e3e7df}th:first-child,td:first-child{text-align:left}th{color:#556b65;font-weight:500}tr:last-child td{border-bottom:0}tr.focus{background:#eaf3ee;color:#104b43;font-weight:bold}
+.bar{background:#e5eae1;height:17px;border-radius:2px;width:100%;overflow:hidden}.bar i{display:block;height:100%;background:#267e6f}
+.tracks{margin:14px auto 7px;max-width:100%}.track{display:grid;grid-template-columns:60px minmax(90px,1fr) 135px;align-items:center;gap:10px;padding:9px 0}
+.track span{font-size:14px;text-align:right}.tail{font-size:13px;color:#526a66}footer{margin-top:18px}a{color:#135e53}aside p{margin-bottom:4px}
+@media(max-width:710px){.grid{grid-template-columns:1fr;gap:12px}main{padding:14px}section{padding:15px 12px}button{font-size:13px;padding:5px 8px}th,td{font-size:12px;padding:6px 2px}.track{grid-template-columns:45px 1fr 117px;gap:5px}.track span{font-size:12px}svg text{font-size:17px}}
+</style>
+<main>
+<header><b>GAR &nbsp; / &nbsp; 171</b><small>抽屉任务 &nbsp; · &nbsp; 2026.12.24</small></header>
+<h1>改一个引导点，动作跟着改多少？</h1>
+<p>同一帧画面、同一份噪声，给五个不同的手臂目标。曲线越贴近虚线，模型越接近指定的角度。</p>
+<section><div class="tag">01 &nbsp; / &nbsp; GAR 152 · 44k</div><h2>同一关节的五次模型输出</h2>
+<nav id="cases" aria-label="选择现场"></nav><div class="grid"><div><div class="legend"><span class="gray">目标角度</span><span class="blue">模型输出</span></div>
+<svg id="plot" viewBox="0 0 540 282" role="img" aria-label="从低到高五档引导，目标和实际模型输出角度"></svg></div>
+<aside id="aside" aria-live="polite"></aside></div>
+<div id="detail"></div><p class="tail">每例选目标变动最大的一个关节。纵轴单位为度。这里展示模型指令，物体抬升高度需要另做物理执行测量。</p>
+</section>
+<section><div class="tag">02 &nbsp; / &nbsp; 80 matched groups</div><h2>搬运能拉开两端，中间档却容易改过头</h2>
+<p>同一组里，分别比较 0 与 100%、25% 与 75% 两个区间。100% 代表沿目标方向改动的幅度恰好一致。这里同时看一条手臂的六个关节。</p>
+<div id="phase"></div><p class="tail">从 93 组、440 次已存输出中选出两种中间档都齐全的 80 组。表中为同组响应中位数，与任务成功率分开统计。</p></section>
+<section><div class="tag">03 &nbsp; / &nbsp; GAR 170 · B32</div><h2>如果让模型一次看得更远</h2>
+<p>按当前训练顺序重放 320 万次抽样。越靠近放置完成或恢复交还的位置，后面剩余的真实动作越少。</p>
+<nav id="families" aria-label="选择数据来源"></nav><div id="length" aria-live="polite"></div>
+<div class="tail">绿色为能学到的动作，浅色为需要填充的位置。条形宽度按步数对齐。100 和 200 步是数据测算，当前训练仍为 50 步。</div></section>
+<footer>原始统计随本页保存，可离线查看。 &nbsp; <a href="https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/codex/visual-steering-sft-20261202/docs/rpent_robotwin_pi05/visual_steering_20261202/gar/167_roadmap171.md">查看项目路线与复算代码 ↗</a></footer>
+</main>
+<script>
+const A={"examples":{"104-grasp":[[0,40.932,45.633],[0.25,43.532,45.737],[0.5,46.132,45.844],[0.75,48.731,45.954],[1,51.331,46.067]],"340-carry":[[0,77.867,78.465],[0.25,83.747,79.642],[0.5,89.627,86.556],[0.75,95.507,97.26],[1,101.387,100.539]],"281-carry":[[0,71.037,73.123],[0.25,76.844,74.475],[0.5,82.652,84.141],[0.75,88.459,92.782],[1,94.267,94.573]]},"model":"gar152-one","step":"global_step_44000","summary":{"all":{"groups":93,"probes":440,"slot":22,"same_state_starts":34,"end_gain":0.03541,"ordered":89,"gap_deg":10.39887,"held":172,"held_rmse_deg":0.98931,"paired":80,"inner_gain":0.03444,"positive":78,"paired_end_gain":0.03509,"above_one":24},"grasp":{"groups":18,"probes":88,"slot":28,"same_state_starts":3,"end_gain":0.03525,"ordered":17,"gap_deg":11.64206,"held":35,"held_rmse_deg":1.33765,"paired":17,"inner_gain":0.03478,"positive":16,"paired_end_gain":0.03476,"above_one":0},"handle":{"groups":18,"probes":86,"slot":35,"same_state_starts":18.5,"end_gain":0.02645,"ordered":18,"gap_deg":5.53561,"held":32,"held_rmse_deg":0.68378,"paired":15,"inner_gain":0.02621,"positive":15,"paired_end_gain":0.02677,"above_one":0},"carry":{"groups":34,"probes":159,"slot":19,"same_state_starts":35,"end_gain":0.98017,"ordered":33,"gap_deg":23.22241,"held":62,"held_rmse_deg":1.4787,"paired":28,"inner_gain":1.46962,"positive":28,"paired_end_gain":0.97613,"above_one":24},"place":{"groups":18,"probes":82,"slot":14,"same_state_starts":39.5,"end_gain":0.00449,"ordered":16,"gap_deg":2.45862,"held":33,"held_rmse_deg":0.60989,"paired":15,"inner_gain":0.00458,"positive":14,"paired_end_gain":0.0027,"above_one":0},"retreat":{"groups":5,"probes":25,"slot":24,"same_state_starts":6,"end_gain":0.01148,"ordered":5,"gap_deg":11.3103,"held":10,"held_rmse_deg":1.20965,"paired":5,"inner_gain":0.01147,"positive":5,"paired_end_gain":0.01148,"above_one":0}}}, H={"normal":{"50":{"actions":23287886,"valid_pct":90.888,"full":418989},"100":{"actions":41820311,"valid_pct":81.609,"full":324109},"200":{"actions":64640007,"valid_pct":63.07,"full":133888},"count":512450},"recovery":{"50":{"actions":21367150,"valid_pct":83.564,"full":345464},"100":{"actions":33490673,"valid_pct":65.489,"full":174067},"200":{"actions":43550957,"valid_pct":42.581,"full":39982},"count":511393},"fast":{"50":{"actions":22755312,"valid_pct":88.919,"full":398423},"100":{"actions":39705341,"valid_pct":77.577,"full":282189},"200":{"actions":56163128,"valid_pct":54.866,"full":49524},"count":511820},"careful":{"50":{"actions":23556214,"valid_pct":91.904,"full":429932},"100":{"actions":42873986,"valid_pct":83.636,"full":344650},"200":{"actions":68793668,"valid_pct":67.099,"full":175068},"count":512626},"lift_high":{"50":{"actions":23296365,"valid_pct":90.965,"full":419538},"100":{"actions":41835081,"valid_pct":81.676,"full":323965},"200":{"actions":64594019,"valid_pct":63.055,"full":133226},"count":512207},"follow":{"50":{"actions":29863158,"valid_pct":93.395,"full":535962,"first_goal_in_range":377612},"100":{"actions":52548529,"valid_pct":82.171,"full":341924,"first_goal_in_range":423518},"200":{"actions":77587899,"valid_pct":60.663,"full":153415,"first_goal_in_range":492596},"count":639504},"all":{"50":{"actions":144126085,"valid_pct":90.079,"full":2548308},"100":{"actions":252273921,"valid_pct":78.836,"full":1790904},"200":{"actions":375329678,"valid_pct":58.645,"full":685103},"count":3200000},"fork":{"50":{"actions":17034218,"valid_pct":96.947,"full":308157},"100":{"actions":29736340,"valid_pct":84.619,"full":164343},"200":{"actions":42460444,"valid_pct":60.414,"full":84615},"count":351413}};
+const el=x=>document.getElementById(x);
+const names={'281-carry':'281 · 魔方搬运','340-carry':'340 · 魔方搬运','104-grasp':'104 · 抓取腕角'};
+const btns=(id,dict,cb)=>{let root=el(id);Object.entries(dict).forEach(([k,name])=>{let b=document.createElement('button');b.textContent=name;b.onclick=()=>{for(let o of root.children)o.setAttribute('aria-pressed',String(o===b));cb(k)};root.append(b)});root.firstChild.click()};
+const table=(h,rows)=>'<table><thead><tr>'+h.map(t=>'<th>'+t+'</th>').join('')+'</tr></thead><tbody>'+rows.map(a=>'<tr class="'+(a[0]=='搬运'?'focus':'')+'">'+a.map(t=>'<td>'+t+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const deg=v=>(v+1e-9).toFixed(2)+'°', pct=v=>(100*v+1e-9).toFixed(2)+'%';
+btns('cases',names,k=>{
+let r=A.examples[k], lo=Math.floor(r[0][1]-1),hi=Math.ceil(r[4][1]+1),X=i=>60+109*i,Y=y=>229-187*(y-lo)/(hi-lo);
+let s='';
+for(let i=0;i<5;i++){let x=X(i), v=lo+(hi-lo)*i/4,y=Y(v);s+='<path stroke="#d9e1dc" d="M51 '+y+' H513"/><text x="44" y="'+(y+5)+'" text-anchor="end">'+v.toFixed(1)+'°</text><text x="'+x+'" y="256" text-anchor="middle">'+i*25+'%</text>'}
+for(let j of [1,2]){
+let c=j==1?'#899991':'#126756';s+='<polyline points="'+r.map((z,i)=>X(i)+','+Y(z[j])).join(' ')+'" fill="none" stroke="'+c+'" stroke-width="'+(j==1?2:3.4)+'" stroke-dasharray="'+(j==1?'6 4':'none')+'"/>';
+r.forEach((e,i)=>{s+='<circle fill="'+(j==1?'white':c)+'" stroke="'+c+'" stroke-width="2" cx="'+X(i)+'" cy="'+Y(e[j])+'" r="4.5"/>'})}
+el('plot').innerHTML=s;let diff=(j,a,b)=>deg(r[b][j]-r[a][j]);el('aside').innerHTML='<span>从最低改到最高，要求增加 '+diff(1,0,4)+'</span><div class="big">生成增加 '+diff(2,0,4)+'</div><span>从 25% 改到 75%，要求增加 '+diff(1,1,3)+'</span><div class="big warn">生成增加 '+diff(2,1,3)+'</div><p>'+(k==='104-grasp'?'目标换了五档，模型仍把手腕保持在约 46°。':'两端看起来接近，中间两档的动作差距比要求更大。')+'</p>';
+el('detail').innerHTML=table(['引导档位','0%','25%','50%','75%','100%'],[['目标',...r.map(v=>deg(v[1]))],['输出',...r.map(v=>deg(v[2]))]])});
+el('phase').innerHTML=table(['阶段','组数','比较两端','比较中间','中间超调'],Object.entries({grasp:'抓取',handle:'握把',carry:'搬运',place:'放置',retreat:'撤手'}).map(([k,n])=>{let a=A.summary[k];return[n,a.paired,pct(a.paired_end_gain),pct(a.inner_gain),a.above_one+' 组']}));
+btns('families',{all:'全部',normal:'原速',recovery:'恢复',follow:'跟随目标',fast:'快速',careful:'小心',lift_high:'高抬'},k=>{let v=H[k];el('length').innerHTML='<div class="tracks">'+[50,100,200].map(h=>'<div class="track"><b>'+h+' 步</b><div class="bar" style="width:'+h/2+'%"><i style="width:'+v[h].valid_pct+'%"></i></div><span>平均有效 '+(v[h].actions/v.count).toFixed(1)+' 步</span></div>').join('')+'</div><p>整段都有真实动作的窗口占比依次为 <b>'+[50,100,200].map(h=>pct(v[h].full/v.count)).join('、')+'</b>。</p>'});
+</script></html>
