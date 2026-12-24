@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[167 · 同一起点的三档搬运与物理回放](158_carry167.md) · [训练内存、缓存切换和快盘核查](159_memory167.md)
+
 [166 · 498 条整池还原、93 组服从评测与内存恢复](157_pool166.md) · [数据下载说明](pool166.md) · [还原脚本](restore166.py)
 
 [164 · 逐步补采查重与速度](155_capture164.md) · [评测录像保存了什么、全程录像成本](156_video164.md) · [评测优化和入口](152_eval163.md) · [双卡实测](evidence164.json)

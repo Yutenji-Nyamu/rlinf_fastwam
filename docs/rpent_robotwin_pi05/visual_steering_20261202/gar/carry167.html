@@ -1,0 +1,108 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GAR 44k · 同一起点，三种搬运高度</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f4f4;color:#142c39;font:15px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}main{max-width:1300px;margin:auto;padding:21px 28px 32px}header,nav,.between,.legend,.ctrl,.wrap{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,.between,nav{justify-content:space-between}header{margin-bottom:13px}.tag{font-size:12px;letter-spacing:1.4px;color:#007065;font-weight:700}h1{font-size:27px;margin:0;letter-spacing:.3px}button{font:inherit;cursor:pointer;border:1px solid #c4d2d4;color:#21404d;background:white;padding:6px 14px;border-radius:7px;font-weight:550}button:hover{border-color:#008576}button.sel,#play{background:#123849;color:white;border-color:#123849}.tabs{display:flex;gap:4px}#modes button{font-size:14px}#modes .sel{background:#007367;border-color:#007367}b{font-weight:650}.hint,small,summary{color:#546c76;font-size:14px}#lead{margin:14px 0 10px;font-size:17px}strong{color:#006f63}.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.card,section{background:white;border-radius:12px;border:1px solid #d8e2e4;overflow:hidden}.card .between{padding:10px 15px 8px}.label{display:flex;align-items:center;gap:9px;font-size:16px;font-weight:700}i{display:inline-block;vertical-align:middle;width:10px;height:10px;border-radius:50%}.value{font-size:21px;font-weight:700}canvas{width:100%;display:block}.info{padding:8px 14px;display:flex;align-items:center;justify-content:space-between;font-size:14px;color:#46616b}.legend{gap:17px;font-size:13px;color:#394f5b;padding:9px 0 12px}.legend i{margin-right:6px;border:1px solid #112c40}.diamond{border-radius:0;transform:rotate(45deg);background:#ff2261}.seg{display:inline-block;width:24px;vertical-align:middle;border-top:3px solid #178c86;margin-right:6px}.dash{border-top-style:dashed}.ctrl{padding:10px 15px;border-bottom:1px solid #edf1f1}.ctrl button{font-size:14px}.ctrl input{accent-color:#007367;flex:1;min-width:145px;cursor:pointer}#play{min-width:76px}.ctrl output{font-size:14px;font-weight:600;min-width:100px}#chart{width:100%;height:168px}.graph-title{padding:10px 17px 0;font-size:14px}.graph-title small{font-size:13px}details{margin:12px 0 0;font-size:14px;max-width:970px}summary{cursor:pointer}#source{color:#556b77}.notice{padding:8px 12px;border-radius:6px;background:#dfeceb}footer{margin-top:9px}p{margin:7px 0}.cards .card:first-child{position:relative}.modehint{font-weight:650;color:#305265}#readout{font-weight:500}#fig{max-width:100%}#slider{min-width:100px}
+@media(max-width:850px){main{padding:12px}.tabs{flex-wrap:wrap}.between{gap:2px}.card .between,.info{padding:6px}.info{flex-wrap:wrap;font-size:12px}.value{font-size:16px}.label{font-size:14px}.cards{gap:5px}h1{font-size:23px}.hint{font-size:13px}#lead{font-size:15px}button{padding:5px 8px}#chart{height:158px}.legend{gap:8px}.ctrl{padding:9px}.ctrl output{min-width:68px}}
+@media(max-width:525px){.card .between{display:block}.card .value{display:block}.label{font-size:13px}.info{display:block}.info span{display:block}.cards{gap:3px}.legend{font-size:12px}#chart{height:145px}h1{font-size:20px}#slider{order:5;flex-basis:95%}.graph-title{padding:10px 10px 0}.card .between{min-height:62px}}
+</style><main>
+<header><div><div class="tag">GAR　/　44k　·　FOLLOW　/　搬运</div><h1>同一起点，换一个引导点，物品能抬多高？</h1></div>
+<div class="tabs" id="modes"><button class="sel">模型动作回放</button><button>教师逐帧录像</button></div></header>
+<nav><div class="tabs" id="seeds"></div><span class="hint" id="source"></span></nav>
+<p id="lead"></p><div class="cards" id="cards"></div>
+<div class="legend"><span><i class="diamond"></i>指定末端目标</span><span><i style="background:#3de4d3"></i>夹爪末端</span><span><i style="background:#ffbb27"></i>物品中心</span><span><u class="seg"></u>已走轨迹</span><span><u class="seg dash"></u>后续计划</span><button style="margin-left:auto;font-size:13px;padding:3px 10px" id="marks">隐藏标记</button></div>
+<section><div class="ctrl"><button id="play">▶ 播放</button><button id="reset">回起点</button><button id="jump">看引导时刻</button><input id="slider" type="range" min="0" max="50" aria-label="控制步"><output id="tick"></output></div>
+<div class="between graph-title"><b id="title"></b><small id="readout"></small></div><canvas id="chart"></canvas></section>
+<footer><div id="desc" class="hint"></div>
+<details><summary>怎么看 98.02%，这三组是怎样选的？</summary>
+<p>在 34 组搬运测试中，给同一画面、状态、任务指令和噪声，只改左臂一个时刻的六关节目标。把模型输出的变化投影到目标变化方向，中位数为 98.02%。它衡量模型对指令变化的响应幅度。这里另外量了仿真里的物品实际高度。</p>
+<p>选取目标在主相机视野内且有低、中、高三条记录的例子。每组恢复同一个物理现场，分别执行原 44k 模型保存的 50 步动作。下图按相对起点的垂直位移比较，1 步是一条动作。此处只测试这段搬运，未追加后续放置。教师页可单独核对原始示范画面。</p>
+<p>相同的前三路画面、14 维状态和固定噪声种子 143。模型为 gar152-one / global_step_44000。按空格播放或暂停，左右键逐步查看。</p></details></footer></main>
+<script>
+const data=__PACK__, $=id=>document.getElementById(id);
+const txt=['低路线','中路线','高路线'], line=['#1966c4','#008071','#923cba'], tint=['#58bcff','#44ead1','#df9fff'];
+let scene,idx=0,t=0,mode=0,timer=0,marks=true,pics=[],rev=0,preview=true;
+const fmt=x=>x.toFixed(1), z=(r,j)=>mode?r.raw[j][2]:r.obj[j][2], height=(r,j)=>(z(r,j)-z(r,0))*100;
+const inputHeight=r=>100*(r.goal[2]-r.tcp[0][2]);
+function xy(point){
+ let w=scene.projection.map(row=>row.reduce((acc,v,j)=>acc+v*(j===3?1:point[j]),0));
+ return [w[0]/w[2],w[1]/w[2]]
+}
+function stroke(c,pts,col,dash=false,width=2){
+ if(pts.length<2)return;
+ c.save();c.lineCap='round';c.lineJoin='round';c.beginPath();c.moveTo(...pts[0]);for(let p of pts.slice(1))c.lineTo(...p);
+ if(dash)c.setLineDash([4.4,4.9]);c.strokeStyle='#071c30';c.lineWidth=width+1.6;c.stroke();c.strokeStyle=col;c.lineWidth=width;c.stroke();c.restore()
+}
+function dot(c,p,col,rad){c.beginPath();c.arc(...p,rad,0,Math.PI*2);c.fillStyle=col;c.fill();c.strokeStyle='#071c30';c.lineWidth=1.25;c.stroke()}
+function marker(c,p){c.save();c.translate(...p);c.rotate(Math.PI/4);for(let [r,col] of [[5.1,'#061c2d'],[4.1,'white'],[3.2,'#ff2261']]){c.fillStyle=col;c.fillRect(-r,-r,r*2,r*2)}c.restore()}
+function panel(i,r){
+ const c=$('v'+i).getContext('2d'), pic=pics[i][mode?t:0],src=mode?r.raw.map(a=>a.slice(6,9)):r.tcp, ob=mode?r.raw:r.obj;
+ c.setTransform(4,0,0,4,0,0);c.fillStyle='#e2eaeb';c.fillRect(0,0,264,232);c.translate(8,25);
+ if(pic && pic.naturalWidth)c.drawImage(pic,0,0);
+ if(!marks)return;
+
+ stroke(c,[src[t],...(mode?r.demo:r.plan).slice(t+1)].map(xy),tint[i],true,1.9);
+ stroke(c,src.slice(0,t+1).map(xy),tint[i],false,2.25);
+ stroke(c,ob.slice(0,t+1).map(xy),'#ffb21e',false,1.45);
+ const goal=xy(r.goal),tcp=xy(src[t]);marker(c,goal);
+ if(Math.hypot(tcp[0]-goal[0],tcp[1]-goal[1])<8){
+ c.beginPath();c.arc(...tcp,8,0,Math.PI*2);c.strokeStyle='#061c2d';c.lineWidth=2.6;c.stroke();c.strokeStyle=tint[i];c.lineWidth=1.55;c.stroke()
+ }else dot(c,tcp,tint[i],3.35);
+ dot(c,xy(ob[t]),'#ffb21e',2.8)
+}
+
+function chart(){
+ const el=$('chart'),c=el.getContext('2d'),w=el.clientWidth,h=el.clientHeight;
+ el.width=w*2;el.height=h*2;c.scale(2,2);
+ let rows=scene.routes.map(r=>Array.from({length:51},(_,i)=>height(r,i)));
+ let x=i=>42+(w-72)*i/50,y=v=>h-27-(h-53)*(v+1)/31;
+ c.font='12px system-ui';c.lineWidth=1;c.textAlign='right';
+ for(let i=0;i<=30;i+=10){c.fillStyle='#526978';c.fillText(i,31,y(i)+4);c.strokeStyle='#dee6e8';c.beginPath();c.moveTo(42,y(i));c.lineTo(w-30,y(i));c.stroke()}
+ c.textAlign='center';for(let i=0;i<=50;i+=10)c.fillText(i,x(i),h-8);
+ c.setLineDash([3,3]);c.strokeStyle='#ce3265';c.beginPath();c.moveTo(x(scene.slot),23);c.lineTo(x(scene.slot),h-27);c.stroke();c.setLineDash([]);c.fillStyle='#ac124c';c.fillText('引导 · '+scene.slot+' 步',x(scene.slot),15);
+ c.strokeStyle='#193a4b';c.beginPath();c.moveTo(x(t),23);c.lineTo(x(t),h-27);c.stroke();
+ rows.forEach((row,i)=>{
+ c.beginPath();row.forEach((v,j)=>c.lineTo(x(j),y(v)));c.strokeStyle=line[i];c.lineWidth=2.5;c.lineJoin='round';c.stroke();
+ c.beginPath();c.arc(x(t),y(row[t]),4.6,0,Math.PI*2);c.fillStyle=line[i];c.fill();c.strokeStyle='white';c.lineWidth=1.3;c.stroke()
+ })
+}
+function show(){
+ const k=scene.slot,rows=scene.routes,h=i=>height(rows[i],k);
+ $('tick').textContent='第 '+t+' / 50 步';
+ $('slider').value=t;
+ $('title').textContent=(mode?'示范':'模型回放')+' · 物品相对起点抬高了多少（厘米）';
+ $('lead').innerHTML='第 <b>'+scene.at+'</b> 步观察同一现场，只改变 <b>'+k+'</b> 步后左臂的目标姿态。到这一步，物品实际抬高 <strong>'+rows.map((r,i)=>fmt(h(i))).join(' / ')+' 厘米</strong>。';
+ $('source').textContent=mode?'教师示范 · 主相机逐帧录像 · 同步播放':'起始画面固定 · 动态标记来自模型的物理回放';
+ $('desc').textContent=mode?'教师页为逐步采集的原生主相机录像，展示三条示范路线。切回模型页可核对生成动作的实际响应。':'模型页用同一张起始画面作底图。实线、圆点来自模型 50 步动作的物理回放，虚线是剩余动作计划。浅灰边为主相机视野外的轨迹投影。切到教师页可看逐帧实拍。';
+ $('readout').textContent='当前高低差 '+fmt(height(rows[2],t)-height(rows[0],t))+' 厘米';
+ rows.forEach((r,i)=>{
+ $('num'+i).textContent=fmt(height(r,t))+' cm';
+ $('aim'+i).textContent='目标抬升 '+fmt(inputHeight(r))+' cm';
+ $('act'+i).textContent='末端实测 '+fmt(100*((mode?r.raw[t][8]:r.tcp[t][2])-r.tcp[0][2]))+' cm';
+ panel(i,r)
+ });chart()
+}
+function stop(){clearInterval(timer);timer=0;$('play').textContent='▶ 播放'}
+function move(j){stop();preview=false;t=Math.max(0,Math.min(50,j));show()}
+function play(){
+ if(timer)return stop();
+ if(t===50||preview)t=0;preview=false;
+ show();$('play').textContent='Ⅱ 暂停';timer=setInterval(()=>{t++;show();if(t===50)stop()},125)
+}
+function select(i,keep=false){
+ stop();idx=i;scene=data.scenes[i];if(!keep){t=scene.slot;preview=true}
+ [...$('seeds').children].forEach((b,j)=>b.classList.toggle('sel',j===i));
+ [...$('modes').children].forEach((b,j)=>b.classList.toggle('sel',j===mode));
+ let count=++rev;
+ pics=scene.routes.map((r,j)=>(mode?r.pictures:[scene.input]).map((src,k)=>{
+  const im=new Image;im.onload=()=>{if(count===rev && (k===t||!mode))panel(j,r)};im.src=src;return im
+ }));show()
+}
+data.scenes.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.seed+' · '+s.label;b.onclick=()=>select(i);$('seeds').appendChild(b)});
+$('cards').innerHTML=txt.map((a,i)=>'<div class="card"><div class="between"><span class="label"><i style="background:'+line[i]+'"></i>'+a+'</span><span style="color:'+line[i]+'" class="value" id="num'+i+'"></span></div><canvas width=1056 height=928 id="v'+i+'"></canvas><div class="info"><span id="aim'+i+'"></span><span id="act'+i+'"></span></div></div>').join('');
+$('modes').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>{mode=i;select(idx,true)});
+$('slider').oninput=e=>move(+e.target.value);$('reset').onclick=()=>move(0);$('jump').onclick=()=>move(scene.slot);$('play').onclick=play;
+$('marks').onclick=()=>{marks=!marks;$('marks').textContent=marks?'隐藏标记':'显示标记';show()};
+$('chart').onclick=e=>{let b=e.currentTarget.getBoundingClientRect();move(Math.round((e.clientX-b.left-42)*50/(b.width-72)))};
+window.onresize=()=>chart();window.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();move(t+(e.key==='ArrowRight'?1:-1))}if(e.code==='Space'){e.preventDefault();play()}};
+select(0)
+</script></html>
