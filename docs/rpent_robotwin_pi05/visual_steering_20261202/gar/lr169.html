@@ -1,0 +1,42 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>GAR · 10 万步训练的两个改动</title>
+<style>
+*{box-sizing:border-box}body{font:16px/1.6 system-ui,"Microsoft Yahei",sans-serif;color:#17374b;background:#f2f6f4;margin:0;font-variant-numeric:tabular-nums}main{max-width:1000px;margin:auto;padding:30px 24px}h1{font-size:27px;margin:3px 0 6px}h2{font-size:18px;margin:0 0 5px}small,p{color:#496573;margin:5px 0 10px}small{font-size:14px}.top{color:#067365;font-size:13px;font-weight:700;letter-spacing:1px}.card{background:#fff;border:1px solid #d9e4e5;border-radius:14px;padding:18px 22px;margin-top:16px}header,nav{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px}button{background:white;color:#1b4857;font:inherit;font-size:14px;border:1px solid #c9d7d8;border-radius:7px;padding:6px 13px;cursor:pointer}button:hover,button.on{background:#106559;border-color:#106559;color:white}input{width:100%;accent-color:#14695e}#at{font-size:18px;font-weight:bold}.old{color:#af520f}.new{color:#057768}svg{display:block;width:100%;max-height:228px}.chart{position:relative}table{width:100%;border-collapse:collapse;margin-top:10px;text-align:center}th,td{padding:9px 6px;border-bottom:1px solid #dee8eb}th:first-child,td:first-child{text-align:left}.yes{color:#006d57;background:#e3f5ed;font-weight:600}td.no{color:#8194a0}.bold{font-weight:650}.inline{display:flex;flex-wrap:wrap;gap:8px 25px;align-items:center}footer{font-size:14px;color:#4e6974;margin:14px 0}a{color:#006c61}#say{margin:12px 0 0;font-weight:540}
+@media(max-width:620px){main{padding:12px}h1{font-size:22px}.card{padding:14px}th,td{padding:7px 3px;font-size:13px}.inline{font-size:14px}button{padding:6px 9px}}
+</style>
+<main><div class="top">GAR　/　10 万步训练　·　方案对照</div>
+<h1>同一帧画面，什么时候能练到？</h1>
+<p>用 340 号魔方看两个改动。拖动训练步数，先看每次更新的力度，再看这一段能抽到哪些画面。</p>
+<div class="card">
+<header><h2>① 学习率随训练变化</h2><span id="at"></span></header>
+<div class="inline"><b class="old" id="lr0"></b><b class="new" id="lr1"></b><small>单位为百万分之一</small></div>
+<div class="chart"><svg viewBox="0 0 840 209" role="img" aria-label="两条学习率曲线，旧周期第 3 万步降到底，新周期持续衰减至 10 万步">
+<g id="axes"></g><path id="full" stroke="#057768" stroke-width="3.4" fill="none"/><path id="old" stroke="#bc651f" stroke-width="3" stroke-dasharray="7 4" fill="none"/>
+<g id="marker" stroke="#17374b"><line y1="12" y2="170" stroke-dasharray="4 4"/><circle id="a" r="6" fill="#bc651f" stroke="white" stroke-width="2"/><circle id="b" r="6" fill="#057768" stroke="white" stroke-width="2"/></g></svg></div>
+<input id="t" type="range" aria-label="当前训练步" min="0" max="100000" value="35000" step="500">
+<nav id="buttons"></nav></div>
+<div class="card"><header><h2>② 哪些画面能拿来练习搬运</h2><span id="part" class="top"></span></header>
+<p>魔方在第 201 个动作要到达指定高度。提前 20、19 或 18 步开始，模型看到的就是下面三个相邻时刻。</p>
+<table><thead><tr><th>初景 340</th><th>第 181 步</th><th>第 182 步</th><th>第 183 步</th></tr></thead><tbody id="tbl"></tbody></table>
+<p id="say"></p></div>
+<footer>基于实际运行的调度器和三份缓存索引。新方案已重放 320 万次抽样，尚未开训。第 100,000 步显示训练结束时的学习率和最后一段的可选范围。<br><a href="https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/75baaba40f83ced098895834dbc847cb0b017433/docs/rpent_robotwin_pi05/visual_steering_20261202/gar/163_schedule169.md">查看计算和设置</a></footer></main>
+<script>
+const $=id=>document.getElementById(id),x=t=>48+t*.00765,y=r=>170-6*r;
+const lr=(i,n)=>i<1000?25*(i+1)/1001:2.5+11.25*(1+Math.cos(Math.PI*Math.min(i,n)/n))
+for(const [id,n]of [['old',30000],['full',100000]])$(id).setAttribute('d',Array.from({length:501},(_,i)=>(i?'L':'M')+x(i*200)+' '+y(lr(i*200,n))).join(' '))
+$('axes').innerHTML=[0,2.5,10,15,20,25].map(n=>'<line x1="48" x2="813" y1="'+y(n)+'" y2="'+y(n)+'" stroke="#e1e8e9"/><text x="37" y="'+(y(n)+4)+'" text-anchor="end" font-size="13" fill="#47606f">'+n+'</text>').join('')+[0,33500,66500,100000].map(t=>'<line x1="'+x(t)+'" x2="'+x(t)+'" y1="12" y2="170" stroke="#b3cdcd" stroke-dasharray="4 4"/><text text-anchor="middle" y="197" x="'+x(t)+'" font-size="14" fill="#47606f">'+t.toLocaleString()+'</text>').join('')
+for(const t of [1000,30000,33500,50000,66500,90000,100000]){let b=document.createElement('button');b.textContent=t.toLocaleString();b.dataset.n=t;b.onclick=()=>{$('t').value=t;update()};$('buttons').appendChild(b)}
+function update(){
+ const s=+$('t').value,p=s<33500?0:s<66500?1:2
+ $('at').textContent='第 '+s.toLocaleString()+' 步'
+ $('lr0').textContent='旧 · 3 万步周期　'+lr(s,30000).toFixed(2)
+ $('lr1').textContent='新 · 10 万步周期　'+lr(s,100000).toFixed(2)
+ $('marker').setAttribute('transform','translate('+x(s)+',0)');$('a').setAttribute('cy',y(lr(s,30000)));$('b').setAttribute('cy',y(lr(s,100000)))
+ $('part').textContent='缓存第 '+(p+1)+' 段'
+ for(const b of $('buttons').children)b.classList.toggle('on',s===+b.dataset.n)
+ const cell=ok=>ok?'<td class="yes">可抽</td>':'<td class="no">本段跳过</td>'
+ $('tbl').innerHTML='<tr><td>原方案</td>'+[2,0,1].map(i=>cell(i===p)).join('')+'</tr><tr><td>新方案</td>'+cell(true).repeat(3)+'</tr>'
+ $('say').textContent='原方案这段可抽 '+[2163,2166,2174][p].toLocaleString()+' 个关键起点。新方案每段可抽全部 6,503 个，follow 占比仍约 20%。'
+}
+$('t').oninput=update;update()
+</script></html>
