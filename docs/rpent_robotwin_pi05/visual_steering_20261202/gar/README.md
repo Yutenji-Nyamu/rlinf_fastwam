@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[170 · 三栏录像只保留模型控制的搬运与放置](164_model170.md)
+
 [169 · 抓取到松手的连续三栏录像和分段虚线](162_full169.md) · [重开 10 万步的学习率和分叉抽样](163_schedule169.md)
 
 [168 · 44k 三档搬运，连续三机录像、原数据与重画代码](160_carry168.md) · [分段采样、学习率与 320 万次抽样对照](161_sampler168.md)
