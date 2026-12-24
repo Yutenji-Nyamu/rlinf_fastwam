@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[166 · 498 条整池还原、93 组服从评测与内存恢复](157_pool166.md) · [数据下载说明](pool166.md) · [还原脚本](restore166.py)
+
 [164 · 逐步补采查重与速度](155_capture164.md) · [评测录像保存了什么、全程录像成本](156_video164.md) · [评测优化和入口](152_eval163.md) · [双卡实测](evidence164.json)
 
 [163 · 79k 里程碑、源码与 41 卷评测](151_milestone163.md) · [评测加速和代码索引](152_eval163.md) · [10 万步优先交接](153_queue163.md) · [公开下载和视频质量](154_release163.md)
