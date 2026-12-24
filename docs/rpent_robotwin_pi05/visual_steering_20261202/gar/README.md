@@ -1,6 +1,6 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
-[163 · 79k 里程碑、源码与 41 卷评测](151_milestone163.md) · [评测加速和代码索引](152_eval163.md) · [10 万步优先交接](153_queue163.md)
+[163 · 79k 里程碑、源码与 41 卷评测](151_milestone163.md) · [评测加速和代码索引](152_eval163.md) · [10 万步优先交接](153_queue163.md) · [公开下载和视频质量](154_release163.md)
 
 [162 · 80k 与 A 组 41 组新成绩](149_results162.md) · [60 组逐局数据](matrix162.json) · [采集与 10 万步排期修复](150_queue162.md)
 
