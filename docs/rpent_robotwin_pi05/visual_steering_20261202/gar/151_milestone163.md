@@ -11,7 +11,7 @@
 |运行模型|[ModelScope 79k](https://www.modelscope.cn/models/yutenjiNyamu/SidneyXie-pi05_robotwin-backup/files?path=experts%2Fput_object_cabinet%2Fgar154-style-79000) · [模型文件清单](model-pre163.json)|动作专家、引导掩码投影、模型配方、评测参数和说明，共 5 个文件。加载同仓冻结基座，推理权重大小 2,773,889,747 字节|
 |恢复实现|[固定源码包](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/download/gar-style-fast-79k-20261224/GAR154-style79k-source.zip) · [校验值](source163.json)|894 份文件及 SHA256.json。包括原版数据处理、依赖清单、训练与推理、最新部署代码、超参数、loss 记录、初景及评测配置|
 |取训练数据|[原始及恢复数据](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/files?path=gar%2F149) · [风格和恢复增量](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/files?path=gar%2F152)|延续风格训练使用的 24,784 个起点。再次核对了两版共 13 份公开文件。下一版 gar/159 单独维护|
-|查视频与动作|[ModelScope 评测](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/files?path=evaluation%2Fgar163-dec24) · [各卷清单](packed163.json) · [完整性记录](audit163.json)|一卷一档，每卷对应固定的 192 个初景。清单记录打包完成的卷，远端逐卷发布并使用匿名下载验证|
+|查视频与动作|[ModelScope 评测](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/files?path=evaluation%2Fgar163-dec24) · [各卷清单](packed163.json) · [完整性记录](audit163.json)|一卷一档，每卷对应固定的 192 个初景。41 卷均已验证。[按组查下载地址和哈希](assets170.json)|
 |对照分析|[逐局结果](matrix162.json) · [复算代码](metrics162.py)|按权重、条件及初景配对。正数为成功步数，负数为失败步数|
 
 ## 训练来源和模型选择

@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+[170 · 十万步正式重训和两套评测](165_train170.md) · [99 组评测与五份权重](166_assets170.md) · [可筛选网页](assets170.html)
+
 [170 · 三栏录像只保留模型控制的搬运与放置](164_model170.md)
 
 [169 · 抓取到松手的连续三栏录像和分段虚线](162_full169.md) · [重开 10 万步的学习率和分叉抽样](163_schedule169.md)

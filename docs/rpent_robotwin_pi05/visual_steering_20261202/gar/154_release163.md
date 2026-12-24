@@ -8,7 +8,7 @@
 |---|---|
 |[固定源码包](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/gar-style-fast-79k-20261224)|匿名下载，894 个文件逐个对 SHA-256，全部一致。[GitHub 回执](git-verified163.json)|
 |[79k 推理模型](https://www.modelscope.cn/models/yutenjiNyamu/SidneyXie-pi05_robotwin-backup/files?path=experts%2Fput_object_cabinet%2Fgar154-style-79000)|匿名读回 4 份说明与配置，完整计算 2,773,889,747 字节权重的 SHA-256，与服务端文件清单及源文件一致。[模型校验](model-verified163.json)|
-|[评测目录](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/files?path=evaluation%2Fgar163-dec24)|公开 README.md、groups.json 与本地一致。前四卷已核验，可成对下载。索引中的每个文件名对应计划发布的一卷。已核验清单见[阶段回执](partial163.json)，后续卷继续后台上传。[目录校验](index-ready163.json)|
+|[评测目录](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/files?path=evaluation%2Fgar163-dec24)|41 卷及 README.md、groups.json 均已匿名下载校验。2026-12-24 再次按公开文件大小和 SHA-256 对齐。[整轮索引](assets170.json) · [最初四卷的历史回执](partial163.json)|
 
 ### 优先下载的两组对照
 
