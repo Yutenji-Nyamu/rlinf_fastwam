@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GAR · 搬运高度对照</title><style>
+*{box-sizing:border-box}body{background:#f3f6f5;color:#173749;margin:0;font:15px/1.55 system-ui,'Microsoft YaHei',sans-serif;font-variant-numeric:tabular-nums}main{max-width:1510px;padding:24px 32px;margin:auto}h1{font-size:26px;line-height:1.4;margin:2px 0 7px}header,nav,.row,section,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap;justify-content:space-between}header{margin-bottom:16px}small{color:#536b76;font-size:14px}.brand{font-size:12px;color:#006f63;font-weight:bold;letter-spacing:1.5px}button,select,a{background:white;color:#214154;border:1px solid #c8d4d6;border-radius:7px;padding:7px 14px;text-decoration:none;cursor:pointer;font:inherit}button:hover,a:hover{border-color:#008072}button.on,#jump{background:#095b58;color:white;border-color:#095b58}nav{margin-bottom:14px}.group{display:flex;gap:6px;flex-wrap:wrap}article{background:white;border:1px solid #d9e2e1;border-radius:14px;overflow:hidden}.strip{display:grid;grid-template-columns:repeat(3,1fr)}.card{padding:10px 16px;border-right:1px solid #e2e8e8}.card:last-child{border-right:0}strong{font-size:20px}.card b{font-size:17px}.row{flex-wrap:wrap;gap:2px}video{width:100%;display:block;aspect-ratio:4/1;background:#102835}section{padding:14px 18px}input{flex:1;accent-color:#00766d;min-width:120px}output{min-width:98px}.legend{justify-content:flex-start;gap:18px;font-size:14px;padding:13px 4px;color:#486475}i{width:11px;height:11px;display:inline-block;margin-right:6px;border-radius:50%;border:1px solid #112634}.seg{display:inline-block;vertical-align:middle;width:25px;margin-right:5px;border-top:3px solid #078276}.dash{border-top-style:dashed}.hero{background:#dfeeea;border-radius:8px;padding:12px 15px;margin:5px 0 12px}.hero b{color:#00665c}#link{margin-left:auto}#end{font-size:14px;color:#5a7177}#play{min-width:73px}
+@media(max-width:800px){main{padding:14px}h1{font-size:21px}button,select,a{font-size:13px;padding:5px 8px}.card{padding:6px}strong,.card b{font-size:15px}small{font-size:12px}section{padding:10px}input{order:5;flex-basis:100%}body{font-size:14px}.legend{gap:9px}#link{margin-left:0}.card .row{display:block}.card strong,.card small{display:block}.card strong{font-size:16px}}
+</style>
+<main><header><div><div class="brand">GAR　/　44k　·　FOLLOW</div><h1>只换一个目标，搬运路线怎么变？</h1><small>同一起点、指令和噪声，分别执行三份模型动作。每个控制步都重新拍摄。</small></div><div class="group" id="labels"></div></header>
+<nav><div class="group" id="cases"></div><div class="group"><button id="mark" class="on">显示标记</button><button id="clean">纯画面</button></div></nav>
+<article><div class="strip" id="strip"></div><video id="v" playsinline muted preload="auto" loop aria-label="三条搬运路线并排播放"></video>
+<section><button id="play">▶ 播放</button><button id="home">起点</button><button id="jump">引导时刻</button><input aria-label="控制步" type="range" min="0" max="50" value="0" id="seek"><output id="counter"></output><select id="rate" aria-label="播放速度"><option value=".5">5 步/秒</option><option value="1" selected>10 步/秒</option><option value="2.5">25 步/秒</option></select><button id="full">全屏</button></section></article>
+<div class="legend"><span><i style="background:#ff2261;border-radius:0;transform:rotate(45deg)"></i>引导目标</span><span><i style="background:#3de4d3"></i>夹爪末端</span><span><i style="background:#ffb21e"></i>物品中心</span><span><u class="seg"></u>已走路线</span><span><u class="seg dash"></u>后续计划</span><a id="link" download>下载当前视频</a></div>
+<div class="hero" id="note"></div><div id="end">高度相对于各自起点。红菱形是左手目标，顶部数字是物品实际抬升。画外用边缘箭头指示方向。原始 50 步全部执行，未做插帧。点画面播放或暂停，方向键逐帧查看。</div></main>
+<script>
+const db=__DATA__,$=id=>document.getElementById(id),v=$('v'),names=['魔方','黄红牌盒','蓝色牌盒'],colors=['#1259ae','#007566','#8247a3'],titles=['低路线','中路线','高路线'];
+let s,mode='marked',now=0,selected=0;
+function refresh(k){now=Math.max(0,Math.min(50,k));$('seek').value=now;$('counter').textContent='第 '+now+' / 50 步';s.routes.forEach((r,i)=>$('h'+i).textContent=r.height[now].toFixed(1)+' cm')}
+function move(k){v.pause();refresh(k);v.currentTime=(now+.08)/db.fps}
+function pick(i,m,first=false){
+ let playing=!v.paused, step=first?0:(i===selected?now:0);
+ selected=i;s=db.scenes[i];mode=m;
+ [...$('cases').children].forEach((b,j)=>b.classList.toggle('on',j===i));
+ $('mark').classList.toggle('on',m==='marked');$('clean').classList.toggle('on',m==='clean');
+ $('strip').innerHTML=s.routes.map((r,j)=>'<div class="card"><div class="row" style="color:'+colors[j]+'"><b>'+titles[j]+'</b><strong id="h'+j+'"></strong></div><small>末端目标 +'+r.target_height.toFixed(1)+' cm</small></div>').join('');
+ $('note').innerHTML='从第 '+s.at+' 步出发，看 <b>'+s.slot+' 步后</b>。物品分别抬高 <b>'+s.routes.map(r=>r.height[s.slot].toFixed(1)).join('、')+' 厘米</b>，最高与最低相差 <b>'+(s.routes[2].height[s.slot]-s.routes[0].height[s.slot]).toFixed(1)+' 厘米</b>。';
+ const path='video/'+s.seed+'-'+m+'.mp4';
+ $('link').href=path;v.pause();v.src=path;v.playbackRate=+$('rate').value;v.onloadedmetadata=()=>{move(step);if(playing)v.play().catch(()=>{})};refresh(step);
+}
+function tick(){if(!v.paused)refresh(Math.floor(v.currentTime*db.fps+1e-5));requestAnimationFrame(tick)}
+function play(){if(v.paused)v.play().catch(()=>{});else v.pause()}
+db.scenes.forEach((a,i)=>{let b=document.createElement('button');b.textContent=a.seed+' · '+names[i];b.onclick=()=>pick(i,mode);$('cases').appendChild(b)});
+$('mark').onclick=()=>pick(selected,'marked');$('clean').onclick=()=>pick(selected,'clean');v.onclick=play;$('play').onclick=play;
+v.onpause=()=>$('play').textContent='▶ 播放';v.onplay=()=>$('play').textContent='Ⅱ 暂停';
+$('home').onclick=()=>move(0);$('seek').oninput=e=>move(+e.target.value);$('jump').onclick=()=>move(s.slot);
+$('rate').onchange=()=>v.playbackRate=+$('rate').value;$('full').onclick=()=>v.requestFullscreen();
+window.onkeydown=e=>{if(['ArrowLeft','ArrowRight',' '].includes(e.key)){e.preventDefault();if(e.key===' ')play();else move(now+(e.key==='ArrowLeft'?-1:1))}};
+pick(0,'marked',true);tick();
+</script></html>
