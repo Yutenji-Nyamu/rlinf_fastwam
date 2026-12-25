@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+**174 · 2026-12-25**　[百步训练与简化评测](183_horizon174.md) · [100k 和 93k 双里程碑](182_results174.md) · [九组三栏连续视频和指标](184_follow174.md) · [恢复预演与函数验证](185_recovery174.md)
+
 **173 · 2026-12-25**　[三份权重与资产](177_results173.md) · [引导 CFG 与重点监督](178_guidance173.md) · [九条恢复示范](179_failures173.md) · [百步主线](180_window173.md) · [评测集维护](181_benchmark173.md) · [三栏视频与原始数据](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/gar170-follow-100k-20261225)
 
 [172 · 170 训练结果和闭环](172_status172.md) · [交互复算页](review172.html) · [100 步数据与引导](173_window172.md) · [ECT 和跟随](174_follow172.md) · [FP8](175_precision172.md) · [训练与执行适配](176_engineering172.md)

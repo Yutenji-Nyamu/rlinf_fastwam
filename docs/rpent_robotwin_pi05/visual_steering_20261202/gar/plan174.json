@@ -1,0 +1,110 @@
+{
+  "queue": {
+    "closed_loop": [
+      "normal x3",
+      "fast, careful, lift_high @ lowest loss"
+    ],
+    "follow": "one paired suite with near and distant targets",
+    "horizon": 100,
+    "next": [],
+    "pair": [
+      5,
+      6
+    ],
+    "seeds": 192,
+    "select": [
+      100000,
+      "best_distinct",
+      90000
+    ],
+    "train": [
+      100000,
+      32,
+      12
+    ]
+  },
+  "cache": [
+    {
+      "active": 64326,
+      "batch": 32,
+      "gib": 822.773,
+      "part": 0,
+      "sha": "2f1dfe0e52f4619f4b841a81d6380688918b0561f901528ceee806038c92c052",
+      "slots": 42093,
+      "source": "pixels",
+      "version": 159
+    },
+    {
+      "active": 64365,
+      "batch": 32,
+      "gib": 823.124,
+      "part": 1,
+      "sha": "1c3ad5e57bb6341318f9ff2e4a9d003563d58493338869291f0e081729b3f70c",
+      "slots": 42111,
+      "source": "pixels",
+      "version": 159
+    },
+    {
+      "active": 64256,
+      "batch": 32,
+      "gib": 821.737,
+      "part": 2,
+      "sha": "227774be23fdca70c071051ff47c615cee1a17e89b0dcde1d02376bb84ecb230",
+      "slots": 42040,
+      "source": "pixels",
+      "version": 159
+    }
+  ],
+  "evaluation": {
+    "trial": true,
+    "plans": [
+      {
+        "groups": 1,
+        "lanes": 24,
+        "episodes": 192
+      },
+      {
+        "groups": 1,
+        "lanes": 24,
+        "episodes": 192
+      },
+      {
+        "groups": 4,
+        "lanes": 24,
+        "episodes": 192
+      }
+    ],
+    "steps": [
+      100000,
+      "min_loss_distinct",
+      90000
+    ],
+    "groups": 6,
+    "episodes": 1152,
+    "follow": 163,
+    "near": 93,
+    "far": 70,
+    "cards": [
+      5,
+      6
+    ],
+    "profiles": {
+      "5": [
+        "normal",
+        1
+      ],
+      "6": [
+        "fast",
+        1
+      ],
+      "7": [
+        "careful",
+        1
+      ],
+      "8": [
+        "lift_high",
+        1
+      ]
+    }
+  }
+}
