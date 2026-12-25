@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>70 号现场 · 如何用视觉和动作筛查风险</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;color:#162f3a;background:#f4f6f5;font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums}
+main{width:min(1160px,94%);margin:32px auto}
+small,footer,.sub{color:#486271}small{font-weight:600}h1{font-size:clamp(24px,3vw,36px);margin:5px 0;letter-spacing:-.025em}p{margin:5px 0 10px}
+.controls,label,header,.spaced{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.controls{margin:22px 0 8px;background:#fff;padding:12px 15px;border-radius:13px}
+input[type=range]{accent-color:#146753;flex:1;min-width:100px;width:100%;height:34px}output{min-width:6em}
+button{min-height:42px;background:#fff;border:1px solid #ccd8d8;border-radius:8px;padding:7px 14px;font:inherit;color:inherit;cursor:pointer}
+button[aria-pressed=true]{color:#fff;background:#104f46;border-color:#104f46}
+.cases{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:16px 0}
+article{background:white;border-radius:14px;overflow:hidden;box-shadow:0 2px 9px #1c324409}
+header{padding:14px 15px}h2{font-size:19px;margin:0}
+.verdict{font-size:14px;color:#873411;background:#fff0e2;padding:3px 10px;border-radius:30px;font-weight:600}
+.ok{color:#105a46;background:#e1f5eb}
+.pad{padding:12px 14px}
+canvas{display:block;width:100%}
+.metric{border-top:1px solid #e5ecee;font-size:15px;padding:8px 0}
+.sub{font-size:14px}.risk{color:#a5380c}
+.why{padding-top:10px;border-top:2px solid #dae7e5;min-height:4em}
+.trace{margin:5px 0 12px;display:block;width:100%;height:100px}
+footer{margin-bottom:32px;font-size:14px}
+@media(max-width:800px){.cases{grid-template-columns:1fr}main{width:min(490px,94%);margin-top:17px}.controls{position:sticky;top:0;z-index:1}.controls label{flex-basis:100%}.why{min-height:0}}
+</style>
+<main>
+<small>GAR　/　离线对照　·　初景 70　·　93k</small>
+<h1>哪条动作需要先试走？</h1>
+<p>同一初景，三个模式各自执行到第 150 步。原速留在取物点附近，快速有一次明显回落，高抬则横移过远。</p>
+<div class="controls">
+<label style="flex:1" for="step">计划步 <input id="step" type="range" min="0" max="50" value="50"><output id="counter" for="step"></output></label>
+<div><button id="head" aria-pressed="true">头相机</button> <button id="hand" aria-pressed="false">左腕相机</button></div>
+</div>
+<p id="legend" class="sub"></p>
+<section class="cases" aria-label="三份动作提案对照"></section>
+<footer>画面固定在观察时刻，滑块沿原始提案移动。蓝线是根据关节指令推算的左手末端计划，超出视野的部分仍可在高度图中查看。三栏使用同一高度刻度。旧控制器在第 188、194 步截断的两条计划只执行了前缀。</footer>
+</main>
+<script type="application/json" id="records">@@RECORDS@@</script>
+<script>
+const rows=JSON.parse(document.getElementById("records").textContent), names=["原速","快速 · CFG 2","高抬 · CFG 2"];
+const explanations=["左爪持续闭合，计划稳定上抬。旧控制器也选择继续执行。","先抬起，又回落 26.6 毫米。旧预演发现柜沿风险，第 188 步截断。","计划横向离开取物点近 10 厘米。旧预演发现物体飞离风险，第 194 步截断。"];
+const $=id=>document.getElementById(id),slider=$("step");
+let wrist=false;
+const imgs=[],cards=rows.map((r,i)=>{
+ const el=document.createElement("article");
+ function metric(key,val,limit){return '<div class="spaced metric"><span>'+key+'</span><strong class="'+(val>=limit?'risk':'')+'">'+val.toFixed(1)+' mm</strong></div>'}
+ el.innerHTML='<header><h2>'+names[i]+'</h2><span class="verdict '+(r.direct?"ok":"")+'">'+(r.direct?"可省预演":"保留预演")+'</span></header>'+
+  '<canvas width="640" height="480" aria-label="原始观察和计划投影"></canvas><div class="pad"><div class="spaced sub">末端相对起点高度 <b></b></div><canvas class="trace" aria-label="计划50步的高度变化"></canvas>'+
+  metric("全段最大单步移动",Math.max(...r.speed),25)+metric("从前面最高点回落",r.peak_drop,10)+metric("离初始取物点最远的水平距离",r.dist,30)+
+  '<div class="why">'+explanations[i]+'</div></div>';
+ document.querySelector(".cases").append(el);
+ for(const k of ["head","wrist"]){const im=new Image();im.src="data:image/jpeg;base64,"+r[k];r[k]=im;imgs.push(im.decode())}
+ return el;
+});
+function line(ctx,points,color,width,dash=[]){
+ ctx.beginPath();ctx.setLineDash(dash);points.forEach(([x,y],i)=>i?ctx.lineTo(x,y):ctx.moveTo(x,y));ctx.strokeStyle=color;ctx.lineWidth=width;ctx.stroke();ctx.setLineDash([]);
+}
+function dot(ctx,[x,y],fill,r=4){ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fillStyle=fill;ctx.fill();ctx.lineWidth=1.6;ctx.strokeStyle="white";ctx.stroke()}
+function draw(){
+ const j=+slider.value;
+ $("counter").value=j+" / 50 步";
+ $("legend").textContent=wrist?"左腕原图　·　青框标记指间轮廓检查区。此区域还要结合指尖位置和计划移动一起判断。":"黄环为开局取物点　·　蓝线为左手计划　·　青色短线为抽屉横条　·　实线到滑块，虚线为余下计划";
+ cards.forEach((el,i)=>{
+  const r=rows[i],ctx=el.querySelector("canvas").getContext("2d");
+  ctx.setTransform(2,0,0,2,0,0);ctx.drawImage(wrist?r.wrist:r.head,0,0,320,240);
+  if(wrist){ctx.strokeStyle="#007266";ctx.lineWidth=3;ctx.strokeRect(180,120,70,40);ctx.strokeStyle="#77fff8";ctx.lineWidth=1.4;ctx.strokeRect(180,120,70,40)}
+  else{
+   const [u,v]=r.rail;
+   line(ctx,[[u-18,v],[u+18,v]],"#085548",5);line(ctx,[[u-18,v],[u+18,v]],"#42f8df",2);
+   for(const [c,w] of [["#613b0b",5],["#ffce3f",3]]){ctx.beginPath();ctx.arc(...r.anchor,9,0,Math.PI*2);ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()}
+   for(const [color,width] of [["white",4.2],["#075dc2",2.5]]){
+    line(ctx,r.tip.slice(0,j+1),color,width);line(ctx,r.tip.slice(j),color,width,[4,3])}
+   dot(ctx,r.tip[j],"#004cac");
+  }
+  const tr=el.querySelector(".trace"),w=tr.clientWidth,h=100;tr.width=w*2;tr.height=2*h;
+  const p=tr.getContext("2d");p.scale(2,2);p.font="12px system-ui";p.fillStyle="#546775";
+  const y=a=>h-13-a*.218;
+  for(const v of [0,100,200,300]){p.fillText(v,0,y(v)+3);line(p,[[30,y(v)],[w,y(v)]],"#dfe9e9",1)}
+  const pts=r.motion.map((a,k)=>[32+k*(w-41)/50,y(a[2])]);
+  line(p,pts.slice(0,j+1),"#075dc2",2.4);line(p,pts.slice(j),"#075dc2",1.9,[4,3]);dot(p,pts[j],"#075dc2",4.8);
+  const h0=r.motion[j][2];el.querySelector("b").textContent=(h0>0?"+":"")+h0.toFixed(1)+" mm";
+ });
+}
+function select(b){wrist=b;$("head").setAttribute("aria-pressed",String(!b));$("hand").setAttribute("aria-pressed",String(b));draw()}
+Promise.all(imgs).then(()=>{draw();slider.oninput=draw;$("head").onclick=()=>select(false);$("hand").onclick=()=>select(true);window.addEventListener("resize",draw);document.body.dataset.ready="yes"});
+</script>
+</html>

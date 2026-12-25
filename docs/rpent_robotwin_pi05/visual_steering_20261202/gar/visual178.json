@@ -1,0 +1,1416 @@
+{
+  "group_order": [
+    "panel",
+    "prior",
+    "early",
+    "extreme",
+    "restart"
+  ],
+  "units": {
+    "decision_s": "historical cumulative CPU decision seconds, not elapsed throughput",
+    "measurements": "mm, p50 p90 p99 max",
+    "first_filter": "rows, action changes, historical seconds"
+  },
+  "scores": {
+    "panel": {
+      "proposals": 23650,
+      "seeds": 192,
+      "interventions": 449,
+      "total_decision_s": 79853.003,
+      "scheduled": 14,
+      "reasons": {
+        "ejection": 35,
+        "rim": 13,
+        "wide": 10,
+        "slip": 66,
+        "fall": 54,
+        "settle": 4,
+        "empty_grip": 113,
+        "projected_flight": 25,
+        "confirmed_width": 13,
+        "high": 13,
+        "earlier_high": 5,
+        "reclose": 65,
+        "sweep": 10,
+        "strong_push": 7,
+        "empty_pull": 6,
+        "earlier_reclose": 3,
+        "release_bias": 3,
+        "not_lifted": 2,
+        "low_slip": 2
+      },
+      "tests": {
+        "baseline": {
+          "direct": 2779,
+          "missed": 0,
+          "alerts": 5,
+          "decision_s": 5300.137,
+          "miss_reasons": {}
+        },
+        "position_only": {
+          "direct": 6687,
+          "missed": 21,
+          "alerts": 77,
+          "decision_s": 13249.604,
+          "miss_reasons": {
+            "empty_grip": 20,
+            "rim": 1
+          }
+        },
+        "with_wrist": {
+          "direct": 4268,
+          "missed": 2,
+          "alerts": 11,
+          "decision_s": 8078.127,
+          "miss_reasons": {
+            "rim": 1,
+            "empty_grip": 1
+          }
+        },
+        "no_anchor": {
+          "direct": 4118,
+          "missed": 1,
+          "alerts": 6,
+          "decision_s": 7649.475,
+          "miss_reasons": {
+            "reclose": 1
+          }
+        },
+        "no_wrist": {
+          "direct": 5858,
+          "missed": 16,
+          "alerts": 47,
+          "decision_s": 11137.783,
+          "miss_reasons": {
+            "empty_grip": 16
+          }
+        },
+        "no_mass": {
+          "direct": 2783,
+          "missed": 0,
+          "alerts": 3,
+          "decision_s": 5264.407,
+          "miss_reasons": {}
+        },
+        "hold": {
+          "direct": 3078,
+          "missed": 0,
+          "alerts": 3,
+          "decision_s": 5534.118,
+          "miss_reasons": {}
+        },
+        "lift": {
+          "direct": 667,
+          "missed": 0,
+          "alerts": 1,
+          "decision_s": 1313.799,
+          "miss_reasons": {}
+        },
+        "chosen": {
+          "direct": 3745,
+          "missed": 0,
+          "alerts": 4,
+          "decision_s": 6847.917,
+          "miss_reasons": {}
+        }
+      },
+      "measure": {
+        "reset_first192_xy_mm": [
+          4.389,
+          11.657,
+          21.669,
+          32.4
+        ],
+        "reset_all_xy_mm": [
+          4.389,
+          11.699,
+          21.883,
+          32.4
+        ],
+        "reset_first192_under20mm": 188,
+        "reset_all_missing": 0,
+        "tcp_xy_mm": [
+          1.981,
+          9.029,
+          125.218,
+          368.063
+        ],
+        "tcp_xyz_mm": [
+          4.488,
+          25.672,
+          148.387,
+          370.255
+        ],
+        "tcp_direct_xy_mm": [
+          3.448,
+          8.05,
+          14.458,
+          27.699
+        ],
+        "drawer_travel_abs_mm": [
+          0.05,
+          0.257,
+          0.435,
+          179.415
+        ],
+        "drawer_unseen": 78,
+        "open_tp": 7523,
+        "open_tn": 16030,
+        "open_fp": 8,
+        "open_fn": 11
+      },
+      "examples": [
+        {
+          "seed": 70,
+          "step": 150,
+          "weights": "93000",
+          "channel": "5",
+          "risk": "clear",
+          "stop": "None",
+          "direct": true,
+          "seen": true,
+          "max_xy_mm": 18.7,
+          "stride_mm": 16.9,
+          "drop_mm": 5.3,
+          "drawer_mm": 38.5
+        },
+        {
+          "seed": 70,
+          "step": 150,
+          "weights": "93000",
+          "channel": "6",
+          "risk": "clear",
+          "stop": "None",
+          "direct": false,
+          "seen": false,
+          "max_xy_mm": 268.8,
+          "stride_mm": 42.6,
+          "drop_mm": 33.1,
+          "drawer_mm": 120.2
+        },
+        {
+          "seed": 70,
+          "step": 150,
+          "weights": "93000",
+          "channel": "7",
+          "risk": "clear",
+          "stop": "None",
+          "direct": true,
+          "seen": true,
+          "max_xy_mm": 9.3,
+          "stride_mm": 13.9,
+          "drop_mm": 9.8,
+          "drawer_mm": 0
+        },
+        {
+          "seed": 70,
+          "step": 150,
+          "weights": "93000",
+          "channel": "8",
+          "risk": "clear",
+          "stop": "None",
+          "direct": true,
+          "seen": true,
+          "max_xy_mm": 20.7,
+          "stride_mm": 24.8,
+          "drop_mm": 6.9,
+          "drawer_mm": 31.9
+        },
+        {
+          "seed": 70,
+          "step": 150,
+          "weights": "93000",
+          "channel": "9",
+          "risk": "clear",
+          "stop": "None",
+          "direct": true,
+          "seen": true,
+          "max_xy_mm": 18.2,
+          "stride_mm": 10.8,
+          "drop_mm": 6.1,
+          "drawer_mm": 22.2
+        },
+        {
+          "seed": 70,
+          "step": 150,
+          "weights": "93000",
+          "channel": "10",
+          "risk": "clear",
+          "stop": "None",
+          "direct": false,
+          "seen": true,
+          "max_xy_mm": 163.8,
+          "stride_mm": 53.7,
+          "drop_mm": 16.2,
+          "drawer_mm": 78.3
+        },
+        {
+          "seed": 70,
+          "step": 150,
+          "weights": "93000",
+          "channel": "11",
+          "risk": "clear",
+          "stop": "None",
+          "direct": true,
+          "seen": true,
+          "max_xy_mm": 8.8,
+          "stride_mm": 13.5,
+          "drop_mm": 7.9,
+          "drawer_mm": 0
+        },
+        {
+          "seed": 70,
+          "step": 150,
+          "weights": "93000",
+          "channel": "12",
+          "risk": "clear",
+          "stop": "None",
+          "direct": false,
+          "seen": true,
+          "max_xy_mm": 33.5,
+          "stride_mm": 33.5,
+          "drop_mm": 7,
+          "drawer_mm": 35.9
+        },
+        {
+          "seed": 70,
+          "step": 150,
+          "weights": "93000",
+          "channel": "13",
+          "risk": "rim",
+          "stop": "188",
+          "direct": false,
+          "seen": true,
+          "max_xy_mm": 23.7,
+          "stride_mm": 28.8,
+          "drop_mm": 26.6,
+          "drawer_mm": 42.8
+        },
+        {
+          "seed": 70,
+          "step": 150,
+          "weights": "93000",
+          "channel": "14",
+          "risk": "clear",
+          "stop": "None",
+          "direct": true,
+          "seen": true,
+          "max_xy_mm": 12.6,
+          "stride_mm": 12.2,
+          "drop_mm": 12,
+          "drawer_mm": 0
+        },
+        {
+          "seed": 70,
+          "step": 150,
+          "weights": "93000",
+          "channel": "15",
+          "risk": "projected_flight",
+          "stop": "194",
+          "direct": false,
+          "seen": false,
+          "max_xy_mm": 97.7,
+          "stride_mm": 45.2,
+          "drop_mm": 8.7,
+          "drawer_mm": 39.2
+        },
+        {
+          "seed": 924,
+          "step": 117,
+          "weights": "100000",
+          "channel": "8",
+          "risk": "empty_grip",
+          "stop": "167",
+          "direct": false,
+          "seen": true,
+          "max_xy_mm": 24.3,
+          "stride_mm": 15,
+          "drop_mm": 16.5,
+          "drawer_mm": 0
+        }
+      ]
+    },
+    "prior": {
+      "proposals": 23016,
+      "seeds": 192,
+      "interventions": 413,
+      "total_decision_s": 75990.115,
+      "scheduled": 40,
+      "reasons": {
+        "slip": 88,
+        "empty_grip": 86,
+        "not_lifted": 4,
+        "rim": 37,
+        "sweep": 17,
+        "ejection": 29,
+        "open_under_contact": 13,
+        "empty_pull": 19,
+        "fall": 39,
+        "wide": 22,
+        "earlier_high": 11,
+        "confirmed_width": 8,
+        "high": 16,
+        "low_slip": 4,
+        "reclose": 11,
+        "strong_push": 5,
+        "projected_flight": 4
+      },
+      "tests": {
+        "baseline": {
+          "direct": 2510,
+          "missed": 0,
+          "alerts": 5,
+          "decision_s": 4814.096,
+          "miss_reasons": {}
+        },
+        "position_only": {
+          "direct": 6570,
+          "missed": 15,
+          "alerts": 55,
+          "decision_s": 12814.207,
+          "miss_reasons": {
+            "empty_grip": 15
+          }
+        },
+        "with_wrist": {
+          "direct": 4297,
+          "missed": 0,
+          "alerts": 11,
+          "decision_s": 8061.171,
+          "miss_reasons": {}
+        },
+        "no_anchor": {
+          "direct": 3954,
+          "missed": 0,
+          "alerts": 10,
+          "decision_s": 7315.216,
+          "miss_reasons": {}
+        },
+        "no_wrist": {
+          "direct": 5549,
+          "missed": 13,
+          "alerts": 34,
+          "decision_s": 10430.44,
+          "miss_reasons": {
+            "empty_grip": 13
+          }
+        },
+        "no_mass": {
+          "direct": 2696,
+          "missed": 0,
+          "alerts": 6,
+          "decision_s": 5147.239,
+          "miss_reasons": {}
+        },
+        "hold": {
+          "direct": 2820,
+          "missed": 0,
+          "alerts": 4,
+          "decision_s": 5117.394,
+          "miss_reasons": {}
+        },
+        "lift": {
+          "direct": 869,
+          "missed": 0,
+          "alerts": 4,
+          "decision_s": 1661.332,
+          "miss_reasons": {}
+        },
+        "chosen": {
+          "direct": 3689,
+          "missed": 0,
+          "alerts": 8,
+          "decision_s": 6778.725,
+          "miss_reasons": {}
+        }
+      },
+      "measure": {
+        "reset_first192_xy_mm": [
+          4.389,
+          11.657,
+          21.669,
+          32.4
+        ],
+        "reset_all_xy_mm": [
+          4.389,
+          11.699,
+          21.883,
+          32.4
+        ],
+        "reset_first192_under20mm": 188,
+        "reset_all_missing": 0,
+        "tcp_xy_mm": [
+          1.446,
+          7.933,
+          62.988,
+          268.581
+        ],
+        "tcp_xyz_mm": [
+          2.515,
+          24.362,
+          117.691,
+          297.682
+        ],
+        "tcp_direct_xy_mm": [
+          3.18,
+          7.877,
+          13.677,
+          24.162
+        ],
+        "drawer_travel_abs_mm": [
+          0.046,
+          0.259,
+          0.446,
+          169.546
+        ],
+        "drawer_unseen": 30,
+        "open_tp": 7484,
+        "open_tn": 15464,
+        "open_fp": 4,
+        "open_fn": 34
+      }
+    },
+    "early": {
+      "proposals": 23219,
+      "seeds": 192,
+      "interventions": 427,
+      "total_decision_s": 124878.24,
+      "scheduled": 38,
+      "reasons": {
+        "high": 24,
+        "wide": 20,
+        "empty_grip": 82,
+        "not_lifted": 5,
+        "ejection": 23,
+        "rim": 42,
+        "slip": 95,
+        "open_under_contact": 25,
+        "sweep": 12,
+        "earlier_high": 6,
+        "empty_pull": 29,
+        "confirmed_width": 7,
+        "fall": 29,
+        "release_bias": 2,
+        "settle": 4,
+        "projected_flight": 3,
+        "strong_push": 5,
+        "low_slip": 1,
+        "reclose": 12,
+        "earlier_reclose": 1
+      },
+      "tests": {
+        "baseline": {
+          "direct": 2496,
+          "missed": 0,
+          "alerts": 2,
+          "decision_s": 6482.764,
+          "miss_reasons": {}
+        },
+        "position_only": {
+          "direct": 6682,
+          "missed": 10,
+          "alerts": 65,
+          "decision_s": 18091.645,
+          "miss_reasons": {
+            "empty_grip": 8,
+            "projected_flight": 1,
+            "rim": 1
+          }
+        },
+        "with_wrist": {
+          "direct": 4365,
+          "missed": 1,
+          "alerts": 14,
+          "decision_s": 11269.749,
+          "miss_reasons": {
+            "rim": 1
+          }
+        },
+        "no_anchor": {
+          "direct": 3979,
+          "missed": 0,
+          "alerts": 5,
+          "decision_s": 9992.121,
+          "miss_reasons": {}
+        },
+        "no_wrist": {
+          "direct": 5591,
+          "missed": 4,
+          "alerts": 25,
+          "decision_s": 14135.203,
+          "miss_reasons": {
+            "projected_flight": 1,
+            "empty_grip": 3
+          }
+        },
+        "no_mass": {
+          "direct": 2743,
+          "missed": 0,
+          "alerts": 4,
+          "decision_s": 7030.576,
+          "miss_reasons": {}
+        },
+        "hold": {
+          "direct": 2800,
+          "missed": 0,
+          "alerts": 1,
+          "decision_s": 6856.01,
+          "miss_reasons": {}
+        },
+        "lift": {
+          "direct": 891,
+          "missed": 0,
+          "alerts": 4,
+          "decision_s": 2321.311,
+          "miss_reasons": {}
+        },
+        "chosen": {
+          "direct": 3691,
+          "missed": 0,
+          "alerts": 5,
+          "decision_s": 9177.321,
+          "miss_reasons": {}
+        }
+      },
+      "measure": {
+        "reset_first192_xy_mm": [
+          4.389,
+          11.657,
+          21.669,
+          32.4
+        ],
+        "reset_all_xy_mm": [
+          4.389,
+          11.699,
+          21.883,
+          32.4
+        ],
+        "reset_first192_under20mm": 188,
+        "reset_all_missing": 0,
+        "tcp_xy_mm": [
+          1.507,
+          8.142,
+          38.604,
+          232.048
+        ],
+        "tcp_xyz_mm": [
+          2.591,
+          24.203,
+          93.974,
+          254.88
+        ],
+        "tcp_direct_xy_mm": [
+          3.327,
+          8.103,
+          13.31,
+          20.497
+        ],
+        "drawer_travel_abs_mm": [
+          0.045,
+          0.255,
+          0.439,
+          167.465
+        ],
+        "drawer_unseen": 10,
+        "open_tp": 7354,
+        "open_tn": 15837,
+        "open_fp": 3,
+        "open_fn": 15
+      }
+    },
+    "extreme": {
+      "proposals": 6457,
+      "seeds": 192,
+      "interventions": 316,
+      "total_decision_s": 74729.559,
+      "scheduled": 37,
+      "reasons": {
+        "earlier_reclose": 9,
+        "empty_grip": 163,
+        "reclose": 74,
+        "slip": 11,
+        "ejection": 4,
+        "open_under_contact": 19,
+        "projected_flight": 14,
+        "not_lifted": 3,
+        "fall": 1,
+        "high": 4,
+        "empty_pull": 10,
+        "low_slip": 1,
+        "rim": 2,
+        "wide": 1
+      },
+      "tests": {
+        "baseline": {
+          "direct": 34,
+          "missed": 0,
+          "alerts": 0,
+          "decision_s": 83.964,
+          "miss_reasons": {}
+        },
+        "position_only": {
+          "direct": 407,
+          "missed": 2,
+          "alerts": 5,
+          "decision_s": 1101.261,
+          "miss_reasons": {
+            "empty_grip": 2
+          }
+        },
+        "with_wrist": {
+          "direct": 248,
+          "missed": 1,
+          "alerts": 3,
+          "decision_s": 680.493,
+          "miss_reasons": {
+            "empty_grip": 1
+          }
+        },
+        "no_anchor": {
+          "direct": 43,
+          "missed": 0,
+          "alerts": 0,
+          "decision_s": 100.727,
+          "miss_reasons": {}
+        },
+        "no_wrist": {
+          "direct": 48,
+          "missed": 0,
+          "alerts": 0,
+          "decision_s": 111.835,
+          "miss_reasons": {}
+        },
+        "no_mass": {
+          "direct": 23,
+          "missed": 0,
+          "alerts": 0,
+          "decision_s": 55.514,
+          "miss_reasons": {}
+        },
+        "hold": {
+          "direct": 34,
+          "missed": 0,
+          "alerts": 0,
+          "decision_s": 78.001,
+          "miss_reasons": {}
+        },
+        "lift": {
+          "direct": 0,
+          "missed": 0,
+          "alerts": 0,
+          "decision_s": 0,
+          "miss_reasons": {}
+        },
+        "chosen": {
+          "direct": 34,
+          "missed": 0,
+          "alerts": 0,
+          "decision_s": 78.001,
+          "miss_reasons": {}
+        }
+      }
+    },
+    "restart": {
+      "proposals": 3599,
+      "seeds": 192,
+      "interventions": 48,
+      "total_decision_s": 17927.126,
+      "scheduled": 1,
+      "reasons": {
+        "high": 1,
+        "ejection": 6,
+        "wide": 11,
+        "empty_grip": 14,
+        "confirmed_width": 3,
+        "earlier_high": 2,
+        "rim": 1,
+        "fall": 1,
+        "reclose": 1,
+        "sweep": 2,
+        "slip": 4,
+        "empty_pull": 2
+      },
+      "tests": {
+        "baseline": {
+          "direct": 394,
+          "missed": 0,
+          "alerts": 0,
+          "decision_s": 923.192,
+          "miss_reasons": {}
+        },
+        "position_only": {
+          "direct": 1073,
+          "missed": 3,
+          "alerts": 3,
+          "decision_s": 2534.536,
+          "miss_reasons": {
+            "empty_grip": 3
+          }
+        },
+        "with_wrist": {
+          "direct": 629,
+          "missed": 0,
+          "alerts": 0,
+          "decision_s": 1446.241,
+          "miss_reasons": {}
+        },
+        "no_anchor": {
+          "direct": 653,
+          "missed": 0,
+          "alerts": 0,
+          "decision_s": 1497.939,
+          "miss_reasons": {}
+        },
+        "no_wrist": {
+          "direct": 1059,
+          "missed": 1,
+          "alerts": 1,
+          "decision_s": 2431.039,
+          "miss_reasons": {
+            "empty_grip": 1
+          }
+        },
+        "no_mass": {
+          "direct": 460,
+          "missed": 0,
+          "alerts": 0,
+          "decision_s": 1091.842,
+          "miss_reasons": {}
+        },
+        "hold": {
+          "direct": 334,
+          "missed": 0,
+          "alerts": 0,
+          "decision_s": 724.916,
+          "miss_reasons": {}
+        },
+        "lift": {
+          "direct": 287,
+          "missed": 0,
+          "alerts": 0,
+          "decision_s": 699.545,
+          "miss_reasons": {}
+        },
+        "chosen": {
+          "direct": 621,
+          "missed": 0,
+          "alerts": 0,
+          "decision_s": 1424.461,
+          "miss_reasons": {}
+        }
+      }
+    }
+  },
+  "control": {
+    "panel": {
+      "checked": 3745,
+      "different": 0,
+      "prior_routes": {
+        "continue": 3741,
+        "review": 4
+      },
+      "rgb_ms_p50_p95": [
+        1.727,
+        1.925
+      ]
+    },
+    "prior": {
+      "checked": 3689,
+      "different": 0,
+      "prior_routes": {
+        "continue": 3681,
+        "review": 8
+      },
+      "rgb_ms_p50_p95": [
+        1.729,
+        1.804
+      ]
+    },
+    "early": {
+      "checked": 3691,
+      "different": 0,
+      "prior_routes": {
+        "continue": 3686,
+        "review": 5
+      },
+      "rgb_ms_p50_p95": [
+        1.715,
+        1.794
+      ]
+    },
+    "extreme": {
+      "checked": 34,
+      "different": 0,
+      "prior_routes": {
+        "continue": 34
+      },
+      "rgb_ms_p50_p95": [
+        1.735,
+        1.819
+      ]
+    },
+    "restart": {
+      "checked": 621,
+      "different": 0,
+      "prior_routes": {
+        "continue": 621
+      },
+      "rgb_ms_p50_p95": [
+        1.725,
+        1.835
+      ]
+    }
+  },
+  "first_filter": {
+    "panel": {
+      "scheduled": [
+        14,
+        3,
+        43.76
+      ],
+      "jaw_open_or_changes": [
+        13194,
+        245,
+        51684.85
+      ],
+      "not_at_pickup_site": [
+        3695,
+        180,
+        14705.07
+      ],
+      "raised_or_drawer_not_in_range": [
+        60,
+        0,
+        169.72
+      ],
+      "unclear_wrist": [
+        2419,
+        19,
+        5171.48
+      ],
+      "unsteady": [
+        523,
+        2,
+        1230.21
+      ],
+      "direct": [
+        3745,
+        0,
+        6847.92
+      ],
+      "geometry_errors": {
+        "rest160_xy": [
+          4.393,
+          11.319,
+          21.744,
+          32.4
+        ],
+        "rest160_under20": 156,
+        "drawer_over20": [
+          18,
+          0
+        ],
+        "tcp_over50": [
+          856,
+          0
+        ]
+      }
+    },
+    "prior": {
+      "scheduled": [
+        40,
+        8,
+        97.25
+      ],
+      "jaw_open_or_changes": [
+        12837,
+        260,
+        47468.2
+      ],
+      "not_at_pickup_site": [
+        3412,
+        128,
+        15256.21
+      ],
+      "raised_or_drawer_not_in_range": [
+        157,
+        2,
+        354.25
+      ],
+      "unclear_wrist": [
+        2273,
+        15,
+        4753.04
+      ],
+      "unsteady": [
+        608,
+        0,
+        1282.45
+      ],
+      "direct": [
+        3689,
+        0,
+        6778.73
+      ],
+      "geometry_errors": {
+        "rest160_xy": [
+          4.393,
+          11.319,
+          21.744,
+          32.4
+        ],
+        "rest160_under20": 156,
+        "drawer_over20": [
+          40,
+          0
+        ],
+        "tcp_over50": [
+          888,
+          0
+        ]
+      }
+    },
+    "early": {
+      "scheduled": [
+        38,
+        5,
+        59.25
+      ],
+      "jaw_open_or_changes": [
+        12937,
+        268,
+        80837.62
+      ],
+      "not_at_pickup_site": [
+        3408,
+        137,
+        25121.92
+      ],
+      "raised_or_drawer_not_in_range": [
+        154,
+        7,
+        767.81
+      ],
+      "unclear_wrist": [
+        2317,
+        9,
+        6821.9
+      ],
+      "unsteady": [
+        674,
+        1,
+        2092.43
+      ],
+      "direct": [
+        3691,
+        0,
+        9177.32
+      ],
+      "geometry_errors": {
+        "rest160_xy": [
+          4.393,
+          11.319,
+          21.744,
+          32.4
+        ],
+        "rest160_under20": 156,
+        "drawer_over20": [
+          18,
+          0
+        ],
+        "tcp_over50": [
+          837,
+          1
+        ]
+      }
+    },
+    "extreme": {
+      "scheduled": [
+        37,
+        5,
+        177.42
+      ],
+      "jaw_open_or_changes": [
+        3366,
+        151,
+        37345.04
+      ],
+      "not_at_pickup_site": [
+        2619,
+        156,
+        35996.98
+      ],
+      "raised_or_drawer_not_in_range": [
+        28,
+        2,
+        108.86
+      ],
+      "unclear_wrist": [
+        159,
+        1,
+        420.77
+      ],
+      "unsteady": [
+        214,
+        1,
+        602.49
+      ],
+      "direct": [
+        34,
+        0,
+        78
+      ]
+    },
+    "restart": {
+      "scheduled": [
+        1,
+        0,
+        0
+      ],
+      "jaw_open_or_changes": [
+        2115,
+        37,
+        12934.54
+      ],
+      "not_at_pickup_site": [
+        404,
+        8,
+        2445.05
+      ],
+      "raised_or_drawer_not_in_range": [
+        6,
+        0,
+        12.99
+      ],
+      "unclear_wrist": [
+        444,
+        3,
+        1088.3
+      ],
+      "unsteady": [
+        8,
+        0,
+        21.78
+      ],
+      "direct": [
+        621,
+        0,
+        1424.46
+      ]
+    }
+  },
+  "approach": {
+    "panel": {
+      "open_high": {
+        "n": 206,
+        "miss": 0,
+        "examples": []
+      },
+      "clearance": {
+        "n": 41,
+        "miss": 0,
+        "examples": []
+      }
+    },
+    "prior": {
+      "open_high": {
+        "n": 502,
+        "miss": 3,
+        "examples": [
+          [
+            "1041",
+            "0",
+            "79000",
+            "7",
+            "prevent",
+            "sweep"
+          ],
+          [
+            "1957",
+            "100",
+            "79000",
+            "9",
+            "regrasp",
+            "open_under_contact"
+          ],
+          [
+            "924",
+            "0",
+            "80000",
+            "7",
+            "prevent",
+            "strong_push"
+          ]
+        ]
+      },
+      "clearance": {
+        "n": 225,
+        "miss": 1,
+        "examples": [
+          [
+            "924",
+            "0",
+            "80000",
+            "7",
+            "prevent",
+            "strong_push"
+          ]
+        ]
+      }
+    },
+    "early": {
+      "open_high": {
+        "n": 488,
+        "miss": 2,
+        "examples": [
+          [
+            "924",
+            "0",
+            "44000",
+            "7",
+            "prevent",
+            "strong_push"
+          ],
+          [
+            "1041",
+            "100",
+            "44000",
+            "14",
+            "regrasp",
+            "open_under_contact"
+          ]
+        ]
+      },
+      "clearance": {
+        "n": 230,
+        "miss": 1,
+        "examples": [
+          [
+            "924",
+            "0",
+            "44000",
+            "7",
+            "prevent",
+            "strong_push"
+          ]
+        ]
+      }
+    },
+    "extreme": {
+      "open_high": {
+        "n": 647,
+        "miss": 2,
+        "examples": [
+          [
+            "984",
+            "100",
+            "careful-cfg5-gar143-one-reactive-44000-1e1aa807a7f5-cabinet-train-origin192-v1",
+            "-",
+            "regrasp",
+            "open_under_contact"
+          ],
+          [
+            "679",
+            "100",
+            "careful-cfg7-gar143-one-reactive-44000-1e1aa807a7f5-cabinet-train-origin192-v1",
+            "-",
+            "regrasp",
+            "open_under_contact"
+          ]
+        ]
+      },
+      "clearance": {
+        "n": 126,
+        "miss": 0,
+        "examples": []
+      }
+    },
+    "restart": {
+      "open_high": {
+        "n": 6,
+        "miss": 0,
+        "examples": []
+      },
+      "clearance": {
+        "n": 1,
+        "miss": 0,
+        "examples": []
+      }
+    }
+  },
+  "pooled": {
+    "three": {
+      "calls": 69885,
+      "changed": 1289,
+      "total_s": 280721.358,
+      "baseline": {
+        "direct": 7785,
+        "missed": 0,
+        "alerts": 12,
+        "decision_s": 16596.997,
+        "share": 5.912
+      },
+      "position_only": {
+        "direct": 19939,
+        "missed": 46,
+        "alerts": 197,
+        "decision_s": 44155.456000000006,
+        "share": 15.729
+      },
+      "with_wrist": {
+        "direct": 12930,
+        "missed": 3,
+        "alerts": 36,
+        "decision_s": 27409.047,
+        "share": 9.764
+      },
+      "no_anchor": {
+        "direct": 12051,
+        "missed": 1,
+        "alerts": 21,
+        "decision_s": 24956.811999999998,
+        "share": 8.89
+      },
+      "no_wrist": {
+        "direct": 16998,
+        "missed": 33,
+        "alerts": 106,
+        "decision_s": 35703.426,
+        "share": 12.718
+      },
+      "no_mass": {
+        "direct": 8222,
+        "missed": 0,
+        "alerts": 13,
+        "decision_s": 17442.222,
+        "share": 6.213
+      },
+      "hold": {
+        "direct": 8698,
+        "missed": 0,
+        "alerts": 8,
+        "decision_s": 17507.522,
+        "share": 6.237
+      },
+      "lift": {
+        "direct": 2427,
+        "missed": 0,
+        "alerts": 9,
+        "decision_s": 5296.442000000001,
+        "share": 1.887
+      },
+      "chosen": {
+        "direct": 11125,
+        "missed": 0,
+        "alerts": 17,
+        "decision_s": 22803.963,
+        "share": 8.123
+      }
+    },
+    "five": {
+      "calls": 79941,
+      "changed": 1653,
+      "total_s": 373378.043,
+      "baseline": {
+        "direct": 8213,
+        "missed": 0,
+        "alerts": 12,
+        "decision_s": 17604.153,
+        "share": 4.715
+      },
+      "position_only": {
+        "direct": 21419,
+        "missed": 51,
+        "alerts": 205,
+        "decision_s": 47791.253000000004,
+        "share": 12.8
+      },
+      "with_wrist": {
+        "direct": 13807,
+        "missed": 4,
+        "alerts": 39,
+        "decision_s": 29535.780999999995,
+        "share": 7.91
+      },
+      "no_anchor": {
+        "direct": 12747,
+        "missed": 1,
+        "alerts": 21,
+        "decision_s": 26555.477999999996,
+        "share": 7.112
+      },
+      "no_wrist": {
+        "direct": 18105,
+        "missed": 34,
+        "alerts": 107,
+        "decision_s": 38246.299999999996,
+        "share": 10.243
+      },
+      "no_mass": {
+        "direct": 8705,
+        "missed": 0,
+        "alerts": 13,
+        "decision_s": 18589.578,
+        "share": 4.979
+      },
+      "hold": {
+        "direct": 9066,
+        "missed": 0,
+        "alerts": 8,
+        "decision_s": 18310.439000000002,
+        "share": 4.904
+      },
+      "lift": {
+        "direct": 2714,
+        "missed": 0,
+        "alerts": 9,
+        "decision_s": 5995.987000000001,
+        "share": 1.606
+      },
+      "chosen": {
+        "direct": 11780,
+        "missed": 0,
+        "alerts": 17,
+        "decision_s": 24306.425,
+        "share": 6.51
+      }
+    },
+    "filters": {
+      "scheduled": [
+        130,
+        21,
+        377.68
+      ],
+      "jaw_open_or_changes": [
+        44449,
+        961,
+        230270.25
+      ],
+      "not_at_pickup_site": [
+        13538,
+        609,
+        93525.23
+      ],
+      "raised_or_drawer_not_in_range": [
+        405,
+        11,
+        1413.63
+      ],
+      "unclear_wrist": [
+        7612,
+        47,
+        18255.49
+      ],
+      "unsteady": [
+        2027,
+        4,
+        5229.36
+      ],
+      "direct": [
+        11780,
+        0,
+        24306.43
+      ]
+    }
+  }
+}
