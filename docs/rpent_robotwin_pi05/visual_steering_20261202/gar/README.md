@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+**GAR 177，离线复查**　[分段训练、续训资源与缓存](193_sampling177.md) · [语义引导与百步窗口](194_semantic177.md) · [视觉纯函数与 1,289 次反应索引](195_geometry177.md)。本轮保留 GAR 174 训练和正式评测。
+
 **GAR 176**　[恢复与缓存](190_runtime176.md) · [8 号样本和分开调节](191_guidance176.md) · [视觉分流与控制器验证](192_preview176.md) · [下版确认项](189_next175.md)
 
 **175 · 2026-12-25**　[资产总表与九组影片](186_assets175.md) · [选点、权重与双条件 CFG](187_methods175.md) · [12 组评测、函数和缓存](188_queue175.md) · [下一轮增加 9 条恢复与 20 点](189_next175.md)
