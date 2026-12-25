@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+**175 · 2026-12-25**　[资产总表与九组影片](186_assets175.md) · [选点、权重与双条件 CFG](187_methods175.md) · [12 组评测、函数和缓存](188_queue175.md) · [下一轮增加 9 条恢复与 20 点](189_next175.md)
+
 **174 · 2026-12-25**　[百步训练与简化评测](183_horizon174.md) · [100k 和 93k 双里程碑](182_results174.md) · [九组三栏连续视频和指标](184_follow174.md) · [恢复预演与函数验证](185_recovery174.md)
 
 **173 · 2026-12-25**　[三份权重与资产](177_results173.md) · [引导 CFG 与重点监督](178_guidance173.md) · [九条恢复示范](179_failures173.md) · [百步主线](180_window173.md) · [评测集维护](181_benchmark173.md) · [三栏视频与原始数据](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/gar170-follow-100k-20261225)
