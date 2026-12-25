@@ -1,5 +1,7 @@
 # 176 · 100 步的最小改动与验证顺序
 
+**12 月 25 日更新。** 评测收敛到预测和执行都为 100，撤掉文中早期设想的固定执行 50 档。以[百步主线](180_window173.md)和[评测表](181_benchmark173.md)为准。
+
 [实验理由与文献](173_window172.md) · [170 部署存档](https://github.com/Yutenji-Nyamu/rlinf_fastwam/releases/tag/gar170-restart-100k-20261224) · [训练参数](165_train170.md) · [测评加速](152_eval163.md)
 
 ## 先把三个变量拆开
