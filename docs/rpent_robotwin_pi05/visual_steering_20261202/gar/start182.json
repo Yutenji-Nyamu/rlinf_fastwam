@@ -1,0 +1,381 @@
+{
+  "first_save": {
+    "seconds": 42.605375909944996,
+    "elapsed_at_last_write_sec": [
+      10.74,
+      13.86,
+      41.25,
+      42.61
+    ],
+    "order": [
+      "rank0",
+      "rank1",
+      "inference",
+      "complete"
+    ]
+  },
+  "measurement": "GAR 182 formal joint run. Rank counts at checkpoint or the first log after checkpoint. All rates except last learning rate from the listed measurement span.",
+  "checkpoint": {
+    "at": 500,
+    "files": [
+      "size_policy.json",
+      "actor/model_state_dict/full_weights.pt",
+      "actor/local_shard_checkpoint/checkpoint_rank_0.pt",
+      "actor/local_shard_checkpoint/checkpoint_rank_1.pt"
+    ],
+    "sizes": [
+      379,
+      2773889747,
+      1380831931,
+      4167028795
+    ],
+    "bytes": 8321750852,
+    "channels": [
+      {
+        "rank": 0,
+        "after": 0,
+        "through": 500,
+        "windows": 8000,
+        "channels": [
+          1210,
+          50,
+          1267,
+          64,
+          1201,
+          59,
+          1267,
+          61,
+          141,
+          1121,
+          1559
+        ],
+        "hints": [
+          730,
+          2025,
+          1431,
+          1001,
+          750,
+          545,
+          345,
+          310,
+          237,
+          178,
+          136,
+          91,
+          58,
+          55,
+          25,
+          25,
+          22,
+          7,
+          14,
+          7,
+          8
+        ]
+      },
+      {
+        "rank": 1,
+        "after": 0,
+        "through": 500,
+        "windows": 8000,
+        "channels": [
+          1181,
+          47,
+          1281,
+          58,
+          1240,
+          84,
+          1205,
+          63,
+          120,
+          1175,
+          1546
+        ],
+        "hints": [
+          683,
+          1981,
+          1428,
+          1018,
+          749,
+          558,
+          435,
+          293,
+          238,
+          163,
+          118,
+          82,
+          77,
+          46,
+          37,
+          26,
+          24,
+          17,
+          10,
+          8,
+          9
+        ]
+      }
+    ],
+    "trainer": "h160_k20_d74_cos2_v1",
+    "history": 0.259306247420609
+  },
+  "trainer": {
+    "budget": 200000,
+    "batch": [
+      32,
+      16
+    ],
+    "layers": 12,
+    "horizon": 160,
+    "policy": "h160_k20_d74_cos2_v1",
+    "candidate_plan": [
+      200000,
+      "lowest_distinct_500",
+      180000
+    ],
+    "saved": 500,
+    "resource_min_med_mean_max": {
+      "prefill": {
+        "readings": 284,
+        "seconds": 968.8,
+        "memory_gib": [
+          730.503,
+          1158.915,
+          1157.619,
+          1514.897
+        ],
+        "by_card": [
+          {
+            "gib": [
+              0.008,
+              35.918,
+              32.421,
+              35.919
+            ],
+            "active": [
+              0,
+              12.5,
+              33.028,
+              100
+            ]
+          },
+          {
+            "gib": [
+              0.009,
+              35.991,
+              32.415,
+              35.991
+            ],
+            "active": [
+              0,
+              15,
+              33.827,
+              100
+            ]
+          }
+        ]
+      },
+      "training": {
+        "readings": 118,
+        "seconds": 390.8,
+        "memory_gib": [
+          655.129,
+          685.224,
+          686.005,
+          708.823
+        ],
+        "by_card": [
+          {
+            "gib": [
+              0.008,
+              73.926,
+              47.513,
+              73.926
+            ],
+            "active": [
+              0,
+              13,
+              32,
+              100
+            ]
+          },
+          {
+            "gib": [
+              0.008,
+              75.544,
+              48.657,
+              75.544
+            ],
+            "active": [
+              0,
+              23,
+              36.847,
+              100
+            ]
+          }
+        ]
+      },
+      "steady": {
+        "readings": 74,
+        "seconds": 243.2,
+        "memory_gib": [
+          655.129,
+          683.228,
+          683.271,
+          697.159
+        ],
+        "by_card": [
+          {
+            "gib": [
+              34.553,
+              73.926,
+              67.539,
+              73.926
+            ],
+            "active": [
+              0,
+              47.5,
+              47.851,
+              99
+            ]
+          },
+          {
+            "gib": [
+              37.202,
+              75.544,
+              69.321,
+              75.544
+            ],
+            "active": [
+              0,
+              65,
+              56.392,
+              100
+            ]
+          }
+        ]
+      }
+    },
+    "stage": "gar182_train",
+    "first_end": 6500,
+    "slot_count": 41186,
+    "slot_gib": 805.044,
+    "prefill_wall": 1033.76,
+    "separate_check": 568.69,
+    "mode": "joint",
+    "batch_interval": [
+      401,
+      500
+    ],
+    "first_time": 394.04,
+    "step": 500,
+    "windows": [
+      8000,
+      8000
+    ],
+    "training_counters": [
+      {
+        "warm_batches": 499,
+        "batches": 500,
+        "conflicts": 0,
+        "error": null
+      },
+      {
+        "warm_batches": 499,
+        "batches": 500,
+        "conflicts": 0,
+        "error": null
+      }
+    ],
+    "cuda_allocated": [
+      50.945528984069824,
+      53.53926181793213
+    ],
+    "cuda_reserved": [
+      72.23046875,
+      73.84765625
+    ],
+    "stats_seconds": [
+      0.381,
+      0.408,
+      0.414,
+      0.517
+    ],
+    "batch_first_loss": [
+      0.10738195478916168,
+      0.11303399503231049
+    ],
+    "batch_mean_first50": [
+      0.1455979238450527,
+      0.13785598888993264
+    ],
+    "loss_end": [
+      0.12958048097789288,
+      0.10949798099696637
+    ],
+    "bytes": 8321750852,
+    "saved_seconds": 391.88,
+    "saved_loss": 0.259306247420609,
+    "elapsed_to_save": 1994.33,
+    "storage": 8322363392,
+    "through_driver": 504,
+    "observed_driver": 504,
+    "updates_wall_after_first": 252,
+    "first_lr": 5e-8,
+    "latest_lr": 0.0000126,
+    "grad": [
+      0.397,
+      0.969,
+      1.209,
+      9.27
+    ],
+    "driver_step": [
+      0.37,
+      0.405,
+      0.414,
+      1.09
+    ],
+    "save_steps": {
+      "500": "43.1"
+    },
+    "average_loss_groups": [
+      0.54613,
+      0.29234,
+      0.180347,
+      0.146988,
+      0.130677
+    ]
+  },
+  "cache": {
+    "frames": 41186,
+    "built": 41186,
+    "same_memfd": true,
+    "gib": 805.0439,
+    "wall": 1033.76,
+    "reported": true,
+    "median_last": 0.7384999999999999,
+    "free_min": 730.5,
+    "peaks": [
+      35.919,
+      35.991
+    ],
+    "readings": 284
+  },
+  "shared": [
+    {
+      "n": 3,
+      "same": true
+    },
+    {
+      "n": 3,
+      "same": true
+    }
+  ],
+  "conditions": {
+    "active": "gar182_train",
+    "fallback": "last_in_queue",
+    "paused": "paused",
+    "cleanupTriggered": false,
+    "spilledBytes": 0
+  }
+}
