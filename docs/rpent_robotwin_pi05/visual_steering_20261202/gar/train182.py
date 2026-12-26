@@ -32,9 +32,9 @@ def launch(h,mode):
     if ok.returncode:
         root=h/'trials'if mode!='run' else JOBS/('gar182-drawer' if '-single-'in h.name else 'gar182-five')
         logs=sorted(root.glob('**/launches/*/driver.log'))
-        recent=tail(logs[-1]) if logs else ''
+        recent=tail(logs[-1],32000) if logs and logs[-1].stat().st_mtime>=t else ''
         err=memory_error(recent)
-        raise RuntimeError(f'{mode} {h.name} exit {ok.returncode}, memory failure {err} '+('OOM-kill ' if err else '')+recent[-1400:])
+        raise RuntimeError(f'{mode} {h.name} exit {ok.returncode}, memory failure {err} '+('OOM-kill ' if err else '')+'\n'+recent)
     return time.time()-t
 def profile(h,w,l):
     pre=read(h/'cpu182.json')

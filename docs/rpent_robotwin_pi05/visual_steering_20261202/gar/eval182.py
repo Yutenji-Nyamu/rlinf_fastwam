@@ -295,6 +295,14 @@ def cpu_pairs(mode):
                               stdin=subprocess.DEVNULL,stdout=log,stderr=log)
     (out/'activity.pid').write_text(str(proc.pid))
     return proc
+def summaries(mode):
+    # Official results are already sealed. A plotting or reporting error must not hold up the next run.
+    from split182 import score
+    from pairscore182 import main as compare
+    rows=score(mode)
+    assert len(rows)==(30 if mode=='joint' else 6)
+    assert all(v['scores']['all'][1]==192 for v in rows)
+    compare(mode)
 def formal(mode):
     job=JOBS/('gar182-five' if mode=='joint'else 'gar182-drawer')
     last,best,ninety=read(job/'retention118.json')['evaluation']
@@ -338,6 +346,8 @@ def formal(mode):
     assert n==(5760 if mode=='joint' else 1152)
     save(basefolder/'done.json',dict(at=time.time(),rollouts=n))
     note(basefolder,'scored',mode=mode,episodes=n)
+    try:summaries(mode)
+    except Exception:traceback.print_exc()
     if pairs is not None:print('follow CPU exit',pairs.wait(),flush=True)
 def main():
     mode=sys.argv[1];assert mode in ('bench','dry','joint','single')

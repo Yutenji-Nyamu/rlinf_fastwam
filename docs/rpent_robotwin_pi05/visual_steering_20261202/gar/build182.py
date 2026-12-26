@@ -33,6 +33,10 @@ def build(w,l,mode):
                 s=s.replace("sum(r['hist'])==192",f"sum(r['hist'])=={12*b}").replace('batch=32,micro=16,layers=12',f'batch={w},micro={b},layers={l}')
                 s=s.replace("else int(schedule[-1])",f"else {n}")
                 s=s.replace('timeout=420 if','timeout=600 if')
+                if mode in ('joint','single','budget-test'):
+                    line="    outcome=READ(launch/'outcome.json')"
+                    assert s.count(line)==1
+                    s=s.replace(line,"    if rc in (-9,137):raise RuntimeError(f'GAR driver exit {rc}')\n"+line)
                 if w==64:
                     orig='driver.write_bytes((TRAIN/driver.name).read_bytes())'
                     assert s.count(orig)==1

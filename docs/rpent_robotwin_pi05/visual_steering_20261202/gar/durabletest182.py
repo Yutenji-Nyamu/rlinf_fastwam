@@ -12,6 +12,12 @@ def main():
     sys.path.insert(0,str(h))
     import storage159 as st
     assert Path(st.__file__).parent==h
+    driver=(h/'train142.py').read_text()
+    section=driver[driver.index('    if rc in (-9,137):'):driver.index("    if rc or not outcome")]
+    for rc in (-9,137):
+        try:exec(textwrap.dedent(section),dict(rc=rc))
+        except RuntimeError as exc:assert str(exc)==f'GAR driver exit {rc}'
+        else:raise AssertionError('missing exit before read')
     worker=(h/'train142_worker.py').read_text()
     source=worker.split('def save_checkpoint(self,save_path,step=0):')[1].split('        ckpt.save(')[0]
     rank_record=compile(textwrap.dedent('def stash(self,save_path,step):'+source),'<staged-worker>','exec')

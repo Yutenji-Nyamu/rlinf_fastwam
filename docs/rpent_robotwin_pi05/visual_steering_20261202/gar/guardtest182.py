@@ -47,7 +47,8 @@ def exercise():
         assert g.run('joint',launch)==0 and starts==[6500]*5+[7000]*4
         assert delays==[30,60,120,240,30,60,120,240]
         assert g.run('joint',lambda:(31,1))==1
-        for cause in ('OutOfMemoryError','OOM-kill','No space left on device','WorkerCrashedError'):
+        for cause in ('OutOfMemoryError','OOM-kill','No space left on device','WorkerCrashedError',
+                      'GAR driver exit 137','GAR driver exit -9'):
             assert g.transient(1,cause)
         for name in ('hold.train','hold.pipeline'):
             flag=a/name;flag.touch()

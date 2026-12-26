@@ -16,4 +16,4 @@
 
 已用五题 40 局的旧权重试跑记录验证指标入口，30 对指令、初始位置和动作长度检查通过。这批只验证程序。
 
-五任务完成后运行 `python pairscore182.py joint`，抽屉单题使用 `single`。结果保存在对应的 `scores/pairscore.json`。其中 `rollouts` 存逐局数值，`pairs` 存同景差，`summary` 存汇总和失败种子。程序仅读取评测目录里已经结束的回合。
+[闭环入口](eval182.py)写完正式结果、释放模型后，在 CPU 上生成两张表。[分组表](split182.py) `scores/slices.json` 将专家同景、补采同景、新种子分开，按每题、每份权重、每个风格标出样本数和成功数。配对表则解释同一初景改变风格后的动作。若只需重新分析，分别运行 `python split182.py joint` 和 `python pairscore182.py joint`，抽屉单题使用 `single`。配对表保存在对应的 `scores/pairscore.json`。其中 `rollouts` 存逐局数值，`pairs` 存同景差，`summary` 存汇总和失败种子。程序仅读取评测目录里已经结束的回合。
