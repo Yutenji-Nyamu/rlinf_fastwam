@@ -1,0 +1,43 @@
+"""Parity on real expert/failed prefixes. Uses the native scene and score function in a process without GPUs."""
+from preview182 import *
+import contextlib
+def probe(engine,t,meta,r,uid):
+    from variant182 import Arm
+    total=0;calls=[];cmd=r['act'];w=r['w']
+    while total<len(cmd):
+        start=time.monotonic()
+        plan=cmd[total:total+160].astype(float)
+        a=engine.roll(t,meta['seed'],meta['params'],cmd[:total].astype(float),w[total],plan)
+        real=w[total+1:total+len(plan)+1]
+        if not len(real):break
+        assert np.isfinite(value(a))
+        err=float(np.max(abs(a.w[:len(real)]-real)))
+        assert err<1e-5,(uid,total,err)
+        arms=[Arm(engine.ep.task.robot,k)for k in ('left','right')]
+        goals=recommend(a,arms)
+        assert all(1<=d['slot']<=len(plan)for d in goals)
+        calls.append(dict(start=total,seconds=round(time.monotonic()-start,3),max_error=err,goals=goals,quality=value(a)))
+        total+=len(plan)
+        if a.ok:break
+    return dict(case=uid,success=bool(a.ok),checks=calls)
+def main(t):
+    init()
+    engine=Forecast()
+    seen=[]
+    stable=[p for p in sorted((A/'normal'/str(t)).glob('*/test.json'))if read(p)['stable'] and read(p)['success']][:3]
+    failed=[p for p in sorted((A/'normal'/str(t)).glob('1?????/meta.json'))if read(p)['error']<1e-5 and not read(p)['success']][:3]
+    assert len(stable)==len(failed)==3
+    for p in stable+failed:
+        meta=read(p.parent/'meta.json')
+        if p in stable:r=dict(np.load(p.parent/'base.npz'))
+        else:
+            z=np.load(p.parent/'reference.npz')
+            r=dict(act=z['act'],w=z['world'])
+        with open(os.devnull,'w')as null, contextlib.redirect_stdout(null):
+            out=probe(engine,t,meta,r,int(p.parent.name))
+        assert out['success']==(p in stable),(t,p,out)
+        seen.append(out);write(A/f'preview{t}.json',seen)
+        print(t,p.parent.name,out['success'],len(out['checks']),flush=True)
+if __name__=='__main__':
+    try:main(int(sys.argv[1]));os._exit(0)
+    except Exception:traceback.print_exc();os._exit(1)

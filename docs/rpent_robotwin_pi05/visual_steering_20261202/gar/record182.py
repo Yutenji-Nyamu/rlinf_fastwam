@@ -37,7 +37,7 @@ def capture(r,refs,scenes):
     assert r['control']==hashlib.sha256(z['act'].tobytes()).hexdigest()
     assert meta['seed']==r['seed'] and meta['text']==r['text']
     n=len(z['act']);assert n==r['n']
-    dst,ncopy=same_source(r,z,refs)
+    dst,ncopy=same_source(r,z,refs) if not (data/'no-reuse').exists() else (None,0)
     if dst:
         ref=Pixels(dst);digest=np.load(dst/'views.npy')
     from robots.robotwin.collection_rendering import configure_collection_cameras
@@ -72,7 +72,9 @@ def capture(r,refs,scenes):
                 before_record=time.monotonic()
                 render+=before_record-before
                 if ref and k in (0,ncopy)and not np.array_equal(rgb,ref[k]):
-                    if saved:raise ValueError('prefix mismatch '+key)
+                    if saved:
+                        (data/'no-reuse').touch()
+                        raise ValueError('prefix mismatch '+key)
                     ref.close();ref=None
                 writes.take(image=rgb)
                 record+=time.monotonic()-before_record
