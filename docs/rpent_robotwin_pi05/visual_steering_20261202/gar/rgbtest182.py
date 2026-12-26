@@ -150,8 +150,8 @@ def prepare(root=OUT):
         assert f'self.gar119.channel={channel}' in code
         compile(code,'episode119.py','exec')
         (tar/'episode119.py').write_text(code)
-        dest=OUT/'branches'/label
-        dest.mkdir(exist_ok=True)
+        dest=OUT/'branches'/label/'formal'/'A'
+        dest.mkdir(exist_ok=True,parents=True)
         entries.append(dict(budget=channel,out=str(dest),ref=None,n=len(jobs)))
         tasks.extend((channel,d['seed'])for d in jobs if not (dest/('seed-'+str(d['seed']))/'group141.json').is_file())
     assert sum(r['n']for r in entries)==target
@@ -187,6 +187,19 @@ def together(axis):
     save(OUT/'together.json',plan)
     return plan
 
+def routes(cfg):
+    # policy_command selects the original drawer service from the rollout layout.
+    from size_runtime import policy_command
+    checked=0
+    for entry in cfg['entries']:
+        for card in (5,6):
+            path=Path(entry['out'])/f'batches-g{card}.jsonl'
+            cmd=policy_command(['--max-batch','16','--metrics',str(path)])
+            assert Path(cmd[2]).name=='cabinet_policy73.py' and cmd[3:5]==['serve','normal'],cmd[2:5]
+            assert cmd[cmd.index('--max-batch')+1]=='16'
+            checked+=1
+    return checked
+
 def run():
     import group141
     from eval142 import adapt
@@ -196,6 +209,7 @@ def run():
         ("sum(len(s) for l in cfg['lanes'] for s in l)","item['n']")])
     axis=len(read(AXIS/'checks.json'))==80 if (AXIS/'checks.json').is_file() else False
     cfg=together(axis)
+    assert routes(cfg)==8
     if cfg['lanes']:test(OUT,cfg,str(O))
     check()
     if axis:check(AXIS)
@@ -220,7 +234,7 @@ def check(root=OUT):
             assert rec['success'] and rec['err']<1e-5
             x.update(success=1,steps=rec['steps'],stable=int(rec['stable']))
         else:
-            sub=OUT/'branches'/r['label']/f"seed-{r['seed']}"
+            sub=OUT/'branches'/r['label']/'formal'/'A'/f"seed-{r['seed']}"
             assert (sub/'group141.json').is_file()
             rec=read(sub/'result.json')
             observed=read(sub/'observed182.json')
@@ -248,6 +262,9 @@ def check(root=OUT):
 
 if __name__=='__main__':
     if sys.argv[1]=='worker':worker(int(sys.argv[4]),int(sys.argv[5]))
+    elif sys.argv[1]=='routes':
+        cfg=together(True)
+        print(len(cfg['lanes']),sum(map(len,cfg['lanes'])),routes(cfg),routes(read(AXIS/'plan.json')))
     elif sys.argv[1]=='prep':print(len(prepare()['lanes']))
     elif sys.argv[1]=='run':run()
     elif sys.argv[1]=='axis':axis_cases();print(sum(map(len,together(True)['lanes'])))
