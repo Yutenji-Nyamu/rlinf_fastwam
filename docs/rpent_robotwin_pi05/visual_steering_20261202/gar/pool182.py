@@ -180,16 +180,21 @@ def drawing(dst,info,width,mode,preview=False):
         assert stats['locality']['keys']==stats['distinct']
         assert stats['mean_valid']==float(lens[out].mean())
     np.save(dst/f'draws{width}.npy',out)
+    # The schedule, role, channel, noise and motion targets keep their original keys.
+    # Collapse only identical frozen prefix values, independently in every lease.
+    from compact182 import aliases,mapping
+    alias=aliases(info,A/'prefix-hashes',offset,NEW) if mode!='smoke'else np.arange(offset,dtype=np.int32)
+    stats['draw_sha256']=hashlib.sha256(out.astype('<i4').tobytes()).hexdigest()
+    stats['unique_slots_before']=[]
     for part,(lo,hi)in enumerate(zip(edges,edges[1:])):
         context=dst/'active'/f'{width}-{part}';context.mkdir(parents=True,exist_ok=True)
         draw=out[lo*width:hi*width]
-        keys=np.full(offset,-1,dtype='i4')
-        order=np.unique(draw)
-        keys[order]=np.arange(len(order))
+        order,keys,active=mapping(draw,alias)
+        stats['unique_slots_before'].append(active)
         np.save(context/'slots.npy',keys)
         np.save(context/'order.npy',order)
         size=round(len(order)*(17842176+3145728+36)/2**30,3)
-        rec=dict(version=182,source='pixels',batch=width,part=part,lo=lo,hi=hi,slots=len(order),active=len(order),gib=size,
+        rec=dict(version=182,source='pixels',batch=width,part=part,lo=lo,hi=hi,slots=len(order),active=active,gib=size,
                  sha=hashlib.sha256((context/'slots.npy').read_bytes()).hexdigest())
         slots.append([len(order),size]);write(context/'map.json',rec)
     stats.update(edges=edges,maps=slots,cache_slots=sum(r[0]for r in slots),max_gib=max(r[1]for r in slots))
