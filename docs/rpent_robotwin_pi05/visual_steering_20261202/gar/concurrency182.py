@@ -3,20 +3,29 @@ from shoot182 import *
 from concurrent.futures import ThreadPoolExecutor
 def test():
     items=read(A/'study.json')['items']
-    # All 32 scanner realignments have real model prefixes and near-identical scene complexity.
-    pool=[r for r in items if r['mode']=='recovered_axis'and not(A/'frames'/r['key']/'pass.json').exists()]
-    pool.sort(key=lambda r:r['n'])
-    if len(pool)<24:raise RuntimeError('Need 24 pending comparable camera episodes')
-    # Two waves per GPU. Four versus eight at the same image quality.
-    picks=pool[(len(pool)-24)//2:][:24]
-    sel={5:picks[1::3],6:[x for i,x in enumerate(picks)if i%3!=1]}
+    # Measure matched sources at identical quality; count all accepted take variants for training.
+    styles=('fast','careful','lift_high')
+    groups=collections.defaultdict(dict)
+    for x in items:
+        if x['t']==4 and x['mode']in styles and not (A/'frames'/x['key']/'pass.json').exists():
+            groups[x['i']][x['mode']]=x
+    groups=sorted([[g[m]for m in styles]for g in groups.values()if len(g)==3],
+                  key=lambda g:sum(r['n']for r in g))
+    counts={5:8,6:15}
+    n=sum(counts.values())
+    if len(groups)<n:raise RuntimeError('Need matching scenes')
+    groups=groups[(len(groups)-n)//2:][:n]
+    selected={int(n*(i+.5)/counts[5])for i in range(counts[5])}
+    sel={c:[g for i,g in enumerate(groups)if (i in selected)==(c==5)]for c in counts}
+    assert all(len(sub)==counts[c]for c,sub in sel.items())
     tag='timing-'+str(time.time_ns())
     (A/'timing.active').write_text(tag)
     def run(card):
-        lanes=len(sel[card])//2
-        keys=[r['key']for r in sel[card]]
+        lanes=counts[card]
+        jobs=[[r['key']for r in g]for g in sel[card]]
+        keys=sum(jobs,[])
         name=tag+'-'+str(card)
-        schedule(name,'study.json',[[k]for k in keys],{card:lanes},True)
+        schedule(name,'study.json',jobs,{card:lanes},True)
         w=A/name
         logs=[json.loads(l)for l in(w/'history.jsonl').read_text().splitlines()]
         idx=card-5
@@ -27,11 +36,15 @@ def test():
         return dict(card=card,lanes=lanes,n=len(rows),complete=len(rows)==len(keys),
               wall=logs[-1]['elapsed'],peak_mib=peak,available=min(l['free_host_GiB']for l in logs),
               frames=sum(r['measured']for r in rows),rate=sum(r['measured']for r in rows)/logs[-1]['elapsed'],
-              warm=warm,active=run_rate,max_error=max((max(r['qerr'],r['werr'])for r in rows),default=None))
+              warm=warm,active=run_rate,
+              actions_per_scene=sum(r['n'] for r in rows)/lanes,
+              cold=sum(r['seconds'] for r in rows if not r['display_reuse']),
+              warm_rate=lanes*sum(r['measured'] for r in rows if r['display_reuse'])/
+                         max(1,sum(r['seconds'] for r in rows if r['display_reuse'])),max_error=max((max(r['qerr'],r['werr'])for r in rows),default=None))
     with ThreadPoolExecutor(2)as ex:rows=list(ex.map(run,[5,6]))
     ok=[r for r in rows if r['complete']and r['max_error']<1e-5 and r['peak_mib']<75500]
     if not ok:raise RuntimeError(str(rows))
-    selected=max(ok,key=lambda r:r['warm'])
+    selected=max(ok,key=lambda r:r['warm_rate'])
     save(A/'timed182.json',dict(results=rows,selected=selected['lanes'],spp=8))
     print('film',rows,selected['lanes'],flush=True)
 if __name__=='__main__':
@@ -44,4 +57,7 @@ if __name__=='__main__':
             print('Cold comparison incomplete. Preserve the working full-graph prefill.',flush=True)
     with (A/'frames.lock').open('a+')as file:
         fcntl.flock(file,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        if not (A/'branch-pass.json').exists():
+            from rehearse182 import certify
+            certify()
         test()

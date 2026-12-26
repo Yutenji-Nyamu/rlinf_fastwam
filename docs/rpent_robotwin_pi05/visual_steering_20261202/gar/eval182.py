@@ -66,35 +66,54 @@ class Resident(dict):
         for p in self.workers.values():
             try:p.wait(12)
             except subprocess.TimeoutExpired:end(p)
+        self.workers.clear()
 
 @contextlib.contextmanager
-def servers(out,path,rev,width):
+def servers(out,path,rev,width,pool=None,extras=()):
     out.mkdir(parents=True,exist_ok=True)
-    idle()
-    procs=Resident()
+    procs=pool if pool is not None else Resident()
+    assert not procs
+    if procs.workers:
+        # Only keep our own waiting physics processes. Reserve space for model reload.
+        mine={p.pid for p in procs.workers.values() if p.poll() is None}
+        current=subprocess.check_output(['nvidia-smi','-i','5,6','--query-compute-apps=pid',
+                       '--format=csv,noheader,nounits'],text=True).splitlines()
+        resident={int(i) for i in current if i.strip().isdigit()}
+        if not resident or resident-mine or max(x[1] for x in base.resources()['gpu'])>55000-13000*len(extras):
+            procs.release()
+    if not procs.workers:idle()
+    retained=sum(p.poll() is None for p in procs.workers.values())
     start=time.monotonic()
     try:
-        for card in CARDS:
-            port=58200+card
-            with socket.socket()as sock:sock.bind(('127.0.0.1',port))
-            cfg=environment(card)
-            cfg.update(GAR182_REVISION=rev,GAR182_TRIAL_ROWS=str(width),GAR_BUDGET='4')
-            rules=out/f'control{card}.json'
-            save(rules,dict(routes={str(k):str(out/f'net{card}-channel{k}.jsonl')for k in (5,6,7,8)}))
-            cmd=[setting('--pi05-python'),'-Bu',E/'eval142_policy.py','serve',O,rules,'--model-path',path,
-                 '--rlinf-repo',setting('--pi05-rlinf-repo'),'--max-batch','16','--wait-ms','30','--port',port,
-                 '--metrics',out/f'setup{card}.jsonl']
-            procs[card]=launch(False,cmd,cfg,out/f'service{card}.log')
+        entries=[(out,path,rev),*extras]
+        for idx,(dest,checkpoint,sha) in enumerate(entries):
+            dest.mkdir(parents=True,exist_ok=True)
+            for card in CARDS:
+                port=58200+10*idx+card
+                with socket.socket()as sock:
+                    sock.setsockopt(socket.SOL_SOCKET,socket.SO_REUSEADDR,1)
+                    sock.bind(('127.0.0.1',port))
+                cfg=environment(card)
+                cfg.update(GAR182_REVISION=sha,GAR182_TRIAL_ROWS=str(width),GAR_BUDGET='4')
+                rules=dest/f'control{card}.json'
+                save(rules,dict(routes={str(k):str(dest/f'net{card}-channel{k}.jsonl')for k in (5,6,7,8)}))
+                cmd=[setting('--pi05-python'),'-Bu',E/'eval142_policy.py','serve',O,rules,'--model-path',checkpoint,
+                     '--rlinf-repo',setting('--pi05-rlinf-repo'),'--max-batch','16','--wait-ms','30','--port',port,
+                     '--metrics',dest/f'setup{card}.jsonl']
+                procs[port]=launch(False,cmd,cfg,dest/f'service{card}.log')
         while True:
             if any(pr.poll() is not None for pr in procs.values()):raise RuntimeError('Read service log')
             if time.monotonic()-start>480:raise TimeoutError('Serving')
-            if all(ready(58200+c)for c in CARDS):break
+            if all(ready(port)for port in procs):break
             time.sleep(2)
-        save(out/'model.json',dict(name=path.name,sha256=rev,width=width,seconds=time.monotonic()-start))
+        for idx,(dest,checkpoint,sha) in enumerate(entries):
+            save(dest/'model.json',dict(name=checkpoint.name,sha256=sha,width=width,retained=retained,
+                 ports=[58200+10*idx+c for c in CARDS],seconds=time.monotonic()-start))
         yield procs
     finally:
-        procs.release()
+        if pool is None:procs.release()
         for pr in procs.values():end(pr)
+        procs.clear()
 def receipts(out,t,chs,seeds,rev,bank):
     left=[];results=[]
     for seed in seeds:
@@ -110,9 +129,9 @@ def receipts(out,t,chs,seeds,rev,bank):
             results.append(r)
         if missing:left.append([seed,missing])
     return left,results
-def wave(out,services,t,jobs,lanes,rev):
+def wave(out,services,t,jobs,lanes,routes):
     folder=out/f"clients-{t}-{time.time_ns()}";folder.mkdir()
-    save(folder/'work.json',dict(task=t,jobs=jobs,revision=rev,out=str(out),prime=out.name=='prime'))
+    save(folder/'work.json',dict(task=t,jobs=jobs,routes=routes,prime=out.name=='prime'))
     (folder/'next').write_text('0')
     procs={};pids={};start=time.time();errors=[]
     def client(c,i):
@@ -122,7 +141,8 @@ def wave(out,services,t,jobs,lanes,rev):
         if fresh:time.sleep(.65)
     req=sum(len(chs)for _,chs in jobs)
     def count():
-        return sum((out/str(t)/str(ch)/str(seed)/'result.json').is_file()for seed,chs in jobs for ch in chs)
+        return sum((Path(routes[idx]['out'])/str(t)/str(ch)/str(seed)/'result.json').is_file()
+                   for seed,chs in jobs for idx,ch in chs)
     try:
         for i in range(min(len(jobs),lanes)):
             client(CARDS[i%2],i//2)
@@ -152,20 +172,34 @@ def wave(out,services,t,jobs,lanes,rev):
         (folder/'stop').touch()
         for pr in procs.values():end(pr)
     return folder
-def group(out,t,filters,services,lanes,rev,size=192):
+def group(out,t,filters,services,lanes,rev,size=192,extras=()):
+    """Run all settings on one seed before advancing. Each rollout resets the native world."""
     bank=read(D/'tasks'/TASKS[t]/'bank.json')
     assert len(set(bank['seeds']))==192 and digest(bank['by_seed'])==bank['sha256']
-    seeds=bank['seeds'][:size];made=[];total=len(filters)*size
-    for k in range(6):
-        left,results=receipts(out,t,filters,seeds,rev,bank)
-        if not left:break
+    seeds=bank['seeds'][:size]
+    specs=[(out,rev,filters),*extras]
+    routes=[dict(out=str(dst),revision=sha,offset=10*i)for i,(dst,sha,_)in enumerate(specs)]
+    total=size*sum(len(fs)for _,_,fs in specs)
+    for k in range(7):
+        todo=collections.defaultdict(list)
+        for idx,(dst,sha,fs)in enumerate(specs):
+            for seed,channels in receipts(dst,t,fs,seeds,sha,bank)[0]:
+                todo[seed].extend((idx,ch)for ch in channels)
+        if not todo:break
+        if k==6:raise RuntimeError('Unfinished scene claims')
         if (A/'hold.eval').exists():raise RuntimeError('Paused')
-        made.append(wave(out,services,t,left,lanes,rev))
-    left,results=receipts(out,t,filters,seeds,rev,bank)
-    if left:raise RuntimeError('Unfinished scene claims')
-    assert len(results)==total
+        wave(out,services,t,list(todo.items()),lanes,routes)
     resources=[json.loads(line)for d in out.glob(f'clients-{t}-*')if(d/'resources.jsonl').exists()
                for line in (d/'resources.jsonl').read_text().splitlines()]
+    times=[read(p)for p in out.glob(f'clients-{t}-*/current.json')]
+    reports=[]
+    for dst,sha,fs in specs:
+        left,results=receipts(dst,t,fs,seeds,sha,bank)
+        assert not left and len(results)==len(fs)*size
+        reports.append(profile(dst,t,fs,bank,results,size,resources,times,lanes,total))
+    return reports if extras else reports[0]
+def profile(out,t,filters,bank,results,size,resources,times,lanes,shared_total):
+    total=len(results)
     summary=[]
     for ch in filters:
         rs=[r for r in results if r['channel']==ch];valid=[r['steps']for r in rs if r['success']]
@@ -181,10 +215,9 @@ def group(out,t,filters,services,lanes,rev,size=192):
         assert entry['n']==size
         save(out/str(t)/str(ch)/'verified.json',entry)
         summary.append(entry)
-    times=[read(p)for p in out.glob(f'clients-{t}-*/current.json')]
     wall=sum(r['elapsed']for r in times)
     peak=[max(r['gpu'][i][1]for r in resources)for i in range(2)]
-    row=dict(task=t,conditions=summary,wall=wall,seconds192=wall*192/total,total=total,peak_mib=peak,
+    row=dict(task=t,conditions=summary,wall=wall,shared_total=shared_total,seconds192=wall*192/shared_total,total=total,peak_mib=peak,
              min_host=min(x['free_host_GiB']for x in resources),lanes=lanes,
              affected=sum(len(r['failures'])for r in times))
     save(out/str(t)/'profile.json',row)
@@ -195,15 +228,44 @@ def proof(path,tag,mode):
     rev=revision(path)
     cases=[(0,[5],48)] if mode=='bench' else [(i,[5,6,7,8],2)for i in range(5)]
     results=[]
-    with servers(out,path,rev,12)as p:
-        # Condition both timings on the same hot workers. Keep all cold-start cost visible.
-        if mode=='bench':
-            prime=out/'prime';prime.mkdir(exist_ok=True)
-            group(prime,0,[5],p,24,rev,24)
-        for t,chs,n in cases:
-            for lanes in ([16,24]if mode=='bench'else[4]):
-                sub=out/f'lanes-{lanes}';sub.mkdir(exist_ok=True)
-                results.append(group(sub,t,chs,p,lanes,rev,n))
+    pool=Resident()
+    try:
+        with servers(out,path,rev,12,pool)as p:
+            # Condition both timings on the same hot workers. Keep all cold-start cost visible.
+            if mode=='bench':
+                prime=out/'prime';prime.mkdir(exist_ok=True)
+                group(prime,0,[5],p,24,rev,24)
+            for t,chs,n in cases:
+                for lanes in ([16,24]if mode=='bench'else[4]):
+                    sub=out/f'lanes-{lanes}';sub.mkdir(exist_ok=True)
+                    results.append(group(sub,t,chs,p,lanes,rev,n))
+        if mode=='dry':
+            # Re-open the same weights, after changing tasks four times, and compare all arrays.
+            again=out/'reload'
+            copies=[(again/str(i),path,rev) for i in [1,2]]
+            with servers(again,path,rev,12,pool,copies)as p:
+                group(again,0,[5,6,7,8],p,4,rev,2,[(d,s,[5])for d,_,s in copies])
+            report=[]
+            for original in (out/'lanes-4/0').glob('*/*/result.json'):
+                a=read(original)
+                b=read(again/original.relative_to(out/'lanes-4'))
+                assert (a['success'],a['steps'],a['hashes'])==(b['success'],b['steps'],b['hashes'])
+                report.append([a['seed'],a['channel']])
+            assert len(report)==8
+            for dest,_,sha in copies:
+                for file in (dest/'0/5').glob('*/result.json'):
+                    a,b=read(file),read(again/file.relative_to(dest))
+                    assert (a['success'],a['steps'],a['hashes'])==(b['success'],b['steps'],b['hashes'])
+                    report.append([a['seed'],a['channel'],int(dest.name)])
+            assert len(report)==12
+            # One worker/card measured here. Keep the spare for the largest scene and different grouping.
+            trial_peak=max(read(again/'0/profile.json')['peak_mib'])
+            one_peak=max(max(r['peak_mib'])for r in results)
+            cost=max(4352,one_peak-12526)
+            capacity=next((2*k for k in (8,6) if trial_peak+(k-1)*cost<76300),0)
+            save(again/'verified.json',dict(pairs=report,retained=read(again/'model.json')['retained'],
+                peak_mib=trial_peak,additional_mib=cost,lanes=capacity))
+    finally:pool.release()
     if mode=='bench':
         a,b=results
         bank=read(D/'tasks'/TASKS[0]/'bank.json')
@@ -242,16 +304,35 @@ def formal(mode):
     cfg=read(W/'eval-profile.json')
     lanes=cfg['lanes'];steps=[(best,[5,6,7,8]),(last,[5]),(ninety,[5])]
     summary=[]
-    for step,conditions in steps:
-        path=job/'checkpoints'/f'global_step_{step}'
-        root=basefolder/str(step);root.mkdir(exist_ok=True,parents=True)
-        rev=revision(path)
-        with servers(root,path,rev,12)as services:
-            for t in range(5 if mode=='joint' else 1):
-                r=group(root,t,conditions,services,lanes,rev)
-                summary.append(dict(ckpt=step,**r))
-                save(basefolder/'results.json',summary)
-        idle()
+    pool=Resident()
+    proof=read(W/'task-probe/reload/verified.json')
+    multi=proof.get('lanes',0)
+    try:
+        if multi:
+            roots=[basefolder/str(step)for step,_ in steps]
+            models=[job/'checkpoints'/f'global_step_{step}'for step,_ in steps]
+            aliases=[revision(path)for path in models]
+            assert len(set(aliases))==3
+            entries=list(zip(roots,models,aliases))
+            additional=[(r,s,[5]) for r,_,s in entries[1:]]
+            with servers(*entries[0],12,pool,entries[1:])as services:
+                for t in range(5 if mode=='joint' else 1):
+                    reports=group(roots[0],t,steps[0][1],services,multi,aliases[0],192,additional)
+                    for step,row in zip((s for s,_ in steps),reports):
+                        summary.append(dict(ckpt=step,**row))
+                    save(basefolder/'results.json',summary)
+        else:
+            for step,conditions in steps:
+                path=job/'checkpoints'/f'global_step_{step}'
+                root=basefolder/str(step);root.mkdir(exist_ok=True,parents=True)
+                rev=revision(path)
+                with servers(root,path,rev,12,pool)as services:
+                    for t in range(5 if mode=='joint' else 1):
+                        r=group(root,t,conditions,services,lanes,rev)
+                        summary.append(dict(ckpt=step,**r))
+                        save(basefolder/'results.json',summary)
+    finally:pool.release()
+    idle()
     n=sum(q['total']for q in summary)
     assert n==(5760 if mode=='joint' else 1152)
     save(basefolder/'done.json',dict(at=time.time(),rollouts=n))

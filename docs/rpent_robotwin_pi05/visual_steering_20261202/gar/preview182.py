@@ -21,6 +21,17 @@ def tune(task,planner):
         finally:robot._entity_qf=normal
     task.take_action=move
     for side in ['left','right']:planner.wrap(getattr(robot,side+'_mplib_planner'),side)
+def activate(task,planner):
+    # The periodic callback inside the native controller marks the *end* of a physics tick.
+    # Keep it for reuse only inside that tick. Still call the original render for every image.
+    native=task._update_render
+    task._update_render=lambda:None
+    try:
+        tune(task,planner)
+        return task._update_render
+    finally:
+        task._update_render=native
+
 class Forecast:
     def __init__(self):
         from fast156 import PlannerCache
@@ -39,23 +50,28 @@ class Forecast:
             tune(self.ep.task,self.planner)
             _,self.origin=world(self.ep)
             for v in past:self.ep.task.take_action(v.copy(),action_type='qpos')
-        ep=self.ep;task=ep.task
-        q0,x=world(ep)
-        err=float(np.max(abs(x-here)))
-        if err>=1e-5:raise ValueError(('forecast prefix drift',seed,len(past),err))
-        q=[];w=[];ref=[]
-        for u in proposal:
-            task.take_action(u.copy(),action_type='qpos')
-            a,b=world(ep);q.append(a);w.append(b)
-            if t==3:ref.append([task.plasticbox.get_functional_point(k)[:3]for k in range(2)])
-            if t==4:ref.append(task.scanner.get_functional_point(0))
-            if task.eval_success:break
-        self.prefix=np.vstack([past,proposal[:len(w)]])
-        # Use the native 3-D distance, including a can perched on the rim. The task's
-        # final success check also requires contact, elevation and orientation.
-        near_basket=bool(t==2 and np.abs(w[-1][0]-w[-1][1]).sum()<.15 and w[-1][0,2]>self.origin[0,2])
-        return SimpleNamespace(t=t,seed=seed,ok=bool(task.eval_success),q=np.array(q),w=np.array(w),near_basket=near_basket,
-               ref=np.asarray(ref),start=q0,here=here,origin=self.origin,error=err)
+        result=measure(self.ep,seed,past,here,proposal,self.origin)
+        self.prefix=np.vstack([past,proposal[:len(result.w)]])
+        return result
+
+def measure(ep,seed,past,here,proposal,origin,step=None):
+    t=ep.t;task=ep.task
+    q0,x=world(ep)
+    err=float(np.max(abs(x-here)))
+    if err>=1e-5:raise ValueError(('forecast prefix drift',seed,len(past),err))
+    q=[];w=[];ref=[]
+    for u in proposal:
+        task.take_action(u.copy(),action_type='qpos')
+        a,b=world(ep);q.append(a);w.append(b)
+        if t==3:ref.append([task.plasticbox.get_functional_point(k)[:3]for k in range(2)])
+        if t==4:ref.append(task.scanner.get_functional_point(0))
+        if step is not None:step(ep)
+        if task.eval_success:break
+    # Use the native 3-D distance, including a can perched on the rim. The task's
+    # final success check also requires contact, elevation and orientation.
+    near_basket=bool(t==2 and np.abs(w[-1][0]-w[-1][1]).sum()<.15 and w[-1][0,2]>origin[0,2])
+    return SimpleNamespace(t=t,seed=seed,ok=bool(task.eval_success),q=np.array(q),w=np.array(w),near_basket=near_basket,
+           ref=np.asarray(ref),start=q0,here=here,origin=origin,error=err)
 def lifts(r):
     return (r.w[:,:2,2].max(0)-r.origin[:2,2])>.033
 def value(r):
@@ -137,24 +153,29 @@ def recommend(r,arms):
         if pos not in used:clean.append(item)
         used.add(pos)
     return clean[:4]
+def decision(ep,result,advice):
+    from variant182 import Arm
+    if advice and not result.ok:
+        arms=[Arm(ep.task.robot,s)for s in ('left','right')]
+        goals=recommend(result,arms)
+    else:goals=[]
+    return dict(quality=value(result),success=result.ok,goals=goals,error_mm=result.error*1000)
+
 def serve():
     pipe=os.fdopen(os.dup(1),'w',buffering=1)
     with open(os.devnull,'w')as null:os.dup2(null.fileno(),1)
+    from vulkan182 import init_sapien
+    init_sapien()
     from sim_cpu79 import prepare_physics
     prepare_physics()
     init()
-    from variant182 import Arm
     engine=Forecast()
     for line in sys.stdin:
         try:
             r=json.loads(line)
             result=engine.roll(r['t'],r['seed'],r['params'],np.asarray(r['past'],float).reshape(-1,14),
                  np.array(r['here'],float),np.asarray(r['plan'],float))
-            if r['advice']and not result.ok:
-                arms=[Arm(engine.ep.task.robot,s)for s in ('left','right')]
-                goals=recommend(result,arms)
-            else:goals=[]
-            reply=dict(quality=value(result),success=result.ok,goals=goals,error_mm=result.error*1000)
+            reply=decision(engine.ep,result,r['advice'])
         except Exception:
             traceback.print_exc()
             reply=dict(failure=traceback.format_exc()[-400:])

@@ -73,7 +73,7 @@ def choose(ep,link,given,req,packed,result,actions):
         packed['_collection_request']=choice[0]
     with (ep.out/'reaction.jsonl').open('a')as f:
         print(json.dumps(dict(start=ep.step,call=req['call'],first=original,second=repeat,accepted=accepted),allow_nan=False),file=f)
-    return choice
+    return (*choice,accepted)
 def execute(ep,channel,link,display,path,row,bank,client,reset,job):
     from verify148 import Controller
     ep.policy=client;ep.out=path
@@ -83,6 +83,11 @@ def execute(ep,channel,link,display,path,row,bank,client,reset,job):
     (path/'reaction.jsonl').write_text('')
     ctrl=None
     if not ep.t:ctrl=Controller(ep);ctrl.channel=channel
+    keep=link is True
+    if keep:
+        from branch182 import Branch
+        task_id,seed_id=ep.t,ep.seed
+        link=Branch(ep,lambda:scene(task_id,seed_id,row,bank),trace)
     calls=[];proposals=[];given=[];tracks=[trace(ep)]
     frames=[];intr=[];extr=[]
     tic=now();pixels=simulate=checks=0.
@@ -104,18 +109,25 @@ def execute(ep,channel,link,display,path,row,bank,client,reset,job):
             before=len(client.raw)
             r=client.predict(packed);act=np.asarray(r['action'])
             tick=now();net=client.elapsed
-            choose_req,r,act=(ctrl.consider(req,packed,r,act)if ctrl else choose(ep,link,given,req,packed,r,act))
+            if ctrl:choose_req,r,act=ctrl.consider(req,packed,r,act)
+            else:choose_req,r,act,accept=choose(ep,link,given,req,packed,r,act)
+            if keep:
+                ep,part=link.take(accept)
+                task=ep.task
+                given.extend(act[:len(part)]);tracks.extend(part)
+                assert ep.step==start+len(part)
             checks+=now()-tick-(client.elapsed-net)
             proposals.append(act)
-            tick=now()
-            with patch.object(task,'_update_render',lambda:None):
-                for a in act:
-                    task.take_action(np.array(a,dtype=np.float64),action_type='qpos')
-                    if ctrl:ctrl.record(None,a,None)
-                    ep.step+=1;given.append(a);tracks.append(trace(ep))
-                    assert ep.step==task.take_action_cnt
-                    if task.eval_success or ep.step>=ep.limit or (ctrl and ctrl.stop(ep.step)):break
-            simulate+=now()-tick
+            if not keep:
+                tick=now()
+                with patch.object(task,'_update_render',lambda:None):
+                    for a in act:
+                        task.take_action(np.array(a,dtype=np.float64),action_type='qpos')
+                        if ctrl:ctrl.record(None,a,None)
+                        ep.step+=1;given.append(a);tracks.append(trace(ep))
+                        assert ep.step==task.take_action_cnt
+                        if task.eval_success or ep.step>=ep.limit or (ctrl and ctrl.stop(ep.step)):break
+                simulate+=now()-tick
             calls.append(dict(start=start,end=ep.step,decision=clean(choose_req),raw=[before,len(client.raw)]))
         wall=now()-tic
         success=bool(task.eval_success)
@@ -134,10 +146,12 @@ def execute(ep,channel,link,display,path,row,bank,client,reset,job):
                scenes=bank['sha256'],checkpoint=job['revision'],text=row['text'],calls=calls,events=client.calls,host=os.environ['CUDA_VISIBLE_DEVICES'],
                complete=time.time(),reset_s=reset,pixels_s=pixels,policy_s=client.elapsed,preview_s=checks,execution_s=simulate,wall=wall+reset,
                errors=errors,hashes={k:key(v)for k,v in z.items()})
+        if keep:result['carried']=dict(accepted=link.used,replayed=link.replayed)
         write(path/'result.json',result)
         print('end',ep.t,ep.seed,channel,success,ep.step,len(client.raw),round(reset,2),round(wall,2),flush=True)
     finally:
         if ctrl:ctrl.close()
+        if keep:link.close()
 def main(queue,lane=None):
     from robots.robotwin.pi05 import Pi05VLAClient
     from rpent.utils.rpc.http_rpc import HttpRpcClient
@@ -148,14 +162,22 @@ def main(queue,lane=None):
     card=int(os.environ['CUDA_VISIBLE_DEVICES'])
     gpu=read(Path(os.environ['RLINF_OPENDW_GPU_SCOPE_MANIFEST']))
     assert card in (5,6)and gpu['physical_gpu']==card and gpu['marker_path']==os.environ['LD_PRELOAD']
-    client=Pi05VLAClient(HttpRpcClient('http://127.0.0.1:'+str(58200+card)))
-    client.validate_contract();client=Tracer(client)
     job=read(queue/'work.json');t=job['task']
+    clients=[]
+    if 'routes' not in job:
+        job['routes']=[dict(ordinal=0,out=job['out'],revision=job['revision'],offset=0)]
+        job['jobs']=[[s,[[0,ch]for ch in chs]] for s,chs in job['jobs']]
+    for route in job['routes']:
+        client=Pi05VLAClient(HttpRpcClient('http://127.0.0.1:'+str(58200+card+route['offset'])))
+        client.validate_contract()
+        clients.append(Tracer(client))
     os.environ['SIM_TWIN_TASK']=tasks[t]
     bank=read(D/'tasks'/tasks[t]/'bank.json')
     assert len(bank['seeds'])==192 and bank['sha256']==digest(bank['by_seed'])
     assert hashlib.sha256(Path(vector.__file__).read_bytes()).hexdigest()==bank['runtime_sources']['vector_env']
-    link=Link(t)if t else None
+    proof=A/'branch-pass.json'
+    use=bool(t and 'scores' in queue.parts and proof.is_file() and t in read(proof)['allow'])
+    link=True if use else Link(t) if t else None
     try:
         fixed=bool(job.get('prime'))
         while not(queue/'stop').exists() and not(A/'hold.eval').exists():
@@ -172,13 +194,14 @@ def main(queue,lane=None):
             seed,channels=job['jobs'][ix]
             row=bank['by_seed'][str(seed)];context=None
             try:
-                for ch in channels:
-                    folder=Path(job['out'])/str(t)/str(ch)/str(seed)
+                for index,ch in channels:
+                    route=job['routes'][index]
+                    folder=Path(route['out'])/str(t)/str(ch)/str(seed)
                     if (folder/'result.json').exists():continue
                     print('start',ix,t,seed,ch,time.time(),flush=True)
                     begin=now();ep=scene(t,seed,row,bank);reset=now()-begin
                     if context is None:context=ep
-                    try:execute(ep,ch,link,context.task,folder,row,bank,client,reset,job)
+                    try:execute(ep,ch,link,context.task,folder,row,bank,clients[index],reset,route)
                     finally:
                         if ep is not context:close(ep)
                         del ep
@@ -187,7 +210,8 @@ def main(queue,lane=None):
                 if context is not None:close(context)
                 del context;gc.collect()
     finally:
-        if link:link.close()
+        if link is True:pass
+        elif link:link.close()
         else:
             from reactive142 import shutdown
             shutdown()
@@ -199,8 +223,15 @@ def serve(key):
         assert G/'handoff182'in folder.resolve().parents and folder.name.startswith('clients-')
         with (folder/(key+'.log')).open('ab')as f:
             os.dup2(f.fileno(),1);os.dup2(f.fileno(),2)
+        from vulkan182 import init_sapien
+        init_sapien(folder)
         # Only the device and renderer survive. Re-read the task, camera and route every time.
-        main(folder,2*index+card-5)
+        if key=='5-0' and 'task-probe' in folder.parts:
+            import cProfile
+            cp=cProfile.Profile()
+            try:cp.runcall(main,folder,2*index+card-5)
+            finally:cp.dump_stats(str(folder/'sample.pstats'))
+        else:main(folder,2*index+card-5)
         sys.stdout.flush();sys.stderr.flush()
         (folder/(key+'.done')).touch()
 if __name__=='__main__':

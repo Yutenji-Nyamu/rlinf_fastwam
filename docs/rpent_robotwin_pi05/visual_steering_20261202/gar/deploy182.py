@@ -28,7 +28,7 @@ def stage():
             s=replace(s,[('len(proposal)<=100','len(proposal)<=160'),('len(proposed)<=100','len(proposed)<=160')])
         if name=='pool140_index.py':s=replace(s,[("min(start+50,b)","min(start+160,b)")])
         if name=='reactive142.py':
-            s=replace(s,[('        from cabinet_preview75 import api','        from sim_cpu79 import prepare_physics\n        prepare_physics()\n        from cabinet_preview75 import api')])
+            s=replace(s,[('        from cabinet_preview75 import api','        from vulkan182 import init_sapien\n        init_sapien()\n        from sim_cpu79 import prepare_physics\n        prepare_physics()\n        from cabinet_preview75 import api')])
             s=replace(s,[('self.proc.stdout],[],[],120)','self.proc.stdout],[],[],300)')])
             s=replace(s,[('np.zeros((100,14)','np.zeros((160,14)'),('select(events,0,n,100)','select(events,0,n,160)'),
                  ('len(self.history)==101','len(self.history)==161'),('min(100,700-t)','min(160,700-t)'),('len(q)<=100','len(q)<=160')])
@@ -39,7 +39,7 @@ def stage():
         if 'eval174ext' in s:s=s.replace('eval174ext','eval182ext')
         compile(s,name,'exec')
         (D/name).write_text(s)
-    for name in ('width182.py','decision182.py'):
+    for name in ('width182.py','decision182.py','vulkan182.py'):
         shutil.copyfile(A/name,D/name)
     calibration=BASE/'calibration119.json'
     shutil.copyfile(calibration,D/calibration.name)

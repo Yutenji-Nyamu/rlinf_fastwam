@@ -51,6 +51,12 @@ def capture(r,refs,scenes):
     display=scenes[0][2].task
     ep.env.set_task_language(r['text'])
     assert task.get_info()==meta['params'] and not task.crazy_random_light
+    step=lambda:None
+    proof=A/'branch-pass.json'
+    if proof.is_file() and t in read(proof)['allow']:
+        from preview182 import activate
+        from fast156 import PlannerCache
+        step=activate(task,PlannerCache())
     writes=Tape(data);setup=time.monotonic()-begin
     render=record=physical=0.;saved=0;cal=[];state_list=[]
     qerr=werr=0.
@@ -81,7 +87,7 @@ def capture(r,refs,scenes):
             if not k:intrinsic=np.stack([view[c]['intrinsic_cv']for c in CAM])
             cal.append(np.stack([view[c]['extrinsic_cv']for c in CAM]))
             tp=time.monotonic()
-            with patch.object(task,'_update_render',lambda:None):
+            with patch.object(task,'_update_render',step):
                 task.take_action(z['act'][k].copy(),action_type='qpos')
             physical+=time.monotonic()-tp
             if k%40==0:print('frame',key,k,n,saved,round(time.monotonic()-begin,3),flush=True)
@@ -114,6 +120,8 @@ def worker(wave):
     manifest=read(Path(os.environ['RLINF_OPENDW_GPU_SCOPE_MANIFEST']))
     assert manifest['physical_gpu']in (5,6) and os.environ['CUDA_VISIBLE_DEVICES']==str(manifest['physical_gpu'])
     assert manifest['marker_path']==os.environ['LD_PRELOAD']
+    from vulkan182 import init_sapien
+    init_sapien(wave)
     jobs=read(wave/'jobs.json')
     rows={r['key']:r for r in read(A/read(wave/'config.json')['pool'])['items']}
     while not(wave/'stop').exists() and not(A/'hold.frames').exists():
