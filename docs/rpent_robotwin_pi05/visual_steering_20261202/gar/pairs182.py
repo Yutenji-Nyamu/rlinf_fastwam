@@ -7,6 +7,7 @@ A=Path(__file__).resolve().parent;M=A.parent;G=M.parent;B=G.parents[2];W=G/'hand
 D=M/'dense158';O=M/'round181order/frames'
 from guide182 import H,guided
 from select182 import trajectory
+from ordertext182 import paired
 from world182 import read,write,tasks
 def projection(delta,target):
     y=target.astype(float).ravel()
@@ -64,7 +65,7 @@ def order():
 def additional(dry):
     from frames182 import Pixels
     dataset=read(A/'study.json')
-    rows={r['key']:r for r in dataset['items']}
+    rows={r['key']:paired(r) for r in dataset['items']}
     for b in dataset['groups']:
         ref=rows[b['keys'][0]]
         c=ref['col'];goal=b['target'];idx=ref['t'];t=b['split']

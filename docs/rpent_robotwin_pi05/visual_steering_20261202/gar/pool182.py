@@ -1,6 +1,7 @@
 """Freeze a full-episode registry. Build the draw stream separately from the cache resident set."""
 from world182 import *
 from select182 import events
+from ordertext182 import paired
 from guide182 import H,COLUMNS,extrapolate,targets
 from collections import defaultdict,Counter
 import hashlib
@@ -35,7 +36,7 @@ def build(dst,mode,manifest):
                 assert x['control']==r['control'] and x['frames']==r['n'] and x['stable'] and x['success']
                 assert x['qerr']<1e-5 and x['werr']<1e-5 and (p/'rgb.zst').stat().st_size==x['bytes']
                 assert x['style']==r['style']
-                info.append(dict(r,source='replayed',folder=str(p),sha256=x['sha256'],starts=list(range(r['cut'],r['stop']))))
+                info.append(dict(paired(r),source='replayed',folder=str(p),sha256=x['sha256'],starts=list(range(r['cut'],r['stop']))))
     assert len({r['key']for r in info})==len(info)
     starts=sum(len(r['starts'])for r in info)+BASE
     write(d/'manifest159.json',info)

@@ -6,7 +6,7 @@ def simulate(home,mode,as_test):
         info=build(home,mode,None)
         if mode=='joint':
             for r in read(A/'study.json')['items']:
-                info.append(dict(r,source='replayed',starts=list(range(r['cut'],r['stop']))))
+                info.append(dict(paired(r),source='replayed',starts=list(range(r['cut'],r['stop']))))
             stats=read(home/'population.json')
             stats['expanded']=NEW+sum((1+(r['style']not in ['recovery','follow']))*len(r['starts'])for r in info)
             stats['starts']=BASE+sum(len(r['starts'])for r in info)
