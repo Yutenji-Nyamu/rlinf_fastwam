@@ -9,6 +9,8 @@ import screen181 as s
 q.D=A
 s.D=A
 def main():
+    from language182 import stage
+    stage()
     names=q.read(S/'order.json')[:5]
     assert names[1:]==['handover_block','place_can_basket','place_cans_plasticbox','scan_object']
     assert q.read(S/'current.json')['phase']=='paused' and (S/'pause').exists()
