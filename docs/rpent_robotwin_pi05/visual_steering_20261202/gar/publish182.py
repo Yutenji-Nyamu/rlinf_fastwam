@@ -59,7 +59,14 @@ else:
 for nm in names182+docs182:
     assert (dest182/nm).is_file() and (dest182/nm).resolve().parent==dest182
 lock182=(A182/'publish182.lock').open('a+')
-fcntl.flock(lock182,fcntl.LOCK_EX|fcntl.LOCK_NB)
+# A final pass can be submitted while an immutable subset is still transferring.
+# Read the shared receipt only after the first transfer has released it.
+if four182 and not ready182:
+    print('waiting for exclusive archive writer',flush=True)
+    fcntl.flock(lock182,fcntl.LOCK_EX)
+    print('final pass',len(names182),len(docs182),flush=True)
+else:
+    fcntl.flock(lock182,fcntl.LOCK_EX|fcntl.LOCK_NB)
 source=(M182/'bank149b.py').read_text()
 __file__=str(M182/'ship163b.py')
 exec(compile(source[:source.index('store=p.parent/')],'existing-public-drawer','exec'))

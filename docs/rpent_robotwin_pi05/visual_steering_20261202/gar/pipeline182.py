@@ -26,10 +26,17 @@ def call(name,script,*args,cpu=False):
             PYTHONPATH=os.pathsep.join(str(f)for f in (G/'train174-32-12',G/'apply141',G/'eval174ext',G/'native141',
                  B/'ops',B/'inference',B/'training',B/'rlinf',B/'rlinf/docs/rpent_robotwin_pi05/visual_steering_20261202/gar')))
     else:idle()
-    with (A/(name+'.log')).open('ab')as log:
-        proc=subprocess.Popen([PY,'-Bu',str(A/script),*map(str,args)],cwd=A,env=env,stdout=log,stderr=log)
-        (A/(name+'.pid')).write_text(str(proc.pid))
-        status=proc.wait()
+    def invoke():
+        if name in ('learn_joint','learn_single') and read(Q).get('pid')!=os.getpid():
+            stage(name,entry=script,args=list(args),retry=True)
+        with (A/(name+'.log')).open('ab')as log:
+            proc=subprocess.Popen([PY,'-Bu',str(A/script),*map(str,args)],cwd=A,env=env,stdout=log,stderr=log)
+            (A/(name+'.pid')).write_text(str(proc.pid))
+            return proc.pid,proc.wait()
+    if name in ('learn_joint','learn_single'):
+        from guard182 import run
+        status=run(args[0],invoke)
+    else:status=invoke()[1]
     if status:raise RuntimeError((script,status,name))
 def adopt_bank():
     # The earlier capture process holds no GPUs until the screen releases both boards.
