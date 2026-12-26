@@ -2,7 +2,7 @@
 
 [双卡交接与队尾规则](handoff182.md) · [整轮抽样、闭环和服从性评测](coverage182.md) · [四题历史失败恢复与采集](real182.md)
 
-[预演精简、视觉对照和双卡训练实测](results182.md)
+[预演精简、视觉对照和双卡训练实测](results182.md) · [视觉进场与 693 次抓取诊断](contact182.md)
 
 [回归协议](protocol181.md) · [教师顺序示范](cases182.md) · [五任务数据](episodes182.md) · [引导目标和监督](method182.md) · [任务来源及历史样本](aux181_tasks.md) · [当前控制系统](vision181.md) · [后续研究](later182.md)
 
