@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GAR · 五任务初景与训练池</title>
+<style>
+:root{--ink:#142d43;--soft:#486474;--light:#e9eef0;--paper:white;--green:#086c60;font:16px system-ui,"Microsoft YaHei",sans-serif;font-variant-numeric:tabular-nums;color:var(--ink);background:#f3f6f7}
+*{box-sizing:border-box}body{margin:auto;padding:22px 28px 42px;max-width:1390px}small,.dim,footer{font-size:14px;color:var(--soft)}h1,h2,p{margin:0}h1{font-size:clamp(24px,2.5vw,33px);line-height:1.55}h2{font-size:18px;line-height:1.6}header,p,footer{line-height:1.65}header,nav,.bar,.caption,.legend,form{display:flex;flex-wrap:wrap;gap:10px;align-items:center}header,.caption,.bar{justify-content:space-between}nav{margin:18px auto}
+a{color:#05655b;text-underline-offset:4px}button,input,a#film{font:inherit;color:var(--ink);border:1px solid #ccd8df;padding:8px 15px;background:white;border-radius:8px;cursor:pointer}button[aria-selected=true],a#film{background:var(--ink);border-color:var(--ink);color:white;text-decoration:none}button:hover,button:focus-visible,a#film:hover{box-shadow:inset 0 0 0 2px #09a88f}
+nav button b{margin-left:10px;font-size:13px;font-weight:500;opacity:.87}
+main{display:grid;gap:16px;grid-template-columns:minmax(0,2.7fr) minmax(305px,1fr)}section,aside{background:#fff;border:1px solid #e1e8ec;border-radius:14px;padding:18px 20px}aside{display:flex;flex-direction:column;gap:13px}.wide{grid-column:1/-1}input{max-width:110px;padding:6px 9px;cursor:text}form button{font-size:14px;padding:6px 10px}form{gap:5px}.legend{font-size:14px;margin:14px 0 10px;gap:16px}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:14px;height:14px;border-radius:3px}#seeds{display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px}#seeds button{padding:7px 0;font-size:13px;border:0;white-space:nowrap;border-radius:4px}#seeds button.on{outline:2px solid var(--ink);outline-offset:1px}#seeds .ef,.ef{background:#fff1cf;color:#795009}#seeds .de,.de{background:#f2e3fa;color:#6a3989}#seeds .ne,.ne{background:#d9f3ec;color:#0f5a4e}#details{padding:12px 14px;margin-top:14px;background:#f3f6f7;line-height:1.68;border-radius:8px}#details>div{font-size:14px}
+table{width:100%;border-collapse:collapse;text-align:right;font-size:15px;font-variant-numeric:tabular-nums}td,th{border-bottom:1px solid var(--light);padding:7px 2px}th{font-size:13px;color:var(--soft);font-weight:550}td:first-child,th:first-child{text-align:left}tr:last-child td{border-bottom:0;font-weight:650}#guide{display:flex;align-items:end;height:64px;gap:4px}#guide div{flex:1;text-align:center;font-size:12px;color:var(--soft)}#guide i{margin:3px auto;display:block;background:#2a8279;border-radius:3px 3px 0 0}footer{margin-top:16px}#score{overflow:auto}#score td{white-space:nowrap}#summary{white-space:normal}#summary strong{color:var(--green)}
+@media(max-width:1040px){main{grid-template-columns:1fr}#seeds button{font-size:14px}}@media(max-width:660px){body{padding:12px 10px}section,aside{padding:14px 12px}nav{gap:6px}nav button{padding:6px 8px}nav button b{display:none}#seeds{grid-template-columns:repeat(8,1fr)}#seeds button{font-size:12px}.legend{gap:8px;font-size:12px}}
+</style></head>
+<body>
+<header><div><small>GAR　/　182　　 5 个任务　·　960 个固定初景</small><h1>哪些评测现场在训练池中出现过？</h1></div><a id="film">看同景轨迹</a></header>
+<p id="summary">按任务和种子核对，<strong>696 个初景</strong>未在候选池出现。另有 214 个与原始专家同种子，50 个只在后续补充示范中出现。三类都保留在评测中。</p>
+<nav id="tabs" aria-label="任务"></nav>
+<main>
+<section>
+<div class="bar"><h2 id="title"></h2><form id="seek"><input type="number" id="input" min="0" step="1" placeholder="输入种子" aria-label="种子"><button>查找</button></form></div>
+<div class="legend" id="legend"></div><div id="seeds"></div>
+<div id="details" aria-live="polite"></div>
+</section>
+<aside><h2>完整轨迹和训练抽样</h2><table><thead><tr><th>来源</th><th>轨迹数</th><th>计划窗口数</th></tr></thead><tbody id="counts"></tbody></table>
+<p class="dim" id="caption"></p><h2>每个窗口给几个目标</h2><div id="guide"></div>
+<div class="dim" id="valid"></div></aside>
+<section class="wide" id="score" hidden></section>
+<section class="wide"><h2>为什么每题是这些种子？</h2><p id="reason"></p><p class="dim">按训练池收录的整条轨迹统计。每个任务抽取 96,000 个窗口，窗口末端超出实际动作的部分不参与损失和引导。同一个候选种子可能有多种成功示范。</p></section>
+</main>
+<footer>固定回归集，按原顺序显示种子编号。颜色代表同一任务的数据来源。<a href="https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/codex/visual-steering-sft-20261202/docs/rpent_robotwin_pi05/visual_steering_20261202/gar/plan182.md">项目文档与逐题清单</a></footer>
+<script>
+const info=__GAR_DATA__,list=info.tasks,titles=['放入抽屉','积木交接','入篮再提起','双罐入盒','双手扫码'],roles=['原专家','恢复','快速','小心','高抬','引导变式'],names=['未收录','原专家','补充示范'],color=['ne','ef','de'];
+const $=s=>document.getElementById(s), sum=a=>a.reduce((p,q)=>p+q,0),fmt=x=>x.toLocaleString('en-US'),src=r=>r[3][0]?1:sum(r[3])?2:0;
+let active=0;
+function highlight(i){
+ let tp=list[active],r=tp.rows[i];for(let b of $('seeds').children)b.classList.toggle('on',i===+b.dataset.index);
+ if(!r){$('details').textContent='本组 192 个初景中没有这个种子。';return}
+ let tags=r[3].map((x,j)=>x?roles[j]+' '+x+' 条':'').filter(Boolean);
+ $('details').innerHTML='<strong>种子 '+r[0]+'　·　'+names[src(r)]+'</strong><div>'+(tags.join('　')||'该任务未收录同种子示范。')+'</div><small>评测序号 '+(i+1)+' / 192　·　指令来源示范编号 '+r[1]+'　·　布局摘要 '+r[2]+'</small>';
+}
+function change(id){
+ active=id;let d=list[id];$('input').value='';
+ for(let b of $('tabs').children)b.setAttribute('aria-selected',String(+b.dataset.t===id));
+ let show=id>0&&info.extra,web=location.protocol.startsWith('http');
+ $('film').href=show?'index.html#pair-'+id:(web?'http://127.0.0.1:9182/':'../182-order/index.html');
+ $('film').textContent='看'+(show?titles[id]:'抽屉')+'同景视频 ↗';
+ $('legend').innerHTML=[d.counts.new,d.counts.expert,d.counts.derived||0].map((v,i)=>'<span><i class="'+color[i]+'"></i>'+names[i]+' '+v+'</span>').join('');
+ $('title').textContent=titles[id]+' · 点种子看来源';
+ let grid=$('seeds');grid.replaceChildren();
+ d.rows.forEach((r,j)=>{let b=document.createElement('button');b.className=color[src(r)];b.textContent=r[0];b.title='种子 '+r[0]+' · '+names[src(r)];b.dataset.index=j;b.onclick=()=>highlight(j);grid.append(b)});
+ highlight(id?0:Math.max(0,d.rows.findIndex(r=>r[0]===446)));
+ $('counts').innerHTML=[...roles,'合计'].map((s,i)=>'<tr><td>'+s+'</td><td>'+fmt(i<6?d.episodes[i]:sum(d.episodes))+'</td><td>'+fmt(i<6?d.samples[i]:sum(d.samples))+'</td></tr>').join('');
+ $('caption').textContent='同一条示范可以从不同位置开始学习。本题每个 160 步窗口平均包含 '+d.valid+' 个真实动作。';
+ let h=[...d.hist.slice(0,5),sum(d.hist.slice(5,9)),sum(d.hist.slice(9))];
+ $('guide').innerHTML=h.map((v,i)=>'<div>'+(v/960).toFixed(1)+'%<i style="height:'+Math.max(1,Math.round(v*27/Math.max(...h)))+'px"></i>'+['0','1','2','3','4','5–8','9–20'][i]+'</div>').join('');
+ $('valid').textContent='先给能区分路线的目标，再抽其他操作点。普通样本约一成不给目标。';
+ $('reason').textContent='先核对 50 个原始示范的初景，之后从种子 '+d.minimum+' 开始依次补充。共看了 '+fmt(d.n)+' 个候选，剔除 '+fmt(d.n-192)+' 个未通过专家执行或指令匹配的现场，保留 192 个，使用 '+d.unique+' 种指令。';
+ let rows=info.scores.filter(s=>s.t===id);$('score').hidden=!rows.length;
+ if(rows.length)$('score').innerHTML='<h2>同一权重在三类初景的完成情况</h2><table><thead><tr><th>步数 / 风格</th><th>未收录</th><th>原专家</th><th>补充示范</th><th>全部</th></tr></thead><tbody>'+rows.map(r=>'<tr><td>'+fmt(r.step)+' / '+['原速','快速','小心','高抬'][r.channel-5]+'</td>'+['new','expert','derived','all'].map(k=>'<td>'+(r.scores[k]?.join('/')||'—')+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+ history.replaceState(null,'','#task-'+id)
+}
+list.forEach((x,i)=>{let b=document.createElement('button');b.dataset.t=i;b.onclick=()=>change(i);b.innerHTML=titles[i]+'<b>'+x.counts.new+' / 192</b>';$('tabs').append(b)});
+$('seek').onsubmit=e=>{e.preventDefault();if($('input').value!=='')highlight(list[active].rows.findIndex(r=>r[0]===Number($('input').value)))};
+if(info.extra)$('summary').innerHTML=$('summary').innerHTML.replace('候选池','训练池');
+let ix=Number(location.hash.split('-')[1]);change(list[ix]?ix:0);
+</script></body></html>
