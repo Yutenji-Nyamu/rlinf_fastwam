@@ -51,7 +51,10 @@ class Forecast:
             if t==4:ref.append(task.scanner.get_functional_point(0))
             if task.eval_success:break
         self.prefix=np.vstack([past,proposal[:len(w)]])
-        return SimpleNamespace(t=t,seed=seed,ok=bool(task.eval_success),q=np.array(q),w=np.array(w),
+        # Use the native 3-D distance, including a can perched on the rim. The task's
+        # final success check also requires contact, elevation and orientation.
+        near_basket=bool(t==2 and np.abs(w[-1][0]-w[-1][1]).sum()<.15 and w[-1][0,2]>self.origin[0,2])
+        return SimpleNamespace(t=t,seed=seed,ok=bool(task.eval_success),q=np.array(q),w=np.array(w),near_basket=near_basket,
                ref=np.asarray(ref),start=q0,here=here,origin=self.origin,error=err)
 def lifts(r):
     return (r.w[:,:2,2].max(0)-r.origin[:2,2])>.033
@@ -65,7 +68,7 @@ def value(r):
     if t==1:
         return float(2*carried[0]+(x[0,0]>.02)-np.linalg.norm(x[0,:2]-x[1,:2]))
     if t==2:
-        return float(carried.sum()+float(np.linalg.norm(x[0,:2]-x[1,:2])<.082)-np.linalg.norm(x[0,:2]-x[1,:2]))
+        return float(carried.sum()+r.near_basket-np.linalg.norm(x[0,:2]-x[1,:2]))
     if t==3:
         offset=np.linalg.norm(x[:2,None,:2]-r.ref[-1,None,:,:2],axis=-1).min(1)
         return float(2*(offset<.04).sum()+carried.sum()-offset.sum())
@@ -90,6 +93,9 @@ def recommend(r,arms):
         if len(candidates):
             idx=min(candidates,key=lambda k:np.linalg.norm(axis_error(r.ref[k],r.w[k,1])))
             d=axis_error(r.ref[idx],r.w[idx,1]);side=int(r.origin[0,0]>0)
+            # A scanner still closing on its target at the window boundary can finish on the next observation.
+            if idx>=n-3 and idx>=8 and np.linalg.norm(axis_error(r.ref[idx-8],r.w[idx-8,1]))>np.linalg.norm(d)+.01:
+                return []
             return pose(idx,side,-.5*d,'aim')+pose(idx,1-side,.5*d,'present')
     pairs=([(0,0),(1,0)] if t==1 else [(int(r.origin[0,0]>0),0)]if t==2 else [(0,0),(1,1)]if t==3
            else [(int(r.origin[0,0]>0),0),(int(r.origin[1,0]>0),1)])
@@ -98,7 +104,12 @@ def recommend(r,arms):
         bit=7*hand+6
         u=np.r_[r.start[bit],r.q[:,bit]]
         closes=np.flatnonzero((u[:-1]>.45)&(u[1:]<=.45))
-        if len(closes) and not (t==1 and hand==1):
+        if len(closes) and t==1 and hand==1:
+            i=int(closes[0])
+            if r.w[i,0,2]>r.origin[0,2]+.033:
+                # The receiving fingers need the block's lateral centre, not its centre height.
+                goals+=pose(i,hand,np.r_[r.w[i,0,:2]-r.w[i,-1,:2],0.],'receive')
+        elif len(closes):
             i=int(closes[0])
             if n-i>=24 and r.w[i:i+48,j,2].max()<r.origin[j,2]+.033:
                 delta=r.w[max(0,i-16),j]-r.w[i,-2+hand]
@@ -111,6 +122,9 @@ def recommend(r,arms):
         if not len(opens):continue
         i=int(opens[0]);obj=r.w[i,j]
         if obj[2]<r.origin[j,2]+.025:continue
+        if t==2:
+            settling=n-i<24 and r.w[-1,j,2]>r.origin[j,2]
+            if r.near_basket or settling:continue
         if t==3:center=min(r.ref[i],key=lambda x:np.linalg.norm(x[:2]-obj[:2]))[:2]
         else:center=r.w[i,1,:2]
         diff=center-obj[:2]
