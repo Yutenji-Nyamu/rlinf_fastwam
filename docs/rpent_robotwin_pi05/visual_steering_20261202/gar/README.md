@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+**GAR 180，12 月 26 日**　[百步 90k 里程碑](200_milestone180.md) · [下载与逐局索引](hub180_assets.md) · [关掉预演的代价](201_control180.md) · [恢复示范](repair180.md) · [握把、200 步和动态批宽](202_next180.md)。
+
 **GAR 179，12 月 26 日**　[百步训练、12 组闭环、远端引导与推理批宽](198_results179.md) · [视觉函数及 20 局松爪回放](199_geometry179.md)。174、175 均完成。90k 四档 749/768，快速 189/192。新规则仅做离线实验。
 
 **GAR 178，离线实验**　[视觉判断、70 号对照和控制器回放](197_vision178.md) · [百步语义选点与下轮优先项](196_next178.md) · [逐批数据](visual178.json)。当前 GAR 174 不变。
