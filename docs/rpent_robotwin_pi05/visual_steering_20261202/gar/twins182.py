@@ -3,7 +3,7 @@ from pathlib import Path
 from http.server import ThreadingHTTPServer,BaseHTTPRequestHandler
 import sys,re,mimetypes
 root=Path(sys.argv[1]).resolve()
-allowed=r'/(?:report\.html|index.html|task-[1-4]\.json|video/[1-4]-(?:marked|clean|left|right)\.mp4|source/[1-4]-[01]\.npz)'
+allowed=r'/(?:steps\.html|report\.html|index.html|task-[1-4]\.json|video/[1-4]-(?:marked|clean|left|right)\.mp4|source/[1-4]-[01]\.npz)'
 class Handler(BaseHTTPRequestHandler):
     def log_message(self,*args):pass
     def do_HEAD(self):self.do_GET(True)

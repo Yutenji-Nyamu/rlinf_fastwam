@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>五题一起训练 · GAR 182</title>
+<style>
+:root{font:16px/1.55 system-ui,"Microsoft YaHei",sans-serif;color:#122f44;--green:#096a5c;--line:#d6e0e5;--quiet:#526877;--bg:#f3f6f7;background:var(--bg);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{max-width:1220px;margin:0 auto;padding:24px 25px}section,header{margin-bottom:16px}section{background:white;border:1px solid var(--line);border-radius:15px;padding:20px 24px}h1,h2,p{margin:0}p{margin-top:7px}h1{font-size:clamp(25px,3vw,34px);line-height:1.35}h2{font-size:20px;margin-bottom:4px}a{color:var(--green);text-underline-offset:4px}a+ a{margin-left:16px}small,.fine,footer{font-size:14px;color:var(--quiet)}.row{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}.lead{background:#102e43;color:white;border:none}.lead small,.lead .fine{color:#d3dee4}.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;padding-top:15px}.stats b{font-size:clamp(21px,2.3vw,26px);display:block}.stats>div{padding-right:8px}.track{margin:10px 0;background:#365469;height:7px;border-radius:5px;overflow:hidden}.track>i{display:block;height:100%;background:#72dec2;border-radius:5px}.scroll{overflow-x:auto}table{border-collapse:collapse;text-align:right;width:100%;font-size:15px;white-space:nowrap;margin-top:10px}th:first-child,td:first-child{text-align:left}td,th{padding:9px 12px;border-bottom:1px solid #e7edf0}th{font-size:14px;color:var(--quiet);font-weight:500}.yes{background:#e3f5ee;color:#055f51;font-weight:650}button{font:inherit;font-size:15px;border:1px solid var(--line);border-radius:7px;background:white;color:inherit;cursor:pointer;padding:6px 12px}button[aria-pressed=true]{background:#173a52;color:white;border-color:#173a52}.turn{display:flex;gap:6px;flex-wrap:wrap}em{font-style:normal;color:var(--green);font-weight:700}.rail{display:inline-block;width:70px;height:7px;border-radius:3px;background:#e5ecef;margin-right:8px;overflow:hidden;position:relative;top:-2px}.rail i{display:block;height:100%;background:#399a88}.grid{display:grid;grid-template-columns:1fr 1fr;gap:15px}.grid>section{min-width:0}.chart{width:100%;display:block;margin:14px 0 0}.notice{padding:11px 14px;border-radius:9px;background:#edf6f4;color:#075b52;margin-top:13px}input{accent-color:var(--green);width:100%;margin:10px 0 5px}output{font-weight:600}.foot{margin:7px 0 16px}#loss0{padding:36px 12px;background:#f0f5f7;border-radius:9px;margin:16px 0;color:#466173;text-align:center}summary{cursor:pointer}details{margin-top:10px}
+@media(max-width:760px){body{padding:14px 10px}.stats,.grid{grid-template-columns:1fr 1fr}.grid{display:block}section{padding:16px 14px}.rail{width:48px}td,th{padding:8px}table{font-size:14px}}
+</style>
+</head>
+<body>
+<header class="row"><div><small>GAR 182　·　160 步动作窗口</small><h1>五个任务，共训练 20 万步</h1></div><nav><a href="index.html">同景轨迹</a><a href="report.html">960 个初景</a></nav></header>
+<section class="lead"><div class="row"><h2 id="phase"></h2><small id="stamp"></small></div><div class="track"><i id="prog"></i></div><div id="detail"></div><div class="stats" id="facts"></div></section>
+<section>
+<div class="row"><h2>多训练 5 万步，哪些现场能多练到？</h2><div class="turn" id="tabs"></div></div>
+<p id="info"></p>
+<div class="scroll"><table><thead><tr><th>五题合计更新</th><th>每题窗口</th><th>起点覆盖</th><th>follow 起点覆盖</th><th>反复见过 ≥ 5 次</th></tr></thead><tbody id="compare"></tbody></table></div>
+<div class="notice">从 15 万步加到 20 万步，抽到的不同起点增加 18,954 个。其中 <strong>18,311 个来自 follow</strong>，能从更多画面练习如何按照引导改变路线。</div>
+<details><summary>按任务看起点覆盖率</summary><div class="scroll"><table><thead><tr><th>任务</th><th>可选起点</th><th>1.5 万步</th><th>15 万步</th><th>20 万步</th></tr></thead><tbody id="sets"></tbody></table></div></details>
+<p class="fine">同一轨迹、同一时刻算一个起点。模型从这里的画面开始预测后续动作。举例说，前 160 步动作都参与监督，也可能只有第 1 帧作为输入。覆盖率衡量看过多少不同起点，任务是否完成看闭环成绩。</p>
+</section>
+<div class="grid">
+<section><div class="row"><h2>全程共用一个学习率计划</h2><small>× 10⁻⁵</small></div><p class="fine">预热 1,000 步，余弦衰减到 20 万步。缓存轮换时继续原进度。</p><div id="learning"></div>
+<label for="point">拖动查看　</label><output id="reading"></output>
+<input id="point" type="range" min="0" max="200000" step="500" aria-label="学习率对应步数"><p id="place" class="fine"></p>
+</section>
+<section><div class="row"><h2>正式存档记录的训练损失</h2><small id="lossNote"></small></div><div id="loss"></div><p id="conclusion" class="fine"></p></section>
+</div>
+<footer>每步两张卡各 16 个窗口。完成训练后用 18 万步、20 万步和另一份最低损失权重做评测。首轮五题冻结图文网络，保留物理预演。50 题扫描只用空档。<p class="foot">这是一份本地快照。覆盖率按同一版采样器分别生成的训练清单计算，三档预算只训练 20 万步这一档。</p></footer>
+<script>
+const data=__REPORT__,get=id=>document.getElementById(id),fmt=x=>x.toLocaleString('en-US'),n=data.snapshot,amt=data.amount,E=data.edges
+const pc=(a,b,d=1)=>(100*a/b).toFixed(d)+'%',bar=x=>'<span class="rail"><i style="width:'+pc(x.seen,x.starts)+'"></i></span>'+pc(x.seen,x.starts)
+let msg=n.filmed<1909?'四题补采　'+fmt(n.filmed)+' / 1,909 条':n.steps===n.budget?'五题联合训练完成':n.phase==='gar182_prefill'?'建立下一段图文缓存':n.ready?'五题联合训练　'+fmt(n.steps)+' / 200,000 步':n.pool?'核对训练配置':'轨迹采集完成，准备联合训练'
+if(n.phase==='error')msg='正在核查交接'
+get('phase').textContent=msg
+get('stamp').textContent='快照　'+n.stamp+'　北京时间'
+get('prog').style.width=pc(n.filmed<1909?n.filmed:n.steps,n.filmed<1909?1909:n.budget)
+get('detail').textContent=n.ready?'最新完整续训断点为 '+fmt(n.saved)+' 步。五题训练和评测完成后，再跑抽屉单题对照。':'五题共同训练一份模型，每题计划抽取 128 万个窗口。'
+get('facts').innerHTML=[['训练总预算','200,000 步'],['计划训练窗口','640 万个'],['当前已更新',fmt(n.steps)+' 步'],['近期更新速度',n.throughput?fmt(n.throughput)+' 窗口/秒':'尚无正式数据']].map(([k,v])=>'<div><small>'+k+'</small><b>'+v+'</b></div>').join('')
+const budgets=[15000,150000,200000],courses=['1.5 万步','15 万步','20 万步']
+function display(on){
+get('compare').innerHTML=budgets.map((s,k)=>{let r=amt[s];return '<tr class="'+(on===k?'yes':'')+'"><td>'+courses[k]+'</td><td>'+fmt(r.combined.windows/5)+'</td><td>'+bar(r.combined)+'</td><td>'+bar(r.roles.follow)+'</td><td>'+fmt(r.combined.seen5)+' 个</td></tr>'}).join('')
+const v=amt[budgets[on]], f=v.roles.follow
+get('info').innerHTML='按'+courses[on]+'计算，平均每题相当于单独跑 <em>'+fmt(budgets[on]/5)+' 步</em>。follow 共 '+fmt(f.starts)+' 个可选起点，能看到 '+fmt(f.seen)+' 个。'
+Array.from(get('tabs').children).forEach((b,i)=>b.setAttribute('aria-pressed',i===on))
+}
+courses.forEach((s,i)=>{let b=document.createElement('button');b.textContent=s;b.onclick=()=>display(i);get('tabs').append(b)})
+display(2)
+get('sets').innerHTML=['放入抽屉','交接积木','入篮并提篮','双罐入盒','双手扫码'].map((a,i)=>'<tr><td>'+a+'</td><td>'+fmt(amt[200000].tasks[i].starts)+'</td>'+budgets.map(k=>'<td>'+bar(amt[k].tasks[i])+'</td>').join('')+'</tr>').join('')
+const lr=i=>i<1000?2.5*(i+1)/1001:.25+1.125*(1+Math.cos(Math.PI*i/n.budget))
+function plot(points,end,lo,hi,mark,desc,pattern){
+const px=x=>62+410*x/end,py=y=>154-138*(y-lo)/(hi-lo)
+let s='<svg class="chart" viewBox="0 0 500 192" role="img" aria-label="'+desc+'"><g font-family="system-ui,sans-serif" font-size="13" fill="#526877">'
+for(let k=0;k<=4;k++){let x=end*k/4,y=lo+(hi-lo)*k/4;s+='<path stroke="#dce5e9" d="M62 '+py(y)+'H472"/><text x="54" y="'+(py(y)+5)+'" text-anchor="end">'+pattern(y)+'</text><text x="'+px(x)+'" y="177" text-anchor="middle">'+(x>=10000?+(x/10000).toFixed(2)+'万':Math.round(x))+'</text>'}
+s+='<polyline fill="none" stroke="#086d60" stroke-width="2.7" stroke-linejoin="round" points="'+points.map(([x,y])=>px(x).toFixed(1)+','+py(y).toFixed(2)).join(' ')+'"/>'
+if(mark){s+='<path stroke="#be5724" stroke-width="1.6" stroke-dasharray="4 4" d="M'+px(mark[0])+' 12V154"/><circle r="5" cx="'+px(mark[0])+'" cy="'+py(mark[1])+'" fill="#be5724" stroke="white" stroke-width="1.5"/>'}
+return s+'</g></svg>'
+}
+const slider=get('point')
+slider.value=n.saved||100000
+slider.oninput=()=>{const x=Number(slider.value),idx=Math.min(30,E.filter(t=>t<=x).length)
+get('learning').innerHTML=plot(Array.from({length:401},(_,k)=>[k*500,lr(k*500)]),n.budget,0,2.5,[x,lr(x)],'完整学习率计划',v=>v.toFixed(2))
+get('reading').textContent=fmt(x)+' 步　'+lr(x).toFixed(4)+' × 10⁻⁵'
+get('place').textContent='第 '+idx+' / 30 段，范围 '+fmt(E[idx-1])+' 至 '+fmt(E[idx])+' 步。'
+}
+slider.oninput()
+if(n.loss.length){
+let last=n.loss.at(-1),first=n.loss[0],best=n.loss.reduce((a,b)=>b[1]<a[1]?b:a)
+const nums=n.loss.map(([k,v])=>[k,Math.log10(v)]), ys=nums.map(x=>x[1])
+get('lossNote').textContent='每 500 步一份　·　对数轴'
+get('loss').innerHTML=plot(nums,Math.max(2000,n.saved),Math.min(...ys)-.05,Math.max(...ys)+.05,[best[0],Math.log10(best[1])],'已存档的训练损失',v=>(10**v).toPrecision(3))
+get('conclusion').textContent='最新 '+fmt(last[0])+' 步为 '+last[1].toPrecision(4)+'，最低点在 '+fmt(best[0])+' 步，为 '+best[1].toPrecision(4)+'。橙点表示当前最低。'
+}else{get('loss').innerHTML='<div id="loss0">尚无正式训练存档</div>';get('conclusion').textContent='每 500 步保存一次。这里只显示模型实际训练时记录的数值。'}
+</script>
+</body>
+</html>
