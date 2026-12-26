@@ -101,5 +101,8 @@ def main():
                 schedule(name,pool,jobs,{5:count,6:count},True)
                 if read(A/name/'current.json')['complete']==0 or (A/'hold.frames').exists():break
             if pick(pool):raise RuntimeError('Unfinished recordings')
+            if pool=='study.json':
+                from seal182 import verify
+                verify()
             save(A/'recorded.json',dict(time=q.tm(),pool=pool))
 if __name__=='__main__':main()
