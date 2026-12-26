@@ -21,11 +21,17 @@ def probe(engine,t,meta,r,uid):
         if a.ok:break
     return dict(case=uid,success=bool(a.ok),checks=calls)
 def main(t):
+    from sim_cpu79 import prepare_physics
+    prepare_physics()
     init()
     engine=Forecast()
     seen=[]
-    stable=[p for p in sorted((A/'normal'/str(t)).glob('*/test.json'))if read(p)['stable'] and read(p)['success']][:3]
-    failed=[p for p in sorted((A/'normal'/str(t)).glob('1?????/meta.json'))if read(p)['error']<1e-5 and not read(p)['success']][:3]
+    # Pin original scene IDs. Later failed episodes must not change this benchmark.
+    ids={1:[0,1,10,100002,100005,100008],2:[0,1,10,100000,100001,100004],3:[0,1,10,100003,100007,100008],4:[0,1,11,100003,100005,100007]}[t]
+    stable=[root(t,i)/'test.json'for i in ids[:3]]
+    failed=[root(t,i)/'meta.json'for i in ids[3:]]
+    assert all(read(p)['stable']and read(p)['success']for p in stable)
+    assert all(read(p)['error']<1e-5 and not read(p)['success']for p in failed)
     assert len(stable)==len(failed)==3
     for p in stable+failed:
         meta=read(p.parent/'meta.json')
@@ -36,7 +42,7 @@ def main(t):
         with open(os.devnull,'w')as null, contextlib.redirect_stdout(null):
             out=probe(engine,t,meta,r,int(p.parent.name))
         assert out['success']==(p in stable),(t,p,out)
-        seen.append(out);write(A/f'preview{t}.json',seen)
+        seen.append(out);write(A/f'preview-locked{t}.json',seen)
         print(t,p.parent.name,out['success'],len(out['checks']),flush=True)
 if __name__=='__main__':
     try:main(int(sys.argv[1]));os._exit(0)

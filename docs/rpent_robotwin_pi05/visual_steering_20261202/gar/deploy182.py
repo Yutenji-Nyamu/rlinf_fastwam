@@ -28,6 +28,7 @@ def stage():
             s=replace(s,[('len(proposal)<=100','len(proposal)<=160'),('len(proposed)<=100','len(proposed)<=160')])
         if name=='pool140_index.py':s=replace(s,[("min(start+50,b)","min(start+160,b)")])
         if name=='reactive142.py':
+            s=replace(s,[('        from cabinet_preview75 import api','        from sim_cpu79 import prepare_physics\n        prepare_physics()\n        from cabinet_preview75 import api')])
             s=replace(s,[('self.proc.stdout],[],[],120)','self.proc.stdout],[],[],300)')])
             s=replace(s,[('np.zeros((100,14)','np.zeros((160,14)'),('select(events,0,n,100)','select(events,0,n,160)'),
                  ('len(self.history)==101','len(self.history)==161'),('min(100,700-t)','min(160,700-t)'),('len(q)<=100','len(q)<=160')])
@@ -40,7 +41,9 @@ def stage():
         (D/name).write_text(s)
     for name in ('width182.py','decision182.py'):
         shutil.copyfile(A/name,D/name)
-    for p in D.glob('*.py'):manifest[p.name]=hashlib.sha256(p.read_bytes()).hexdigest()
+    calibration=BASE/'calibration119.json'
+    shutil.copyfile(calibration,D/calibration.name)
+    for p in [*D.glob('*.py'),D/calibration.name]:manifest[p.name]=hashlib.sha256(p.read_bytes()).hexdigest()
     (D/'manifest.json').write_text(json.dumps(manifest,indent=1))
     print('staged',len(manifest))
 if __name__=='__main__':stage()

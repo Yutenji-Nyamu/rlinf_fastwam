@@ -126,6 +126,8 @@ def recommend(r,arms):
 def serve():
     pipe=os.fdopen(os.dup(1),'w',buffering=1)
     with open(os.devnull,'w')as null:os.dup2(null.fileno(),1)
+    from sim_cpu79 import prepare_physics
+    prepare_physics()
     init()
     from variant182 import Arm
     engine=Forecast()
