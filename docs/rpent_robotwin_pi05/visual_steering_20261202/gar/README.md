@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+- [GAR 181](next181.md) · [50 题 × 192 局基线](protocol181.md) · [完整轨迹](pool181.md) · [改变开柜顺序](order181.md) · [视觉规则](vision181.md) · [160 步引导](guide181.md) · [任务选择](aux181_tasks.md) · [辅助监督](aux181_supervision.md) · [渲染强度](aux181_strength.md)
+
 [90k 发布核验、持物回放和实际推理批宽](203_checks180.md) · [新恢复与原训练池的区别](repair180.md)。
 
 **GAR 180，12 月 26 日**　[百步 90k 里程碑](200_milestone180.md) · [下载与逐局索引](hub180_assets.md) · [关掉预演的代价](201_control180.md) · [恢复示范](repair180.md) · [握把、200 步和动态批宽](202_next180.md)。
