@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="zh"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>双手的三种分工 · GAR</title>
+<style>
+:root{font-family:system-ui,"Microsoft YaHei",sans-serif;color:#102a40;background:#f4f6f8;font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0}main{width:min(1490px,97%);margin:auto;padding:20px 0 42px}header,nav,.bar,.ctl,.labels,footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}header,nav,footer{justify-content:space-between}h1{font-size:clamp(23px,2vw,34px);margin:0 0 5px;letter-spacing:.03em}p{margin:7px 0 13px;font-size:15px;line-height:1.7}.meta,footer,small{font-size:13px;color:#4b6579}button,a{font:inherit;border-radius:8px;cursor:pointer;text-decoration:none;background:white;color:#145776;border:1px solid #ccdae2;padding:7px 14px}button:hover,a:hover{background:#e7f7fa}button.active,button:focus-visible{color:white;background:#113a53;border-color:#113a53}.labels{display:grid;grid-template-columns:repeat(3,1fr);gap:0;margin:3px 0;padding:7px 0;font-weight:600;font-size:clamp(12px,1.1vw,16px);text-align:center}video{width:100%;border-radius:9px;background:#0b2132;display:block;max-height:57vh;object-fit:contain}
+nav{margin:12px 0 0;font-size:14px}.legend{margin:8px 0 6px;color:#39586a;font-size:14px;display:flex;gap:9px 20px;flex-wrap:wrap}.legend b{color:#d22246}.legend em{font-weight:bold;font-style:normal;color:#01718d}.legend em+em{color:#995006}.time{font-weight:bold;min-width:86px;text-align:center}.ctl{font-size:14px;margin-top:14px}.ctl input{flex:1;min-width:120px;accent-color:#067891}#jump{margin-top:9px;font-size:14px}.teach{background:#dff2ea;color:#096450;padding:5px 12px;border-radius:18px;font-size:14px}.note{padding:12px 17px 3px;background:white;border-left:4px solid #168ba5;margin:18px 0 13px;border-radius:3px}.note strong{font-size:16px}.note p{font-size:14px;color:#415c6b}footer{justify-content:start;line-height:2}footer a{padding:2px 9px}#err{color:#a33}
+</style></head>
+<body><main>
+<header><div><h1>同一个现场，双手如何改变顺序？</h1><div class="meta">GAR &nbsp; / &nbsp; 宏观顺序 &nbsp; · &nbsp; 3 个现场 &nbsp; · &nbsp; 9 条完整轨迹 &nbsp; · &nbsp; 逐步三机位</div></div><span class="teach">教师示范 · 9 条均通过任务及静置复查</span></header>
+<nav><div id="seeds" class="bar"></div><div id="mode" class="bar"></div></nav>
+<div class="labels"><span>先开柜</span><span>先抬起</span><span>同时操作</span></div>
+<video controls preload="auto" playsinline muted id="v"></video>
+<div id="err"></div>
+<div class="ctl"><button id="previous">− 1 步</button><output class="time" id="step"></output><button id="next">＋ 1 步</button><input id="t" type="range" min="1" value="1" aria-label="动作进度"><button id="half">慢放</button><button id="play">播放</button></div>
+<div class="bar" id="jump"></div>
+<div class="legend"><b>◆ 分支引导目标</b><em>蓝色为左手</em><em>橙色为右手</em><span>黄点为物品</span><span>实线为近期轨迹，虚线只显示当前一段的后续动作。</span></div>
+<div class="note"><strong id="point"></strong><p id="note"></p></div>
+<p class="meta">三栏起始画面和任务文字相同。视频按每秒 15 个控制步同步展示，每帧是执行对应动作前的真实画面，末步执行后状态另存于原数据。闭爪取左爪开度首次低于 20%，拉开取抽屉移动超过 3 厘米，抬起取物品高于初始位置 5 厘米。<span id="extra"></span></p>
+<footer id="links"></footer>
+</main><script>
+const reports=__REPORTS__, titles=['先开柜','先抬起','同时操作'], modes={marked:'带标记',clean:'头相机原画',left:'左腕',right:'右腕'}, $=s=>document.getElementById(s);
+let id=0,mode='marked',n=263,slow=false,vid=$('v'),rate=15;
+function select(div,key,title,click,cur){const b=document.createElement('button');b.textContent=title;b.className=key===cur?'active':'';b.onclick=click;$(div).append(b)}
+function show(){const step=Math.min(n,1+Math.floor((vid.currentTime+.0001)*rate));$('t').value=step;$('step').textContent=step+' / '+n;$('play').textContent=vid.paused?'播放':'暂停'}
+function seek(i){vid.pause();vid.currentTime=(Math.min(n,Math.max(i,1))-1+.1)/rate;show()}
+function draw(keep){
+const when=keep?vid.currentTime:0, resume=keep&&!vid.paused,r=reports[id],a=r.branches;n=a[0].n;rate=r.fps;$('t').max=n;
+for(const k of ['seeds','mode','jump','links','err'])$(k).replaceChildren();
+for(const x of Object.values(reports))select('seeds',x.seed,x.seed+' 号 · '+x.name,()=>{id=x.seed;draw(false)},id);
+for(const [m,title]of Object.entries(modes))select('mode',m,title,()=>{mode=m;draw(true)},mode);
+for(const [label,t]of [['回到开局',1],['看分工 · 第 102 步',102],['看同步 · 第 150 步',150],['看放置',n-27]])select('jump',t,label,()=>seek(t),-1);
+$('point').textContent='先看第 102 步。左栏抽屉已经拉开，中栏物品已悬空，右栏正在等两手配合。';
+$('note').textContent='左栏第 '+a[0].pull+' 步拉开，之后在第 '+a[0].grip+' 步闭爪。中栏第 '+a[1].lift+' 步抬起，到第 '+a[1].pull+' 步才拉开。右栏两件事只隔 '+Math.abs(a[2].pull-a[2].lift)+' 步。';
+$('extra').textContent=id===97?' 该现场先开柜分支对手腕角度额外调整了 2°。':id===8?' 左手抬升目标落在头相机画面左边界外，可以切到左腕查看。':'';
+const url='video/'+id+'-'+mode+'.mp4';
+vid.onloadedmetadata=()=>{vid.currentTime=Math.min(when,(n-.1)/rate);vid.playbackRate=slow?.5:1;if(resume)vid.play();show()};
+vid.src=url;vid.load();
+function link(path,text){const b=document.createElement('a');b.href=path;b.textContent=text;b.download=path.split('/').at(-1);$('links').append(b)}
+link(url,'下载当前视频');link('report-'+id+'.json','事件与目标');a.forEach((x,i)=>link('source/'+x.key+'.npz',titles[i]+' · 三机位和动作'));
+}
+$('t').oninput=e=>seek(Number(e.target.value));$('previous').onclick=()=>seek(Number($('t').value)-1);$('next').onclick=()=>seek(Number($('t').value)+1);$('play').onclick=()=>vid.paused?vid.play():vid.pause();$('half').onclick=()=>{slow=!slow;vid.playbackRate=slow?.5:1;$('half').className=slow?'active':''};
+for(const key of ['timeupdate','ended','seeked','play','pause'])vid.addEventListener(key,show);
+vid.onerror=()=>{$('err').textContent='视频暂时无法读取，请检查本页同目录下的 video 文件夹。'};
+draw(false);
+</script></body></html>

@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+- [GAR 182](plan182.md) · 五任务、队尾基线、[三栏教师视频](cases182.md)、[语义点与邻域梯度](method182.md)、[后续研究](later182.md)。
+
 - [GAR 181](next181.md) · [50 题 × 192 局基线](protocol181.md) · [完整轨迹](pool181.md) · [改变开柜顺序](order181.md) · [视觉规则](vision181.md) · [160 步引导](guide181.md) · [任务选择](aux181_tasks.md) · [辅助监督](aux181_supervision.md) · [渲染强度](aux181_strength.md)
 
 [90k 发布核验、持物回放和实际推理批宽](203_checks180.md) · [新恢复与原训练池的区别](repair180.md)。
