@@ -22,7 +22,7 @@ def modify(arm,cmd,rgb,camera,cal,mode):
     ang=wrap(np.radians(short_axis(cloud))-np.arctan2(hand[1],hand[0]))
     delta=center-p[first,:2]
     shift=np.clip((.875-p[:,2])/.085,0.,1.)
-    if mode=='early_pa':
+    if mode in ('early_pa','early_a'):
         # Complete yaw above the object, before the open fingertips can sweep across it.
         begin=first//5
         end=int(np.flatnonzero(np.r_[p[:first,2]<.845,True])[0])

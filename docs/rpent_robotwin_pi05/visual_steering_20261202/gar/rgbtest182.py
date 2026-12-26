@@ -16,6 +16,7 @@ def read(p):return json.loads(p.read_bytes())
 def save(p,x):
     tmp=p.with_suffix('.tmp');tmp.write_text(json.dumps(x,allow_nan=False));tmp.replace(p)
 OUT=W/'vision90'
+AXIS=W/'vision90-turn'
 @functools.lru_cache(maxsize=1)
 def engine():
     from collect178 import calibrate
@@ -31,6 +32,8 @@ def request(open_did,anchor,camera,head,left,q,plan):
     return int(r['action'])if r and r['trigger'] else None
 
 class CameraControl:
+    mode="early_pa"
+    use=staticmethod(turn)
     def __init__(self,ep):
         self.ep=ep;self.anchor=None;self.opened=False;self.events=[]
     def plan(self,obs,budget):
@@ -44,9 +47,9 @@ class CameraControl:
         r=dict(start=int(ep.step),turned=False,opening=None)
         if self.anchor is None:
             self.anchor=rail(self.head,cam)
-            if turn(self.head,engine(),cam,u):
+            if self.use(self.head,engine(),cam,u):
                 from contact182 import modify,Arm
-                v,a=modify(Arm(ep.task.robot,'left'),u,self.head,cam,engine(),'early_pa')
+                v,a=modify(Arm(ep.task.robot,'left'),u,self.head,cam,engine(),self.mode)
                 if a.get('unreachable',0)==0 and a['modified_peak_rad']<=.4:
                     u=v;r.update(turned=True,yaw=a['deg'])
         index=request(self.opened,self.anchor,cam,self.head,packed['wrist_images'][0][0],packed['states'][0],u)
@@ -62,6 +65,29 @@ class CameraControl:
     def record(self,*args):pass
     def close(self):pass
     def stop(self,step):return False
+
+class AxisControl(CameraControl):
+    mode="early_a"
+    @staticmethod
+    def use(head,cal,camera,proposal):
+        from grip182 import projection,change_axis
+        r=projection(head,camera,proposal,cal)
+        return bool(change_axis(r) and r['ratio']>=1.4)
+
+def axis_cases():
+    from grip182 import change_axis
+    projection=read(A/'projected182.json')
+    earlier=read(OUT/'ledger.json')
+    rows=[]
+    for r in earlier:
+        p=projection[r['tag']]
+        alter=change_axis(p) and p['ratio']>=1.4
+        # A route using the earlier correction cannot be reused unless the new action agrees.
+        assert alter or r['source']!='turn'
+        rows.append(dict(r,source='turn'if alter else 'unchanged'))
+    assert sum(x['source']=='turn'for x in rows)==80
+    AXIS.mkdir(parents=True,exist_ok=True)
+    save(AXIS/'ledger.json',rows)
 
 def ledger():
     from vision181 import inputs,rootof,key,rail
@@ -101,9 +127,12 @@ if __name__=='__main__' and sys.argv[1]=='index':
     os.nice(11)
     ledger()
     sys.exit(0)
-def prepare():
+def prepare(root=OUT):
+    axis=root==AXIS
+    target=80 if axis else 45
+    OUT=root
     labels=[d for d in read(OUT/'ledger.json')if d['source']in ('turn','resume')]
-    assert len(labels)==45
+    assert len(labels)==target
     (OUT/'branches').mkdir(exist_ok=True)
     entries=[];tasks=[]
     for channel in range(5,9):
@@ -116,7 +145,8 @@ def prepare():
         tar.mkdir(exist_ok=True)
         code=(base/tar.name/'episode119.py').read_text()
         assert code.count('from verify148 import Controller')==1
-        code=code.replace('from verify148 import Controller','from rgbtest182 import CameraControl as Controller')
+        cls='AxisControl' if axis else 'CameraControl'
+        code=code.replace('from verify148 import Controller',f'from rgbtest182 import {cls} as Controller')
         assert f'self.gar119.channel={channel}' in code
         compile(code,'episode119.py','exec')
         (tar/'episode119.py').write_text(code)
@@ -124,7 +154,7 @@ def prepare():
         dest.mkdir(exist_ok=True)
         entries.append(dict(budget=channel,out=str(dest),ref=None,n=len(jobs)))
         tasks.extend((channel,d['seed'])for d in jobs if not (dest/('seed-'+str(d['seed']))/'group141.json').is_file())
-    assert sum(r['n']for r in entries)==45
+    assert sum(r['n']for r in entries)==target
     lanes=min(len(tasks),24)
     jobs=[tasks[i::lanes]for i in range(lanes)]
     cfg=dict(lanes=jobs,entries=entries,model=ref['model'],port=63182)
@@ -135,11 +165,27 @@ def worker(card,idx):
     from vulkan182 import init_sapien
     init_sapien(OUT)
     import group141
-    cfg=read(OUT/'plan.json')
     assert card in (5,6) and os.environ['CUDA_VISIBLE_DEVICES']==str(card)
-    for k,seed in cfg['lanes'][idx]:
+    for axis,k,seed in read(OUT/'together.json')['lanes'][idx]:
+        root=AXIS if axis else OUT
+        cfg=read(root/'plan.json')
         plan=dict(cfg,entries=[e for e in cfg['entries'] if e['budget']==k],lanes=[[[seed]]])
-        group141.worker(OUT,card,0,plan)
+        group141.worker(root,card,0,plan)
+
+def together(axis):
+    # Launch the two fixed plans with a single model load. The logs and episodes stay separate.
+    base=prepare()
+    cfgs=[base,prepare(AXIS)] if axis else [base]
+    works=[(i,k,s)for i,c in enumerate(cfgs)for line in c['lanes']for k,s in line]
+    assert len(set(works))==len(works) and all(c['model']==base['model']for c in cfgs)
+    # Recovery continuations and slow scenes first.
+    lengths={(5+['normal','fast','careful','lift_high'].index(r['style']),r['seed']):r['baseline_steps']
+             for r in read(OUT/'ledger.json')}
+    works.sort(key=lambda r:-lengths[r[1:]])
+    lanes=min(len(works),24)
+    plan=dict(base,lanes=[works[i::lanes]for i in range(lanes)])
+    save(OUT/'together.json',plan)
+    return plan
 
 def run():
     import group141
@@ -148,10 +194,15 @@ def run():
         ("HERE/'resident141.py'",repr(str(E/'eval142_policy.py'))),
         ("HERE/'group141.py'",repr(str(Path(__file__).resolve()))),
         ("sum(len(s) for l in cfg['lanes'] for s in l)","item['n']")])
-    cfg=prepare()
+    axis=len(read(AXIS/'checks.json'))==80 if (AXIS/'checks.json').is_file() else False
+    cfg=together(axis)
     if cfg['lanes']:test(OUT,cfg,str(O))
+    check()
+    if axis:check(AXIS)
 
-def check():
+def check(root=OUT):
+    carried={x['tag']:x for x in read(W/'vision90/paired.json')['episodes']} if root==AXIS else {}
+    OUT=root
     from vision181 import inputs,rootof,key
     import numpy as np
     cases={key(r):r for r in read(V/'scan.json')}
@@ -159,7 +210,10 @@ def check():
     for r in read(OUT/'ledger.json'):
         tag=r['tag'];role=r['source'];old=rootof(cases[tag])
         x=dict(tag=tag,style=r['style'],seed=r['seed'],source=role,direct=r['original'],preview=r['previous'])
-        if role=='source':
+        if role=='unchanged':
+            x=dict(carried[tag])
+            assert x['source']!='turn' and x['seed']==r['seed']
+        elif role=='source':
             x.update(success=r['original'],steps=r['baseline_steps'])
         elif role=='released':
             rec=read(V/'trials'/(tag+'-direct_open.json'))
@@ -195,6 +249,8 @@ def check():
 if __name__=='__main__':
     if sys.argv[1]=='worker':worker(int(sys.argv[4]),int(sys.argv[5]))
     elif sys.argv[1]=='prep':print(len(prepare()['lanes']))
-    elif sys.argv[1]=='run':run();check()
+    elif sys.argv[1]=='run':run()
+    elif sys.argv[1]=='axis':axis_cases();print(sum(map(len,together(True)['lanes'])))
+    elif sys.argv[1]=='paired':check();check(AXIS)
     elif sys.argv[1]=='check':check()
     else:raise ValueError(sys.argv[1])
