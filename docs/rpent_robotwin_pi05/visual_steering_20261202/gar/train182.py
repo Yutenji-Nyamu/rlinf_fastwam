@@ -3,7 +3,7 @@ from build182 import *
 import contextlib,fcntl,traceback,math,re,statistics
 import switch155,maps174
 from handoff158 import Q,idle
-from rescue166 import verified,memory_error
+from rescue166 import memory_error
 def mark(name,**r):
     doc=dict(pid=os.getpid(),stage='gar182_'+name,time=time.time(),cards=[5,6],window=160,
              order=read(A/'priority.json')['schedule'],**r)
@@ -85,9 +85,9 @@ def training(mode):
     meta=read(home/'population.json')
     assert meta['drawer']=='pool604'and (mode=='single'or meta['episodes']>804)
     schedule=read(home/f'draws{w}.json');n=schedule['steps'];edges=schedule['edges']
-    from budget182 import length
+    from budget182 import length,saved
     assert n==length(mode) and edges[0]==0 and edges[-1]==n and all(z%500==0 for z in edges)
-    def step():return verified(job) if (job/'retention118.json').is_file()and read(job/'retention118.json')['latest']<n else (n if (job/'retention118.json').is_file()else 0)
+    def step():return saved(job,mode)
     if not job.exists():
         # Rebuild the formal deck once, after the shared prefill experiment and the final draw schedule.
         cpu(w,l,mode)

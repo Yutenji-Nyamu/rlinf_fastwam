@@ -2,7 +2,7 @@
 import sys,os,tempfile,json,math
 from pathlib import Path
 from unittest.mock import patch
-from budget182 import JOINT,JOINT_PARTS,JOINT_PASSES,position90
+from budget182 import JOINT,JOINT_PARTS,JOINT_PASSES,position90,saved
 from build182 import A,W,build,read,write
 from locality182 import divisions
 def main():
@@ -51,25 +51,40 @@ def main():
         two.step();v.step()
         assert v.last_epoch==k+1 and v.get_last_lr()[0]==opt.lr*s.lr_lambdas[0](k+1)
         rebuild+=1
-    tests=[]
+    tests=[];verified=0;negatives=0
     with patch.object(st,'GUIDED',tr.JOB),patch.object(st,'EVERY',10**6):
         for low in (155000,position90('joint'),JOINT):
             with tempfile.TemporaryDirectory(dir=A)as tmp:
                 fixture=Path(tmp).resolve()/tr.JOB
+                assert saved(fixture,'joint')==0
                 for k in range(500,JOINT+1,500):
                     path=st.path(fixture,k)
                     for name in (st.WEIGHTS,*st.SHARDS):
                         f=path/name;f.parent.mkdir(exist_ok=True,parents=True);f.write_bytes(b'fixture')
+                        with f.open('ab')as fd:fd.truncate(1_000_001)
                     write(path/st.FULL,dict(stage=tr.JOB,step=k))
                     write(path/st.POLICY,dict(kind='full',step=k,gar_guided=True))
                     loss=0. if k==low else 1+abs(k-100000)
                     rec=st.commit(fixture,k,loss,keep,a.gar_parent)
                     assert rec['full']==[k] and not rec['pending']
+                    assert saved(fixture,'joint')==k
+                    verified+=1
+                    if k in (100500,180000,199500,JOINT):
+                        try:saved(fixture,'single')
+                        except ValueError:negatives+=1
+                        else:raise AssertionError('single budget')
+                    if k in (100000,180000,199500):
+                        with f.open('ab')as fd:fd.truncate(80)
+                        try:saved(fixture,'joint')
+                        except ValueError:negatives+=1
+                        else:raise AssertionError('short shard')
+                        with f.open('ab')as fd:fd.truncate(1_000_001)
                 better=100000 if low in keep else low
                 assert rec['evaluation']==[JOINT,better,position90('joint')]
                 assert set(rec['inference'])=={better,position90('joint')}
                 tests.append(dict(minimum=low,selected=rec['evaluation']))
-    report=dict(steps=JOINT,curves=curve,lr_checks=JOINT+1,scheduler_fixtures=rebuild,
+    assert verified==3*JOINT//500 and negatives==21
+    report=dict(resume_receipts=verified,expected_rejections=negatives,steps=JOINT,curves=curve,lr_checks=JOINT+1,scheduler_fixtures=rebuild,
                 edges=edges,rotation_tests=tests,saves=len(tests)*JOINT//500,smoke_registry=True,
                 batch=a.global_batch_size,per_gpu=a.micro_batch_size)
     write(A/'tested200.json',report);print(report,flush=True)
