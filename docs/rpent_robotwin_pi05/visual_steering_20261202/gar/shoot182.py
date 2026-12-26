@@ -13,7 +13,14 @@ def pick(pool):
         return [r['key']for r in sorted(l,key=lambda z:(z['style']!='follow',-z.get('common',0),z['mode']))]
     def load(rs):
         return sum(r['n']for r in rs if not (A/'frames'/r['key']/'pass.json').exists())
-    return [group(l)for l in sorted(units.values(),key=load,reverse=True) if load(l)]
+    ready=[group(l)for l in sorted(units.values(),key=load,reverse=True) if load(l)]
+    if pool=='study.json':
+        # Give the four demonstration pairs early slots. Scheduling has no effect on training order.
+        from compare182 import PAIRS
+        early={k for pair in PAIRS.values()for k in pair if not(A/'frames'/k/'pass.json').exists()}
+        for shots in ready:shots.sort(key=lambda k:k not in early)
+        ready.sort(key=lambda shots:shots[0]not in early)
+    return ready
 def schedule(name,pool,jobs,lanes,wait=False):
     wave=A/name
     if wait:
@@ -92,6 +99,18 @@ def main():
         if sys.argv[1]=='pilot':pilot()
         else:
             pool=sys.argv[1];count=int(sys.argv[2])
+            cache=A.parents[1]/'handoff182'
+            if pool=='study.json' and (cache/'cache-choice.json').exists() and not (cache/'guarded182.json').exists():
+                first=read(cache/'cache-choice.json')
+                # Compare action-visible keys and both 12-step updates before admitting a prefill optimization.
+                if not first['same'] and not first['forward'] and not (A/'hold.frames').exists():
+                    with (A/'cold-mask.log').open('ab')as out:
+                        ret=subprocess.run([sys.executable,'-Bu',str(A/'train182.py'),'cache-mask'],stdout=out,stderr=out)
+                    print('prefix comparison',ret.returncode,flush=True)
+                    leader=read(A/'foreground.json')
+                    active=A.parents[3]/'queue.json'
+                    if leader['name']=='shoot' and active.is_file() and read(active)['stage'].startswith('gar182_'):
+                        save(active,dict(leader,stage='gar182_shoot',cards=[5,6],order=read(A/'priority.json')['schedule']))
             for n in range(5):
                 jobs=pick(pool)
                 if not jobs:break

@@ -141,6 +141,9 @@ if __name__=='__main__':
         switch155.W=W;switch155.monitor('resource')
         try:
             if mode=='smoke':trial()
+            elif mode in ('cache-mask','cache-proof'):
+                from maskcheck182 import compare
+                compare(paired=mode=='cache-proof')
             elif mode=='cache':
                 from cold182 import compare
                 compare()

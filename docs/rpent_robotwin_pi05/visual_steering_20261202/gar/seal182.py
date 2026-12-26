@@ -26,9 +26,16 @@ def verify():
     # The research-only model has no route to the foreground evaluator or its results.
     diag=None
     try:
+        # Input-matched optimizer check during the first GPU handoff after photography.
+        if (H/'guarded182.json').is_file() and not (H/'controlled-guarded182.json').exists() and not read(H/'cache-choice.json')['forward']:
+            idle()
+            if not (A/'hold.frames').exists():
+                test=command('cold-proof','train182.py',['cache-proof'],dict(os.environ,CUDA_VISIBLE_DEVICES='5,6'))
+                code=test.wait()
+                print('paired verify',code,flush=True)
         if not (V/'paired.json').exists() and (V/'checks.json').exists()and len(read(V/'checks.json'))==45:
             idle()
-            if validator.poll() is None and not(A/'hold.frames').exists():
+            if not(A/'hold.frames').exists():
                 diag=command('testvision-gpu','rgbtest182.py',['run'],dict(settings(),CUDA_VISIBLE_DEVICES='5,6'))
         cpu=validator.wait()
         cpu_sec=time.time()-begin

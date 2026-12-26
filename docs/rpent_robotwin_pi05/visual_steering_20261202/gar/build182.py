@@ -46,8 +46,15 @@ def build(w,l,mode):
                 s=s.replace('torch.arange(100','torch.arange(160').replace('if self.cfg.actor.global_batch_size==32:','if self.cfg.actor.global_batch_size in (32,64):')
                 choice=W/'cache-choice.json'
                 if mode!='smoke' and choice.is_file() and read(choice)['forward']:
+                    chosen=read(choice)
                     from cold182 import patch_fill,fingerprint
-                    assert read(choice)['same'] and read(choice)['implementation']==fingerprint(A/'cold182.py')
+                    if chosen.get('variant')=='mask':
+                        assert chosen['effective'] and chosen['updates_equal']
+                        assert chosen['pilot']==fingerprint(A/'maskcheck182.py')
+                        assert chosen['control']==fingerprint(A/'lockstep182.py')
+                    else:
+                        assert chosen['same']
+                    assert chosen['implementation']==fingerprint(A/'cold182.py')
                     s=patch_fill(s)
             if f.name in ('gar_cache124.py','gar_prefix130.py'):
                 s=s.replace('1068','1128').replace('968, 100','968, 160').replace('-1, 100, -1','-1, 160, -1')
