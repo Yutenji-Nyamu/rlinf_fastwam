@@ -9,6 +9,7 @@ from run152 import JOBS,env,PY,B
 from switch155 import read,write
 def deck(w,l,mode):return G/f'train182-{mode}-{w}-{l}'
 def build(w,l,mode):
+    from durable182 import stage_worker,stage_rotation
     h=deck(w,l,mode)
     j='gar182-drawer'if mode=='single'else 'gar182-five'
     n=SINGLE if mode=='single'else JOINT
@@ -44,6 +45,7 @@ def build(w,l,mode):
                 s=s.replace('action_horizon==100','action_horizon==160').replace('np.zeros(9,','np.zeros(21,').replace('minlength=9','minlength=21')
                 s=s.replace('micro_batch_size == 16',f'micro_batch_size == {b}')
             if f.name=='train142_worker.py':
+                if mode in ('joint','single','budget-test'):s=stage_worker(s)
                 s=s.replace('torch.arange(100','torch.arange(160').replace('if self.cfg.actor.global_batch_size==32:','if self.cfg.actor.global_batch_size in (32,64):')
                 choice=W/'cache-choice.json'
                 if mode!='smoke' and choice.is_file() and read(choice)['forward']:
@@ -61,6 +63,7 @@ def build(w,l,mode):
                 s=s.replace('1068','1128').replace('968, 100','968, 160').replace('-1, 100, -1','-1, 160, -1')
                 s=s.replace('(16, ',f'({b}, ').replace('size // 16',f'size // {b}').replace('micro_batch_size == 16',f'micro_batch_size == {b}')
             if f.name=='storage159.py':
+                if mode in ('joint','single','budget-test'):s=stage_rotation(s)
                 s=s.replace('100000, 90000',f'{n}, {n*9//10}').replace('[100000, other, 90000]',f'[{n}, other, {n*9//10}]')
             if f.name=='retry_data148.py':s=s.replace('np.pad(actions,((0,50)', 'np.pad(actions,((0,110)')
             if f.name=='train142_data.py':s=s.replace('min(100,left)','min(160,left)').replace('(32,32)','(32,64)')

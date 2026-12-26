@@ -95,9 +95,10 @@ def training(mode):
     meta=read(home/'population.json')
     assert meta['drawer']=='pool604'and (mode=='single'or meta['episodes']>804)
     schedule=read(home/f'draws{w}.json');n=schedule['steps'];edges=schedule['edges']
-    from budget182 import length,saved
+    from budget182 import length
+    from durable182 import recover
     assert n==length(mode) and edges[0]==0 and edges[-1]==n and all(z%500==0 for z in edges)
-    def step():return saved(job,mode)
+    def step():return recover(job,mode,h)
     if not job.exists():
         # Rebuild the formal deck once, after the shared prefill experiment and the final draw schedule.
         cpu(w,l,mode)
