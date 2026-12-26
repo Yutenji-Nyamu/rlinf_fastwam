@@ -92,7 +92,7 @@ def event_catalog(dst,info):
     assert off==size
     cells.flush();np.save(dst/'lengths.npy',lens)
     print('catalog',size,'forced',active,'semantic',dict(recovered),flush=True)
-def drawing(dst,info,width,mode):
+def drawing(dst,info,width,mode,preview=False):
     # The cache never changes a sample. First freeze a task-balanced stream, then derive its exact working set.
     nsteps=100000 if mode=='single' else (12 if mode=='smoke' else 15000)
     rng=np.random.default_rng(182)
@@ -113,6 +113,7 @@ def drawing(dst,info,width,mode):
         bins[k,s].append([offset,n0,low,count,j]);offset+=n0*mul
     assert offset==read(dst/'population.json')['expanded']
     out=np.full(n,-1,dtype='int32');chosen=np.full(n,-1,dtype='int32')
+    stratum=np.zeros(n,dtype='int32')
     for k in np.unique(tasked):
         for s in range(6):
             ix=np.flatnonzero((tasked==k)&(style==s));num=len(ix)
@@ -123,6 +124,7 @@ def drawing(dst,info,width,mode):
                 continue
             if k==0 and s==0:
                 out[ix]=rng.integers(RAW,size=num)+BASE*(rng.random(num)>.05)
+                stratum[ix]=out[ix]>=BASE
                 continue
             data=np.asarray(bins[k,s],dtype='int32')
             if k==0 and s==4:
@@ -136,21 +138,47 @@ def drawing(dst,info,width,mode):
             starts,lengths,front,span,idx=data[rng.choice(len(data),num,p=weights/weights.sum())].T
             if s==5:
                 focus=rng.random(num)<.50
+                stratum[ix]=focus
                 loc=np.where(focus,front+rng.integers(span),rng.integers(lengths))
             elif s==4:
                 loc=np.where(rng.random(num)<.25,0,rng.integers(lengths))
             else:
                 loc=2*rng.integers(lengths)+(rng.random(num)<.05)
             chosen[ix]=idx;out[ix]=starts+loc
+            if s==4:stratum[ix]=loc==0
+            if s<4:stratum[ix]=loc%2
     assert 0<=out.min()and out.max()<offset
+    if mode!='smoke':
+        # Preserve the original scene as well as the episode for the sources predating the dense loader.
+        old=np.flatnonzero(chosen<0)
+        offset0=np.cumsum([x['spans'][0][1]-x['spans'][0][0] for x in read(G/'train174-32-12/mix143.json')['all']])
+        assert offset0[-1]==20068
+        chosen[old]=-2-np.searchsorted(offset0,out[old]%BASE,side='right')
+        # Keep the lead distance bucket of every decisive target unchanged at every update.
+        flags=np.load(dst/'catalog.npy',mmap_mode='r')
+        area=np.zeros(offset,dtype='i1')
+        for start in range(0,offset,12000):
+            m=(flags[start:start+12000]==2).any(2)
+            area[start:start+len(m)]=np.where(m.any(1),1+np.searchsorted([50,100],m.argmax(1)+1),0)
+        stratum+=2*area[out]
+    if preview:return out,tasked,style,chosen,stratum
     stats=dict(batch=width,steps=nsteps,source=mode,draws=n,distinct=len(np.unique(out)),tasks=[dict(name=tasks[k],
               by_role={role:int(np.sum((tasked==k)&(style==s)))for s,role in enumerate(STYLES)})for k in range(5)])
     slots=[]
     lens=np.load(dst/'lengths.npy')
     stats['mean_valid']=float(lens[out].mean())
-    unit=1500 if width==32 else 750
-    windows=12 if mode=='smoke' else (1500 if width==32 else 500)
-    edges=list(range(0,nsteps,windows))+[nsteps]
+    edges=[0,nsteps]
+    if mode!='smoke':
+        from locality182 import reorder,report
+        assert width==32
+        request=(out,tasked,style,chosen,stratum)
+        parts,passes=(6,1)if mode=='joint'else (8,2)
+        out,edges=reorder(request,width,parts,passes)
+        stats['locality']=report(request,width,out,edges,lens)
+        edges=edges.astype(int).tolist()
+        stats['source_sha256']=hashlib.sha256(request[0].tobytes()).hexdigest()
+        assert stats['locality']['keys']==stats['distinct']
+        assert stats['mean_valid']==float(lens[out].mean())
     np.save(dst/f'draws{width}.npy',out)
     for part,(lo,hi)in enumerate(zip(edges,edges[1:])):
         context=dst/'active'/f'{width}-{part}';context.mkdir(parents=True,exist_ok=True)

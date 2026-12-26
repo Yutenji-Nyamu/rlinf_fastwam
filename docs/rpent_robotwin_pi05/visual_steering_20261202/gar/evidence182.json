@@ -1,0 +1,679 @@
+{
+  "history": [
+    {
+      "task": "handover_block",
+      "status": {
+        "natural_failure": 42,
+        "natural_success": 22
+      },
+      "observations": {
+        "below_table": 7,
+        "block_not_lifted": 27,
+        "still_at_handover": 6,
+        "right_side_place_or_release": 2
+      }
+    },
+    {
+      "task": "place_can_basket",
+      "status": {
+        "natural_failure": 24,
+        "natural_success": 40
+      },
+      "observations": {
+        "can_away_from_basket": 12,
+        "can_not_lifted": 11,
+        "lift_alignment_or_contact": 1
+      }
+    },
+    {
+      "task": "place_cans_plasticbox",
+      "status": {
+        "natural_success": 42,
+        "natural_failure": 22
+      },
+      "observations": {
+        "one_away": 4,
+        "both_away": 6,
+        "at_least_one_not_lifted": 12
+      }
+    },
+    {
+      "task": "scan_object",
+      "status": {
+        "natural_failure": 47,
+        "natural_success": 16,
+        "recovered": 1
+      },
+      "observations": {
+        "tea_not_raised": 8,
+        "both_raised_scan_alignment": 37,
+        "scanner_not_raised": 1,
+        "neither_raised": 2
+      }
+    }
+  ],
+  "sensors": {
+    "cases": 768,
+    "max_error": 0,
+    "table": {
+      "3": {
+        "flagged": 26,
+        "on_success": 5,
+        "prior_rescued": 11,
+        "remaining": 11
+      },
+      "6": {
+        "flagged": 27,
+        "on_success": 5,
+        "prior_rescued": 11,
+        "remaining": 11
+      },
+      "10": {
+        "flagged": 27,
+        "on_success": 5,
+        "prior_rescued": 11,
+        "remaining": 11
+      },
+      "12": {
+        "flagged": 28,
+        "on_success": 5,
+        "prior_rescued": 11,
+        "remaining": 11
+      },
+      "14": {
+        "flagged": 28,
+        "on_success": 5,
+        "prior_rescued": 11,
+        "remaining": 11
+      },
+      "16": {
+        "flagged": 31,
+        "on_success": 7,
+        "prior_rescued": 11,
+        "remaining": 11
+      },
+      "18": {
+        "flagged": 51,
+        "on_success": 26,
+        "prior_rescued": 12,
+        "remaining": 11
+      },
+      "camera100": {
+        "flagged": 233,
+        "on_success": 201,
+        "prior_rescued": 20,
+        "remaining": 12
+      },
+      "encoder100": {
+        "flagged": 16,
+        "on_success": 2,
+        "prior_rescued": 6,
+        "remaining": 6
+      },
+      "encoder200": {
+        "flagged": 17,
+        "on_success": 2,
+        "prior_rescued": 6,
+        "remaining": 6
+      },
+      "narrow_by100": {
+        "flagged": 16,
+        "on_success": 2,
+        "prior_rescued": 6,
+        "remaining": 6
+      }
+    },
+    "remaining": [
+      {
+        "tag": "normal-1323",
+        "prior": "slip",
+        "first_check": 226
+      },
+      {
+        "tag": "normal-562",
+        "prior": "fall",
+        "first_check": 100
+      },
+      {
+        "tag": "fast-1681",
+        "prior": "fall",
+        "first_check": 52
+      },
+      {
+        "tag": "fast-562",
+        "prior": "empty_grip",
+        "first_check": 78
+      },
+      {
+        "tag": "fast-629",
+        "prior": "fall",
+        "first_check": 72
+      },
+      {
+        "tag": "careful-1041",
+        "prior": "empty_grip",
+        "first_check": 79
+      },
+      {
+        "tag": "careful-1097",
+        "prior": "ejection",
+        "first_check": null
+      },
+      {
+        "tag": "careful-1946",
+        "prior": "slip",
+        "first_check": 251
+      },
+      {
+        "tag": "careful-492",
+        "prior": "fall",
+        "first_check": 85
+      },
+      {
+        "tag": "lift_high-1097",
+        "prior": "slip",
+        "first_check": 232
+      },
+      {
+        "tag": "lift_high-1437",
+        "prior": "slip",
+        "first_check": 250
+      },
+      {
+        "tag": "lift_high-1692",
+        "prior": "wide",
+        "first_check": null
+      },
+      {
+        "tag": "lift_high-352",
+        "prior": "slip",
+        "first_check": 221
+      },
+      {
+        "tag": "lift_high-929",
+        "prior": "high",
+        "first_check": null
+      }
+    ]
+  },
+  "controller": {
+    "50": {
+      "episodes": 3648,
+      "decisions": 24047,
+      "matched": 24047,
+      "skipped_by_reason": {
+        "prevent": 71,
+        "regrasp": 288,
+        "reacquire": 34
+      },
+      "outcomes": {
+        "autonomous": 22874,
+        "retain_centered": 140,
+        "prefix": 363,
+        "regenerated": 206,
+        "rejected": 460,
+        "fresh_open": 4
+      },
+      "with_alt": 666,
+      "prior_inspect": 1422,
+      "now_inspect": 1029
+    },
+    "100": {
+      "episodes": 2304,
+      "decisions": 7804,
+      "matched": 7804,
+      "skipped_by_reason": {
+        "prevent": 33,
+        "regrasp": 81,
+        "reacquire": 7
+      },
+      "outcomes": {
+        "autonomous": 7458,
+        "prefix": 117,
+        "rejected": 143,
+        "regenerated": 68,
+        "retain_centered": 18
+      },
+      "with_alt": 211,
+      "prior_inspect": 451,
+      "now_inspect": 330
+    }
+  },
+  "dual_gpu": {
+    "layers": 12,
+    "trials": [
+      {
+        "allocated": [
+          63.052908420562744,
+          65.63551950454712
+        ],
+        "hits": [
+          8,
+          8
+        ],
+        "host_free_gib": 1462.7138671875,
+        "layers": 12,
+        "loss": [
+          [
+            0.7159501314163208,
+            0.8936810493469238
+          ],
+          [
+            0.7306945323944092,
+            0.9803347587585449
+          ]
+        ],
+        "median": 0.39332482253666967,
+        "ok": true,
+        "order": "0707b94ce582deb9cf2754f8bf057366cd48bdd44eae5cb5c11b10c90d0fc4ea",
+        "peak": [
+          69.65625,
+          72.3369140625
+        ],
+        "reserved": [
+          77.302734375,
+          77.083984375
+        ],
+        "seconds": 205.76257252693176,
+        "updates": [
+          {
+            "expert": 1.2665987014770508e-7,
+            "sampled": 77,
+            "step": 5
+          },
+          {
+            "expert": 1.2665987014770508e-7,
+            "marker": 1.1860252868700627e-7,
+            "sampled": 192,
+            "step": 5
+          }
+        ],
+        "valid_actions_s": 10594.297031969068,
+        "width": 32,
+        "windows_s": 81.35769259011524
+      },
+      {
+        "error": "out of memory",
+        "layers": 12,
+        "ok": false,
+        "order": "0707b94ce582deb9cf2754f8bf057366cd48bdd44eae5cb5c11b10c90d0fc4ea",
+        "width": 64
+      },
+      {
+        "error": "out of memory",
+        "layers": 6,
+        "ok": false,
+        "order": "0707b94ce582deb9cf2754f8bf057366cd48bdd44eae5cb5c11b10c90d0fc4ea",
+        "width": 64
+      }
+    ],
+    "width": 32
+  },
+  "film": [
+    {
+      "lanes": 2,
+      "episodes": 6,
+      "seconds": 295,
+      "full": 930,
+      "unique": 666,
+      "fps": 2.2576271186440677,
+      "warm_fps": 4.944972946877452,
+      "exact": 0,
+      "reused": 264
+    },
+    {
+      "lanes": 4,
+      "episodes": 12,
+      "seconds": 346.6,
+      "full": 1862,
+      "unique": 1332,
+      "fps": 3.8430467397576455,
+      "warm_fps": 7.37007137489582,
+      "exact": 0,
+      "reused": 530
+    }
+  ],
+  "cache": {
+    "joint": {
+      "original": {
+        "slots": 431864,
+        "max_gib": 846.4,
+        "peak_mean_change": 0,
+        "step_dups": 61,
+        "duplicate_pct": 0.0127,
+        "bounds": [
+          0,
+          1500,
+          3000,
+          4500,
+          6000,
+          7500,
+          9000,
+          10500,
+          12000,
+          13500,
+          15000
+        ],
+        "sha256": "2a87f8fefe3e32543bd4595a0b9ff7552178b984ca651a7a940fe1788a7915ae",
+        "retained": 480000,
+        "keys": 274528,
+        "mean_valid": 108.042
+      },
+      "6-1": {
+        "slots": 286889,
+        "max_gib": 937.6,
+        "peak_mean_change": 0.283,
+        "step_dups": 146,
+        "duplicate_pct": 0.0304,
+        "bounds": [
+          0,
+          2500,
+          5000,
+          7500,
+          10000,
+          12500,
+          15000
+        ],
+        "sha256": "d5a155193fb72f87a99abb3731d5a2a92cba814fd5b839a44ed8d3b9fd42f5b8",
+        "retained": 480000,
+        "keys": 274528,
+        "mean_valid": 108.042
+      },
+      "8-2": {
+        "slots": 353556,
+        "max_gib": 922.1,
+        "peak_mean_change": 0.457,
+        "step_dups": 102,
+        "duplicate_pct": 0.0213,
+        "bounds": [
+          0,
+          2000,
+          4000,
+          5500,
+          7500,
+          9500,
+          11000,
+          13000,
+          15000
+        ],
+        "sha256": "e8941399da050f9ee0190cc4f1d90352adb50ff869b0bb454963f64392525334",
+        "retained": 480000,
+        "keys": 274528,
+        "mean_valid": 108.042
+      },
+      "9-3": {
+        "slots": 382833,
+        "max_gib": 994.3,
+        "peak_mean_change": 0.361,
+        "step_dups": 100,
+        "duplicate_pct": 0.0208,
+        "bounds": [
+          0,
+          1500,
+          3500,
+          5000,
+          6500,
+          8500,
+          10000,
+          11500,
+          13500,
+          15000
+        ],
+        "sha256": "1ad93d183b93bfb01dfbb84bf1d0a6715cc2cb32f806c8ff12428f5e361eb024",
+        "retained": 480000,
+        "keys": 274528,
+        "mean_valid": 108.042
+      },
+      "10-2": {
+        "slots": 356325,
+        "max_gib": 697.6,
+        "peak_mean_change": 0.454,
+        "step_dups": 125,
+        "duplicate_pct": 0.026,
+        "bounds": [
+          0,
+          1500,
+          3000,
+          4500,
+          6000,
+          7500,
+          9000,
+          10500,
+          12000,
+          13500,
+          15000
+        ],
+        "sha256": "7dba1b6ba2b62034b388d954231109409f019490d7a3ee982f2082fa484deaa0",
+        "retained": 480000,
+        "keys": 274528,
+        "mean_valid": 108.042
+      }
+    },
+    "single": {
+      "original": {
+        "slots": 2346729,
+        "max_gib": 691.3,
+        "peak_mean_change": 0,
+        "step_dups": 1444,
+        "duplicate_pct": 0.0451,
+        "bounds": [
+          0,
+          1500,
+          3000,
+          4500,
+          6000,
+          7500,
+          9000,
+          10500,
+          12000,
+          13500,
+          15000,
+          16500,
+          18000,
+          19500,
+          21000,
+          22500,
+          24000,
+          25500,
+          27000,
+          28500,
+          30000,
+          31500,
+          33000,
+          34500,
+          36000,
+          37500,
+          39000,
+          40500,
+          42000,
+          43500,
+          45000,
+          46500,
+          48000,
+          49500,
+          51000,
+          52500,
+          54000,
+          55500,
+          57000,
+          58500,
+          60000,
+          61500,
+          63000,
+          64500,
+          66000,
+          67500,
+          69000,
+          70500,
+          72000,
+          73500,
+          75000,
+          76500,
+          78000,
+          79500,
+          81000,
+          82500,
+          84000,
+          85500,
+          87000,
+          88500,
+          90000,
+          91500,
+          93000,
+          94500,
+          96000,
+          97500,
+          99000,
+          100000
+        ],
+        "sha256": "9e94df6d5368aee41c3ec85c46bddf0cebf2eb41f80a68fb50c432b85e619472",
+        "retained": 3200000,
+        "keys": 175458,
+        "mean_valid": 110.932
+      },
+      "4-1": {
+        "slots": 184198,
+        "max_gib": 913.5,
+        "peak_mean_change": 0.443,
+        "step_dups": 3377,
+        "duplicate_pct": 0.1055,
+        "bounds": [
+          0,
+          25000,
+          50000,
+          75000,
+          100000
+        ],
+        "sha256": "35ae97a5d9060817b9acb874afed33e5c8e5a06edd70c6a115e1192e95af6cdd",
+        "retained": 3200000,
+        "keys": 175458,
+        "mean_valid": 110.932
+      },
+      "5-1": {
+        "slots": 186836,
+        "max_gib": 741.9,
+        "peak_mean_change": 0.327,
+        "step_dups": 3888,
+        "duplicate_pct": 0.1215,
+        "bounds": [
+          0,
+          20000,
+          40000,
+          60000,
+          80000,
+          100000
+        ],
+        "sha256": "cda198e92b8df279f6fc9fd260de6548440d279da661e9f2360002b475535693",
+        "retained": 3200000,
+        "keys": 175458,
+        "mean_valid": 110.932
+      },
+      "6-1": {
+        "slots": 189630,
+        "max_gib": 635.4,
+        "peak_mean_change": 0.543,
+        "step_dups": 4600,
+        "duplicate_pct": 0.1437,
+        "bounds": [
+          0,
+          16500,
+          33500,
+          50000,
+          66500,
+          83500,
+          100000
+        ],
+        "sha256": "a857a2db698696f28cdb6dca634e32e284f95ed058f4bdc312468be19d9fc3dc",
+        "retained": 3200000,
+        "keys": 175458,
+        "mean_valid": 110.932
+      },
+      "8-2": {
+        "slots": 334773,
+        "max_gib": 832,
+        "peak_mean_change": 0.867,
+        "step_dups": 3261,
+        "duplicate_pct": 0.1019,
+        "bounds": [
+          0,
+          12500,
+          25000,
+          37500,
+          50000,
+          62500,
+          75000,
+          87500,
+          100000
+        ],
+        "sha256": "642862cd475491853a0e5471dfcf9b1c4f3b67c932551386e914d9f76f202f95",
+        "retained": 3200000,
+        "keys": 175458,
+        "mean_valid": 110.932
+      },
+      "10-2": {
+        "slots": 339925,
+        "max_gib": 675.7,
+        "peak_mean_change": 0.689,
+        "step_dups": 3909,
+        "duplicate_pct": 0.1222,
+        "bounds": [
+          0,
+          10000,
+          20000,
+          30000,
+          40000,
+          50000,
+          60000,
+          70000,
+          80000,
+          90000,
+          100000
+        ],
+        "sha256": "888a213bec973f1efb91ed82d6ebebebcc2f98b9a9cbb2525804b49ef8b28f3c",
+        "retained": 3200000,
+        "keys": 175458,
+        "mean_valid": 110.932
+      },
+      "12-3": {
+        "slots": 456164,
+        "max_gib": 774.6,
+        "peak_mean_change": 0.584,
+        "step_dups": 3329,
+        "duplicate_pct": 0.104,
+        "bounds": [
+          0,
+          8500,
+          16500,
+          25000,
+          33500,
+          41500,
+          50000,
+          58500,
+          66500,
+          75000,
+          83500,
+          91500,
+          100000
+        ],
+        "sha256": "e0a68e0ca8dc747e95191dab5629baf680819cbc5b6f0b5a13d359a77c89be93",
+        "retained": 3200000,
+        "keys": 175458,
+        "mean_valid": 110.932
+      }
+    }
+  },
+  "released": [
+    "order182-00.zip",
+    "order182-01.zip",
+    "order182-02.zip",
+    "order182-03.zip",
+    "order182-04.zip",
+    "order182-05.zip",
+    "order182-06.zip",
+    "order182-07.zip",
+    "order182-08.zip",
+    "order182-09.zip",
+    "order182.json",
+    "README.md"
+  ]
+}

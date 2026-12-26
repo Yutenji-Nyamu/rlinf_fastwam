@@ -82,6 +82,11 @@ def pilot():
         for f in fut:f.result()
     assert all(read(A/f'pilot{c}/current.json')['complete']for c in [5,6])
 def main():
+    if '--after-bank' in sys.argv:
+        # Both tasks are foreground work. Wait for ownership, not for a transient dip in GPU usage.
+        with (A/'bank.lock').open('a+')as waiting:
+            fcntl.flock(waiting,fcntl.LOCK_EX)
+        if (A/'hold.frames').exists():return
     with (A/'frames.lock').open('a+')as lock:
         fcntl.flock(lock,fcntl.LOCK_NB|fcntl.LOCK_EX)
         if sys.argv[1]=='pilot':pilot()
