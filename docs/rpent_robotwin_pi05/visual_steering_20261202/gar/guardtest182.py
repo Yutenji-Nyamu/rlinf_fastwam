@@ -22,6 +22,7 @@ def exercise():
         def owner(pid=31,stage='train',mode='joint'):
             g.write(q,dict(stage='gar182_'+stage,pid=pid,cards=[5,6],order=order,mode=mode))
         for k,v in dict(A=a,M=root,Q=q,W=home.parent,JOBS=root).items():ctx.enter_context(patch.object(g,k,v))
+        ctx.enter_context(patch.object(g.space182,'room',lambda *args:False))
         owner()
         assert g.responsible('joint',31) and not g.responsible('single',31)
         assert not g.responsible('joint',71)

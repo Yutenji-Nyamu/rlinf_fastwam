@@ -1,7 +1,7 @@
 """Two-GPU throughput pilot and staged GAR run. Breaks at verified optimizer saves, never at a cache size guess."""
 from build182 import *
 import contextlib,fcntl,traceback,math,re,statistics
-import switch155,maps174
+import switch155,maps174,space182
 from handoff158 import Q,idle
 from rescue166 import memory_error
 def mark(name,**r):
@@ -17,7 +17,17 @@ def tail(p,n=50000):
 def launch(h,mode):
     idle()
     t=time.time()
-    ok=subprocess.run([PY,'-Bu',h/'train142.py',mode],cwd=B,env=dict(env(h),CUDA_VISIBLE_DEVICES='5,6'))
+    command=[PY,'-Bu',h/'train142.py',mode]
+    runenv=dict(env(h),CUDA_VISIBLE_DEVICES='5,6')
+    if mode=='run':
+        learner='single' if '-single-'in h.name else 'joint'
+        job=JOBS/('gar182-drawer'if learner=='single'else'gar182-five')
+        last=None
+        with subprocess.Popen(command,cwd=B,env=runenv)as ok:
+            while True:
+                try:ok.wait(timeout=15);break
+                except subprocess.TimeoutExpired:last=space182.before_save(learner,job,last)
+    else:ok=subprocess.run(command,cwd=B,env=runenv)
     idle()
     if ok.returncode:
         root=h/'trials'if mode!='run' else JOBS/('gar182-drawer' if '-single-'in h.name else 'gar182-five')
@@ -99,8 +109,10 @@ def training(mode):
         spec=read(d/'map.json')
         while step()<hi:
             first=step();assert first>=lo
-            while maps174.available()<spec['gib']+96 or shutil.disk_usage(JOBS).free/2**30<23:
-                mark('resource_wait',mode=mode,need=spec['gib']+96,at=first);time.sleep(20)
+            while maps174.available()<spec['gib']+96 or shutil.disk_usage(JOBS).free<space182.MIN_DATA:
+                mark('resource_wait',mode=mode,need=spec['gib']+96,at=first)
+                if maps174.available()>=spec['gib']+96 and space182.room(mode,'data'):continue
+                time.sleep(20)
             with maps174.lease(d)as x:
                 try:
                     mark('prefill',mode=mode,part=part,batch=w,slots=x['slots'],host_gib=x['gib'],at=first,to=hi)
