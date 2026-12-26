@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>两个目标，两条路线 · GAR</title>
+<style>
+:root{--ink:#0f283e;--green:#11624e;--sea:#e1f5ec;--grey:#506676;font-family:system-ui,"Microsoft YaHei",sans-serif;color:var(--ink);font-variant-numeric:tabular-nums}
+*{box-sizing:border-box}body{margin:0;background:#f3f6f7}main{max-width:1340px;margin:0 auto;padding:18px 26px 36px}header,nav,.bar,.meta,footer{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,footer{justify-content:space-between}h1{margin:4px 0;font-size:clamp(22px,2.4vw,36px);letter-spacing:1px}h2{font-size:19px;margin:16px 0 6px}p{margin:6px 0 11px;line-height:1.66}header div p,footer,small,.meta{font-size:14px;color:var(--grey)}button,select,a{border-radius:8px;padding:8px 13px;border:1px solid #ccd8df;background:white;color:#123c60;font:inherit;cursor:pointer;text-decoration:none}button[aria-pressed=true]{background:#0d334d;color:white;border-color:#0d334d}button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid #2a85f6}button:hover,a:hover{border-color:#006594}.hint{letter-spacing:1px;font-weight:700;color:var(--green);padding:7px 11px;font-size:14px;background:var(--sea);border-radius:6px}nav{margin:9px 0 16px}figure{margin:10px 0 12px;background:#091b2b;border-radius:12px;overflow:hidden;color:#fff}video{display:block;max-height:58vh;width:100%;margin:auto;object-fit:contain}figcaption{display:flex;justify-content:space-between;gap:15px;align-items:center;font-size:14px;border-top:1px solid #326078;padding:10px 18px;flex-wrap:wrap}.guide{color:#ff98a8}.small{font-size:14px;color:var(--grey)}.bar{font-size:15px}#scroll{flex:1;min-width:140px;accent-color:#125482}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.card{background:white;border-radius:12px;padding:14px 16px;border:1px solid #dae3e9}.card h3{font-size:16px;line-height:1.4;margin:0}.card b{display:block;font-size:clamp(16px,1.5vw,22px);margin:7px 0;color:var(--green)}.downloads{display:flex;gap:10px;flex-wrap:wrap}.downloads a,footer a{padding:4px 10px;font-size:14px}.end{color:#0a6348}#status{font-size:14px}#clock{width:110px}summary{cursor:pointer}details{line-height:1.8;font-size:14px;margin:12px 0 20px}kbd{padding:1px 5px;background:#e6edf2;color:#225064;border-radius:5px}
+@media(max-width:720px){main{padding:10px 10px 22px}nav{gap:5px}button,select,a{padding:5px 8px;font-size:13px}.grid{grid-template-columns:1fr}.card{padding:10px}.bar{gap:5px}figcaption{gap:4px;font-size:12px}#scroll{order:8;flex-basis:100%}}
+</style></head>
+<body><main>
+<header><div><h1>同一现场，两条路线</h1><p>双臂动作引导 · 五任务训练池 · 四个新任务</p></div><div class="bar"><a id="drawer" href="../182-order/index.html">抽屉三栏</a><a href="report.html">核对 960 个初景</a><span class="hint">教师示范　完整物理执行</span></div></header>
+<nav id="tabs" aria-label="选择任务"></nav>
+<section><div class="meta"><b id="case"></b><span id="text"></span></div>
+<figure><video playsinline muted preload="auto" aria-label="同一步数下的并排视频"></video><figcaption><span id="legend"><span class="guide">◆ 目标　▲ 画外方向</span>　<span style="color:#33e3ff">● 左手</span>　<span style="color:#ffaa48">● 右手</span>　<span style="color:#fee965">● 物品</span>　实线为刚走过的轨迹，虚线只显示当前段</span><span id="status"></span></figcaption></figure>
+<div class="bar"><button id="play">播放</button><button id="back" aria-label="向前一帧">−1</button><button id="next" aria-label="向后一帧">+1</button><input id="scroll" type="range" min="1" value="1" step="1" aria-label="执行步数"><span id="clock"></span><button id="go">看目标</button><select aria-label="播放速度" id="rate"><option>0.25</option><option>0.5</option><option selected>1</option><option>1.5</option><option>2</option></select>倍
+<select id="cam" aria-label="视角"><option value="marked">头相机 · 标记</option><option value="clean">头相机 · 原画</option><option value="left">左腕相机</option><option value="right">右腕相机</option></select></div>
+<div id="cards" class="grid"></div>
+<details><summary>数据来源、计时和原始指令</summary><p>每个控制步开始前保留三张真实仿真画面，视频每秒播放 15 个控制步。第 n 帧对应第 n 步开始前的状态。点“看目标”会跳到执行完目标步的第一帧。两边从同一初景同时出发。先结束的一边停在它的最后一帧。每条都通过官方成功与额外 200 个物理小步静置验证。此页展示的是入池的教师示范，模型服从成绩会单独报告。</p><p id="measure"></p><p id="tasktext" lang="en"></p><p>每条 NPZ 包括逐步三机位、相机内外参、执行动作、关节与末端、物体和容器位置、关键时刻、原始任务文字及验证摘要。顺序对照采用不限定动作先后的共同任务文字，原句留在元数据中。</p></details>
+<footer><div class="downloads" id="links"></div><span><kbd>空格</kbd> 播放或暂停　<kbd>←</kbd> <kbd>→</kbd> 逐步检查</span></footer></section>
+</main>
+<script>
+const data=__ROWS__,labels=['','交接积木','入篮提篮','双罐入盒','双手扫码'];
+const intro=['','接手时改变右腕的入场角度。看右腕相机，两条路线都能接住积木。','左手搬罐时走不同高度，最后都把罐子放进篮内并提起。','先看两罐。左边先放左罐，右边先放右罐。两边的目标都是让两罐进盒。','左边先拿茶盒，右边先拿扫码器。最后两手都要对准。'];
+const methods=['','数值为引导步的右臂第六个关节角。','高度为引导步物品中心相对开局的竖直位移。','到位指罐体进入最终位置周围 4 厘米范围且不再移出。','抬起指物品中心高于初始位置 3 厘米。'];
+const $=id=>document.getElementById(id),v=document.querySelector('video'),r=$('scroll');
+if(location.protocol!=='file:')$('drawer').href='http://127.0.0.1:9182/';
+let current,task,mode='marked',key=0;
+function tick(){if(!current)return;const i=Math.min(current.marked.frames,1+Math.max(0,Math.floor(v.currentTime*current.fps+.00001)));r.value=i;$('clock').textContent=i+' / '+r.max+' 帧';$('play').textContent=v.paused?'播放':'暂停';
+let done=current.records.map(o=>i>=o.n);
+$('status').textContent=done[0]&&done[1]?'两边均已完成':done[0]?'左侧已完成，保留末帧':done[1]?'右侧已完成，保留末帧':'目标在第 '+current.records[0].goal+' 步';
+current.records.forEach((o,j)=>{let s='';if(done[j])s='已完成 · '+o.n+' 步';else if(o.trace)s=o.signal+'　'+o.trace[i-1]+o.unit;else{s=o.names.filter((m,k)=>o.times[k]<i).join('和');s=s?s+(task===3?'已到位':'已抬起'):'两手准备中'}$('info'+j).textContent=s})}
+function link(a,b){return '<a href="'+a+'" download>'+b+'</a>'}
+function seek(i){v.currentTime=(Math.min(+r.max,Math.max(1,i))-.5)/current.fps;tick()}
+function set(t,step=1,play=false){let session=++key;v.pause();task=t;current=data[t];r.max=current.marked.frames;
+for(let b of $('tabs').children)b.setAttribute('aria-pressed',String(Number(b.dataset.id)===t));
+$('case').textContent='初景 '+current.seed;$('text').textContent=intro[t]+(t<=2?' 上方刻度的红菱形是目标，绿点是当前值。':'');$('tasktext').textContent=current.records[0].text;$('measure').textContent=methods[t];
+$('cards').innerHTML=current.records.map((o,j)=>'<div class="card"><h3>'+(j?'右':'左')+'　'+o.title+'</h3><b>'+o.value+'</b><div class="small" id="info'+j+'"></div></div>').join('');
+const base='video/'+t+'-'+mode+'.mp4';$('links').innerHTML=link(base,'当前视频')+link('source/'+t+'-0.npz','左侧全数据')+link('source/'+t+'-1.npz','右侧全数据')+link('task-'+t+'.json','对照明细');
+$('legend').style.display=mode==='marked'?'':'none';v.onloadedmetadata=()=>{if(session!==key)return;v.playbackRate=+$('rate').value;seek(step);if(play)v.play().catch(()=>{})};v.src=base;
+location.hash='pair-'+t;tick()}
+function toggle(){if(v.paused){if(v.ended)seek(1);v.play().catch(()=>{})}else v.pause()}
+function nudge(n){v.pause();seek(+r.value+n)}
+for(let t of [3,4,1,2]){let b=document.createElement('button');b.textContent=labels[t];b.dataset.id=t;b.onclick=()=>set(t);$('tabs').append(b)}
+$('play').onclick=v.onclick=toggle;$('rate').onchange=()=>v.playbackRate=+$('rate').value;
+$('cam').onchange=()=>{mode=$('cam').value;set(task,+r.value,!v.paused)};r.oninput=()=>{v.pause();seek(+r.value)};
+$('go').onclick=()=>{v.pause();seek(current.records[0].goal+1)};$('back').onclick=()=>nudge(-1);$('next').onclick=()=>nudge(1);
+document.onkeydown=e=>{if(['SELECT','INPUT'].includes(e.target.tagName))return;let f={' ':toggle,'ArrowLeft':()=>nudge(-1),'ArrowRight':()=>nudge(1)}[e.key];if(f){e.preventDefault();f()}};
+for(let name of ['seeked','pause','play','ended','timeupdate'])v.addEventListener(name,tick);
+function loop(){if(!v.paused)tick();requestAnimationFrame(loop)}
+let start=Number(location.hash.split('-')[1]);set(data[start]?start:3);loop();
+</script></body></html>

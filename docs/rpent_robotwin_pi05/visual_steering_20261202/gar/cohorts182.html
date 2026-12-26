@@ -61,6 +61,6 @@ function change(id){
 }
 list.forEach((x,i)=>{let b=document.createElement('button');b.dataset.t=i;b.onclick=()=>change(i);b.innerHTML=titles[i]+'<b>'+x.counts.new+' / 192</b>';$('tabs').append(b)});
 $('seek').onsubmit=e=>{e.preventDefault();if($('input').value!=='')highlight(list[active].rows.findIndex(r=>r[0]===Number($('input').value)))};
-if(info.extra)$('summary').innerHTML=$('summary').innerHTML.replace('候选池','训练池');
+if(info.scores.length)$('summary').innerHTML=$('summary').innerHTML.replace('候选池','训练池');
 let ix=Number(location.hash.split('-')[1]);change(list[ix]?ix:0);
 </script></body></html>
