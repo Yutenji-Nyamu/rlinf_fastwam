@@ -85,9 +85,13 @@ def training(mode):
     meta=read(home/'population.json')
     assert meta['drawer']=='pool604'and (mode=='single'or meta['episodes']>804)
     schedule=read(home/f'draws{w}.json');n=schedule['steps'];edges=schedule['edges']
-    assert n==(15000 if mode=='joint'else 100000)
+    from budget182 import length
+    assert n==length(mode) and edges[0]==0 and edges[-1]==n and all(z%500==0 for z in edges)
     def step():return verified(job) if (job/'retention118.json').is_file()and read(job/'retention118.json')['latest']<n else (n if (job/'retention118.json').is_file()else 0)
-    if not (h/'cpu182.json').exists():cpu(w,l,mode)
+    if not job.exists():
+        # Rebuild the formal deck once, after the shared prefill experiment and the final draw schedule.
+        cpu(w,l,mode)
+    assert read(h/'cpu182.json')['steps']==n
     for part,(lo,hi)in enumerate(zip(edges,edges[1:])):
         if step()>=hi:continue
         d=home/'active'/f'{w}-{part}'

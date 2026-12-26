@@ -93,9 +93,13 @@ def event_catalog(dst,info):
     assert off==size
     cells.flush();np.save(dst/'lengths.npy',lens)
     print('catalog',size,'forced',active,'semantic',dict(recovered),flush=True)
-def drawing(dst,info,width,mode,preview=False):
+def drawing(dst,info,width,mode,preview=False,probe_steps=None):
     # The cache never changes a sample. First freeze a task-balanced stream, then derive its exact working set.
-    nsteps=100000 if mode=='single' else (12 if mode=='smoke' else 15000)
+    from budget182 import length,JOINT_PARTS,JOINT_PASSES
+    nsteps=length(mode)
+    if probe_steps is not None:
+        assert preview and mode=='joint'
+        nsteps=probe_steps
     rng=np.random.default_rng(182)
     n=128 if mode=='smoke'else nsteps*width
     tasked=np.arange(n,dtype='int32')%(1 if mode=='single' else 5);rng.shuffle(tasked)
@@ -173,7 +177,7 @@ def drawing(dst,info,width,mode,preview=False):
         from locality182 import reorder,report
         assert width==32
         request=(out,tasked,style,chosen,stratum)
-        parts,passes=(6,1)if mode=='joint'else (8,2)
+        parts,passes=(JOINT_PARTS,JOINT_PASSES)if mode=='joint'else (8,2)
         out,edges=reorder(request,width,parts,passes)
         stats['locality']=report(request,width,out,edges,lens)
         edges=edges.astype(int).tolist()

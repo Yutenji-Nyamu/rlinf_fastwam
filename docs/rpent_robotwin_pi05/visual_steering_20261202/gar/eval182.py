@@ -298,7 +298,8 @@ def cpu_pairs(mode):
 def formal(mode):
     job=JOBS/('gar182-five' if mode=='joint'else 'gar182-drawer')
     last,best,ninety=read(job/'retention118.json')['evaluation']
-    assert last==(15000 if mode=='joint'else 100000)and ninety==last*.9 and len(set((last,best,ninety)))==3
+    from budget182 import length,position90
+    assert last==length(mode) and ninety==position90(mode) and len(set((last,best,ninety)))==3
     pairs=cpu_pairs(mode)
     basefolder=W/mode/'scores'
     cfg=read(W/'eval-profile.json')

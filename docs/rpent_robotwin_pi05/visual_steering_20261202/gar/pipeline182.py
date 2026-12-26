@@ -65,7 +65,8 @@ def prep():
         call('shoot','shoot182.py','study.json',per)
     assert read(A/'recorded.json')['pool']=='study.json'
 def train_and_eval(mode):
-    desired=15000 if mode=='joint' else 100000
+    from budget182 import length
+    desired=length(mode)
     job=JOBS/('gar182-five'if mode=='joint'else 'gar182-drawer')
     h=W/mode;assert read(W/'throughput.json')['width']==32
     if not (h/'draws32.json').exists():call('pool_'+mode,'pool182.py',mode,'study.json'if mode=='joint'else '',32,cpu=True)

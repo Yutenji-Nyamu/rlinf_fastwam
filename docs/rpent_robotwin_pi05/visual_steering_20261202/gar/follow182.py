@@ -116,7 +116,8 @@ def main(mode):
             return
         job=JOBS/('gar182-five' if mode=='joint'else 'gar182-drawer')
         meta=read(job/'retention118.json')
-        assert meta['latest']==(15000 if mode=='joint'else 100000)
+        from budget182 import length
+        assert meta['latest']==length(mode)
         repo=check(mode,False);write(folder/'cases.json',repo)
         expected=repo['groups']
         for step in meta['evaluation']:

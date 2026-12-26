@@ -1,5 +1,6 @@
 """Stage the exact running GAR174 training code into a distinct 160-step experiment."""
 from pathlib import Path
+from budget182 import JOINT,SINGLE
 import sys,os,hashlib,time,shutil,subprocess,json
 A=Path(__file__).resolve().parent;M=A.parent;G=M.parent
 T=G/'train174-32-12';W=G/'handoff182'
@@ -10,7 +11,7 @@ def deck(w,l,mode):return G/f'train182-{mode}-{w}-{l}'
 def build(w,l,mode):
     h=deck(w,l,mode)
     j='gar182-drawer'if mode=='single'else 'gar182-five'
-    n=100000 if mode=='single'else 15000
+    n=SINGLE if mode=='single'else JOINT
     b=w//2
     assert (w,l)in [(32,12),(64,12),(64,6)]
     h.mkdir(exist_ok=True)
@@ -77,7 +78,7 @@ def check(h):
     torch.set_num_threads(1)
     w=c.actor.global_batch_size;b=w//2
     assert c.actor.gar_parent==c.actor.model.model_path and c.actor.gar_shared130 and c.actor.size_shared_vision
-    assert c.actor.optim.total_training_steps in (15000,100000)and c.actor.optim.lr_warmup_steps==1000
+    assert c.actor.optim.total_training_steps ==(SINGLE if '-single-' in h.name else JOINT) and c.actor.optim.lr_warmup_steps==1000
     assert c.actor.model.openpi.train_expert_only and c.actor.model.openpi.action_horizon==160
     data=ds.metadata(c);cc=ds.channel_index(data)
     c.data.num_workers=0;ids=[]
