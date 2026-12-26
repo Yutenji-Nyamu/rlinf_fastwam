@@ -1,6 +1,6 @@
 # GAR 182 · 抽屉、交接、提篮、双罐与扫码
 
-[回归协议](protocol181.md) · [教师顺序示范](cases182.md) · [引导目标和监督](method182.md) · [任务来源及历史样本](aux181_tasks.md) · [当前控制系统](vision181.md) · [后续研究](later182.md)
+[回归协议](protocol181.md) · [教师顺序示范](cases182.md) · [五任务数据](episodes182.md) · [引导目标和监督](method182.md) · [任务来源及历史样本](aux181_tasks.md) · [当前控制系统](vision181.md) · [后续研究](later182.md)
 
 ## 当前顺序
 

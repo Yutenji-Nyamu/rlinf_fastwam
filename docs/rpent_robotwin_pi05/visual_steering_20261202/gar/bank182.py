@@ -13,6 +13,10 @@ def main():
     assert names[1:]==['handover_block','place_can_basket','place_cans_plasticbox','scan_object']
     assert q.read(S/'current.json')['phase']=='paused' and (S/'pause').exists()
     capture=A.parent/'round181order/capture6_done.json'
+    if '--after-film' in sys.argv:
+        with (A/'frames.lock').open('a+')as lock:
+            fcntl.flock(lock,fcntl.LOCK_EX)
+        if q.stopped():return
     while not capture.exists() or q.read(capture).get('captured')!=78 or any(g[1]>512 for g in q.resources()['gpu']):
         if q.stopped():return
         time.sleep(8)
@@ -31,7 +35,8 @@ def main():
             if not jobs:raise RuntimeError('Need more expert seeds for '+name)
             budget=max(240,min(1500,round(1.4*(192-min(191,ok))*(done+65)/(ok+50))))
             # Measured native planning also retains cuRobo; no resident policy is needed.
-            q.wave(folder,'screen',jobs[:budget],9)
+            # The first handover wave measured about 2.8 GiB per expert.
+            q.wave(folder,'screen',jobs[:budget],int(os.environ.get('GAR_SCREEN_LANES','12')))
             if (folder/'bank.json').exists():break
             if q.nscreen(folder)[0]==done and not q.stopped():raise RuntimeError('Screening stopped, inspect '+name)
         bank=q.read(folder/'bank.json')
