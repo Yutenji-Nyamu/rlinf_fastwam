@@ -6,9 +6,10 @@ def digest(f):
     h=hashlib.sha256()
     for part in iter(lambda:f.read(4*1024*1024),b''):h.update(part)
     return h.hexdigest()
-def create(work):
+def create(work,version=""):
     root=Path(work).resolve()
-    dest=root/'GAR-182-cases.zip'
+    assert version in ('','-200k')
+    dest=root/('GAR-182-cases'+version+'.zip')
     docs={}
     items=[]
     for dirname,n,clips in [('182-order',9,12),('182-four',8,16)]:
@@ -37,4 +38,4 @@ def create(work):
         assert json.loads(z.read('SHA256.json'))==docs
     temp.replace(dest)
     with dest.open('rb')as f:print(dest.name,dest.stat().st_size,digest(f),len(docs))
-if __name__=='__main__':create(sys.argv[1])
+if __name__=='__main__':create(*sys.argv[1:])

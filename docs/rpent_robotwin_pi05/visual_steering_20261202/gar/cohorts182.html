@@ -14,6 +14,7 @@ table{width:100%;border-collapse:collapse;text-align:right;font-size:15px;font-v
 <body>
 <header><div><small>GAR　/　182　　 5 个任务　·　960 个固定初景</small><h1>哪些评测现场在训练池中出现过？</h1></div><a id="film">看同景轨迹</a></header>
 <p id="summary">按任务和种子核对，<strong>696 个初景</strong>未在候选池出现。另有 214 个与原始专家同种子，50 个只在后续补充示范中出现。三类都保留在评测中。</p>
+<div id="budget" style="font-size:15px;border-left:4px solid #147969;background:#e6f4ef;padding:.72em 1em;line-height:1.65;border-radius:6px;margin-bottom:16px"></div>
 <nav id="tabs" aria-label="任务"></nav>
 <main>
 <section>
@@ -25,12 +26,14 @@ table{width:100%;border-collapse:collapse;text-align:right;font-size:15px;font-v
 <p class="dim" id="caption"></p><h2>每个窗口给几个目标</h2><div id="guide"></div>
 <div class="dim" id="valid"></div></aside>
 <section class="wide" id="score" hidden></section>
-<section class="wide"><h2>为什么每题是这些种子？</h2><p id="reason"></p><p class="dim">按训练池收录的整条轨迹统计。每个任务抽取 96,000 个窗口，窗口末端超出实际动作的部分不参与损失和引导。同一个候选种子可能有多种成功示范。</p></section>
+<section class="wide"><h2>为什么每题是这些种子？</h2><p id="reason"></p><p class="dim">同一个初景可以有多条成功示范。动作不足 160 步时，填充部分不参与损失和引导。</p></section>
 </main>
 <footer>固定回归集，按原顺序显示种子编号。颜色代表同一任务的数据来源。<a href="https://github.com/Yutenji-Nyamu/rlinf_fastwam/blob/codex/visual-steering-sft-20261202/docs/rpent_robotwin_pi05/visual_steering_20261202/gar/plan182.md">项目文档与逐题清单</a></footer>
 <script>
 const info=__GAR_DATA__,list=info.tasks,titles=['放入抽屉','积木交接','入篮再提起','双罐入盒','双手扫码'],roles=['原专家','恢复','快速','小心','高抬','引导变式'],names=['未收录','原专家','补充示范'],color=['ne','ef','de'];
 const $=s=>document.getElementById(s), sum=a=>a.reduce((p,q)=>p+q,0),fmt=x=>x.toLocaleString('en-US'),src=r=>r[3][0]?1:sum(r[3])?2:0;
+const planned=sum(list.map(d=>sum(d.samples))),each=planned/list.length;
+$('budget').innerHTML='<b>联合训练 '+fmt(planned/info.batch)+' 步</b>　×　每步 '+info.batch+' 个窗口　＝　'+fmt(planned)+' 个窗口，五题均分。<br>每题 '+fmt(each)+' 个窗口，相当于单题单独训练 '+fmt(each/info.batch)+' 步。原抽屉单题 10 万步，累计 320 万个窗口。';
 let active=0;
 function highlight(i){
  let tp=list[active],r=tp.rows[i];for(let b of $('seeds').children)b.classList.toggle('on',i===+b.dataset.index);
@@ -52,7 +55,7 @@ function change(id){
  $('counts').innerHTML=[...roles,'合计'].map((s,i)=>'<tr><td>'+s+'</td><td>'+fmt(i<6?d.episodes[i]:sum(d.episodes))+'</td><td>'+fmt(i<6?d.samples[i]:sum(d.samples))+'</td></tr>').join('');
  $('caption').textContent='同一条示范可以从不同位置开始学习。本题每个 160 步窗口平均包含 '+d.valid+' 个真实动作。';
  let h=[...d.hist.slice(0,5),sum(d.hist.slice(5,9)),sum(d.hist.slice(9))];
- $('guide').innerHTML=h.map((v,i)=>'<div>'+(v/960).toFixed(1)+'%<i style="height:'+Math.max(1,Math.round(v*27/Math.max(...h)))+'px"></i>'+['0','1','2','3','4','5–8','9–20'][i]+'</div>').join('');
+ $('guide').innerHTML=h.map((v,i)=>'<div>'+(100*v/sum(h)).toFixed(1)+'%<i style="height:'+Math.max(1,Math.round(v*27/Math.max(...h)))+'px"></i>'+['0','1','2','3','4','5–8','9–20'][i]+'</div>').join('');
  $('valid').textContent='先给能区分路线的目标，再抽其他操作点。普通样本约一成不给目标。';
  $('reason').textContent='先核对 50 个原始示范的初景，之后从种子 '+d.minimum+' 开始依次补充。共看了 '+fmt(d.n)+' 个候选，剔除 '+fmt(d.n-192)+' 个未通过专家执行或指令匹配的现场，保留 192 个，使用 '+d.unique+' 种指令。';
  let rows=info.scores.filter(s=>s.t===id);$('score').hidden=!rows.length;
