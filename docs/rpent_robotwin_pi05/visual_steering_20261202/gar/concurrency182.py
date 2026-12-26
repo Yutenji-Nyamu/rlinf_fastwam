@@ -36,6 +36,12 @@ def test():
     print('film',rows,selected['lanes'],flush=True)
 if __name__=='__main__':
     assert os.environ.get('GAR_RECORD_SPP')=='8'
+    # Use the same scheduled handoff as the film test. No extra handoff mid-job.
+    if not (A.parents[1]/'handoff182/cache-choice.json').exists():
+        with (A/'cold-compare.log').open('ab')as f:
+            status=subprocess.run([sys.executable,'-Bu',str(A/'train182.py'),'cache'],stdout=f,stderr=f)
+        if status.returncode:
+            print('Cold comparison incomplete. Preserve the working full-graph prefill.',flush=True)
     with (A/'frames.lock').open('a+')as file:
         fcntl.flock(file,fcntl.LOCK_EX|fcntl.LOCK_NB)
         test()

@@ -141,6 +141,9 @@ if __name__=='__main__':
         switch155.W=W;switch155.monitor('resource')
         try:
             if mode=='smoke':trial()
+            elif mode=='cache':
+                from cold182 import compare
+                compare()
             elif mode in ('joint','single'):training(mode)
             else:raise ValueError(mode)
         except Exception:
