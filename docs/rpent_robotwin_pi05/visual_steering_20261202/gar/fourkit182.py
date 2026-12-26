@@ -18,7 +18,7 @@ def metadata(r,info):
     code=paired(r)
     data=dict(code,scene=base['params'],spp=info['spp'],sha256={n:info['sha256'][n]for n in SOURCES},
               max_abs=info['error'],settle_steps=200,verified_stable=True)
-    assert set(code)<=set('key mode scale i t seed valid role col goal cut common n full success stable info_ok drift style text episode task stop control events tag source_text dz_mm teacher goals delta_deg group trigger cmd_err focus release_L_minus_R elapsed'.split())
+    assert set(code)<=set('key mode scale i t seed valid role col goal cut common n full success stable info_ok drift style text episode task stop control events tag source_text dz_mm teacher goals delta_deg group trigger cmd_err focus release_L_minus_R elapsed carry carry_span'.split())
     assert not re.search(r'([" ]/|[a-z]:[\\/]|authorization|pass(?:word|phrase)|credential|secret|access.token)',raw(data).decode(),re.I)
     return data
 def archive(dest,group):

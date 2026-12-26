@@ -7,6 +7,8 @@ C=A/'candidate'
 STYLES=('fast','careful','lift_high')
 RECOVERY=('early_close','missed_close','second_try','rescue')
 def trajectory(r):
+    if r.get('carry') in ('inward_late','r82_late','r112_late','r65_late'):
+        return A/'carry182'/r['carry']/(r['key']+'.npz')
     return (root(r['t'],r['i'])/'base.npz' if r['mode']=='original_order' else C/(r['key']+'.npz'))
 def events(q,t):
     out=set()
