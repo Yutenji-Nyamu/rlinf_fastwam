@@ -60,6 +60,10 @@ def main(evidence, target, verify):
     model_done = read(evidence / 'model-verified180.json')
     assert model_done == dict(weights, verified=len(expert))
     assert delivered['repo']==pool['repo'] and delivered['version']==path
+    local = evidence / 'tail180.json'
+    if local.exists():
+        for name, record in read(local).items():
+            assert delivered['files'].setdefault(name,record) == record
     assert set(delivered['files']) == set(datafiles)
     for name, record in delivered['files'].items():
         assert record['anonymous'] is True
