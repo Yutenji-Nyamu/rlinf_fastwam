@@ -43,17 +43,19 @@ def play(a,b,net,seed,mode):
                 print('CHUNK',mode,seed,i,'cost',rec['seconds'],'grips',ep.q[:,6].tolist(),
                       'pos',np.round(ep.tcp()[:,:3],3).tolist(),flush=True)
             if ep.stopped():break
-        return ep.finish(model='ora',mode=mode,controller='FSQ-IK',step_cap=ep.step_lim)
+        return ep.finish(model='ora',tuned=a.readout is not None,mode=mode,controller='FSQ-IK',step_cap=ep.step_lim)
     finally:ep.close()
 def run(a):
     b=start(a)
-    net=Network(a,'oraworker.py')
+    net=Network(a,'oraworker.py',([a.readout] if a.readout else []))
     try:
         for seed in a.seeds:
             for mode in a.modes:
                 if play(a,b,net,seed,mode):return
     finally:net.close()
 if __name__=='__main__':
-    try:run(options().parse_args());sys.stdout.flush();os._exit(0)
+    try:
+        p=options();p.add_argument('--readout',type=Path)
+        run(p.parse_args());sys.stdout.flush();os._exit(0)
     except Exception:
         traceback.print_exc();sys.stderr.flush();os._exit(1)

@@ -6,7 +6,6 @@ import rtcase as rt
 from physical import Episode,save,encode
 from command183 import parse_code,parse_delta,pear_dict,pear_values
 from ruaprompt import request,system
-from calibration import locate
 
 def worker_env(a):
     remove=('LD_PRELOAD','VK_DRIVER_FILES','VK_ICD_FILENAMES','RLINF_OPENDW_GPU_SCOPE_MANIFEST','PYTHONHOME','PYTHONPATH')
@@ -59,6 +58,7 @@ def start(a):
     return rt.bank()
 
 def play(a,b,seed,mode,net):
+    from calibration import locate
     out=a.root/(mode+'-'+str(seed))
     ep=Episode(b,seed,a.data,out,a.live,a.record)
     try:
@@ -70,7 +70,9 @@ def play(a,b,seed,mode,net):
         for turn in range(a.turns):
             image=a.live or turn==0
             before=len(ep.actions)
-            phrase=request(a.model,ep.pads(),image,feedback)
+            reading=ep.pads()
+            before_state=pear_values(reading)if a.model=='pear'else None
+            phrase=request(a.model,reading,image,feedback)
             item=dict(request=phrase)
             if image:
                 f=out/f'view{turn:02d}.npz'
@@ -92,7 +94,7 @@ def play(a,b,seed,mode,net):
                     if ep.stopped():break
             except (ValueError,KeyError,SyntaxError,TypeError,OverflowError,IndexError,ArithmeticError) as ex:
                 feedback='Controller: '+str(ex)[:150]+'. Earlier completed calls remain effective.'
-            ep.log(turn=turn,start=before,info=data,request=phrase,commands=used,feedback=feedback)
+            ep.log(turn=turn,start=before,state=before_state,info=data,request=phrase,commands=used,feedback=feedback)
             print('applied',len(used),'step',len(ep.actions),feedback,flush=True)
             if ep.stopped():break
             stall=stall+1 if before==len(ep.actions) else 0

@@ -10,6 +10,16 @@
 - 同一任务有重复文字。题库中 training_episode 指向文字来源，动作要按 seed 反查 training.json。0 号文字来自第 36 条，动作来自第 0 条。检查过 0、8、46、53、61、340 六个现场的专家回放，六个均成功且静置稳定。
 - 大权重和原始帧保留在实验服务器。Git 只保存接入代码、版本、逐例轻量证据和说明。主训练只在已保存完整断点的换段时间借卡做限时测试。若需要拟合，安排在联合终评后、单任务前。
 
+## 已实测的模型闭环
+
+|模型与配置|初景|首次通过|再静置 200 小步|动作来源|
+|---|---|---|---|---|
+|X-VLA 题库原句|8 牌盒|233 步|通过|RT2 公开权重，8 次推理|
+|X-VLA 官方短指令|0 魔方|251 步|通过|RT2 公开权重，9 次推理|
+|X-VLA 题库原句|0 魔方|300 步内未通过|未通过|相同权重与同序噪声|
+
+[成功记录](baselines183/cases.json) 可核对题库摘要、指令、控制步数、原始证据摘要和终态。保留三相机从复位起每一步的画面。0 号使用作者的 `put object cabinet`，右手拉出抽屉 166.81 毫米，魔方稳定后相对目标的水平偏差为 −9.30、+6.72 毫米，左夹爪开度 85%。初景在原专家集内。同场的长指令在第 210–300 步间停在柜沿外。换用 8 号题库原句，牌盒完整通过，静置后两轴偏差 −17.74、+28.93 毫米。每种提示一旦通过就停止继续试种子。
+
 ## 固定的来源
 
 |模型|上游代码|发布权重|本项目接口|
@@ -40,3 +50,23 @@
 ### Ora 的反馈为什么重要
 
 将专家关节路线一开始就编码为固定动作符号，执行时改用机器人当下位置解码，0 和 340 都失败。量化误差会逐步积累。改为在收集示范时，每一窗先读真实机器人的当前位姿，再把后续专家目标相对于它重新编码。相同两局分别在第 258 和 256 步成功并保持稳定。仅用于检查标签是否可执行。推理端只允许模型生成符号，不接收目标文件。
+
+## 复跑入口
+
+使用原实验的 [RT2 重置](worker181.py)、[关节几何](variant182.py) 和 [无渲染调试环境](world182.py)。在本仓库的 `exports/visual-steering-1202` 下用 `ops/size_runtime.py` 产生单卡环境，沿用原 GPU 和 Vulkan 绑定，包含 `ops`、`inference`、GAR 文档目录及本目录的 `baselines183`。RT2_BANK 指向冻结清单，SOLVER_CACHE_VERIFIED 指向项目的 solver 校验记录。所有输出使用新目录。
+
+- SIM 为仿真解释器，TOOLS 为 baselines183。SRC 子目录 xvla、ora、fast、pear 取上表仓库的固定提交。PREFIX/models 下按相同名称放已校验的发布包。WORK 为现场数据目录，含相机标定 workcell.npz。配置见 [calibration.py](baselines183/calibration.py)。
+- XENV 用 Python 3.10、PyTorch 2.7.1，PREFIX/xt 为依赖覆盖路径。QENV 用 Python 3.11、PyTorch 2.11、Transformers 5.14.1、tokenizers 0.22.2。PREFIX/qfix 与 PREFIX/q5 仅供该模型进程的库搜索。原仿真环境不装模型依赖。
+- 每条命令分别运行。GPU 端与 CPU 调试分开。实时取图用 `--live`，每步留图额外用 `--record`。PEAR/Fast-RUA 的 raw 只给图像、状态和动作接口，calibrated 增加头相机测量值。两者都与各自原项目整套服务有差别。
+
+```bash
+"$SIM" -Bu "$TOOLS/xrun.py" --root "$OUT/x" --weights "$PREFIX/models/xvla" \
+  --source "$SRC/xvla" --overlay "$PREFIX/xt" --python "$XENV" --instruction bank 0
+common=(--data "$WORK" --prefix "$PREFIX" --source "$SRC" --python "$QENV" --live --seeds 0)
+"$SIM" -Bu "$TOOLS/oralive.py" "${common[@]}" --root "$OUT/o" --model ora --modes offset --turns 80
+"$SIM" -Bu "$TOOLS/agent.py" "${common[@]}" --root "$OUT/p" --model pear --modes raw calibrated
+"$SIM" -Bu "$TOOLS/agent.py" "${common[@]}" --root "$OUT/f" --model fast --modes raw calibrated
+"$QENV" -Bu "$TOOLS/evidence.py" "$RT2_BANK" "$CASE_DIR"
+```
+
+[逐例重算](baselines183/evidence.py) 只读原记录。检查初景、动作数、最终及静置后物品与抽屉水平偏差、物品抬升、对应夹爪开度，并核对控制器输出。X-VLA 从网络的 20 维输出独立恢复双臂命令。其余三款同时保存关节轴几何、实际夹指反馈或动作符号，以便从解码结果重新算关节命令。[小型录像](baselines183/film183.py) 按头、左腕、右腕拼接真实帧，连续录像与仅观测时刻的回顾分别标记。PEAR 的开度反馈使用两根夹指的实际关节位置，官方判分仍按环境的开度定义。

@@ -6,6 +6,9 @@ from orapolicy import Inputs,load_weights,cropped_logits,predict
 def main(path,device):
     inputter=Inputs(path)
     model=cropped_logits(load_weights(path,device),inputter.base)
+    if len(sys.argv)==4:
+        from readout import install
+        install(model,Path(sys.argv[3]))
     print('READY183',flush=True)
     for row in sys.stdin:
         request=json.loads(row)

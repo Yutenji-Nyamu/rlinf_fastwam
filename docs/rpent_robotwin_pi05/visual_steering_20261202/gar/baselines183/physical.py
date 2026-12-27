@@ -36,6 +36,9 @@ class Episode:
         self.t=self.ep.task
         self.t.actor_pose=True
         self.arms=actual_arms(self.t.robot)
+        np.savez(self.out/'kinematics.npz',
+            **{str(i)+'_'+k:getattr(ch,k)for i,ch in enumerate(self.arms)
+               for k in ('q0','anchors','axes','lo','hi','tip')})
         self.actions=[]
         self.trace=[rt.report(self.t,self.ep)]
         self.q=self.trace[0][:14].reshape(2,7).astype(float)
@@ -46,7 +49,16 @@ class Episode:
     def tcp(self):
         return np.column_stack((rt.state(self.t)[1],self.t.robot.get_normal_real_gripper_val()))
     def pads(self):
-        return [measured(row[:7],row[7])for row in self.tcp()]
+        # The RT2 gripper convenience function reads a drive target. Use both
+        # actual finger joints for RUA gap feedback, especially during a grasp.
+        pads=[]
+        for side,tcp in zip(rt.SIDES,rt.state(self.t)[1]):
+            entity=getattr(self.t.robot,side+'_entity')
+            actual={joint.name:z for joint,z in zip(entity.get_active_joints(),entity.get_qpos())}
+            joints=getattr(self.t.robot,side+'_gripper')
+            width=sum(float(actual[j[0].name])for j in joints[:2])
+            pads.append(measured(tcp,float(np.clip((width+.02)/.11,0,1))))
+        return pads
     def frame(self):
         k=len(self.actions)
         if self.live and self.seen[-1]!=k:
