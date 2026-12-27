@@ -63,9 +63,9 @@ def play(a,b,seed,mode,net):
     out=a.root/(mode+'-'+str(seed))
     ep=Episode(b,seed,a.data,out,a.live,a.record)
     try:
-        assert mode in ['raw','calibrated']
-        geo=locate(ep.frame()[0],a.data/'workcell.npz') if mode=='calibrated' else None
-        sysmsg=system(a.source,a.model,ep.text,geo)
+        assert mode in ['raw','calibrated','fixtures']
+        geo=locate(ep.frame()[0],a.data/'workcell.npz') if mode!='raw' else None
+        sysmsg=system(a.source,a.model,ep.text,geo,mode)
         save(out/'setup.json',dict(system=sysmsg,measure=geo,speed=a.speed,effort=a.effort))
         turns=[];feedback='';stall=0;count=0
         for turn in range(a.turns):
