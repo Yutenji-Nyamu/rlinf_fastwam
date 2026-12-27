@@ -1,0 +1,379 @@
+{
+  "format": "gar182-pool-v1",
+  "episodes": 2713,
+  "starts": 599683,
+  "registered_starts": 599695,
+  "excluded_registry": {
+    "task": "put_object_cabinet",
+    "source": "gar/166",
+    "zero_based_range_inclusive": [
+      20068,
+      20079
+    ],
+    "reason": "12 个旧单帧恢复槽位已由整轨迹替代。"
+  },
+  "window": 160,
+  "midpoint": {
+    "step": 100000,
+    "global_batch": 32,
+    "draws": 3200000,
+    "starts_seen": 514980,
+    "basis": "正式抽样计划前 10 万步复算。每个起点只在首次抽到时计入 starts_seen。"
+  },
+  "plan_sha256": "11e1602472a16b3c780a423057c7a2db287460026fdbdafd713e44be99ee8090",
+  "roles": {
+    "normal": {
+      "episodes": 250,
+      "starts": 63000,
+      "draws_100k": 512499
+    },
+    "fast": {
+      "episodes": 207,
+      "starts": 39626,
+      "draws_100k": 513006
+    },
+    "careful": {
+      "episodes": 208,
+      "starts": 55804,
+      "draws_100k": 512359
+    },
+    "lift_high": {
+      "episodes": 208,
+      "starts": 48367,
+      "draws_100k": 510101
+    },
+    "recovery": {
+      "episodes": 588,
+      "starts": 101198,
+      "draws_100k": 511711
+    },
+    "follow": {
+      "episodes": 1252,
+      "starts": 291688,
+      "draws_100k": 640324
+    }
+  },
+  "tasks": [
+    {
+      "task": "put_object_cabinet",
+      "label": "放入抽屉",
+      "episodes": 604,
+      "starts": 140566,
+      "sources": [
+        "gar/166",
+        "gar/173-diagnosis",
+        "gar/180-diagnosis",
+        "gar/182-order"
+      ],
+      "source_normal": 50,
+      "source_other": 554,
+      "roles": {
+        "normal": 50,
+        "fast": 34,
+        "careful": 34,
+        "lift_high": 34,
+        "recovery": 106,
+        "follow": 346
+      },
+      "draws_100k": 639777,
+      "starts_seen_100k": 108446
+    },
+    {
+      "task": "handover_block",
+      "label": "交接积木",
+      "episodes": 535,
+      "starts": 141875,
+      "sources": [
+        "gar/182-four",
+        "robotwin-clean-four"
+      ],
+      "source_normal": 50,
+      "source_other": 485,
+      "expert_starts": 14084,
+      "derived_starts": 127791,
+      "derived_volume_prefix": "handover-",
+      "recovery_from_policy": 42,
+      "recovery_constructed": 87,
+      "roles": {
+        "normal": 50,
+        "fast": 49,
+        "careful": 49,
+        "lift_high": 49,
+        "recovery": 129,
+        "follow": 209
+      },
+      "draws_100k": 640091,
+      "starts_seen_100k": 123857
+    },
+    {
+      "task": "place_can_basket",
+      "label": "装罐提篮",
+      "episodes": 470,
+      "starts": 110835,
+      "sources": [
+        "gar/182-four",
+        "robotwin-clean-four"
+      ],
+      "source_normal": 50,
+      "source_other": 420,
+      "expert_starts": 12618,
+      "derived_starts": 98217,
+      "derived_volume_prefix": "basket-",
+      "recovery_from_policy": 24,
+      "recovery_constructed": 87,
+      "roles": {
+        "normal": 50,
+        "fast": 32,
+        "careful": 34,
+        "lift_high": 34,
+        "recovery": 111,
+        "follow": 209
+      },
+      "draws_100k": 639336,
+      "starts_seen_100k": 98349
+    },
+    {
+      "task": "place_cans_plasticbox",
+      "label": "双罐入盒",
+      "episodes": 570,
+      "starts": 130069,
+      "sources": [
+        "gar/182-four",
+        "robotwin-clean-four"
+      ],
+      "source_normal": 50,
+      "source_other": 520,
+      "expert_starts": 14375,
+      "derived_starts": 115694,
+      "derived_volume_prefix": "two-cans-",
+      "recovery_from_policy": 22,
+      "recovery_constructed": 86,
+      "roles": {
+        "normal": 50,
+        "fast": 47,
+        "careful": 47,
+        "lift_high": 47,
+        "recovery": 108,
+        "follow": 271
+      },
+      "draws_100k": 639783,
+      "starts_seen_100k": 112110
+    },
+    {
+      "task": "scan_object",
+      "label": "双手扫码",
+      "episodes": 534,
+      "starts": 76338,
+      "sources": [
+        "gar/182-four",
+        "robotwin-clean-four"
+      ],
+      "source_normal": 50,
+      "source_other": 484,
+      "expert_starts": 8463,
+      "derived_starts": 67875,
+      "derived_volume_prefix": "scanner-",
+      "recovery_from_policy": 48,
+      "recovery_constructed": 86,
+      "roles": {
+        "normal": 50,
+        "fast": 45,
+        "careful": 44,
+        "lift_high": 44,
+        "recovery": 134,
+        "follow": 217
+      },
+      "draws_100k": 641013,
+      "starts_seen_100k": 72218
+    }
+  ],
+  "sources": [
+    {
+      "id": "gar/166",
+      "episodes": 498,
+      "registered_starts": 116079,
+      "starts": 116067,
+      "volumes": 59,
+      "volume_bytes": 39139732577,
+      "index": {
+        "url": "https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/resolve/master/gar/166/pool.json",
+        "bytes": 9100,
+        "sha256": "57260fb53f6f99e3b157bad8cc5a91f4cf6907175c9ac6436ae7358bc96b2749"
+      },
+      "manifest": {
+        "url": "https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/resolve/master/gar/166/manifest159.json",
+        "bytes": 975435,
+        "sha256": "e7de4e675b8eed9bc107588f8f285e10b246b34f22be3679858f6267d67544a7"
+      },
+      "volume_base_url": "https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/resolve/master/gar/",
+      "volume_keys": "files",
+      "paths": {
+        "149/": 6,
+        "159/": 53
+      },
+      "note": "把 files 的键直接拼到 volume_base_url 后面。只取 .zip 为分卷，另含一份轨迹清单。"
+    },
+    {
+      "id": "gar/173-diagnosis",
+      "episodes": 9,
+      "starts": 1349,
+      "volumes": 1,
+      "files": {
+        "README.md": {
+          "url": "https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/resolve/master/gar/173-diagnosis/README.md",
+          "bytes": 1003,
+          "sha256": "ff0df43fc6944441b30c411d007514dd791cb918505f293385659d263c3236ba"
+        },
+        "gar170-recovery9.zip": {
+          "url": "https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/resolve/master/gar/173-diagnosis/gar170-recovery9.zip",
+          "bytes": 404057619,
+          "sha256": "55252589fc2939ec33492fec166fcedc1cb539df292704bd89db0fe0918a3295"
+        }
+      }
+    },
+    {
+      "id": "gar/180-diagnosis",
+      "episodes": 19,
+      "starts": 2827,
+      "volumes": 1,
+      "files": {
+        "gar174-recovery19.zip": {
+          "url": "https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/resolve/master/gar/180-diagnosis/gar174-recovery19.zip",
+          "bytes": 897098951,
+          "sha256": "c1a164fd95e25e0947d8afdaa658f4600a1b6dc3c3f850910450f4ebbce055fb"
+        },
+        "README.md": {
+          "url": "https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/resolve/master/gar/180-diagnosis/README.md",
+          "bytes": 1365,
+          "sha256": "33076361273caff72a3b876f3cc05a92d23933be19b288de4decf12b27cb3db4"
+        },
+        "repair180_index.json": {
+          "url": "https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/resolve/master/gar/180-diagnosis/repair180_index.json",
+          "bytes": 13528,
+          "sha256": "d8e994d1093974127684e65f21de0f6bfc4a8d48168f28305536e943359967e7"
+        }
+      }
+    },
+    {
+      "id": "gar/182-order",
+      "episodes": 78,
+      "starts": 20323,
+      "volumes": 10,
+      "index": {
+        "url": "https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/resolve/master/gar/182-order/order182.json",
+        "bytes": 421240,
+        "sha256": "bbe03bd74a42b5ce2b2aa4357f80e3c55c962af9859ba7397a45b38cb907d286"
+      },
+      "volume_base_url": "https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/resolve/master/gar/182-order/",
+      "volume_keys": "files",
+      "order": {
+        "open_first": 34,
+        "lift_first": 34,
+        "simultaneous": 10
+      }
+    },
+    {
+      "id": "gar/182-four",
+      "episodes": 1909,
+      "starts": 409577,
+      "volumes": 122,
+      "volume_bytes": 125522729527,
+      "controls": 443582,
+      "excluded_prefix_steps": 34005,
+      "index": {
+        "url": "https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/resolve/master/gar/182-four/complete182.json",
+        "bytes": 63834,
+        "sha256": "0fd3b9a4997055c08c2ba9520aec37f4fcbd97a29754312f4c4f56923cd12503"
+      },
+      "volume_base_url": "https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/resolve/master/gar/182-four/",
+      "volume_keys": "volumes",
+      "reader": "https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/resolve/master/gar/182-four/readfour182.py",
+      "note": "各卷的 nbytes 为字节数。每条读取 [cut, stop) 中的起点，接管前动作只用于还原初景。"
+    },
+    {
+      "id": "robotwin-clean-four",
+      "episodes": 200,
+      "starts": 49540,
+      "volumes": 4,
+      "episode_ids_inclusive": [
+        0,
+        49
+      ],
+      "member_parts": [
+        "aloha-agilex_clean_50",
+        "data",
+        "episode{episode_index}.hdf5"
+      ],
+      "archives": [
+        {
+          "task": "handover_block",
+          "starts": 14084,
+          "native": {
+            "url": "https://huggingface.co/datasets/TianxingChen/RoboTwin2.0/resolve/9dc9299c163db059931898a9f0852098a61155a1/dataset/handover_block/aloha-agilex_clean_50.zip",
+            "sha256": "7e9e7145c3f1a4093d7a24a44dc5c0b1af2ccc551c3bc8e50d7bdde824da4947",
+            "bytes": 546033461
+          },
+          "alternate": {
+            "url": "https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin50-Visual-Language-Steering/resolve/master/expert/cameras/handover_block.zip",
+            "bytes": 546033461,
+            "sha256": "7e9e7145c3f1a4093d7a24a44dc5c0b1af2ccc551c3bc8e50d7bdde824da4947"
+          }
+        },
+        {
+          "task": "place_can_basket",
+          "starts": 12618,
+          "native": {
+            "url": "https://huggingface.co/datasets/TianxingChen/RoboTwin2.0/resolve/9dc9299c163db059931898a9f0852098a61155a1/dataset/place_can_basket/aloha-agilex_clean_50.zip",
+            "sha256": "5972dcde682e9395f16c8fd407b8ab38627d5378ea2a01c4944b4b16436e1a4d",
+            "bytes": 679970104
+          },
+          "alternate": {
+            "url": "https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin50-Visual-Language-Steering/resolve/master/expert/cameras/place_can_basket.zip",
+            "bytes": 679970104,
+            "sha256": "5972dcde682e9395f16c8fd407b8ab38627d5378ea2a01c4944b4b16436e1a4d"
+          }
+        },
+        {
+          "task": "place_cans_plasticbox",
+          "starts": 14375,
+          "native": {
+            "url": "https://huggingface.co/datasets/TianxingChen/RoboTwin2.0/resolve/9dc9299c163db059931898a9f0852098a61155a1/dataset/place_cans_plasticbox/aloha-agilex_clean_50.zip",
+            "sha256": "e09f4b7278872e8785d55efc0613d4d2bc1e5655731dcc9e0a7d084288785f8f",
+            "bytes": 848656844
+          },
+          "alternate": {
+            "url": "https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin50-Visual-Language-Steering/resolve/master/expert/cameras/place_cans_plasticbox.zip",
+            "bytes": 848656844,
+            "sha256": "e09f4b7278872e8785d55efc0613d4d2bc1e5655731dcc9e0a7d084288785f8f"
+          }
+        },
+        {
+          "task": "scan_object",
+          "starts": 8463,
+          "native": {
+            "url": "https://huggingface.co/datasets/TianxingChen/RoboTwin2.0/resolve/9dc9299c163db059931898a9f0852098a61155a1/dataset/scan_object/aloha-agilex_clean_50.zip",
+            "sha256": "3908e3d03f08ceaf800a8754ed39abfe8186d1ef3797be9b0c58fe6010d613bf",
+            "bytes": 417482645
+          },
+          "alternate": {
+            "url": "https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin50-Visual-Language-Steering/resolve/master/expert/cameras/scan_object.zip",
+            "bytes": 417482645,
+            "sha256": "3908e3d03f08ceaf800a8754ed39abfe8186d1ef3797be9b0c58fe6010d613bf"
+          }
+        }
+      ],
+      "alternate_index": {
+        "url": "https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin50-Visual-Language-Steering/resolve/master/index.json",
+        "bytes": 2867,
+        "sha256": "5a833c6111d639a6a2d54edc4d108f46d54ef52a1d1f1d1968287f63a7f11f4d"
+      },
+      "alternate_labels": {
+        "url": "https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin50-Visual-Language-Steering/resolve/master/expert/robotwin50-expert-visual-v0.1.1.zip",
+        "bytes": 18968189,
+        "sha256": "f4df08d2948f361c0b9c14c9041dda6b8c5b6c0dcff65e8826b5a3569c6aeb43"
+      },
+      "note": "native 为本轮所用的原生 RoboTwin HDF5。alternate 为另外发布的三机位与标注版本，同一批示范只计一次。"
+    }
+  ],
+  "usage": "starts 均为本轮可抽起点。下载分卷时，读取 index 中 volume_keys 指定的字段，以 volume_base_url 加文件名取得下载地址，按该字段中的各卷 SHA-256 校验。两个恢复集直接使用 files，四题原专家见 archives。"
+}
