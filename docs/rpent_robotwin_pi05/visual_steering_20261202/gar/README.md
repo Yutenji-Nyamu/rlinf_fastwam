@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+- [GAR 183](baselines183.md) · X-VLA、Ora、PEAR 与 Fast-RUA 的同题抽屉验证。
+
 - [GAR 182](plan182.md) · 五任务、队尾基线、[三栏教师视频](cases182.md)、[语义点与邻域梯度](method182.md)、[后续研究](later182.md)。
 
 - [GAR 181](next181.md) · [50 题 × 192 局基线](protocol181.md) · [完整轨迹](pool181.md) · [改变开柜顺序](order181.md) · [视觉规则](vision181.md) · [160 步引导](guide181.md) · [任务选择](aux181_tasks.md) · [辅助监督](aux181_supervision.md) · [渲染强度](aux181_strength.md)
