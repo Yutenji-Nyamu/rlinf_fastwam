@@ -212,10 +212,15 @@ def main(queue,lane=None):
     finally:
         if link is True:pass
         elif link:link.close()
-        else:
+        elif sys.argv[1:2]!=['serve']:
             from reactive142 import shutdown
             shutdown()
 def serve(key):
+    # Drawer controllers send reset=True for each new episode. Reuse only the CPU process.
+    try:serve_loop(key)
+    finally:
+        if 'reactive142' in sys.modules:sys.modules['reactive142'].shutdown()
+def serve_loop(key):
     card,index=map(int,key.split('-'))
     assert int(os.environ['CUDA_VISIBLE_DEVICES'])==card
     for line in sys.stdin:

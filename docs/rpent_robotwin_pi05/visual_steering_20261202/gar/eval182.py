@@ -172,13 +172,20 @@ def wave(out,services,t,jobs,lanes,routes):
         (folder/'stop').touch()
         for pr in procs.values():end(pr)
     return folder
-def group(out,t,filters,services,lanes,rev,size=192,extras=()):
+def slow_first(jobs,history):
+    """Order only outstanding work. Keep the bank, prompts and allowed conditions intact."""
+    if not jobs or not history:return jobs
+    steps={int(k):r['steps'] for k,r in history.items()}
+    usual=statistics.median(steps.values())
+    return sorted(jobs,key=lambda j:-len(j[1])*steps.get(j[0],usual))
+def group(out,t,filters,services,lanes,rev,size=192,extras=(),same_model=False,history=None):
     """Run all settings on one seed before advancing. Each rollout resets the native world."""
     bank=read(D/'tasks'/TASKS[t]/'bank.json')
     assert len(set(bank['seeds']))==192 and digest(bank['by_seed'])==bank['sha256']
     seeds=bank['seeds'][:size]
     specs=[(out,rev,filters),*extras]
-    routes=[dict(out=str(dst),revision=sha,offset=10*i)for i,(dst,sha,_)in enumerate(specs)]
+    if same_model:assert all(sha==rev for dst,sha,fs in specs)
+    routes=[dict(out=str(dst),revision=sha,offset=0 if same_model else 10*i)for i,(dst,sha,_)in enumerate(specs)]
     total=size*sum(len(fs)for _,_,fs in specs)
     for k in range(7):
         todo=collections.defaultdict(list)
@@ -188,7 +195,7 @@ def group(out,t,filters,services,lanes,rev,size=192,extras=()):
         if not todo:break
         if k==6:raise RuntimeError('Unfinished scene claims')
         if (A/'hold.eval').exists():raise RuntimeError('Paused')
-        wave(out,services,t,list(todo.items()),lanes,routes)
+        wave(out,services,t,slow_first(list(todo.items()),history),lanes,routes)
     resources=[json.loads(line)for d in out.glob(f'clients-{t}-*')if(d/'resources.jsonl').exists()
                for line in (d/'resources.jsonl').read_text().splitlines()]
     times=[read(p)for p in out.glob(f'clients-{t}-*/current.json')]
@@ -303,6 +310,17 @@ def summaries(mode):
     assert len(rows)==(30 if mode=='joint' else 6)
     assert all(v['scores']['all'][1]==192 for v in rows)
     compare(mode)
+def schedule(mode):
+    lanes=read(W/'eval-profile.json')['lanes']
+    # A memory probe alone cannot replace the measured one-model schedule.
+    proof=W/'compare182'/'verdict.json'
+    if mode=='joint' and lanes==24 and proof.is_file():
+        v=read(proof)
+        if (v.get('identical')==288 and v.get('midpoint_matches')==48
+            and v.get('selected')==16 and v['16']['elapsed']<v['24']['elapsed']
+            and v['16']['waves']<v['24']['waves'] and v['16']['peak_mib']<76300):
+            return lanes,16
+    return lanes,0
 def formal(mode):
     job=JOBS/('gar182-five' if mode=='joint'else 'gar182-drawer')
     last,best,ninety=read(job/'retention118.json')['evaluation']
@@ -310,12 +328,14 @@ def formal(mode):
     assert last==length(mode) and ninety==position90(mode) and len(set((last,best,ninety)))==3
     pairs=cpu_pairs(mode)
     basefolder=W/mode/'scores'
-    cfg=read(W/'eval-profile.json')
-    lanes=cfg['lanes'];steps=[(best,[5,6,7,8]),(last,[5]),(ninety,[5])]
+    lanes,multi=schedule(mode)
+    steps=[(best,[5,6,7,8]),(last,[5]),(ninety,[5])]
     summary=[]
     pool=Resident()
-    proof=read(W/'task-probe/reload/verified.json')
-    multi=proof.get('lanes',0)
+    mid=W/'mid182/panel.json'
+    prior=read(mid) if mid.is_file() else {}
+    history=[prior.get(name,{}).get('reactive',{}) for name in TASKS]
+    print('evaluation lanes',multi or lanes,'resident models',3 if multi else 1,flush=True)
     try:
         if multi:
             roots=[basefolder/str(step)for step,_ in steps]
@@ -326,7 +346,7 @@ def formal(mode):
             additional=[(r,s,[5]) for r,_,s in entries[1:]]
             with servers(*entries[0],12,pool,entries[1:])as services:
                 for t in range(5 if mode=='joint' else 1):
-                    reports=group(roots[0],t,steps[0][1],services,multi,aliases[0],192,additional)
+                    reports=group(roots[0],t,steps[0][1],services,multi,aliases[0],192,additional,history=history[t])
                     for step,row in zip((s for s,_ in steps),reports):
                         summary.append(dict(ckpt=step,**row))
                     save(basefolder/'results.json',summary)
@@ -337,7 +357,10 @@ def formal(mode):
                 rev=revision(path)
                 with servers(root,path,rev,12,pool)as services:
                     for t in range(5 if mode=='joint' else 1):
-                        r=group(root,t,conditions,services,lanes,rev)
+                        r=group(root,t,conditions,services,lanes,rev,history=history[t])
+                        if len(conditions)>1:
+                            history[t]={str(s):{'steps':read(root/str(t)/'5'/str(s)/'result.json')['steps']}
+                                        for s in read(D/'tasks'/TASKS[t]/'bank.json')['seeds']}
                         summary.append(dict(ckpt=step,**r))
                         save(basefolder/'results.json',summary)
     finally:pool.release()

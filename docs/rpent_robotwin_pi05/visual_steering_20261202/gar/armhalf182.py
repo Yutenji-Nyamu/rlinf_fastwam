@@ -7,7 +7,7 @@ G=A.parent.parent
 DECK=G/'train182-joint-32-12'
 H=G/'handoff182/mid182'
 ORIGINAL='684671901aa4b6e157873cd3cf803a6cd7ec13ac3dbbadc8cf2233481a3f7791'
-ROLLOUT='d1008ffe4e013ba06f0b1c73ccda30875ed6d49969583c5b64f4d7134d38be76'
+ROLLOUT='aa6bb0e6fbfc725c9ced276bfe38262bddfb5eb7bdfb60097b9f9af545919fb6'
 HOOK="""    if sys.argv[1]=='fill' and READ(HERE/'active159.json')['part']==15:
         gate=HERE.parent/'review146/five182/armhalf182.py'
         subprocess.run([sys.executable,'-Bu',gate,'gate'],cwd=gate.parent,env=dict(os.environ,PYTHONPATH=''))
@@ -22,6 +22,7 @@ def generate(raw):
     x=once(raw.decode(),'if not ep.t:ctrl=',"if not ep.t and 'autonomous' not in path.parts:ctrl=")
     x=once(x,'            else:choose_req,r,act,accept=choose(',
            "            elif 'autonomous' in path.parts:choose_req=req\n            else:choose_req,r,act,accept=choose(")
+    x=once(x,'    keep=link is True',"    keep=link is True and 'autonomous' not in path.parts")
     x=once(x,'link=True if use else Link(t) if t else None',
            "link=None if 'autonomous' in queue.parts else True if use else Link(t) if t else None")
     return x.encode()

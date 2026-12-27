@@ -120,12 +120,19 @@ def main(mode):
         assert meta['latest']==length(mode)
         repo=check(mode,False);write(folder/'cases.json',repo)
         expected=repo['groups']
-        for step in meta['evaluation']:
+        def evaluate(step):
             out=folder/f'{step}.json'
             if not out.is_file()or not out.with_suffix('.npz').is_file():
                 launch(job/'checkpoints'/f'global_step_{step}',out,mode)
             result=read(out)
             assert result['groups']==expected and result['probes']==repo['outputs']
+        from concurrent.futures import ThreadPoolExecutor
+        steps=list(dict.fromkeys(meta['evaluation']))
+        # Each checkpoint has its own CPU model, noise generator and pair of output files.
+        free=next(int(s.split()[1]) for s in Path('/proc/meminfo').read_text().splitlines() if s.startswith('MemAvailable:'))
+        workers=3 if mode=='joint' and free>=192*1024**2 else 1
+        print('follow CPU workers',workers,steps,flush=True)
+        with ThreadPoolExecutor(workers)as pool:list(pool.map(evaluate,steps))
         write(folder/'done.json',dict(at=time.time(),checkpoints=meta['evaluation'],groups=expected,
               outputs_per_ckpt=repo['outputs']))
 if __name__=='__main__':

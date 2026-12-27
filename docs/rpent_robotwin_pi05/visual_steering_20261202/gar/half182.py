@@ -111,8 +111,8 @@ def run_gar(rev):
         for t,p in enumerate(PANEL):
             b=bank(t)
             with match(t,OFFICIAL/p['task']/'bank.json'):
+                ev.group(REACT,t,[5],pool,24,rev,48,[(AUT,rev,[5])],same_model=True)
                 for mode,out in [('reactive',REACT),('autonomous',AUT)]:
-                    ev.group(out,t,[5],pool,24,rev,48)
                     left,res=ev.receipts(out,t,[5],p['seeds'],rev,b)
                     assert not left
                     for r in res:

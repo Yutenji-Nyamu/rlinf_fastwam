@@ -57,7 +57,8 @@ def execute(tmp):
                 def act(*a,**k):task.take_action_cnt+=1
                 task.take_action=act
                 ep=Box(t=t,step=0,limit=163,task=task,seed=123)
-                scope['execute'](ep,5,None,None,dest,dict(text='a'),dict(sha256='stub'),Client(),0,dict(revision='dry'))
+                shared=True if t and mode=='autonomous' else None
+                scope['execute'](ep,5,shared,None,dest,dict(text='a'),dict(sha256='stub'),Client(),0,dict(revision='dry'))
                 r=h.read(dest/'result.json')
                 assert [v['end'] for v in r['calls']]==[160,163]
                 assert calls==([] if mode=='autonomous' else ['drawer'] if t==0 else ['other']*2)
