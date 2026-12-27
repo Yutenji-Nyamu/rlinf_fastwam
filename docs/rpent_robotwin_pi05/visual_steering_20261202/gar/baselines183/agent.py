@@ -46,6 +46,7 @@ def options():
     parser.add_argument('--modes',nargs='+',default=['raw','calibrated'])
     parser.add_argument('--sample',type=int,default=0)
     parser.add_argument('--turns',type=int,default=18)
+    parser.add_argument('--effort',choices=('off','low','medium','xhigh'),default='off')
     parser.add_argument('--speed',type=float,default=.86)
     return parser
 def start(a):
@@ -65,7 +66,7 @@ def play(a,b,seed,mode,net):
         assert mode in ['raw','calibrated']
         geo=locate(ep.frame()[0],a.data/'workcell.npz') if mode=='calibrated' else None
         sysmsg=system(a.source,a.model,ep.text,geo)
-        save(out/'setup.json',dict(system=sysmsg,measure=geo,speed=a.speed))
+        save(out/'setup.json',dict(system=sysmsg,measure=geo,speed=a.speed,effort=a.effort))
         turns=[];feedback='';stall=0;count=0
         for turn in range(a.turns):
             image=a.live or turn==0
@@ -80,7 +81,8 @@ def play(a,b,seed,mode,net):
                 item['obs']=f
             turns.append(item)
             batchturns=turns if len(turns)<=8 else [turns[0]]+turns[-7:]
-            data=net.ask(system=sysmsg,turns=batchturns,limit=960 if a.model=='fast' else 300,
+            data=net.ask(system=sysmsg,turns=batchturns,effort=a.effort,
+                         limit=1200 if a.effort!='off'else 960 if a.model=='fast'else 320,
                          sample=(a.sample+turn if a.sample else 0))
             answer=data['answer']
             item['answer']=answer

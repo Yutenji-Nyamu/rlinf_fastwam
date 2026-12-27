@@ -17,8 +17,9 @@ def make_messages(system,exchanges):
         if 'answer' in req:out.append({'role':'assistant','content':req['answer']})
     return out
 
-def tokenize(proc,messages):
-    return proc.apply_chat_template(messages,tokenize=True,add_generation_prompt=True,enable_thinking=False,
+def tokenize(proc,messages,effort='off'):
+    return proc.apply_chat_template(messages,tokenize=True,add_generation_prompt=True,enable_thinking=effort!='off',
+         reasoning_effort='low' if effort=='off' else effort,
          return_tensors='pt',return_dict=True)
 class Chat:
     def __init__(self,w,device,prepare=True):
@@ -32,7 +33,8 @@ class Chat:
     def respond(self,data):
         t=time.monotonic()
         messages=make_messages(data['system'],data['turns'])
-        batch=tokenize(self.proc,messages).to(self.device)
+        effort=data.get('effort','off')
+        batch=tokenize(self.proc,messages,effort).to(self.device)
         n=batch['input_ids'].shape[1]
         assert n<15000
         options={'max_new_tokens':data['limit'],'use_cache':True,'do_sample':False,'temperature':None,'top_p':None,'top_k':None}
@@ -40,7 +42,15 @@ class Chat:
             torch.manual_seed(data['sample'])
             options.update(do_sample=True,temperature=.35,top_p=.93,top_k=20)
         output=self.net.generate(**batch,**options)[0,n:].cpu()
-        answer=self.proc.tokenizer.decode(output,skip_special_tokens=True).split('</think>')[-1].strip()
+        # Retain the final answer only. Reject truncated generations with no action.
+        ids=output.tolist()
+        end=self.proc.tokenizer.encode('</think>',add_special_tokens=False)
+        for i in range(len(ids)-len(end),-1,-1):
+            if ids[i:i+len(end)]==end:
+                ids=ids[i+len(end):];break
+        else:
+            if effort!='off':ids=[]
+        answer=self.proc.tokenizer.decode(ids,skip_special_tokens=False).split('<|im_end|>')[0].split('<|endoftext|>')[0].strip()
         return dict(answer=answer,n_in=n,n_out=len(output),sec=round(time.monotonic()-t,3))
 
 def run(path,device):

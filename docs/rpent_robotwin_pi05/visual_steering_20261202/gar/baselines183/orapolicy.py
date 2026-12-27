@@ -27,7 +27,7 @@ class Inputs:
         content=[]
         for key,x in zip(CAMERAS,rgb,strict=True):
             content.extend([TextContent(type='text',text=key+': '),ImageContent(type='image',image=Image.fromarray(x),key=key)])
-        state=absolute(tcp)
+        state=absolute(tcp,os.environ.get("ORA_RIG","yam"))
         assert state.shape==(20,) and np.isfinite(state).all()
         content.append(RobotStateContent(type='robot_state',state=torch.tensor(state),stats=self.codec.stats['state']))
         if text:content.append(TextContent(type='text',text=text))

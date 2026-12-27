@@ -83,6 +83,7 @@ class Episode:
         elif op=='fast':
             method,args,kwargs=command
             if method=='look':return self.frame()
+            if method=='state':return self.pads()
             if 'speed' in kwargs:raise ValueError('unknown keyword')
             tape=fast_call(self.arms,self.q,method,*args,speed=speed,**kwargs)
         else:raise ValueError(op)

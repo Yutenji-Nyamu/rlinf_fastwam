@@ -56,7 +56,7 @@ def controls_again(root,events,info,a,keys):
             for cmd in used:
                 if name=='fast':
                     method,args,kwargs=cmd
-                    if method=='look':continue
+                    if method in ('look','state'):continue
                     accept(fast_call(arms,ep.q,method,*args,**kwargs,speed=speed))
                 else:accept(pear_call(arms,ep.q,np.asarray(r['state']),cmd,speed))
             assert len(computed)==r['step']
@@ -104,6 +104,11 @@ def audit(root,bank):
                 path=f"pred{y['turn']:03d}.npz"
                 pred=np.load(root/path);keys.extend([path,'obs%03d.npz'%y['turn']])
                 assert np.array_equal(pred['ids'],pred['scores'].argmax(-1))
+                observation=np.load(root/('obs%03d.npz'%y['turn']))
+                idx=np.flatnonzero(index==y['observed'])
+                assert len(idx)==1 and np.array_equal(rgb[idx[0]],observation['rgb'])
+                assert np.allclose(observation['tcp'][:,:7],trace[y['observed'],26:40].reshape(2,7),atol=1e-6,rtol=0)
+                assert np.array_equal(pred['ids'],y['policy']['ids'])
         else:
             keys.append('setup.json');keys.extend(f.name for f in root.glob('view*.npz'))
             assert sum(len(x['commands'])for x in events)==info['commands']
@@ -113,7 +118,7 @@ def audit(root,bank):
        overlap=info['training_overlap'],instruction=info.get('text',info['bank_text']),
        mode=info.get('mode',info.get('instruction')),tuned=info.get('tuned',False),
        live_cameras=info.get('live_views',True),snapshots=len(index),continuous=len(index)==n+1,
-       calls=calls,steps=n,official=info['success'],at_end=final,after_200=settled,
+       calls=calls,steps=n,official=info['success'],**{k:info[k] for k in ('rig','training_cases','head_hash')if k in info},at_end=final,after_200=settled,
        source_digest=hashlib.sha256(manifest.encode()).hexdigest(),control_sha256=sha(root/'control.npz'))
 if __name__=='__main__':
     bank=json.loads(Path(sys.argv[1]).read_bytes())

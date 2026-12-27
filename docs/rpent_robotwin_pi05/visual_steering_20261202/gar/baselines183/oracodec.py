@@ -7,8 +7,14 @@ from scipy.spatial.transform import Rotation
 # x forward, y left, z up, expressed around the robot base line.
 WORLD=np.array([[0.,1.,0.],[-1.,0.,0.],[0.,0.,1.]])
 BASE=np.array([0.,-.45,-.025])
-# Local +x along finger closure, +z against the fingers' reach.
+# PEAR home / first Ora interface. Kept to reproduce the initial orientation.
+# PEAR Euler angles use this convention independently of the Ora YAM rig.
 HAND=np.array([[0.,0.,-1.],[1.,0.,0.],[0.,-1.,0.]])
+# In the Ora model's YAM station, the forward home pose has x right,
+# y down and z forward. Align the RT2 base line y=-0.4195 with x=0.2525
+# and the known RT2 table height 0.715 with the YAM tabletop at 0.75.
+YAM_HAND=np.array([[0.,0.,1.],[-1.,0.,0.],[0.,-1.,0.]])
+YAM_BASE=np.array([0.,-.672,-.035])
 def read(f):return json.loads(Path(f).read_bytes())
 def mat(q):
     q=np.asarray(q)
@@ -20,8 +26,10 @@ def unrot(r):
     return np.stack((a,np.cross(c,a),c),-1)
 def format20(x,r,g):
     return np.concatenate((x,rot6(r),g[...,None]),axis=-1).reshape(x.shape[:-2]+(20,)).astype('f')
-def absolute(tcp):
-    return format20((tcp[...,:3]-BASE)@WORLD.T,WORLD@mat(tcp[...,3:7])@HAND,1.-tcp[...,7])
+def absolute(tcp,rig='yam'):
+    if rig not in ('yam','early'):raise ValueError(rig)
+    base,hand=(YAM_BASE,YAM_HAND) if rig=='yam' else (BASE,HAND)
+    return format20((tcp[...,:3]-base)@WORLD.T,WORLD@mat(tcp[...,3:7])@hand,1.-tcp[...,7])
 def relative(anchor,target):
     r=WORLD@mat(target[...,3:7])@np.swapaxes(mat(anchor[...,3:7]),-2,-1)@WORLD.T
     return format20((target[...,:3]-anchor[...,:3])@WORLD.T,r,1.-target[...,7])

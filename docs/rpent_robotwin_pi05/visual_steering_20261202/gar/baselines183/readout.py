@@ -2,7 +2,7 @@
 import torch
 import numpy as np
 from pathlib import Path
-import hashlib,time,json
+import hashlib,time,json,os
 from torch import nn
 
 class Correction(nn.Module):
@@ -30,13 +30,20 @@ def install(net,path):
     net.lm_head=Readout(out,correction.eval().to(out.weight.device))
     return net
 
-def forced(batch,ids,offset,device):
-    feed={k:v.to(device)for k,v in batch.items() if v is not None}
+@torch.inference_mode()
+def forced(net,batch,ids,offset,device):
+    """Teacher forcing with exactly the same cache and one-token steps as deployment."""
+    from orapolicy import tensor_batch
+    feed=tensor_batch([batch],device)
     labels=torch.as_tensor(ids,device=device,dtype=torch.long).reshape(1,5)
-    feed['input_ids']=torch.cat([feed['input_ids'],labels[:,:-1]+offset],1)
-    for key,value in [('attention_mask',1),('mm_token_type_ids',0)]:
-        feed[key]=nn.functional.pad(feed[key],(0,4),value=value)
-    return feed
+    cache=None
+    last=[]
+    for i in range(5):
+        output=net.model(**feed,past_key_values=cache,use_cache=True,return_dict=True)
+        cache=output.past_key_values
+        last.append(output.last_hidden_state[0,-1:].clone())
+        feed=dict(input_ids=labels[:,i:i+1]+offset)
+    return torch.cat(last)
 
 @torch.inference_mode()
 def features(net,processor,folder,device):
@@ -49,9 +56,7 @@ def features(net,processor,folder,device):
     hidden=[]
     for i,(rgb,tcp,ids) in enumerate(zip(images,proprio,labels)):
         batch=processor.encode(rgb,tcp,record['bank_text'])
-        data=forced(batch,ids,processor.base,device)
-        y=net.model(**data,use_cache=False,return_dict=True)
-        hidden.append(y.last_hidden_state[0,-5:].contiguous())
+        hidden.append(forced(net,batch,ids,processor.base,device))
         if i%10==0:print('extract',record['seed'],i,len(labels),flush=True)
     return torch.cat(hidden).cpu(),torch.as_tensor(labels).reshape(-1),record['seed']
 
@@ -94,7 +99,9 @@ def fit(root,episodes,dest,device='cuda:0',rank=128,steps=1000):
     assert h.ndim==2 and len(h)==len(y)
     logits=net.lm_head(h).float().detach()
     state,summary=optimize(h,y,logits,h.shape[1],rank,steps)
-    summary.update(episodes=[x[2]for x in pieces],base=pre.base,total_seconds=time.time()-t,
+    summary['teacher_policy']='causal-five-symbols'
+    summary['num_frozen']=sum(p.numel()for p in net.parameters()if not p.requires_grad)
+    summary.update(rig=os.environ.get('ORA_RIG','yam'),episodes=[x[2]for x in pieces],base=pre.base,total_seconds=time.time()-t,
             parameters=sum(x.numel()for k,x in state.items() if k.startswith(('up.','down.'))))
     dest.mkdir(exist_ok=True,parents=True)
     tmp=dest/'policy.tmp'

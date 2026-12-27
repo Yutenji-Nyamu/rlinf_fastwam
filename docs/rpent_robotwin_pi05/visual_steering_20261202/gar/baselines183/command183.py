@@ -88,7 +88,7 @@ def arguments(statement,context):
     if isinstance(item.func,ast.Name)and item.func.id=='print' and len(item.args)==1 and isinstance(item.args[0],ast.Call):
         item=item.args[0]
     if not(isinstance(item.func,ast.Attribute)and isinstance(item.func.value,ast.Name)and item.func.value.id=='robot'
-           and item.func.attr in ('goto','gripper','wait','look')):raise ValueError('unsupported tool')
+           and item.func.attr in ('goto','gripper','wait','look','state')):raise ValueError('unsupported tool')
     return item.func.attr,[one(n) for n in item.args],{kw.arg:one(kw.value)for kw in item.keywords}
 def parse_code(text,context=None):
     env={} if context is None else context.copy()
@@ -96,6 +96,18 @@ def parse_code(text,context=None):
     chunks=re.findall(r'<' + r'parameter=code>\s*(.*?)\s*</parameter>',text,re.S)
     if not chunks:chunks=re.findall(r'(?is)'+'\x60'*3+r'(?:python|py)?\s*(.*?)'+'\x60'*3,text)
     source='\n'.join(chunks) if chunks else text
+    # The RL interface uses text containing one JSON payload. The upstream
+    # runtime and some model servers may return XML or unwrapped Python instead.
+    msgs=re.findall(r'<tool_call>\s*(.*?)\s*</tool_call>',text,re.S)
+    if len(msgs)>1:raise ValueError('only one tool call per reply')
+    payload=msgs[0] if msgs else text.strip()
+    if payload.startswith('{'):
+        spec=json.loads(payload)
+        if not isinstance(spec,dict)or spec.get('name')!='python':raise ValueError('expected python motion call')
+        obj=spec['arguments']
+        if not isinstance(obj,dict)or set(obj)!={'code'}or not isinstance(obj['code'],str):
+            raise ValueError('expected one code string')
+        source=obj['code']
     tree=ast.parse(source.strip())
     if sum(1 for _ in ast.walk(tree))>1000:raise ValueError('too many nodes')
     result=[]
@@ -106,5 +118,13 @@ def parse_code(text,context=None):
     return result
 
 def parse_delta(text):
-    src=text[text.find('{'):text.rfind('}')+1]
-    return json.loads(src)
+    blocks=re.findall(r'\x60{3}json\s*(.*?)\x60{3}',text,re.S|re.I)
+    src=blocks[-1] if blocks else text.strip()
+    data=json.loads(src)
+    schema=pear_dict(np.zeros((2,7)))
+    if not isinstance(data,dict)or data.keys()!=schema.keys():raise ValueError('expected four parts')
+    for part,fields in schema.items():
+        val=data[part]
+        if not isinstance(val,dict)or val.keys()!=fields.keys()or not all(type(x) in (float,int) and math.isfinite(x)for x in val.values()):
+            raise ValueError('expected finite numbers for '+part)
+    return data

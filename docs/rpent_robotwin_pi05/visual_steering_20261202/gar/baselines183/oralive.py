@@ -24,6 +24,10 @@ def play(a,b,net,seed,mode):
     assert a.live and mode in ('direct','offset')
     out=a.root/(mode+'-'+str(seed));ep=Episode(b,seed,a.data,out,True,a.record)
     pending=None
+    rig=os.environ.get('ORA_RIG','yam')
+    import json
+    meta={} if a.readout is None else json.loads(a.readout.with_name('fit.json').read_bytes())
+    assert not meta or meta['rig']==rig
     try:
         for i in range(a.turns):
             s=len(ep.actions)
@@ -43,7 +47,7 @@ def play(a,b,net,seed,mode):
                 print('CHUNK',mode,seed,i,'cost',rec['seconds'],'grips',ep.q[:,6].tolist(),
                       'pos',np.round(ep.tcp()[:,:3],3).tolist(),flush=True)
             if ep.stopped():break
-        return ep.finish(model='ora',tuned=a.readout is not None,mode=mode,controller='FSQ-IK',step_cap=ep.step_lim)
+        return ep.finish(model='ora',tuned=a.readout is not None,mode=mode,rig=rig,training_cases=meta.get('episodes',[]),head_hash=meta.get('sha256'),controller='FSQ-IK',step_cap=ep.step_lim)
     finally:ep.close()
 def run(a):
     b=start(a)
