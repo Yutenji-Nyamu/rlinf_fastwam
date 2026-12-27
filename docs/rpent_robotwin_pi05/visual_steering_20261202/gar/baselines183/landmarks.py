@@ -40,8 +40,12 @@ def detail(kind,poses,geom):
                 'Moving to a contact does not change gripper width. To grip send width -9 alone, '
                 'to release +9. Keep the width change 0 on all arm motions. '
                 'A narrow measured opening after closing can mean a successful grasp. '
-                'Apply the selected delta only once.\n'+json.dumps(deltas(poses,geom),separators=(',',':')))
+                'Apply the selected delta only once. Only bar at reset and cube at reset are actual contacts. '
+                'Front clearance and overhead mean there is still air between the target and fingers.\n'+json.dumps(deltas(poses,geom),separators=(',',':')))
     return ('\nMeasured contact map in absolute metres. Fixed xyz at reset and at full stroke. '
         'Right arm for bar contacts, left arm for other contacts. '
-        'Use separate gripper calls and absolute destinations, choose order yourself.\n'
+        'Use separate gripper calls and absolute destinations. '
+        'The bar front clearance is AIR six centimetres from contact, and cube overhead is AIR ten centimetres from contact. '
+        'Only bar at reset and cube at reset are actual contacts. Enter from clearance before closing. '
+        'A closed right gripper holds the drawer in place until the end.\n'
         +json.dumps({k:p.round(3).tolist()for k,(_,p)in sites(geom).items()},separators=(',',':')))

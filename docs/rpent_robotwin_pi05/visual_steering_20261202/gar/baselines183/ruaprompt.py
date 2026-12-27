@@ -48,7 +48,7 @@ def workcell(geometry,kind):
           'At the forward home pose add +1.57 pitch for the right wrist to pinch it vertically. '
           'A straight entry into the bar has a 6 cm setback along -x. '
           'Top-down left grasp: from home add +1.57 roll. Approach vertically from 10 cm above the block. '
-          'Finger pad centers must clear the rim during transfer; over the open tray z=13.6 cm is reachable, z=15 cm exceeds the limit. '
+          'Finger pad centers must clear the rim during transfer; over the open tray z=12.8 cm is reachable, z=15 cm exceeds the limit. '
           'A separate width change can close on contact. Open width 9 cm. Closed width 0 cm. '
           'Keep every unchanged quantity at delta 0. A target is absolute; return only the difference from the latest reading.')
     return ('Geometry card from the head image. Absolute xyz in world metres at the grip point: '
