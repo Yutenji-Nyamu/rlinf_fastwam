@@ -6,7 +6,7 @@
 
 ## 从握把问题开始
 
-[10 万步中测](runcheck182.md)中，抽屉近端搬运响应 97.6%，握把近端和远端分别仅 4.9% 和 5.9%，各 18 组。响应衡量动作沿目标变化方向跟了多少。先把两条示范换成同一坐标系，逐手核对目标时刻、位移差（毫米）和朝向差（度），再看前后的动作差异。这样能分清目标本身差别小、模型没跟上、另一只手没配合这几种情况。
+[10 万步中测](runcheck182.md)中，抽屉近端搬运响应 97.6%，握把近端和远端分别仅 4.9% 和 5.9%，各 18 组。响应衡量动作沿目标变化方向跟了多少。本次先复算握把近端的 18 对路线。分开看两件事，一条动作离目标有多远，以及换一个目标后，两次生成的动作能拉开多大差距。
 
 |要回答的问题|用什么测|
 |---|---|
@@ -18,6 +18,19 @@
 
 [原始 18 对把手示范](127_follow154.md)改变右臂接近把手的路线，握持前回到同一对准姿态。分叉段看两路是否按引导拉开差距。汇合段看两路是否回到把手、能否夹住并拉开。若末端本来就应重合，比较各自距对准位置的毫米误差和角度误差。
 
+**同一现场换握把目标，模型的动作变化幅度很小。** 方法组用[10 万步原始输出](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/resolve/master/evaluation/gar182-100k/follow.zip)和[第 154 轮示范](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/resolve/master/gar/154/GAR154-follow.zip)逐组复算。18 组中有 17 组给出引导后，目标时刻的六关节均方根误差比无引导时更低。但在两个不同引导之间切换，目标响应中位数只有 4.94%，同臂其余动作只有 5.82%。全部 778 组目标响应中位数为 92.3%。
+
+把两支动作沿[同一运动链](https://github.com/DAGroup-PKU/PyRUA-Lean/blob/d8bc84b98a5f145423198a4d21f00a8b3173e006/src/pyrualean/hosts/robotwin_kinematics.py#L56-L83)做正运动学，比较同一只手两支轨迹的工具中心（TCP）。共同的刚体基座变换不影响两点距离和相对旋转。16 对改变第一关节的示范，目标处 TCP 间距中位数为 **48.63 mm**，两次生成只有 **2.45 mm**。另外两对只改末轴，TCP 位置几乎重合，示范朝向仍相差 9.89° 和 8.02°，应单独看旋转。
+
+**104 号现场只改变窗口第 34 步的右臂目标。** 下表是两条路线之间的距离，单位为毫米。
+
+|两支 TCP 间距|第 33 步|第 34 步，指定目标|第 35 步|
+|---|---:|---:|---:|
+|示范|41.45|41.61|41.00|
+|模型生成|1.47|2.19|1.15|
+
+第 47 步两条示范重新会合。离线只把第 34 步换成正确目标，取两支在前后相邻步中的最大单步位移，原预测为 5.64 mm，替换后为 26.23 mm，示范为 1.31 mm。该替换只做数值计算，未下发执行。下轮保持上层给点数不变，检查接近把手时整段能否分开、随后能否平稳回到同一对准姿态。闭环成败另计。
+
 **下一轮的配对候选**　[ECT §5](https://arxiv.org/html/2609.39971#S5) 固定文字指令、改变场景，把对应示范放进同一次参数更新，逐样本沿用原模仿损失。GAR 借用同批配对，改为固定图像、状态、文字、噪声与流时间，只改变引导。每支都监督各自已经物理验证成功的后续动作。保持同一个数据池、总批量和更新次数，分开比较三种处理。
 
 |方案|怎样抽样|怎样计算损失|
@@ -28,7 +41,15 @@
 
 [18 对握把目标](follow-pool154.json)中，16 对只改变右臂第一关节，[8、223 号](refine154.py)改为第六关节。两端目标的角度间隔中位数为 5.53561°。如果两支都输出中点，响应为 0%，六关节的均方根误差中位数却只有 5.53561° ÷ (2√6) ≈ 1.13°。这是数学参照。[第 170 轮单题模型](174_follow172.md)握把响应实测达到 98.66%，值得用相同分叉段和汇合段分开复查。
 
-[新四题记录器](record182.py)保存的 execution.npz 里，w 为物体位置，robot 含关节状态和双手实测 TCP 位姿。扫码光轴方向还需要按[预演实现](preview182.py)离线回放补取功能点姿态。
+### 现有轨迹可以直接提供的监督
+
+|来源|可直接得到的量|适用范围|
+|---|---|---|
+|[四题采集](record182.py#L101)的 `execution.npz`|用 `robot` 中实测的双手 TCP 位姿和 `w` 中的物体位置，计算手坐标系内的物体位置、物体间距、抬起先后与高度|按各分支自己的动作和时刻计算|
+|[历史失败回放](prefix182.py#L34-L44)的 `reference.npz`|扫码的 `extra` 保存扫描器功能点 0 的位置和四元数，结合 `world` 中茶盒位置可算沿光轴距离和偏离轴线的距离|旧记录可覆盖原轨迹。与[恢复分支](recovery182.py)共享的部分止于共同接管点|
+|恢复后只有物体 xyz 的轨迹|用持扫码器的手坐标系中茶盒的位置作为代理量|精确光轴依赖新分支自身的功能点姿态。相机估计和[离线补录](preview182.py)分别标明来源|
+
+例如[同景提篮示范](twins182.json#L847)在指定的第 96 步，两条路线的罐子分别升高 18.2 和 25.8 厘米。到第 134 步松爪附近，高低关系反转。第 150 步两者都为 3.9 厘米。评测应对准引导时刻和附近动作，才能看出要求的 7.6 厘米差距。
 
 ## 已选的两类监督
 
@@ -39,7 +60,7 @@
 - **各手绝对位姿**　比较左右手各自的位置及旋转。训练时误差通过 FK 回传给动作专家，部署继续输出关节动作。
 - **双手相对位姿**　先把两手变换到同一基座，再比较 `T左⁻¹ T右`。例如交接积木时，一只手略微挪动，另一只手也要跟上。保留全窗和仅协作段两种范围，按有效步归一。
 
-同景多解另可测两次输出的几何变化量与两条示范的差距。先用于诊断，是否加进损失另议。
+各手的绝对位姿评价一条示范有没有走到位，双手相对位姿评价两手的配合。同一现场换目标是否带动整段动作，另测两次输出的变化量。显式差分损失保留为候选。
 
 ### 2. 让当前图像包含有用的空间信息
 
@@ -53,12 +74,26 @@
 
 建议固定同一 VLM 更新范围，比较原动作损失、增加末端监督、增加视觉监督、两者联合。另保留第 182 轮冻结 VLM 的基线。具体更新层、损失系数和排期仍待确定。
 
-**额外预测头**用于动作输出本身无法计算的标签。未来预测若开展，已选从动作专家（AE）中层接出，优先预测腕图变化或动作前后局部特征差。[EffectVLA](https://arxiv.org/html/2612.25986#A2.SS2) · [PHR-VLA](https://arxiv.org/html/2608.27609)
+同一画面下，SLA 的当前几何标签相同。它帮助理解物体和手在哪里，选择哪条路线仍需读取上层给的目标。
+
+### 未来预测接在哪里仍开放
+
+未来监督保留为候选，优先比较腕图变化或局部特征差。相同画面和文字若对应两种未来，预测路径必须能读到本次目标。[现有引导入口](follow182.py#L39-L57)在图文前缀算好后才区分两支。
+
+|输入来源|怎样区分两条路线|参考|
+|---|---|---|
+|图文网络（VLM）|在前缀缓存外，用训练头把图文表示与当前目标或候选动作结合。改引导时仍复用同一前缀|[PredMind](https://neurips.cc/virtual/2026/loc/paris/poster/155390)|
+|动作专家（AE）|从已读入引导的动作特征预测，保留中层和末层对照，按基座和预测目标选层|[EffectVLA 中层视觉差](https://arxiv.org/html/2612.25986#A2.SS2) · [LARA 末层变化](https://arxiv.org/html/2606.07100#A2.SS1) · [PHR-VLA](https://arxiv.org/html/2608.27609)|
+
+### 抓姿蒸馏备选流程
+
+1. 按手、抓取时刻和成功分支配对。把目标物体点云、夹爪模型及该分支的示范抓姿送入冻结的 [GraspGenX 判别器](https://github.com/NVlabs/GraspGenX/blob/main/graspgenx/models/discriminator.py#L380-L463)，离线保存最终线性评分前 [`prediction_head[3]`](https://github.com/NVlabs/GraspGenX/blob/main/graspgenx/models/discriminator.py#L259-L265) 的 320 维融合激活。[公开配置](https://huggingface.co/adithyamurali/GraspGenXModel/blob/main/release/dis/config.yaml)
+2. 抓取事件落在有效窗口且候选已知时，按对应手和时刻读取 AE 特征，带左右手标识，经共享两层投影映射到 320 维。对有效事件取平均余弦距离，更新投影头和参与生成的可训练层。若改用 VLM 表示，训练头另读候选抓姿。部署去掉教师和蒸馏头。
+3. 同一物体换两种抓法，可能得到相同评分。先查教师向量能否区分两支，再和只读物体特征、仅用位姿、只给评分分别比较。闭爪时测位置与角度误差，执行后看实际抓稳率，检验局部几何带来的增益。[GraspLDP](https://arxiv.org/html/2602.22862#S4.SS3) · [GraSLA](https://arxiv.org/html/2611.15659#S5.SS3)
 
 ### 物体、抓姿与未来变化的候选监督
 
 - **手与物体的关系**　先读示范已有的物体位姿。缺少的部分可参考 [GIFT](https://arxiv.org/html/2609.04193)，从相同初景离线回放专家动作，确认成功后逐步记录几何、物体位姿和手物相对变换。用这些标签直接做监督微调（SFT）。
-- **抓姿是否合适**　冻结 GraspGenX，按引导所选分支输入物体点云、夹爪和候选抓姿。取[融合特征](https://github.com/NVlabs/GraspGenX/blob/main/graspgenx/models/discriminator.py#L449-L459)经过[打分头 `prediction_head[3]`](https://github.com/NVlabs/GraspGenX/blob/main/graspgenx/models/discriminator.py#L259-L265)后的激活，即最终线性评分前的特征，作为 AE 中层对齐候选。同一物体换抓法时教师目标也要换。
 - **看哪里**　参考 [FOCUS](https://arxiv.org/html/2611.35840#S3)，用当前目标区域或掩码指导注意力。单独记录部署时是否仍需掩码。
 - **发生了什么变化**　参考 [Foresight Forcing](https://arxiv.org/html/2611.30963)，先找前后帧的对应位置，再计算几何特征差。可与腕图局部变化比较。掩码决定空间范围，特征差提供时间变化标签，两项分开检验。
 - **动作要读哪些未来信息**　保留 [World Guidance](https://arxiv.org/html/2602.22010) 的动作任务筛选未来条件、[GR-1](https://arxiv.org/html/2312.13139) 的动作与未来画面联合训练，以及 [Seer](https://arxiv.org/html/2412.15109) 的动作读取预测未来表示三种设计。后者需保留供动作读取的预测路径。
@@ -77,11 +112,23 @@
 
 **转换前先区分两个参考点。** [variant182.py](variant182.py#L19-L22) 用工具中心 TCP。[X-VLA 训练读取器](https://github.com/2toinf/X-VLA/blob/main/datasets/domain_handler/simulations.py#L124-L145)读左右臂 `endpose`，[RoboTwin 采集](https://github.com/RoboTwin-Platform/RoboTwin/blob/main/envs/_base_task.py#L436-L447)经 [get_arm_pose](https://github.com/RoboTwin-Platform/RoboTwin/blob/main/envs/_base_task.py#L1362-L1366) 返回 EE。按[官方机器人实现](https://github.com/RoboTwin-Platform/RoboTwin/blob/main/envs/robot/robot.py#L518-L564)，两点朝向相同，沿局部 x 轴相差 0.12 米。在同一坐标系内，每一帧用该手的实际旋转矩阵 R 换算，`p_EE = p_TCP − R · [0.12, 0, 0]ᵀ`。手腕转动时，偏移方向也随之改变。
 
+**第二基座的比较依据。** 下表各行分别保留对应论文的评测条件，GAR 五题本地成绩另见[中测](runcheck182.md)。
+
+|公开协议|X-VLA|π₀.₅|
+|---|---:|---:|
+|[VLA-Rolling 表 1](https://arxiv.org/html/2610.25043#S4.T1)，RoboTwin 2.0 常规成功率 / 每块推理时间|60.68% / 131.09 ms|66.54% / 172.92 ms|
+|[SANA-Robot 表 4](https://arxiv.org/html/2611.28943#S6.T4)，仅常规训练，常规 / 随机化成功率|68.0% / 20.9%|73.1% / 47.9%|
+|[SANA-Robot 表 3](https://arxiv.org/html/2611.28943#S6.T3)，RoboDojo 仿真五维等权平均成功率|6.52%|6.93%|
+
+### 三种上层怎样接入
+
 |编号与上层|输入 GAR 的内容|先做的对照|
 |---|---|---|
-|① [PEAR](https://github.com/mit-han-lab/pear) 27B|把单轮双臂末端增量转成带时刻的目标，零增量保留静止要求|移植三相机、坐标、长度角度、夹爪及到位或受阻判断。先测原权重，再据误差来源考虑目标级微调或仿真强化学习。原机器人阶段在 LIBERO 与 RoboDojo 两题做强化学习|
-|② [Fast-RUA](https://github.com/roboterax/Fast-RUA) 27B-RL|保留看图、测量和程序分支，用 GAR 接握把、拉动和放物等动作|已有 RoboTwin 2.0 工具、权重与训练脚本。此前清点公开微调数据有 10 局抽屉成功程序、111 轮。固定同一程序比较原执行器与 GAR|
-|③ [Amazon Ora](https://github.com/amazon-far/Ora) 9B|保留文字思考或原生动作，以观测锚点解码五步双臂动作，对齐仿真时钟和提前量|从 YAM/ABC 接口移植。先冻结测试，再考虑用公开 FSQ 编解码器把示范转为动作标签局部微调。完整多阶段训练另列|
+|① [PEAR](https://github.com/mit-han-lab/pear) 27B|把单轮双臂末端增量转成带时刻的目标，零增量保留静止要求|移植三相机、坐标、长度角度、夹爪及到位或受阻判断。先测原权重，再据误差来源考虑目标级微调或仿真强化学习。[原机器人训练](https://arxiv.org/html/2611.18562#S3)在 LIBERO 做 225 步强化学习，再在 RoboDojo 的 general_pickup 和 align_blocks 做 115 步|
+|② [Fast-RUA](https://github.com/roboterax/Fast-RUA) 27B-RL|保留看图、测量和程序分支，用 GAR 接握把、拉动和放物等动作|已有 RoboTwin 2.0 工具、权重与训练脚本。此前清点公开微调数据有 10 局抽屉成功程序、111 轮。在抽屉任务固定同一程序，在[目标已明确的移动入口](https://github.com/roboterax/Fast-RUA/blob/5c2f02c3d39a2fb89b7c31e9df61e7ded58ababc/harness/src/rua_harness/motion/driver.py#L653-L725)切换原执行器与 GAR。后续若训练上层主动使用和修改 GAR 草稿，单独收集工具交互|
+|③ [Amazon Ora](https://github.com/amazon-far/Ora) 9B|保留文字思考或原生动作，以观测锚点解码五步双臂动作，对齐仿真时钟和提前量|从 YAM/ABC 接口移植。分三层比较原权重、冻结 FSQ 后做 RT2 动作监督微调、思考与动作联合训练|
+
+**Ora 先核对时间和动作表示。** 按[动作配置](https://huggingface.co/Amazon-FAR/Ora-BF16/blob/main/action_config.json)使用 30 Hz 控制。以观测时刻 t 为共同锚点，取 t+5 至 t+9 的 5×20 维双臂动作。先用公开编解码器检查示范编码后能否还原，再试原权重。若还原准确而策略生成偏差大，冻结 [FSQ](https://github.com/amazon-far/Ora/blob/271f4018608ea1419305c42513d46b7802dfeba5/ora/models/tokenizers/fsq/loader.py#L125-L148)，从 RT2 示范生成动作标签，训练策略预测动作符号。完整思考与动作联合训练另列。
 
 PEAR 已有无需 RoboTwin 2.0 训练的移植先例。[PyRUA-Coder §4.1](https://arxiv.org/html/2612.17172#S4.SS1) 使用公开 PEAR 权重和原协议，在随机化设置的 50 个任务中，250 个初景经专家检查后有 245 局有效，PEAR 成功率为 12.2%。[表 3](https://arxiv.org/html/2612.17172#S4.T3) · [表 5](https://arxiv.org/html/2612.17172#S4.T5) 抽屉单题按本项目协议另测。
 
