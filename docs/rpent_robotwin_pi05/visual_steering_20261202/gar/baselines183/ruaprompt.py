@@ -44,6 +44,7 @@ def workcell(geometry,kind):
         return ('Geometry card from the reset head image. All xyz are absolute in the robot frame, in cm. '
           +json.dumps(values)+'\n'
           'The drawer moves 16 cm toward -x. The slim bar is horizontal. Only a vertical pinch grips it. '
+          'The open drawer is not latched. The right gripper should keep holding the bar fully open during placement. '
           'At the forward home pose add +1.57 pitch for the right wrist to pinch it vertically. '
           'A straight entry into the bar has a 6 cm setback along -x. '
           'Top-down left grasp: from home add +1.57 roll. Approach vertically from 10 cm above the block. '
@@ -55,6 +56,7 @@ def workcell(geometry,kind):
           'Left top grasp uses pitch=90,yaw=0,roll=0. Enter vertically from 0.10 m above the object. '
           'Only a vertical pinch on the horizontal bar can grip it: right pitch=0,yaw=0,roll=-90. '
           'The approach clearance is 0.06 m in front along -y. The slide travels 0.16 m toward -y. '
+          'The open drawer is not latched. The right gripper should keep holding the bar fully open during placement. '
           'The wrist cannot reach z=0.915 m over the open tray. The rim requires z around 0.893 m during transfer. '
           'Keep separate gripper calls for contact. xyz always refers to the center between finger pads.')
 
@@ -70,18 +72,20 @@ def system(src,kind,task,info,mode='calibrated'):
         return template.replace('{environment}','## ENVIRONMENT\n\n'+env+'\n\n').replace('{instruction}',task)
     root=src/'fast/harness/prompts/robotwin'
     world=(root/'02_world.rgb.md').read_text()
+    # Keep dry_run available to the agent, and avoid asking for preview-only calls.
+    world='\n'.join(s for s in world.splitlines()if 'dry_run' not in s)
     api=(root/'03_api.rgb.md').read_text().split('Seeing and measuring')[0]
     api='\n'.join(s for s in api.splitlines()if 'robot.home(' not in s and 'dry_run=' not in s)
     return ('You operate two ARX X5 arms in RoboTwin 2.0 using direct Python robot calls. '
           'The current pictures are supplied. In the python tool give consecutive numeric robot.goto, '
           'robot.gripper, robot.wait calls with literal arguments. No imports, no loops and no sensing calls. '
           'Each command finishes before the next begins. Use metres and degrees. '
-          'Explicitly set all angles on absolute moves. Write the complete program to finish the instruction.'
+          'Explicitly set all angles on absolute moves. Make actual motions, not previews. Write the complete program to finish the instruction.'
           '\n'+world+'\n'+api+'\n'+facts+'\nTask: '+task+
           '\nEnd the response with one <tool_call> JSON object, for example '
           '<tool_call>{"name":"python","arguments":{"code":"print(robot.state())"}}</tool_call>. '
           'Change the code to your consecutive motion calls with escaped \\n separators. '
-          'Use valid JSON double quotes. No markdown or XML parameters. '
+          'Close the code string and both JSON objects with "}} before </tool_call>. Use valid JSON double quotes. No markdown or XML parameters. '
           'Each turn is self-contained. The next user message supplies updated state and any available pictures.')
 def request(kind,poses,images=True,feedback=''):
     if kind=='pear':

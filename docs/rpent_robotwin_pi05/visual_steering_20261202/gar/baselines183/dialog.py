@@ -41,7 +41,19 @@ class Chat:
         if data.get('sample'):
             torch.manual_seed(data['sample'])
             options.update(do_sample=True,temperature=.35,top_p=.93,top_k=20)
-        output=self.net.generate(**batch,**options)[0,n:].cpu()
+        from transformers import StoppingCriteria
+        tools='<tool_call>' in data['system']
+        decoder=self.proc.tokenizer
+        class Count(StoppingCriteria):
+            def __call__(self,input_ids,scores,**kwargs):
+                count=input_ids.shape[-1]-n
+                if count==1 or count%128==0:
+                    print('emitted',count,'of',data['limit'],'elapsed_s',round(time.monotonic()-t,1),flush=True)
+                if tools and count%10==0:
+                    tail=decoder.decode(input_ids[0,max(n,n+count-32):].tolist(),skip_special_tokens=False)
+                    if '</tool_call>' in tail or '</parameter>\n</parameter>' in tail:return True
+                return False
+        output=self.net.generate(**batch,**options,stopping_criteria=[Count()])[0,n:].cpu()
         # Retain the final answer only. Reject truncated generations with no action.
         ids=output.tolist()
         end=self.proc.tokenizer.encode('</think>',add_special_tokens=False)

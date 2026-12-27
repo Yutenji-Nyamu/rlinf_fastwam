@@ -63,9 +63,12 @@ def play(a,b,seed,mode,net):
     out=a.root/(mode+'-'+str(seed))
     ep=Episode(b,seed,a.data,out,a.live,a.record)
     try:
-        assert mode in ['raw','calibrated','fixtures']
+        assert mode in ['raw','calibrated','fixtures','landmarks','example']
         geo=locate(ep.frame()[0],a.data/'workcell.npz') if mode!='raw' else None
-        sysmsg=system(a.source,a.model,ep.text,geo,mode)
+        sysmsg=system(a.source,a.model,ep.text,geo,'fixtures' if mode in ('landmarks','example') else mode)
+        if mode=='example':
+            from incontext import demonstration
+            sysmsg+=demonstration(a.data/('map1'+a.model),a.model,seed)
         save(out/'setup.json',dict(system=sysmsg,measure=geo,speed=a.speed,effort=a.effort))
         turns=[];feedback='';stall=0;count=0
         for turn in range(a.turns):
@@ -74,6 +77,9 @@ def play(a,b,seed,mode,net):
             reading=ep.pads()
             before_state=pear_values(reading)if a.model=='pear'else None
             phrase=request(a.model,reading,image,feedback)
+            if mode in ('landmarks','example'):
+                from landmarks import detail
+                phrase+=detail(a.model,reading,geo)
             item=dict(request=phrase)
             if image:
                 f=out/f'view{turn:02d}.npz'
@@ -87,16 +93,24 @@ def play(a,b,seed,mode,net):
             answer=data['answer']
             item['answer']=answer
             print('response',a.model,seed,mode,turn,'step',before,'tokens',data['n_out'],'seconds',data['sec'],flush=True)
-            used=[];feedback=''
+            used=[];reports=[];feedback=''
             try:
                 cmds=parse_code(answer) if a.model=='fast' else [parse_delta(answer)]
                 for cmd in cmds:
+                    if a.model=='fast' and cmd[2].get('dry_run',False) is True:
+                        from command183 import fast_call
+                        if cmd[0]!='goto':raise ValueError('only goto accepts dry_run')
+                        tape=fast_call(ep.arms,ep.q,cmd[0],*cmd[1],**dict(cmd[2],dry_run=False),speed=a.speed)
+                        reports.append('IK reachable, '+str(len(tape))+' steps, no movement made.')
+                        continue
                     ep.command(a.model,cmd,a.speed)
                     used.append(cmd);count+=1
                     if ep.stopped():break
             except (ValueError,KeyError,SyntaxError,TypeError,OverflowError,IndexError,ArithmeticError) as ex:
                 feedback='Controller: '+str(ex)[:150]+'. Earlier completed calls remain effective.'
-            ep.log(turn=turn,start=before,state=before_state,info=data,request=phrase,commands=used,feedback=feedback)
+            if reports:
+                feedback='Dry run: '+' '.join(reports)+' '+(feedback or 'Now issue actual calls with no dry_run argument.')
+            ep.log(dry_run=reports,turn=turn,start=before,state=before_state,info=data,request=phrase,commands=used,feedback=feedback)
             print('applied',len(used),'step',len(ep.actions),feedback,flush=True)
             if ep.stopped():break
             stall=stall+1 if before==len(ep.actions) else 0

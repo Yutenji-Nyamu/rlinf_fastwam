@@ -99,6 +99,29 @@
 
 由此把三种输入分开记录。raw 只给图像、关节换算的姿态、原指令和接口说明。calibrated 增加相机估计及一般操作提示。fixtures 另给固定场景的可达位置、夹持轴、越沿高度及满行程位置。两种辅助条件都由头相机估计物品和抽屉位置，后者利用已知工作台几何，属于针对任务的适配。工具调用顺序、参数和开合由模型输出。PEAR 的 RT2 移植参照 [PyRUA-Coder §4.1](https://arxiv.org/html/2612.17172#S4.SS1) 的接口思路，试行时缩短推理预算。
 
+### 实际运动前先检查工具
+
+Fast-RUA 的第一次 CPU 回复有两次 `dry_run=True`，另有多余的 XML 结束标记。只检查了两次逆解，所需步数为 55 和 33。重试时按实际请求执行。没有实际驱动双臂的回复不计成绩。JSON 之外的代码不执行，只恢复内容完整、结尾只含重复标签的单个指令对象。
+
+[坐标读数](baselines183/landmarks.py) 将头相机测量的物品和抽屉位置换算成机械臂能使用的参照点。所有位置一起列出，包含收拢和拉开的把手、物品、接近和越沿位置。Fast-RUA 得到绝对坐标。PEAR 读到的是从当前实际姿态到各处的增量。右手竖夹把手时俯仰接近 90°，此时欧拉角不唯一。计算差量时用实际偏航角表示同一旋转。
+
+在 0 和 340 两个魔方初景用 [固定顺序](baselines183/check_landmarks.py) 检查几何与控制接口。两种工具分别测试在柜沿上方松手和下降后松手，8/8 通过并保持稳定。landmarks 给当前现场的坐标表，example 另向模型展示 [340 号的一个控制示例](baselines183/incontext.py)，只用在其他初景。示范、静态标定和网络生成分开计数。
+
+### Fast-RUA 为什么第一次通过了判分却没放稳
+
+[CPU 首图试跑](baselines183/previews.json) 让已发布的 Fast-RUA 看 0 号复位时的三张真实图片、关节换算的状态和相机标定读数。它生成了一个完整程序。第 316 步刚好进入成功范围，放手后抽屉回缩，魔方弹到了目标后方。独立复算了 316 步命令，动作再执行一次，整段记录的最大偏差为零。初次提示没有提到抽屉无锁，后续 fixtures、landmarks、example 都明确告知柜体特点，并建议右手保持夹住把手。
+
+[单因素对照](baselines183/latch_control.py) · [原始工具调用和物理结果](baselines183/latch.json)。用相同的数值动作，只改变右手拉开之后的处理。后三行是人为对照，不能计作模型成功。
+
+|处理|控制步数|静置后抽屉拉出距离|物品相对落区的前后偏差|静置后通过|
+|---|---:|---:|---:|---|
+|模型原动作，松手退臂|316|121.82 mm|+129.71 mm|否|
+|松手但不退臂|278|121.36 mm|+133.16 mm|否|
+|保持夹住|258|158.19 mm|−9.92 mm|是|
+|保持夹住且补回 57 步等候|315|158.19 mm|−9.10 mm|是|
+
+本例主要区别在于放置期间是否把抽屉稳定在打开的位置。正式试跑重新调用模型，控制器不会替它删除松手、退臂等动作。
+
 ## 复跑入口
 
 使用原实验的 [RT2 重置](worker181.py)、[关节几何](variant182.py) 和 [无渲染调试环境](world182.py)。在本仓库的 `exports/visual-steering-1202` 下用 `ops/size_runtime.py` 产生单卡环境，沿用原 GPU 和 Vulkan 绑定，包含 `ops`、`inference`、GAR 文档目录及本目录的 `baselines183`。RT2_BANK 指向冻结清单，SOLVER_CACHE_VERIFIED 指向项目的 solver 校验记录。所有输出使用新目录。
@@ -115,6 +138,14 @@ common=(--data "$WORK" --prefix "$PREFIX" --source "$SRC" --python "$QENV" --liv
 "$SIM" -Bu "$TOOLS/agent.py" "${common[@]}" --root "$OUT/p" --model pear --modes raw calibrated
 "$SIM" -Bu "$TOOLS/agent.py" "${common[@]}" --root "$OUT/f" --model fast --modes raw calibrated
 "$QENV" -Bu "$TOOLS/evidence.py" "$RT2_BANK" "$CASE_DIR"
+
+# CPU 物理检查。WORK/inputs 需先按 rtcase.py 生成 0 和 340 的首图。
+sim=(--data "$WORK" --prefix "$PREFIX" --source "$SRC" --python "$QENV")
+for kind in fast pear
+do
+  "$SIM" -Bu "$TOOLS/check_landmarks.py" "${sim[@]}" --model "$kind" --root "$WORK/map1$kind" --seeds 0 340 --modes full above
+done
+"$SIM" -Bu "$TOOLS/latch_control.py" "${sim[@]}" --model fast --root "$OUT/latch" --modes original release retain hold_time --test "$TOOLS/latch.json"
 ```
 
 [逐例重算](baselines183/evidence.py) 只读原记录。检查初景、动作数、最终及静置后物品与抽屉水平偏差、物品抬升、对应夹爪开度，并核对控制器输出。X-VLA 从网络的 20 维输出独立恢复双臂命令。其余三款同时保存关节轴几何、实际夹指反馈或动作符号，以便从解码结果重新算关节命令。[小型录像](baselines183/film183.py) 按头、左腕、右腕拼接真实帧，连续录像与仅观测时刻的回顾分别标记。PEAR 的开度反馈使用两根夹指的实际关节位置，官方判分仍按环境的开度定义。

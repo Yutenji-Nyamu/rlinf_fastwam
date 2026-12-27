@@ -52,6 +52,7 @@ def controls_again(root,events,info,a,keys):
             used=r['commands']
             if used:
                 command=parse_code(value)if name=='fast'else[parse_delta(value)]
+                if name=='fast':command=[c for c in command if c[2].get('dry_run',False) is not True]
                 assert json.loads(json.dumps(command[:len(used)]))==used
             for cmd in used:
                 if name=='fast':
@@ -111,6 +112,11 @@ def audit(root,bank):
                 assert np.array_equal(pred['ids'],y['policy']['ids'])
         else:
             keys.append('setup.json');keys.extend(f.name for f in root.glob('view*.npz'))
+            for record in events:
+                path=root/('view%02d.npz'%record['turn'])
+                if info.get('live_views') or record['turn']==0:
+                    loc=np.flatnonzero(index==record['start'])
+                    assert len(loc)==1 and np.array_equal(rgb[loc[0]],np.load(path)['rgb'])
             assert sum(len(x['commands'])for x in events)==info['commands']
             assert info['commands']>0
     manifest=''.join(f'{k} {sha(root/k)}\n'for k in sorted(keys))

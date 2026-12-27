@@ -101,6 +101,15 @@ def parse_code(text,context=None):
     msgs=re.findall(r'<tool_call>\s*(.*?)\s*</tool_call>',text,re.S)
     if len(msgs)>1:raise ValueError('only one tool call per reply')
     payload=msgs[0] if msgs else text.strip()
+    if not msgs and '<tool_call>' in text:
+        body=text.split('<tool_call>',1)[-1].lstrip()
+        if body.startswith('{'):
+            # A complete motion JSON may be followed by a malformed XML delimiter.
+            # Only recover a complete JSON object with no second call or text.
+            _,end=json.JSONDecoder().raw_decode(body)
+            if not re.fullmatch(r'(?:\s*</parameter>)*\s*',body[end:]):
+                raise ValueError('unexpected suffix after tool arguments')
+            payload=body[:end]
     if payload.startswith('{'):
         spec=json.loads(payload)
         if not isinstance(spec,dict)or spec.get('name')!='python':raise ValueError('expected python motion call')

@@ -4,6 +4,18 @@ from pathlib import Path
 from evidence import audit,sha
 import numpy as np
 
+def landmarks(directory):
+    # From recorded telemetry only. Never part of an agent's input.
+    with np.load(directory/'control.npz') as x:t=x['diagnostic']
+    checks={'pull10':t[0,44]-t[:,44]>=.10,'lift5':t[:,42]-t[0,42]>=.05,
+            'align':(np.abs(t[:,40:42]-t[:,43:45]).max(1)<.05)&(t[:,42]>t[0,42]+.007)}
+    out={'start':0}
+    for key,good in checks.items():
+        steps=np.flatnonzero(good)
+        if len(steps):out[key]=int(steps[0])
+    out['pass']=int(len(t)-1)
+    return dict(sorted(out.items(),key=lambda z:z[1]))
+
 def film(bank,directory,output):
     result=audit(directory,bank)
     if not(result['official']and result['after_200']['success']and result['at_end']['success']):
@@ -24,7 +36,7 @@ def film(bank,directory,output):
     subprocess.run(cmd,input=raw.tobytes(),check=True)
     probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',path]))['streams'][0]
     assert probe['codec_name']=='h264'and int(probe['nb_frames'])==frames and int(probe['width'])==3*w
-    result.update(fps=fps,video=path.name,size=path.stat().st_size,video_sha256=sha(path),steps_shown=order.tolist())
+    result.update(chapters=landmarks(directory),fps=fps,video=path.name,size=path.stat().st_size,video_sha256=sha(path),steps_shown=order.tolist())
     path.with_suffix('.json').write_text(json.dumps(result,ensure_ascii=False))
     print(json.dumps({k:v for k,v in result.items()if k not in ['steps_shown']}))
 if __name__=='__main__':
