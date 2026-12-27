@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAR · 五任务示范</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f5f2;color:#142f36;font:16px/1.6 "Microsoft YaHei",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1152px;margin:auto;padding:24px 24px 60px}
+header,.row,.actions,nav{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:10px}
+h1,h2,p{margin:0}h1{font-size:clamp(25px,4vw,36px);letter-spacing:-1px}h2{font-size:21px}
+small,.sub{font-size:14px;color:#567078}.eyebrow{color:#04715f;font-weight:700;font-size:13px;letter-spacing:1.5px}
+nav{justify-content:flex-start;margin:18px 0 12px;gap:6px}
+button,a{cursor:pointer;font:inherit;color:#096d62;background:#fff;border:1px solid #cbdcd8;border-radius:9px;padding:7px 14px;text-decoration:none}
+button:hover,a:hover{border-color:#008171;background:#eff9f6}button[aria-pressed=true],.solid{background:#006a59;color:white;border-color:#006a59}.solid:hover{background:#00554a}
+.panel{border:1px solid #d8e3df;background:white;padding:18px 22px;border-radius:16px}#insight{margin:4px 0 12px}
+#caption{font-weight:600;color:#006a59}video{display:block;margin:auto;max-width:100%;width:100%;height:clamp(225px,44vh,500px);background:#11191e;border-radius:10px}
+.actions{justify-content:flex-start;font-size:14px;margin-top:12px;gap:7px}#time{margin-left:auto}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
+.grid section{padding:14px 17px;border-radius:12px;background:#e5eee9}.grid p{font-size:14px;color:#394e56;margin-top:3px}
+table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:15px;text-align:right}
+th,td{border-bottom:1px solid #e3eae8;padding:8px 9px}th{font-weight:500;color:#5b7077}th:first-child,td:first-child{text-align:left}
+td:last-child,tfoot{font-weight:700}tr[aria-current=true]{background:#e6f6f1;color:#006550}td button{padding:0;background:transparent;color:inherit;border:0;font-weight:bold}
+tfoot td{border:none}#totals{overflow:auto;margin:10px 0}
+@media(max-width:680px){main{padding:14px 10px 34px}.panel{padding:14px 12px}.grid{grid-template-columns:1fr;gap:5px}
+button,a{font-size:14px;padding:6px 9px}video{height:clamp(144px,44vw,260px)}#time{margin:0}.grid section{padding:9px 12px}}
+</style>
+<main>
+<header><div><p class="eyebrow">GAR　/　182　·　教师示范</p><h1>同一现场，可以怎么做？</h1></div>
+<div><b>2,713 条完整轨迹　·　599,683 个起点</b><p class="sub">每题展示一个真实仿真案例，均通过任务与静置检查。</p></div></header>
+<nav aria-label="选择任务" id="nav"></nav>
+<section class="panel">
+<div class="row"><h2 id="headline"></h2><span id="caption"></span></div><p id="insight"></p>
+<video id="vid" preload="metadata" muted playsinline controls aria-label="同场景分支同步回放"></video>
+<div class="actions"><button id="go" class="solid">看关键时刻</button><button id="all">从头播放</button><button id="slow">半速播放</button>
+<a id="more">原画和腕相机 ↗</a><small id="time"></small></div>
+</section>
+<div class="grid">
+<section><b>专家和三种风格</b><p>原速学完整操作。快速压缩空中移动，小心放慢接触，高抬改变中段高度。</p></section>
+<section><b>恢复</b><p id="fix"></p></section>
+<section><b>follow · 听从数值引导</b><p>同一现场给不同关节目标，学习补全不同的成功路线。可改顺序的示范也算在这里。</p></section>
+</div>
+<section class="panel"><div class="row"><h2>训练池里各有多少条？</h2><small>点任务名切换上方视频</small></div>
+<div id="totals"><table><thead><tr><th>任务</th><th>专家</th><th>快速</th><th>小心</th><th>高抬</th><th>恢复</th><th>follow</th><th>合计</th></tr></thead><tbody id="rows"></tbody><tfoot id="sum"></tfoot></table></div>
+<p class="sub">五题各抽约 20%。每题内 follow 约 20%，另外五类各约 16%。读取时从轨迹中取最多 160 步，恢复只从接管后开始抽。视频展示教师数据，训练结果另由闭环评测给出。</p></section>
+</main>
+<script>
+const cases=[
+ ['放入抽屉',0,102,'开柜和抬起，谁先做？','从左到右，先开柜、先抬物、同步进行。第 102 步，三栏的左右手已经分工不同。','物品被推偏时先撤手再抓，松手太慢时重新规划释放。',[50,34,34,34,106,346]],
+ ['交接积木',0,153,'相同交接位置，接手姿态不同','第 153 步看右手。两条路线的腕角分别为 −11.8° 和 +14.2°，最后都接稳了积木。','先纠正进场方向，再把积木交给另一只手。含 42 条模型失败后接管示范。',[50,49,49,49,129,209]],
+ ['装罐提篮',0,96,'放进同一个篮子，搬运高度不同','第 96 步，左右两栏罐子分别抬高 18.2 和 25.8 厘米。两边都先装罐，随后提篮。','抓取偏心时重新对准，放偏时调整入篮位置。含 24 条模型失败后接管示范。',[50,32,34,34,111,209]],
+ ['双罐入盒',40,146,'左罐先放，还是右罐先放？','第 146 步，左栏先放好了左罐，右栏先放好了右罐。最终两罐都进盒。','重新抓稳或调整放置，避免另一罐干扰。含 22 条模型失败后接管示范。',[50,47,47,47,108,271]],
+ ['双手扫码',83,95,'先抬茶盒，还是先抬扫码器？','第 95 步看两只手。左栏先拿起茶盒，右栏先拿起扫码器。最后都要对准。','扫描方向偏离时调整视轴，必要时修正抓姿。含 48 条模型失败后接管示范。',[50,45,44,44,134,217]]
+],$=id=>document.getElementById(id),v=$('vid'),fmt=n=>n.toLocaleString('en-US'),buttons=[],rows=[];
+const totals=Array(6).fill(0);
+function cells(arr){return [...arr,arr.reduce((a,b)=>a+b,0)].map(n=>'<td>'+fmt(n)+'</td>').join('')}
+let at=0,focusStep=0;
+function focus(){v.pause();v.currentTime=(focusStep+0.25)/15}
+function select(i){
+ at=i;const [label,seed,step,title,insight,fix]=cases[i];focusStep=step;
+ buttons.forEach((b,k)=>{b.setAttribute('aria-pressed',k===i);rows[k].setAttribute('aria-current',k===i)});
+ $('headline').textContent=title;$('caption').textContent=label+'　·　初景 '+seed;$('insight').textContent=insight;$('fix').textContent=fix;
+ $('go').textContent='定位第 '+step+' 步';
+ const dir=i?'182-four':'182-order';$('more').href=(location.protocol==='file:'?dir+'/':'http://127.0.0.1:'+(i?9183:9182)+'/')+'index.html';
+ v.pause();v.onloadedmetadata=focus;v.src=dir+'/video/'+i+'-marked.mp4';v.load();
+}
+cases.forEach(([name,seed,f,title,d,r,arr],i)=>{
+ const b=document.createElement('button');b.textContent=name;b.onclick=()=>select(i);$('nav').append(b);buttons.push(b);
+ const tr=document.createElement('tr');tr.innerHTML='<td><button>'+name+'</button></td>'+cells(arr);
+ tr.querySelector('button').onclick=()=>{select(i);$('nav').scrollIntoView({behavior:'smooth'})};$('rows').append(tr);rows.push(tr);arr.forEach((x,k)=>totals[k]+=x);
+});
+$('sum').innerHTML='<tr><td>合计</td>'+cells(totals)+'</tr>';
+$('go').onclick=focus;$('all').onclick=()=>{v.playbackRate=1;v.currentTime=0;v.play()};
+$('slow').onclick=()=>{v.playbackRate=.5;v.currentTime=Math.max(0,focusStep/15-3);v.play()};
+v.ontimeupdate=()=>{$('time').textContent='已执行约 '+Math.floor(v.currentTime*15)+' 步　/　15 帧每秒'};
+select(0);
+</script></html>
