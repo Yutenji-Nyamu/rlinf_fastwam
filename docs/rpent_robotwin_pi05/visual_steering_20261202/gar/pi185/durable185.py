@@ -21,7 +21,7 @@ finally:
 
 JOB = 'gar185-five'
 STEPS = 125_000
-KEEP = (STEPS, 112_500, 100_000)
+KEEP = (STEPS, 112_500)
 
 
 def _read(file):
@@ -72,7 +72,7 @@ _recover = _bind()
 def recover(job, mode, h):
     """Finish only the next published 500-step save using the isolated 185 deck."""
     job, h = Path(job), Path(h)
-    # The unpatched 182 storage would rotate away the 100k comparison.
-    if 'selected = [125000, other, 112500, 100000]' not in (h / 'storage159.py').read_text():
-        raise ValueError('Expected accum.patch GAR 185 storage')
+    # 100k has the same rolling recovery protection as any other save.
+    if 'selected = [125000, other, 112500]' not in (h / 'storage159.py').read_text():
+        raise ValueError('Expected the final GAR 185 retention schedule')
     return _recover(job, mode, h)
