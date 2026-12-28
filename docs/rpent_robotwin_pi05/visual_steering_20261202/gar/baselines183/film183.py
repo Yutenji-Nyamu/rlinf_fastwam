@@ -4,7 +4,7 @@ from pathlib import Path
 from evidence import audit,sha
 import numpy as np
 
-def landmarks(directory):
+def landmarks(directory,passed):
     # From recorded telemetry only. Never part of an agent's input.
     with np.load(directory/'control.npz') as x:t=x['diagnostic']
     checks={'pull10':t[0,44]-t[:,44]>=.10,'lift5':t[:,42]-t[0,42]>=.05,
@@ -13,12 +13,18 @@ def landmarks(directory):
     for key,good in checks.items():
         steps=np.flatnonzero(good)
         if len(steps):out[key]=int(steps[0])
-    out['pass']=int(len(t)-1)
+    if passed:out['pass']=int(len(t)-1)
+    else:
+        assert len(t)==401
+        out.update(q1=100,mid=200,q3=300,stop=400)
     return dict(sorted(out.items(),key=lambda z:z[1]))
 
-def film(bank,directory,output):
+def film(bank,directory,output,failure=False):
     result=audit(directory,bank)
-    if not(result['official']and result['after_200']['success']and result['at_end']['success']):
+    if failure:
+        assert result['model']=='ora' and not result['tuned'] and result['steps']==400
+        assert not any((result['official'],result['after_200']['success'],result['at_end']['success']))
+    elif not(result['official']and result['after_200']['success']and result['at_end']['success']):
         raise ValueError('not a confirmed success')
     images=np.load(directory/'rgb.npz')
     rgb=images['rgb']
@@ -36,8 +42,9 @@ def film(bank,directory,output):
     subprocess.run(cmd,input=raw.tobytes(),check=True)
     probe=json.loads(subprocess.check_output(['ffprobe','-v','error','-show_streams','-of','json',path]))['streams'][0]
     assert probe['codec_name']=='h264'and int(probe['nb_frames'])==frames and int(probe['width'])==3*w
-    result.update(chapters=landmarks(directory),fps=fps,video=path.name,size=path.stat().st_size,video_sha256=sha(path),steps_shown=order.tolist())
+    result.update(chapters=landmarks(directory,not failure),fps=fps,video=path.name,size=path.stat().st_size,video_sha256=sha(path),steps_shown=order.tolist())
     path.with_suffix('.json').write_text(json.dumps(result,ensure_ascii=False))
     print(json.dumps({k:v for k,v in result.items()if k not in ['steps_shown']}))
 if __name__=='__main__':
-    film(json.loads(Path(sys.argv[1]).read_bytes()),Path(sys.argv[2]),Path(sys.argv[3]))
+    assert sys.argv[4:] in ([],["--failure"])
+    film(json.loads(Path(sys.argv[1]).read_bytes()),Path(sys.argv[2]),Path(sys.argv[3]),failure=bool(sys.argv[4:]))
