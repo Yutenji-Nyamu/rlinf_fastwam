@@ -22,6 +22,10 @@ def main():
         print('compatible only',len(extras),flush=True)
     except Exception as e:
         print('strict results only',repr(e)[:160],flush=True)
+    extra=[r for k,r in ar.cases(compact=True) if k=='edit']
+    for r in extra:r['compact']=True
+    print('compact PEAR',len(extra),flush=True)
+    edits.extend(extra)
     if 'check' in sys.argv:
         assert ev.revision(ar.CK)==ar.REV
         return
@@ -53,6 +57,7 @@ def main():
             if time.monotonic()-start>95:break
             try:
                 source='strict' if (case['model'],case['key'])in keys else 'split'
+                if case.get('compact'):source='compact'
                 row=ar.replay(clients[i%2],case,dest/source)
                 done.append(dict(source=source,**{k:row[k]for k in ['model','seed','start','original_max_error','goals']}))
                 print('replayed',case['model'],case['seed'],case['start'],flush=True)

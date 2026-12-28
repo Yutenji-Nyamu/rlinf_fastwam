@@ -55,6 +55,35 @@ def worker(card):
         rows.append(row)
         print(row,flush=True)
         (D/f'encoder-{card}.json').write_text(json.dumps(rows,indent=2))
+    exercise_cache(model,card)
+
+@torch.inference_mode()
+def exercise_cache(model,card):
+    """One contiguous trajectory on each input path. Keep tests out of the production cache."""
+    from types import SimpleNamespace
+    import encode185 as enc
+    from teacher import H,DIGEST
+    from safetensors.torch import load_file
+    args=SimpleNamespace(start=0 if card==5 else 140566,compute='fp32' if card==5 else 'bf16',
+                         batch=8,calibration='available',out=D/f'trial-{card}',pool='base',measured=None)
+    args.stop=args.start+161
+    args.out.mkdir(exist_ok=True)
+    meta=enc.identity(args,H,DIGEST)
+    t=time.monotonic()
+    for a,b in enc.holes(args.start,args.stop,enc.existing(args.out,meta)):
+        enc.write_shard(args,a,b,model,meta)
+    span=enc.existing(args.out,meta)
+    assert not list(enc.holes(args.start,args.stop,span))
+    z=load_file(str(next(args.out.glob('keys-*.safetensors'))))
+    assert len(z['episode'].unique())==1
+    assert (z['frame'].diff()==1).all()
+    assert (z['calibration']==(0 if card==5 else 2)).all()
+    f=z['feature'][::40].float()
+    r=dict(n=len(z['key']),sec=time.monotonic()-t,first=args.start,
+           times=z['frame'][::40].tolist(),method=args.compute,
+           change_rms=(f[1:]-f[:-1]).square().mean((1,2,3)).sqrt().tolist())
+    print('cache test',r,flush=True)
+    (D/f'trial-{card}.json').write_text(json.dumps(r,indent=2))
 
 if __name__=='__main__':
     if len(sys.argv)>1 and sys.argv[1]=='check':

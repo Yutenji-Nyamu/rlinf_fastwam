@@ -72,6 +72,25 @@ def score(expected,estimated):
     return dict(camera_count=int(dist.size), center_mm=metrics(dist), angle_deg=metrics(angle))
 
 
+def inventory(home):
+    from collections import Counter
+    from pyarrow import parquet as pq
+    counts=Counter()
+    for r in json.loads((home/'joint/dense158/manifest159.json').read_bytes()):
+        if r['t']: continue
+        with np.load(Path(r['folder'])/'execution.npz')as z:
+            if 'physical' in z:
+                counts['post_action_physical_'+str(z['physical'].shape[-1])]+=1
+            elif 'full_state' in z:
+                counts['full_state_'+str(z['full_state'].shape[-1])]+=1
+            else: counts['unknown']+=1
+    for r in json.loads((home.parent/'train182-joint-32-12/mix143.json').read_bytes())['all']:
+        u=Path(r['root'])/'data/chunk-000'/('episode_%06d.parquet'%r['episode'])
+        keys=pq.ParquetFile(u).schema_arrow.names
+        counts['parquet_with_tcp_column' if any('tcp' in key or 'endpose' in key for key in keys) else 'parquet_no_tcp_column']+=1
+    return dict(counts)
+
+
 def verify(home,arm_dir):
     sys.path.insert(0,str(arm_dir))
     import arm183
@@ -100,7 +119,8 @@ def verify(home,arm_dir):
             tcp[...,:3]=s[after,26:].reshape(-1,2,7)[...,:3]
             _,ep,_=frames(cal,len(tcp),tcp)
             result['measured_xyz_target_rotation']=score(expected,ep[:,1:])
-    assert not frames(cal,1)[2][0,1:].any()
+    assert mask.all() and not frames(cal,1)[2][0,1:].any()
+    result['drawer_record_inventory']=inventory(home)
     return result
 
 

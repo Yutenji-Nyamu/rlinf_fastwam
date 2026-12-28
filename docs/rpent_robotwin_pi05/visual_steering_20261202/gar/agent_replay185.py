@@ -47,7 +47,7 @@ def convert(model, guides, compatible=False):
     return goals, y, mask
 
 
-def cases(mid=MID, root=C, compatible=False):
+def cases(mid=MID, root=C, compatible=False, compact=False):
     """Read only the blinded mapping, saved GAR input and reviewer outputs. Do not use outcome labels."""
     src = root/'blind185a'
     keys = read(src/'inputs/index.json')
@@ -74,8 +74,9 @@ def cases(mid=MID, root=C, compatible=False):
             rgb, state, raw = v['rgb'], v['state'], v['proposal']
             assert np.array_equal(rgb, z['images'][k]) and np.array_equal(state, z['states'][t])
             assert np.array_equal(raw, z['raw'][k]) and raw.shape == (160, 14)
-        for model in ('pear', 'fast'):
-            base = root/'blind185-geometry'/model/(key+'.json')
+        if compact and compatible: raise ValueError("use one trial at a time")
+        for model in (('pear',) if compact else ('pear', 'fast')):
+            base = root/('blind185-compact' if compact else 'blind185-geometry')/model/(key+'.json')
             file = root/'blind185-compatible'/model/(key+'.json') if compatible else base
             row = read(file) if file.is_file() else dict(verdict='pending')
             if compatible and file.is_file():
