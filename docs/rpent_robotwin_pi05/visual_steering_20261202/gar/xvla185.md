@@ -1,54 +1,48 @@
-# 185 · 用 182 五题训练 X-VLA 版 GAR
+# 185 · X-VLA 版 GAR，五题联合、160 步、一次生成
 
-[185 计划](plan185.md) · [下轮讨论](review184.md) · [方法候选](methodnext182.md) · [183 抽屉实测](baselines183.md) · [五题数据](four182.md) · [182 引导](method182.md)
+[185 计划](plan185.md) · [方法候选](methodnext182.md) · [183 抽屉实测](baselines183.md) · [五题数据](four182.md) · [引导原理](method182.md)
 
-**讨论稿，未开训、未排期。** 建议从 183 已跑通的 [X-VLA-RoboTwin2 权重](https://huggingface.co/2toINF/X-VLA-RoboTwin2)继续训练，沿用[已核验版本](baselines183/environments.json#L71-L73)。五题沿用 182 的 2,713 条完整轨迹、599,683 个可抽起点。先按 X-VLA 原生 30 步训练，重新取窗口、生成绝对末端动作和引导。若首要问题是同一起点的 18 对握把，直接讨论 50 步版，理由见下表。
+**从 [183 已接通的 RT2 权重](baselines183/environments.json#L71-L73)直接进入五题 160 步训练。** 训练和推理都用一步。每次看当前三张图、任务文字和双手状态，可选加若干时刻的姿态或开合要求，一次给出未来 160 个控制步。原生 30 步只作来源说明。本文为设计和本地核对，未启动训练或评测。
 
-## 30 步能回答什么
-
-以抽屉 104 号为例。原观测在第 72 步，两个右手目标在第 106 步，距观测 34 步。30 步只到 102，50 步可以同时观察第 34 步的分叉和第 47 步的汇合。目标的 **41.61 mm** 间距来自示范关节指令做正运动学后的工具中心，复算实测轨迹时另列对应间距。[原始目标](follow-pool154.json#L321) · [逐步复算](methodnext182.md) · [结果表](evidence/compare170_182.csv)
-
-按[近端 93 对](follow-pool154.json)每行的 `events[0]` 和[原评测取点](pairs182.py)复算。表中是原起点的目标覆盖数。
-
-|目标|在窗口中的步号|30 步|50 步|
-|---|---:|---:|---:|
-|抓取|27–30|18/18|18/18|
-|握把|32–44|0/18|18/18|
-|搬运|16–23|34/34|34/34|
-|放置|13–21|18/18|18/18|
-|重抓|24|5/5|5/5|
-|合计| |75/93|93/93|
-
-五题原来共 778 组，50 步覆盖 434 组，160 步覆盖全部。[五题统计](coverage182.md) 新窗口要重建[分叉采样范围](pool182.py)和[中继点](manifest158.py)。保留两支共享画面与状态的起点。原目标在窗外、窗内已分开时，取窗内能区分两支的真实姿态作中继，单列结果。若窗内仍完全相同，就不给分支目标。这样也能处理原抽样下界 `目标步 − H` 晚于最后共同起点的情况。
-
-## 训练数据怎么接
-
-保留[五题均抽](coverage182.md)，每题内正常、恢复、快、小心、高抬各约 16%，follow 约 20%。保留原文字、风格和顺序处理、接管点及有效终点。每个起点只读当下头、左腕、右腕 RGB，按 [X-VLA 训练预处理](https://github.com/2toinf/X-VLA/blob/main/datasets/dataset.py#L72-L103)缩放至 224²、ColorJitter 和归一化，用[原分词器](https://github.com/2toinf/X-VLA/blob/main/models/processing_xvla.py#L69-L92)编码。图文特征需重算。
-
-|来源|如何得到 X-VLA 所需的末端位姿|
+|归属|沿用什么|
 |---|---|
-|250 条原专家|回到原 HDF5 读取双手 `endpose` 和开度。[182 提取器](episode182.py)只将关节序列导出到 `q.npy`，先按帧号对齐。|
-|新四题 1,909 条派生轨迹|从 [execution.npz](record182.py) 的 `robot` 读实测双手 TCP 位姿，前 12 维为实测关节。取同帧 `q` 第 6、13 列开度（从 0 编号）。`w` 只含位置。|
-|抽屉 554 条派生轨迹|按源检查已有记录。[旧采集](dense158.py)及[顺序采集](order181capture.py)只在相应物理记录中保留 TCP 位置。缺实测朝向时可回放原动作补状态，沿用原图。|
+|X-VLA|[域 6](https://github.com/2toinf/X-VLA/blob/e43cebae92628eb667f4c8b273bffd85e0127c0f/datasets/domain_config.py#L37-L47) 和原软提示、Florence 图文编码、动作 Transformer、绝对末端动作、直接预测干净动作、分项损失、分组优化与末端控制器|
+|GAR|五题原始示范和派生轨迹、时钟与抽样、引导和风格、掩码、邻域加权、一步生成、分支对照、反应式预演与闭环评测|
+|两者的接口|关节指令转末端，目标和掩码换成 20 维，迁移位置编码，给原动作投影增加掩码信息，预演和执行统一用末端命令|
 
-建议主线按 [RT2 采集](https://github.com/RoboTwin-Platform/RoboTwin/blob/main/envs/_base_task.py#L436-L447)用实测末端。若要全池直接从已有 14 维指令离线转换，可用[同一双臂运动链](variant182.py#L7-L33)做 FK，得到**指令末端**。先在有实测的同一段比较位置、旋转和控制器追踪，再决定是否全池统一用指令版。引导和监督始终取同一条分支、同一种标签。
+## 为什么直接用 160 步
 
-1. **物理坐标。** [RT2 的 EE 与 TCP](https://github.com/RoboTwin-Platform/RoboTwin/blob/main/envs/robot/robot.py#L518-L564)朝向相同，沿手的局部 x 轴差 12 cm。用真实旋转算 `p_EE = p_TCP − R·(0.12,0,0)ᵀ`。世界坐标以米表示。原生 EE 跳过这步。
-2. **网络编码。** 按[官方读取器](https://github.com/2toinf/X-VLA/blob/main/datasets/domain_handler/simulations.py#L124-L147)和[183 编解码](baselines183/xpolicy.py)，左手在前，每手为位置 3、旋转 6、闭合度 `1−开度` 1。物理旋转按 RT2 的 wxyz 求解。送模型时保留 RT2 四元数原槽序，像[原客户端](https://github.com/2toinf/X-VLA/blob/main/evaluation/robotwin-2.0/client.py#L64-L79)一样直接送入 SciPy 默认接口，取矩阵前两列按行交错展平。两种矩阵用途不同，12 cm 平移只用物理旋转。
-3. **窗口。** [官方 RT2 读取](https://github.com/2toinf/X-VLA/blob/main/datasets/domain_handler/base.py#L124-L157)按名义 30 Hz 取 1 秒，[第 0 项作状态](https://github.com/2toinf/X-VLA/blob/main/datasets/utils.py#L82-L99)，其后 30 项作目标。完整窗对应 t+1 至 t+30。官方跳过最末 10 个起点及首步静止样本，短尾插值至 30 项。GAR 建议遵循[原控制步](readfour182.py#L35-L42)，保留短尾，补齐位禁用引导和损失。扩窗时同步延长实际步数，避免把 160 步挤进 30 步，或只改输出数而把 1 秒插成 160 点。
+按[五题逐组记录](evidence/follow185.csv)在原观测处复算 `slot ≤ 窗口长度`，共 778 组。30、50、100、160 步分别覆盖 **159、434、554、778** 组，14 组恰在第 160 步。原生 30 步连 [18 对近端握把](follow185.md)都未覆盖，目标位于第 32–44 步。
 
-## 模型和损失怎么改
+例如抽屉 104 号，观察第 72 步，要求右手在第 106 步经过 A 或 B。第 34 个动作对应数组第 33 行，写入右臂 `[33,10:19]`。示范的两个工具中心（TCP）相距 **41.61 mm**，约第 47 步又汇合。对照时只换目标，看分叉时能否拉开、随后能否合拢。[逐步记录](when185.md) · [原关节模型对照](evidence/compare170_182.csv)
 
-沿用 [RT2 域 6](https://github.com/2toinf/X-VLA/blob/main/datasets/domain_config.py#L37-L47) 的已有软提示和动作编解码器。[原模型](https://github.com/2toinf/X-VLA/blob/main/models/modeling_xvla.py#L135-L198)用 `xτ = τε + (1−τ)A` 构造带噪动作，直接预测干净动作 A。建议保留这一训练目标和时间采样。每次读取当前 20 维状态，迭代 10 次得到同一段 30×20 的动作。若只测推理提速，先对同一权重改成 1 次。若复现 182 一步训练，训练时也固定 τ=1，单列权重。
+## 一条样本怎样变成末端动作
 
-- **引导入口。** 沿用[语义优先抽点](guide182.py)，普通样本 10% 空条件，最多 20 点、数量衰减 0.74。按左臂、右臂、左爪、右爪分组选，再扩到 9、9、1、1 个对应位置。先做 X-VLA 原预处理，再把带噪动作指定格换成干净目标。原预处理会清零状态和动作的两爪，提前写爪目标会丢失。每次迭代都注入，输出由模型自己预测。
-- **新增参数。** 给[原动作投影输出](https://github.com/2toinf/X-VLA/blob/main/models/transformer.py#L329-L361)加一个零初始化、无偏置的 20→1024 掩码投影，共 20,480 个参数。空掩码时原路径不变。保留指定值为零的标记。
-- **监督。** [原损失](https://github.com/2toinf/X-VLA/blob/main/models/action_hub.py#L94-L148)为 500 × 两手位置 MSE 之和 + 10 × 两手旋转 MSE 之和 + 两爪 BCEWithLogits 均值。先保留每手每项的归约比例，再套 182 的有效位和目标邻域权重 1.25、1.75、2、1.75、1.25，重叠取最大。建议每手每项在每窗内按有效权重和归一化，再批平均。全有效且无引导时还原原损失。X-VLA 已直接监督绝对末端，协作段相对位姿和视觉辅助留作独立选项。
+1. **取数。** [2,713 条完整轨迹、599,683 个起点](four182.md)均可沿用。按[原时钟](readfour182.py#L35-L42)取第 t 帧的头、左腕、右腕 RGB 及 `q[t]`，标签取 `q[t+1:t+161]`。恢复只学接管到交回，超出终点的格子填末值，有效标记为假，不选引导、不计损失。替换[官方 1 秒重采样](https://github.com/2toinf/X-VLA/blob/e43cebae92628eb667f4c8b273bffd85e0127c0f/datasets/domain_handler/base.py#L124-L157)，保留 160 个实际控制步。[182 抽样](coverage182.md)平均有效 108.15 步。
+2. **统一物理点。** 建议五题状态、监督和分支目标用同一份关节指令，通过[双臂正运动学](variant182.py#L7-L33)得到世界坐标 TCP，再按 [RT2 定义](https://github.com/RoboTwin-Platform/RoboTwin/blob/main/envs/robot/robot.py#L518-L564)换成末端参考点（EE）。两点朝向相同，`p_EE = p_TCP − 0.12 × R物理[:,0]`，单位米。真实旋转按 RT2 的 wxyz 顺序求。手绕世界 z 转 90°，就要沿世界 y 减 12 cm。已有 EE 直接用。
+3. **编码。** [X-VLA 读取器](https://github.com/2toinf/X-VLA/blob/e43cebae92628eb667f4c8b273bffd85e0127c0f/datasets/domain_handler/simulations.py#L124-L147)按左右手各 10 维排列，每手依次为位置 3、旋转 6、闭合度 `1−开度`，两爪开度取原 q 的第 6、13 列（从 0 起）。按[原客户端](https://github.com/2toinf/X-VLA/blob/e43cebae92628eb667f4c8b273bffd85e0127c0f/evaluation/robotwin-2.0/client.py#L64-L79)和[183 编解码](baselines183/xpolicy.py)，网络端保留 RT2 四元数原槽序直接交给 SciPy 默认 xyzw 接口，把所得矩阵前两列按行交错展平。这个矩阵只用于网络。解码先正交化两列，再按对应槽序还原给 RT2，物理位移与评测始终用真实旋转。
 
-## 更新哪些参数，怎样比较
+[原模型读取](https://github.com/2toinf/X-VLA/blob/e43cebae92628eb667f4c8b273bffd85e0127c0f/datasets/domain_handler/simulations.py#L124-L147)使用实测 `endpose`。此处选指令 EE 是为保留原 182 的分支定义。核对追踪时，250 条原专家查原 HDF5，新四题 1,909 条派生轨迹查 [execution.npz](record182.py) 的 `robot`，前 12 维是真实关节，后接双手 TCP 位姿，`w` 只有位置。抽屉 554 条派生轨迹中[旧记录](dense158.py)缺实测朝向的部分可回放补齐。指令与实测分开报。
 
-**第一版建议按 X-VLA 的 RT2 配方。** [论文附录 H 表 9](https://arxiv.org/html/2510.10274#A8)给出全局批量 128、60,000 次更新、BF16、AdamW（β 为 0.9、0.95，权重衰减 0.01）、主学习率 1e−4。前 1,000 步只更新软提示、动作编解码器，GAR 同时更新新掩码投影。随后 1,000 步预热进入联合训练，包括图文骨干。VLM 和软提示较低的学习率参考[公开示例](https://github.com/2toinf/X-VLA/blob/main/README.md)取主率的 0.1 倍。[训练代码](https://github.com/2toinf/X-VLA/blob/main/train.py#L139-L157)默认关闭余弦调度，关闭时跳过预热，需显式接好。以上是基于 RT2 权重续训的建议预算，合计 768 万窗口，182 为 640 万窗口。若沿用 GAR 冻结图文骨干，另记为冻结版。
+## 160 个动作如何装入原模型
 
-1. **先固定原权重和控制器。** 复用 [183 原入口](baselines183/xrun.py)。首次取实测 EE，下一段用上次下达的末端姿态及新图。解码为双手共 16 维，闭合概率大于 0.7 时闭爪，按 `action_type='ee'` 执行。[183](baselines183.md) 的 8 号题库原句和 0 号官方短句已成功，0 号原句未通过。五题比较使用相同题库原句与[各题步数上限](protocol181.md)，解除演示脚本 10 块上限。
-2. **分清训练数据和引导收益。** 原权重、同池同预算普通微调、同池 GAR 分开。GAR 同一权重用同图、状态、文字、噪声，对比无目标和两个分支目标，分别看 TCP 位置、朝向、目标前后连续性及闭环成功。先用原 10 次推理，再单列一步版。反应式预演也要按 EE 控制器重放，原关节指令预演不能直接判定 EE 命令。
-3. **长窗单独比较。** 按[权重配置](https://huggingface.co/2toINF/X-VLA-RoboTwin2/blob/main/config.json)和[视觉特征拼接](https://github.com/2toinf/X-VLA/blob/main/models/modeling_florence2.py#L2363-L2425)推算，224² 三视角各 7×7+1 个特征，语言 50，动作 160 时位置表使用 360/512 项，32 个软提示随后追加。扩窗会移动图文所在的绝对位置。可保留原图文位置，新增动作另分位置，再做对应长度训练。
+- [图像](https://github.com/2toinf/X-VLA/blob/e43cebae92628eb667f4c8b273bffd85e0127c0f/datasets/dataset.py#L72-L103)沿用 224²、原归一化与训练时 ColorJitter，[文字](https://github.com/2toinf/X-VLA/blob/e43cebae92628eb667f4c8b273bffd85e0127c0f/models/processing_xvla.py#L69-L92)补齐或截到 50。按[权重配置](https://huggingface.co/2toINF/X-VLA-RoboTwin2/blob/main/config.json)和[特征拼接](https://github.com/2toinf/X-VLA/blob/e43cebae92628eb667f4c8b273bffd85e0127c0f/models/modeling_florence2.py#L2363-L2425)复算，视觉边长 224→56→28→14→7，每路 49+1 个特征。头图和文字 100，双腕 100。
+- [原绝对位置表](https://github.com/2toinf/X-VLA/blob/e43cebae92628eb667f4c8b273bffd85e0127c0f/models/transformer.py#L329-L361)长 512，宽 1024。动作在前，图文在后，共用 360 行，之后追加 32 个软提示，送入 24 层、16 头的 Transformer 共 **392 个位置**。配置和运行时的 `num_actions` 同时设 160。
+- 建议载入后先复制旧表 P，再用旧动作行 0–29 沿时间线性插值初始化新动作行 j，旧表取值坐标为 `29j/159`。旧图文 `P[30:230]` 原样移到新表 `[160:360]`，其余行保持。CPU 用行号核对了插值两端和全部 200 个图文位置。用 3 条模拟输入做 NumPy 投影与拼接，动作特征、合并序列、解码结果分别为 `[3,160,1024]`、`[3,392,1024]`、`[3,160,20]`。
+- [同观测换目标](https://github.com/2toinf/X-VLA/blob/e43cebae92628eb667f4c8b273bffd85e0127c0f/models/modeling_xvla.py#L105-L133)可共用 Florence 输出。若图文冻结且输入固定，按 [182 的 610,809 个唯一输入](cacheaudit182.md)估算，BF16 的 200×1024 特征约 233.01 GiB。随机增强改变图像时重算。[后续联合注意力](https://github.com/2toinf/X-VLA/blob/e43cebae92628eb667f4c8b273bffd85e0127c0f/models/transformer.py#L120-L141)中图文也看动作，改目标后重算这些层。
+
+## 训练和推理共用一次动作前向
+
+1. **抽样。** [五题均抽](coverage182.md)，题内正常、恢复、快速、小心、高抬各约 16%，follow 约 20%。[原采样器](pool182.py#L130-L152)对 follow 先均抽场景操作组再均抽分支，一半从指定区间取起点，一半从全段取。恢复有 25% 固定接管首帧，其余均抽。四种[风格文字](dataset182.py)有 5% 去掉风格词，恢复、follow 不加风格词。[每个普通窗口](guide182.py)有 10% 无点，非零点数 k 的概率正比于 `0.74^(k−1)`，上限 20。先保分支必选点，再取语义事件、真实手臂中间姿态。当前窗口内优先原目标，窗外才用已有中继。
+2. **掩码。** 按时刻和左臂、右臂、左爪、右爪四组先抽点，再按 `[0]×9 + [2] + [1]×9 + [3]` 展开成 `M[B,160,20]`。左臂占 0–8，左爪 9，右臂 10–18，右爪 19。本地调用 `guide182.choose`，将每组原目标设为必选，778 组全部选回，左臂 461、右臂 317，合计 7,002 个必选分量，均未碰到爪位。
+3. **注入与预测。** [原模型](https://github.com/2toinf/X-VLA/blob/e43cebae92628eb667f4c8b273bffd85e0127c0f/models/modeling_xvla.py#L135-L198)从 `xτ = τε + (1−τ)A` 直接预测干净动作 A。GAR 训练和推理都固定 **τ=1**，从噪声开始。[原预处理](https://github.com/2toinf/X-VLA/blob/e43cebae92628eb667f4c8b273bffd85e0127c0f/models/action_hub.py#L137-L148)先清零状态和噪声的两爪，再用 `where(M, G, x)` 写入指定目标，保留显式指定零值的标记。动作 20、状态 20、时间 32 走原 72→1024 投影，叠加无偏置、零初始化的掩码投影 20→1024，新增 **20,480 个参数**。一次预测 160×20，目标格也由模型预测。
+4. **监督。** [原损失](https://github.com/2toinf/X-VLA/blob/e43cebae92628eb667f4c8b273bffd85e0127c0f/models/action_hub.py#L94-L136)为两手位置 MSE 之和乘 500，加两手旋转 MSE 之和乘 10，加两爪 BCEWithLogits 的均值。只在受控维度叠加 [182 邻域权重](method182.md) 1.25、1.75、2、1.75、1.25，重叠取最大，无效位为 0。每手每项按窗内有效权重和归一化，再做批平均。全有效且无引导时还原原损失。
+5. **强度。** 默认目标与风格强度都取 1，直接用有条件输出。单独调目标时，固定文字和噪声，以无点 U 和有点 C 算 `U+g(C−U)`，再做爪概率和旋转解码。[风格强度](cfg152.py)只换文字，保持目标。额外分支和反应式重算分别计调用。
+
+## 训练参数与评估
+
+[论文附录 H 表 9](https://arxiv.org/html/2510.10274#A8)的 RT2 配方为全局批量 128、60,000 次更新，BF16、AdamW、β=(0.9,0.95)、权重衰减 0.01、主学习率 1e−4。建议沿用这一预算，共 768 万窗口，182 为 640 万窗口。若做等样本对照，批量 128 对应 50,000 次更新。
+
+- **冻结范围。** 建议首版沿 GAR 182 全程冻结 Florence，设为评估模式并关闭其梯度。前 1,000 步更新域 6 软提示、动作编解码器和新掩码投影，随后用 1,000 步预热开放动作 Transformer、图文投影和位置表。软提示按[公开示例](https://github.com/2toinf/X-VLA/blob/e43cebae92628eb667f4c8b273bffd85e0127c0f/README.md)取主率的 0.1 倍。原 X-VLA 后段还会开放 Florence，若沿此配方则图文学习率也取 1e−5。[训练脚本](https://github.com/2toinf/X-VLA/blob/e43cebae92628eb667f4c8b273bffd85e0127c0f/train.py#L104-L157)需显式将新投影加入动作组，禁用余弦时默认跳过预热，冻结组保持零更新。
+- **执行。** 另接 [183 推理](baselines183/xpolicy.py)和[控制器](baselines183/xrun.py)，首段用实测 EE，后续用上次实际下达的姿态和新图。推理迭代由 10 改 1，同时解除演示脚本的 10 段上限。输出从 160×20 解为 160×16，爪概率大于 0.7 时闭合，按 `action_type='ee'` 执行。[反应式预演](preview182.py)和[实际执行](rollout182.py)都走同一 EE 控制器，重算只用最新观测和已执行前缀。
+- **对照。** 183 原权重保留作迁移参考。同池、同预算、同样一步 160 步的普通微调与 GAR 分开。GAR 在 [778 组](follow182.py)上固定图、状态、文字和噪声，比较无点、A、B。将 EE 转回 TCP，位置报毫米、旋转报角度，分别看指定时刻响应、非指定段和双手协作。五题各 192 个固定初景，共 960 个，单列 [182 池外 696 个](splits182.md)。同权重分开报自主与反应式，沿用[原句、各题步限和稳定性判定](protocol181.md)，风格对照沿用[182 终评](plan182.md)。

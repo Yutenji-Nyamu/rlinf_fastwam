@@ -43,7 +43,12 @@ def stage():
         shutil.copyfile(A/name,D/name)
     calibration=BASE/'calibration119.json'
     shutil.copyfile(calibration,D/calibration.name)
-    for p in [*D.glob('*.py'),D/calibration.name]:manifest[p.name]=hashlib.sha256(p.read_bytes()).hexdigest()
+    # Only a subset of reactive drawer recoveries consult the phase clock.
+    # Use the verified portable table even when the older extension omitted it.
+    clock=G/'eval143/eval142clock.npz'
+    assert hashlib.sha256(clock.read_bytes()).hexdigest()=='3b9a483b2fb90b37d6c879fc71b4fbc5f7ec4ad1b1e4c9cc34e02e44a4630f40'
+    shutil.copyfile(clock,D/clock.name)
+    for p in [*D.glob('*.py'),D/calibration.name,D/clock.name]:manifest[p.name]=hashlib.sha256(p.read_bytes()).hexdigest()
     (D/'manifest.json').write_text(json.dumps(manifest,indent=1))
     print('staged',len(manifest))
 if __name__=='__main__':stage()

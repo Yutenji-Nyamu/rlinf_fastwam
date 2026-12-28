@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+- [182 终评新结果与 185 优先级](decision185.md) · [Fast-RUA 与 PEAR 审阅动作](interaction185.md) · [OraSim 关节版](orasim185.md) · [时距和监督](network185.md)
+
 - [GAR 185 · 下一轮](plan185.md)　[五题 778 组和握把分叉](follow185.md) · [三头结构](heads185.md) · [预测时距](when185.md) · [PEAR / Fast-RUA](rua185.md) · [Ora](ora185.md) · [X-VLA](xvla185.md)。186 留给后续选项。
 - [GAR 184 · 复盘](review184.md)　[下一轮方法和保留候选](methodnext182.md)。
 
