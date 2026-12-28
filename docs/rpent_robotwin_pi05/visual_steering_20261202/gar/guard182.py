@@ -53,6 +53,10 @@ def confirmed(job,mode):
             raise ValueError('Mismatched size in latest resume record')
     return k
 def run(mode,start):
+    if mode=='single' and (A/'replacement185.json').is_file():
+        from switch185 import replace
+        replace()
+        raise RuntimeError('Unexpected return from replacement stage')
     target=length(mode);job=JOBS/('gar182-five' if mode=='joint' else 'gar182-drawer')
     path=A/f'learn_{mode}.log'
     last=-1;count=0;tries=0

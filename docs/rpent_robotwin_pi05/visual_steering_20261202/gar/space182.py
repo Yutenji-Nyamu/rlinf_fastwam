@@ -96,6 +96,13 @@ REVIEW='3b5645a7cd10b941dd52e0edc041bfc56d3d6d85e333d39405d6ef95864c9d62'
 MIN_DATA=23*GIB
 SAVE_FREE=9*GIB
 def authorized(mode):
+    if mode=='x185':
+        fg=read(A/'foreground.json');q=read(S/'queue.json')
+        return (fg.get('name')=='x185_wait' and q.get('stage')=='gar182_x185_wait'
+          and os.getpid()==q.get('pid')==fg.get('pid')==int((A/'run182.pid').read_text())
+          and q.get('order')==read(A/'priority.json')['schedule'] and q.get('cards')==[5,6]
+          and (A.parent/'multi181/pause').is_file() and (A/'replacement185.json').is_file()
+          and not any((A/k).exists() for k in ('hold.train','hold.pipeline','pause','hold.eval')))
     if mode not in ('joint','single') or any((A/s).exists()for s in ('hold.train','hold.pipeline','pause')):return False
     if not (A.parent/'multi181/pause').is_file():return False
     fg=read(A/'foreground.json');q=read(S/'queue.json')
