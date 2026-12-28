@@ -1,5 +1,7 @@
 # GAR 185 · 五任务恢复轨迹增量
 
+**2026 年 12 月 28 日 23:29:35 发布完毕。** 8 份轨迹压缩卷、抽样表和抽样配置、增量索引、说明共 12 件，5,292,228,625 字节。每件都用匿名请求完整下载并核对字节数和 SHA-256。[发布前清单](delta185-sealed.json) · [匿名回读回执](delta185-verified.json) · [独立还原](delta185_restore.py)。
+
 [182 基础训练池索引](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/resolve/master/evaluation/gar182-100k/hub182_pool.json) · [185 增量目录](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/files?path=gar%2F185-recovery) · [增量清单](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-GAR-Drawer-108-261221/resolve/master/gar/185-recovery/delta185.json) · [采集和验收](https://github.com/Yutenji-Nyamu/rlinf_fastwam/tree/d0cb4e3921ddfebdbf8d33d3ed6e8d627aebfedf/docs/rpent_robotwin_pi05/visual_steering_20261202/gar/recovery185)
 
 182 的 180k 权重在五题各 192 个现场的原速反应式评测中失败 93 次。离线从原轨迹前缀接管，成功并通过静置检验的教师示范共 86 条。其中抽屉 4、交接 35、提篮 27、双罐 0、扫码 20。合计 22,037 步，66,111 张三相机图像。只从每条接管帧起计训练起点，新增 18,001 个。基础池保持原样。
