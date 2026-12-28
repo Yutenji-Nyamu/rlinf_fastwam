@@ -6,11 +6,13 @@ import train185 as t
 def main():
     if len(sys.argv)==1:
         os.execve(t.PY,[str(t.PY),'-Bu',__file__,'inner'],t.runtime())
-    from xdata import D,read,digest,WEIGHTS
+    from xdata import D,read,digest,WEIGHTS,UPSTREAM
     import torch
     keys=t.indices('train',0)
     manifest=read(D/'prepared.json')
-    assert t.progress()>0 and manifest['base']==digest(WEIGHTS/'model.safetensors')==t.UPSTREAM
+    assert t.progress()>0 and manifest['base']==UPSTREAM
+    if len(sys.argv)==2:
+        assert digest(WEIGHTS/'model.safetensors')==UPSTREAM
     assert manifest['draws']==digest(D/'draws.npy') and manifest['batch']==64
     parent=int(os.environ['X185_KEEPER'])
     path=Path(os.environ['X185_PREFIX'])
@@ -30,13 +32,22 @@ def main():
     t.shared_fd=attach
     t.cached=view
     if len(sys.argv)>2:
-        import argparse
-        p=argparse.ArgumentParser()
-        p.add_argument('mode');p.add_argument('--inner',action='store_true')
-        p.add_argument('--rank',type=int);p.add_argument('--fd',type=int)
-        a=p.parse_args()
-        t.worker(a.mode,a.rank,a.fd,int(os.environ['X185_MICRO']))
-        return
+        # Reuse the launcher's real OOM and rank handling. Keep the original
+        # worker in a separate namespace so fallback is never recursive.
+        import types,functools
+        from loader185 import run
+        t.worker=functools.partial(run,types.SimpleNamespace(**vars(t)))
+        return t.entry()
+    selection=D/'loader-selection.json'
+    if selection.is_file():
+        item=read(selection)
+        if item['inode']==int(os.environ['X185_INODE']):
+            rows=read(D/item['report'])['cases']
+            base,choice=rows[0],next(x for x in rows if x['batch']==64 and x['method']==item['mode'])
+            assert base['method']=='original' and base['batch']==64 and choice['exact']
+            assert choice['seconds']<base['seconds'] and choice['method'] in ('prefetch','bucket64')
+            os.environ['X185_LOADER']=choice['method']
+            print('verified transfer',item['mode'],flush=True)
     import inspect
     # Same worker, optimizer, sampling and checkpoints. A read-only cache never needs truncation.
     source=inspect.getsource(t.attempt)
