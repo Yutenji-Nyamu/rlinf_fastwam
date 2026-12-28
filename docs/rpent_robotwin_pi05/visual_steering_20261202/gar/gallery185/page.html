@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<title>GAR 185 · 抽屉实验回放</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f4f3;color:#182a34;font:15px/1.64 "Segoe UI","Microsoft Yahei",sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1360px;margin:auto;padding:20px 32px 42px}h1,h2,p{margin:0}h1{font-size:28px;letter-spacing:-.5px;line-height:1.4}h2{font-size:20px}small,.muted{font-size:13px;color:#54646d}header,.line,.row,.controls,.title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}.line,header,.row{justify-content:space-between}header{margin-bottom:24px}.brand{font-size:14px;color:#235849;font-weight:700;letter-spacing:1px}.tabs{display:flex;flex-wrap:wrap;background:#e2e8e6;border-radius:9px;padding:4px}
+button,select{border-radius:7px;font:inherit;cursor:pointer;padding:6px 14px;border:1px solid #c9d3d2;background:white;color:#273f45;font-size:14px;font-weight:600}button:hover,select:hover{background:#dceeea}button:focus-visible{outline:3px solid #d58900}
+.tabs button{border:0;background:none}.tabs .on,.on,.main{background:#174b43;color:white;border-color:#174b43}.main:hover,.on:hover{background:#28675b;color:white}.nav{display:flex;gap:9px;flex-wrap:wrap;margin:16px 0 18px}.nav button{font-weight:500}.nav b{margin-right:7px}.intro{color:#486069;margin-top:5px}.legend{display:flex;align-items:center;gap:15px;flex-wrap:wrap;font-size:13px}.legend span{display:flex;align-items:center;gap:6px}.legend i{width:11px;height:11px;border-radius:8px;box-shadow:0 0 0 1px #243a40}.bar{display:flex;justify-content:space-between;align-items:center;gap:9px;margin-bottom:10px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:14px}.card,.block{min-width:0;background:white;border:1px solid #d7e0e0;border-radius:13px;overflow:hidden}.pad{padding:12px 16px}.name{font-size:17px;font-weight:700}.tag{font-size:12px;border-radius:5px;background:#e9edee;color:#40545a;font-weight:600;padding:3px 8px}.win{background:#def3e8;color:#116348}.bad{background:#ffefdf;color:#903e0d}.viewer{position:relative;background:#242d32}.viewer canvas,.viewer video{width:100%;display:block}.viewer video{aspect-ratio:4/1;object-fit:contain}.time{position:absolute;top:9px;left:10px;background:#14222ae8;color:white;font-size:12px;padding:3px 9px;border-radius:5px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:8px;padding-top:9px;border-top:1px solid #e4eaea}.stats b{display:block;font-size:17px}.stats small{font-size:12px;white-space:nowrap}.request{font-size:14px;min-height:25px;font-weight:600}.error{font-size:13px;color:#566872}.controls{background:white;border:1px solid #d8e2df;padding:10px 14px;border-radius:12px;margin-top:12px;gap:10px}.controls input{flex:1;min-width:100px;accent-color:#174b43}.controls output{min-width:90px;text-align:right;font-family:Consolas,monospace}.controls .main{min-width:72px}.summary{margin:13px 0 18px;padding:13px 16px;background:#e3efeb;border-radius:10px;color:#194438}.summary strong{margin-right:11px}.charts{display:grid;gap:10px;grid-template-columns:repeat(2,1fr)}.chart{padding:12px;background:white;border-radius:10px;min-width:0}.chart canvas{width:100%;height:146px;display:block}.chart b{font-size:14px}.duo{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}details{margin-top:15px}summary{cursor:pointer;color:#214d46;font-weight:600}.thumbs{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:8px}.thumbs img{display:block;width:100%}figure{margin:0}figcaption{font-size:13px;padding:4px 0;color:#486069}footer{margin-top:17px;color:#5b6870;font-size:13px;border-top:1px solid #ced9d8;padding-top:10px}
+.chapters{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.oracaps{display:grid;grid-template-columns:repeat(3,1fr);background:#1b303a;color:#eff5f6;text-align:center;font-size:14px;padding:6px}.ora{margin-top:17px}.ora .stats{margin:0;padding:10px 18px;text-align:center;grid-template-columns:repeat(4,1fr)}.ora .stats b{font-size:20px}.nowrap{white-space:nowrap}#scope button{font-size:12px;padding:5px 10px}#chartLegend{margin-bottom:9px}body[data-cols="2"] .grid{max-width:1070px;margin:auto}
+@media(max-width:900px){main{padding:15px 14px}.grid{gap:7px}.pad{padding:9px}.stats{gap:5px}.stats b{font-size:15px}.stats small{font-size:11px}.request,.error{min-height:42px;font-size:13px}.name{font-size:15px}.tag{font-size:11px}}@media(max-width:710px){h1{font-size:22px}.grid,.charts{grid-template-columns:1fr}.thumbs{grid-template-columns:1fr 1fr}.controls{position:sticky;bottom:4px;z-index:3;gap:5px;padding:9px}.controls button,.controls select{font-size:12px;padding:6px}.controls input{order:-1;flex-basis:100%}.request,.error{min-height:0}.ora .stats{grid-template-columns:repeat(2,1fr)}.controls output{margin-left:auto}.ora{overflow:auto}.ora .viewer,.ora .oracaps{min-width:560px}}
+</style>
+<main>
+<header><div class=brand>GAR / 185　<span class=muted>RoboTwin 2.0　·　放入抽屉</span></div><div class=tabs><button data-route="1997">Agent 与 GAR 对照</button><button data-route="ora">OraSim 连续录像</button></div></header>
+<section id="content"></section>
+<footer>资料来自服务器保存的实际评测记录　·　页面可离线播放　·　空格播放或暂停，左右方向键逐步查看</footer></main>
+<script>
+const evidence=__EVIDENCE__;
+const $=s=>document.querySelector(s),all=s=>document.querySelectorAll(s);
+const colors=['#55616d','#157d68','#ac5626'],marks=['#ffe200','#22e6ff','#ff78b7','#fff'];
+const routes=['1997','1097','871','871early'],labels=['1997　两种修改都救回','1097　成功但未命中目标','871　原本成功','871　开局分歧'];
+const stories=[
+'原轨迹到第 700 步仍失败。PEAR 要求左爪全开，第 257 步完成。Fast-RUA 改右臂远端姿态，第 263 步也完成，但没有精确命中指定关节角。',
+'原轨迹到第 700 步仍失败。Fast-RUA 要求右爪全开，重生成后第 257 步就完成了。计划中指定点的开度误差仍为 0.991，成功原因需要单独验证。',
+'原轨迹第 264 步完成。Fast-RUA 修改后第 263 步完成，二者静置后都通过。这是检查修改是否破坏原本成功轨迹的对照。',
+'同一开局的第 129 步，PEAR 要求右爪全开，Fast-RUA 要求调整右臂并收爪至 0.32。这里只回放开局 160 步，不拼接原来的后续动作。'];
+let index=0,step=0,playing=false,rate=1,mode=0,since=0,begin=0,timer,seq,video,max,first;
+const fmt=(x,n=1)=>Number(x).toFixed(n);
+const legend=(txt,c)=>'<span><i style="background:'+c+'"></i>'+txt+'</span>';
+const img=x=>'data:image/png;base64,'+x;
+function request(g){let cl=g.col;return (cl<7?'左':'右')+((cl==6||cl==13)?'爪'+(g.request[0]===1?'全开':'开度 '+fmt(g.request[0],2)):'臂姿态')}
+function delta(g){let d=g.col==6||g.col==13,n=d?3:2;return (d?'开度':'关节')+'误差 '+fmt(g.before,n)+' → '+fmt(g.after,n)+(d?'':'°')}
+function control(){return '<div class=controls><button class=main id=play>播放</button><button id=reset>回到起点</button><input id=range type=range aria-label="回放步数" min="'+first+'" max="'+max+'" value="'+step+'"><output id=count></output><select aria-label="播放速度" id=speed>'+[.25,.5,1,2].map(r=>'<option '+(rate===r?'selected':'')+' value="'+r+'">'+r+'×</option>').join('')+'</select></div>'}
+function stats(names,n){return '<div class=stats>'+names.map((t,j)=>'<div><small>'+t+'</small><b id="s'+n+'_'+j+'"></b></div>').join('')+'</div>'}
+function mount(){
+ stop(); video=null; const hash=location.hash.slice(1);index=hash==='ora'?4:Math.max(0,routes.indexOf(hash));document.body.dataset.cols='';
+ all('header button').forEach((b,i)=>b.classList.toggle('on',i===Number(index===4)));
+ if(index===4){ora();return}
+ seq=evidence.cases[index];first=seq.start;max=Math.max(...seq.variants.map(v=>v.end));step=max;
+ document.body.dataset.cols=seq.variants.length;
+ $('#content').innerHTML='<h1>同一份动作草稿，改动后发生了什么？</h1><p class=intro>抽屉单题 · 五任务 GAR 100k　/　相同初景、权重、观测和噪声，仅改变动作目标。</p>'+
+ '<div class=nav>'+labels.map((n,j)=>'<button data-route="'+routes[j]+'" class="'+(index===j?'on':'')+'">'+n+'</button>').join('')+'</div>'+
+ '<div class=bar><div class=legend>'+['物体','左手','右手','抽屉目标'].map((v,i)=>legend(v,marks[i])).join('')+'</div><div id=scope class=tabs>'+['物体＋双手','仅物体','原图'].map((t,j)=>'<button data-mode="'+j+'" class="'+(mode===j?'on':'')+'">'+t+'</button>').join('')+'</div></div>'+
+ '<div class=grid style="--cols:'+seq.variants.length+'">'+seq.variants.map((v,i)=>{
+ let tag=index===3?'仅开局段':v.passed?('第 '+v.end+' 步通过'):'本段未完成';
+ return '<div class=card><div class="pad line"><span class=name>'+(i?v.label+' + GAR':'GAR 自主')+'</span><span class="tag '+(index===3?'':v.passed?'win':'bad')+'">'+tag+'</span></div><div class=viewer><canvas id="c'+i+'" width=960 height=720></canvas><span class=time id="t'+i+'"></span></div><div class=pad><div class=request>'+(i?'第 '+(first+v.goals[0].slot)+' 步 · '+request(v.goals[0])+(v.goals.length>1?' 等 '+v.goals.length+' 项':''):'不添加动作目标')+'</div><div class=error>'+(i?delta(v.goals[0]):'固定本段原始计划作对照')+'</div>'+stats(['距目标 / mm','抬高 / mm','左爪开度'],i)+'</div></div>'}).join('')+'</div>'+control()+
+ '<p class=muted>底图固定在第 '+first+' 步。实线为已回放的物理轨迹，虚线为本段余下记录。成功后停在最后一步。误差来自完整计划，指定点可能晚于实际完成时刻。</p>'+
+ '<div class=summary><strong>观察结果</strong>'+stories[index]+'</div><div id=chartLegend class=legend>'+seq.variants.map((v,i)=>legend(v.label,colors[i])).join('')+'</div>'+
+ '<div class=charts>'+['物体与抽屉目标的水平距离 · mm',index===3?'右夹爪计划开度 · %':'左夹爪计划开度 · %'].map((t,i)=>'<div class=chart><b>'+t+'</b><canvas id="chart'+i+'"></canvas></div>').join('')+'</div>'+
+ '<details><summary>查看 Agent 收到的三机位画面、草稿和全部修改点</summary><div class=thumbs>'+seq.images.map((p,i)=>'<figure><img src="'+img(p)+'" alt="输入"><figcaption>'+['头相机','左腕相机','右腕相机','审阅用动作草稿'][i]+'</figcaption></figure>').join('')+'</div><div>'+seq.variants.slice(1).map(v=>v.goals.map(g=>'<p>'+v.label+'　段内第 '+g.slot+' 步　全局第 '+(first+g.slot)+' 步　'+request(g)+'　'+delta(g)+'</p>').join('')).join('')+'</div></details>'+
+ '<p class=muted>14 个初景共 28 份草稿，实际重算 32 项修改，涉及 24 个不同原段。11 个第二段中原有 6 个失败，2 个初景得到稳定成功的改法，原有 5 个成功均保持成功。17 项开局修改只比较本段。所有轨迹坐标均来自物理回放，未作为 Agent 输入。</p>';
+ let bg=new Image;seq.bg=bg;bg.onload=()=>{if(index!==4)draw()};bg.src=img(seq.images[0]);bind();
+}
+function paint(v,i){
+ const c=$('#c'+i).getContext('2d');c.setTransform(3,0,0,3,0,0);c.drawImage(seq.bg,0,0,320,240);
+ let end=Math.min(step,v.end),z=end-first,t=v.tape,u=t[z];$('#t'+i).textContent='第 '+end+' 步'+(step>v.end?' · 已结束':'');
+ if(mode<2){
+ c.fillStyle='#0003';c.fillRect(0,0,320,240);c.lineCap='round';c.lineJoin='round';
+ function trace(a,b,k,col,width,dash){if(a>=b)return;c.beginPath();c.setLineDash(dash);for(let j=a;j<=b;j++)c.lineTo(t[j][k],t[j][k+1]);c.strokeStyle='#08141ee0';c.lineWidth=width+1.7;c.stroke();c.strokeStyle=col;c.lineWidth=width;c.stroke();c.setLineDash([])}
+ for(let k of (mode?[0]:[4,2,0])){
+ let col=marks[k/2];trace(z,t.length-1,k,col,1,[2,4]);trace(0,z,k,col,k?1.5:2.4,[]);
+ c.beginPath();c.arc(u[k],u[k+1],k?3.2:4.3,0,7);c.fillStyle=col;c.fill();c.strokeStyle='#152536';c.lineWidth=1.4;c.stroke()}
+ c.beginPath();c.arc(u[6],u[7],7.5,0,7);c.lineWidth=3;c.strokeStyle='#152536';c.stroke();c.lineWidth=1.7;c.strokeStyle='white';c.stroke()}
+ [fmt(u[9]),fmt(u[8]),fmt(u[10],0)+'%'].forEach((s,j)=>$('#s'+i+'_'+j).textContent=s)
+}
+function chart(ch){
+ let canvas=$('#chart'+ch),ctx=canvas.getContext('2d'),w=canvas.clientWidth,h=146;
+ canvas.width=2*w;canvas.height=2*h;ctx.scale(2,2);let col=ch===0?9:index===3?11:10;
+ let peak=ch===0?Math.ceil(Math.max(...seq.variants.flatMap(v=>v.tape.map(t=>t[col])))/50)*50:100;
+ const X=t=>42+(w-60)*(t-first)/(max-first),Y=v=>h-25-(h-38)*v/peak;
+ ctx.font='11px Segoe UI';ctx.fillStyle='#465963';ctx.textAlign='right';
+ for(let j=0;j<=4;j++){let a=peak*j/4;ctx.fillText(fmt(a,a%1?1:0),34,Y(a)+4);ctx.strokeStyle='#e7eeee';ctx.beginPath();ctx.moveTo(42,Y(a));ctx.lineTo(w-18,Y(a));ctx.stroke()}
+ ctx.textAlign='center';for(let j=0;j<=4;j++){let a=Math.round(first+j*(max-first)/4);ctx.fillText(a,X(a),h-5)}
+ for(let [i,v] of seq.variants.entries()){ctx.strokeStyle=colors[i];ctx.lineWidth=2;ctx.beginPath();v.tape.forEach((u,j)=>ctx.lineTo(X(first+j),Y(u[col])));ctx.stroke()}
+ ctx.strokeStyle='#152536';ctx.beginPath();ctx.setLineDash([3,2]);ctx.moveTo(X(step),9);ctx.lineTo(X(step),h-23);ctx.stroke()
+}
+function draw(){
+ $('#range').value=step;$('#count').textContent=step+' / '+max;
+ if(index===4){
+  let [p,l,g,a]=evidence.ora.tape[step];[fmt(p),fmt(l),fmt(g),fmt(a,0)+'%'].forEach((s,j)=>$('#s0_'+j).textContent=s);return}
+ if(!seq.bg.naturalWidth)return;seq.variants.forEach(paint);chart(0);chart(1)
+}
+function ora(){
+ first=0;max=345;step=0;let d=evidence.ora;
+ $('#content').innerHTML='<h1>OraSim 如何把魔方放入抽屉？</h1><p class=intro>0 号初景　·　作者发布的 RoboTwin 关节模型　·　未做本地微调　·　独立执行，未接入 GAR</p><div class="card ora"><div class="oracaps"><span>头相机</span><span>左腕相机</span><span>右腕相机</span></div><div class=viewer><video muted playsinline preload=auto aria-label="三机位逐步录像"></video></div>'+stats(['抽屉拉开 / mm','物品抬高 / mm','水平距离 / mm','左爪开度'],0)+'</div>'+control()+
+ '<div class=chapters>'+d.marks.map((n,i)=>'<button data-step="'+n+'">'+['初景','抽屉拉开 10 cm','魔方抬高 5 cm','水平距离小于 5 cm','任务成功'][i]+' · '+n+'</button>').join('')+'</div>'+
+ '<div class=summary><strong>第 345 步通过</strong>额外静置 200 个物理小步仍成功。模型累计计算 '+fmt(d.sec)+' 秒，整局约 '+fmt(d.wall)+' 秒。</div>'+
+ '<p class=muted>连续记录复位和每次控制后的 346 组三机位画面。按 20 帧/秒播放，视频时长约 17.3 秒。下方四格分别来自录像第 0、178、230、345 步，点击可定位。</p><div class=thumbs id=stills></div>';
+ video=$('video');video.muted=true;video.src='data:video/mp4;base64,'+d.video;video.onended=()=>{step=max;stop();draw()};
+ const thumbs=document.createElement('video');thumbs.muted=true;thumbs.preload='auto';thumbs.src=video.src;let n=0,points=[0,178,230,345];
+ function getThumb(){if(index!==4||!$('#stills')||n>=4)return;let c=document.createElement('canvas');c.width=320;c.height=240;c.getContext('2d').drawImage(thumbs,0,0,320,240,0,0,320,240);
+  $('#stills').insertAdjacentHTML('beforeend','<figure data-step="'+points[n]+'" style="cursor:pointer"><img alt="第'+points[n]+'步" src="'+c.toDataURL('image/jpeg',.9)+'"><figcaption>第 '+points[n]+' 步</figcaption></figure>');if(++n<4)thumbs.currentTime=(points[n]+.2)/20}
+ thumbs.onloadeddata=()=>{thumbs.onseeked=getThumb;getThumb()};bind()
+}
+function stop(){playing=false;cancelAnimationFrame(timer);if(video)video.pause();if($('#play'))$('#play').textContent='播放'}
+function go(n){stop();step=Math.max(first,Math.min(max,n));if(video)video.currentTime=(step+.15)/20;draw()}
+function tick(){if(!playing)return;step=video?Math.min(max,Math.floor(video.currentTime*20)):Math.min(max,begin+Math.floor((performance.now()-since)*.02*rate));draw();if(step>=max)stop();else timer=requestAnimationFrame(tick)}
+function toggle(){if(playing){stop();return}if(step===max)go(first);begin=step;since=performance.now();playing=true;$('#play').textContent='暂停';if(video){video.playbackRate=rate;video.play().catch(()=>{stop()})}timer=requestAnimationFrame(tick)}
+function bind(){$('#play').onclick=toggle;$('#range').oninput=e=>go(+e.target.value);$('#reset').onclick=()=>go(first);$('#speed').onchange=e=>{rate=+e.target.value;if(video)video.playbackRate=rate;begin=step;since=performance.now()};draw()}
+window.onhashchange=mount;window.onresize=draw;
+document.onclick=e=>{let a=e.target.closest('[data-route],[data-step],[data-mode]');if(!a)return;let d=a.dataset;if(d.route)location.hash=d.route;if(d.step)go(+d.step);if(d.mode){mode=+d.mode;all('#scope button').forEach((b,j)=>b.classList.toggle('on',j===mode));draw()}};
+document.onkeydown=e=>{if(e.target.matches('select,input,button'))return;if(e.key===' '){e.preventDefault();toggle()}if(e.key==='ArrowLeft')go(step-1);if(e.key==='ArrowRight')go(step+1)};
+mount();
+</script></html>
