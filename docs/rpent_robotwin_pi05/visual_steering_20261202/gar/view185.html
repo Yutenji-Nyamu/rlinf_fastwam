@@ -1,0 +1,60 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>GAR 185 · 一个握把，两条进场路线</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:28px 22px 48px;max-width:1000px;background:#f5f6f2;color:#172f36;font:15px/1.6 system-ui,"Microsoft YaHei",sans-serif}h1{font-size:clamp(22px,3vw,32px);margin:4px 0 6px;letter-spacing:-.04em}p,h2{margin:6px 0 13px}h2{font-size:19px}header{color:#0f6962;font-size:13px;font-weight:700;letter-spacing:.07em}small{font-size:13px;color:#4f6066}section{background:white;border:1px solid #dce2dd;border-radius:15px;padding:18px;margin-top:18px}nav,.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}nav{justify-content:space-between}button{font:inherit;cursor:pointer;border:1px solid #d4ddda;background:white;border-radius:7px;padding:5px 11px;color:#204148}button[aria-pressed=true]{color:white;border-color:#11675e;background:#11675e}button:focus-visible{outline:3px solid #c79638}figure{margin:0;position:relative}figure img{display:block;border-radius:10px;width:100%;aspect-ratio:4/3;background:#f2f3ec}figcaption{position:absolute;left:9px;bottom:9px;padding:2px 9px;border-radius:4px;background:#132f38dc;color:white;font-size:13px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:13px}.note{margin:12px 0 0;background:#eaf5ef;padding:10px 12px;border-radius:8px}table{width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;font-size:14px}td,th{border-bottom:1px solid #e8eeec;padding:7px 5px}th{font-weight:550;color:#586869}td:first-child,th:first-child{text-align:left}td:nth-child(3){font-weight:700}td.bar{background:linear-gradient(to right,#cfeae2 var(--pct),#f8fbfa var(--pct))}td.low{background:#fff0de;color:#884312}#routes tr:nth-child(4){color:#a74820}#detail{overflow:auto}#detail table{min-width:475px}summary{cursor:pointer;font-weight:600;margin-top:14px}footer{margin-top:20px;font-size:13px;color:#54666b}
+@media(max-width:610px){body{padding:14px 9px}section{padding:11px}.pair{gap:4px}button{padding:4px 7px;font-size:13px}figcaption{font-size:11px;bottom:4px;left:4px}td,th{padding:6px 3px;font-size:13px}nav{gap:10px}}
+</style></head>
+<body>
+<header>GAR　/　185　　五任务 · 10 万步中测</header>
+<h1>同一把手，两条路线在哪里分开？</h1>
+<p>104 号现场。起点固定，右手从两个方向接近同一个把手。先看第 34 步，再点第 47 步。</p>
+<section>
+<nav><div id="time" class="row"></div><div id="camera" class="row"></div></nav>
+<div class="pair"><figure><img id="a" alt="路线 A 的示范"><figcaption>示范 A</figcaption></figure><figure><img id="b" alt="路线 B 的示范"><figcaption>示范 B</figcaption></figure></div>
+<div class="note" id="memo" aria-live="polite"></div>
+<small>上图为两条成功教师示范，按同一时刻截帧。第 0 步是原轨迹的第 72 步。左右键切换时间。</small>
+</section>
+<section><h2>模型换了引导，手会跟着换路线吗？</h2>
+<p>两条路线的右手工具中心相距多少毫米。用关节指令做正运动学复算。</p>
+<table id="routes"><thead><tr><th>104 号</th><th>第 33 步</th><th>第 34 步</th><th>第 35 步</th></tr></thead><tbody>
+<tr><td>成功示范</td><td>41.45</td><td>41.61</td><td>41.00</td></tr>
+<tr><td>单题 170</td><td>45.18</td><td>42.25</td><td>41.95</td></tr>
+<tr><td>五题 182</td><td>1.47</td><td class="low">2.19</td><td>1.15</td></tr></tbody></table>
+<p>两份权重均为 10 万步。五题模型在这里几乎走同一条路。换到同景搬运，示范相距 89.94 mm，五题模型相距 88.29 mm。</p></section>
+<section><h2>第 34 步，右臂第一轴选了哪边？</h2>
+<p>点选目标，圆点是模型输出。刻度相同。模型给出的两个角度都靠近中点。</p><div class="row" id="switch"></div>
+<svg width="100%" viewBox="0 0 500 105" role="img" aria-label="第34步右臂第一关节的角度">
+<path d="M41 57H459" stroke="#81938f" stroke-width="2"/><path d="M41 50V67M459 50V67" stroke="#17484a" stroke-width="2"/><path d="M250 20V75" stroke="#b0b5ac" stroke-dasharray="3 3"/>
+<g fill="#445c5e" font-size="13" text-anchor="middle"><text x="41" y="86">A 51.90°</text><text x="250" y="86">中点 54.14°</text><text x="459" y="86">B 56.38°</text></g>
+<circle cy="57" r="7" id="dot" fill="#0e766a" stroke="white" stroke-width="1.2"/><text id="dotlabel" y="32" text-anchor="middle" font-size="15" font-weight="bold" fill="#0e766a"></text></svg>
+<div id="result" class="note" aria-live="polite"></div></section>
+<section><h2>五题 778 组，哪些动作偏弱？</h2>
+<p>上游只改变一个目标。请求增加 10° 而输出增加 9°，响应就是 90%。“其余动作”去掉指定时刻再算。表格按组取中位数，末列统计目标响应不足一半的组数。</p>
+<table><thead><tr><th>任务</th><th>指定</th><th>其余动作</th><th>低于一半</th></tr></thead><tbody id="totals"></tbody></table>
+<div class="note">抽屉的 95 组弱响应集中在握把 36 组、放置 54 组、撤手 5 组。按下方任务查看分组。</div>
+<div id="tasks" class="row" style="margin:16px 0 7px"></div><div id="detail"></div>
+</section>
+<section><h2>预测未来场景，应该看哪一帧？</h2>
+<p>以两条示范在指定手臂上至少有一个关节相差超过 1° 计数。共 778 组，按能比较的组数计。这里检查动作何时分开，尚未训练预测头。</p>
+<table><thead><tr><th>取样时刻</th><th>可比</th><th>分开</th><th>远端分开 / 可比</th></tr></thead><tbody id="future"></tbody></table>
+<p>固定 32 步会错过全部远端分叉。按目标时间选帧更能区分不同路线。视觉教师是否也能辨认这种差别，需要再对照特征。</p></section>
+<section><h2>三个辅助头分别学什么？</h2>
+<p><strong>当前空间</strong>　把手在哪里？两条路线看到的是同一个现场。</p><p><strong>抓姿</strong>　手怎样接触把手？两条路线最后可以用同一种抓法。</p><p><strong>未来空间</strong>　按这条路线走，第 34 步手在哪里？只有这个问题直接要求分清两条未来。</p><small>训练设计示例，以上模型实测还没有加这三个头。</small></section><footer>GAR 182 · 同场变化测试　/　示范图与模型输出分开　/　响应百分比与任务成功率分开</footer>
+<script>
+const d=__DATA__,times=[0,8,24,34,47,64], hints=['两条路线从完全相同的画面开始。','刚开始接近，右手姿态只差一点。','两只右手开始明显分开。','指定目标步。两条示范的工具中心相距 41.61 毫米。','两条路线的关节目标已经汇合。真实画面仍有细微差别。','两条路线都要握住同一个把手。'];
+const el=k=>document.getElementById(k);let ti=3,cam=0,task=0;
+function showButtons(id,items,at,cb){const box=el(id);box.replaceChildren();items.forEach((s,i)=>{let x=document.createElement('button');x.type='button';x.textContent=s;x.setAttribute('aria-pressed',i===at);x.onclick=()=>{cb(i);box.children[i].focus({preventScroll:true})};box.append(x)})}
+function angle(i){
+ showButtons('switch',['无引导','目标 A','目标 B'],i,angle);
+ const [a,b,x,y,z]=d.axes,v=[z,x,y][i],u=41+418*(v-a)/(b-a);
+ el('dot').setAttribute('cx',u);el('dotlabel').setAttribute('x',u);el('dotlabel').textContent=v.toFixed(2)+'°';
+ el('result').textContent=(i===0?'无引导时输出 '+z.toFixed(2)+'°。':'请求 '+[0,a,b][i].toFixed(2)+'°，生成 '+v.toFixed(2)+'°。')+' A、B 要求相距 '+(b-a).toFixed(2)+'°，实际只差 '+(y-x).toFixed(2)+'°。';
+}angle(1);
+function show(){
+showButtons('time',times.map(x=>x===34?'34 · 目标':String(x)),ti,i=>{ti=i;show()});showButtons('camera',['头相机','右腕'],cam,i=>{cam=i;show()});
+for (let j of [0,1])el(j?'b':'a').src='data:image/png;base64,'+d.frames[[j,times[ti],cam*2].join('-')];el('memo').textContent=hints[ti]+' 右臂最大关节角差 '+d.gaps[times[ti]][0].toFixed(2)+'°。'}
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){ti=Math.max(0,Math.min(5,ti+(e.key==='ArrowRight'?1:-1)));show()}})
+const bar=x=>'<td class="'+(x<50?'low':'bar')+'" style="--pct:'+Math.min(x,100)+'%">'+(+x).toFixed(1)+'%</td>';
+el('totals').innerHTML=d.tot.map(([n,x,y,z],i)=>'<tr><td>'+d.tasks[i]+'</td>'+bar(x)+bar(y)+'<td>'+z+' / '+n+'</td></tr>').join('');
+function detail(){showButtons('tasks',d.tasks,task,i=>{task=i;detail()});el('detail').innerHTML='<table><thead><tr><th>动作</th><th>观察点</th><th>指定</th><th>其余动作</th><th>低于一半</th></tr></thead><tbody>'+d.rows.filter(a=>a[0]===d.tasks[task]).map(x=>'<tr><td>'+x[1]+'</td><td>'+x[2]+'</td>'+bar(x[5])+bar(x[6])+'<td>'+x[7]+' / '+x[4]+'</td></tr>').join('')+'</tbody></table>'}
+el('future').innerHTML=d.when.map(([k,n,r,f,m])=>'<tr><td>'+k+'</td><td>'+n+'</td><td>'+r+'</td><td>'+f+' / '+m+'</td></tr>').join('');show();detail()
+</script></body></html>

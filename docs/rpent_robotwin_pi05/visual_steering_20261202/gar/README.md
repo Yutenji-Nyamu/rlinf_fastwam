@@ -1,5 +1,8 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+- [GAR 185 · 下一轮](plan185.md)　[五题 778 组和握把分叉](follow185.md) · [三头结构](heads185.md) · [预测时距](when185.md) · [PEAR / Fast-RUA](rua185.md) · [Ora](ora185.md) · [X-VLA](xvla185.md)。186 留给后续选项。
+- [GAR 184 · 复盘](review184.md)　[下一轮方法和保留候选](methodnext182.md)。
+
 - [GAR 183](baselines183.md) · X-VLA、Ora、PEAR 与 Fast-RUA 的同题抽屉验证。
 
 - [GAR 182](plan182.md) · 五任务、队尾基线、[三栏教师视频](cases182.md)、[语义点与邻域梯度](method182.md)、[后续研究](later182.md)。
