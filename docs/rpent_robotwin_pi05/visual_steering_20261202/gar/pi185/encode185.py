@@ -1,6 +1,6 @@
 """Encode an assigned, half-open range of physical keys on ONE already assigned GPU.
 CUDA_VISIBLE_DEVICES=5 python -B encode185.py --start 0 --stop 16 --out /path/to/test
-Each keys-START-STOP.safetensors stores feature BF16 [N,3,16,2048] (head,left,right,
+Each keys-START-STOP.safetensors stores feature BF16 or FP16 [N,3,16,2048] (head,left,right,
 4x4 row-major), key int64 [N], episode/frame/task/calibration int32 [N]. Frame is
 the original pre-action RGB index. Future offsets and deltas belong in the reader.
 Only atomic final files count. Reruns can change range boundaries and shard size.
@@ -78,21 +78,24 @@ def infer(model, data, lower):
     if e is not None: e,k=torch.from_numpy(e).cuda(),torch.from_numpy(k).cuda()
     empty=x.new_zeros((b,3,224,224))
     # teacher_batch.forward for calibrated triplets, teacher.encode for the old drawer path.
-    with torch.autocast('cuda',dtype=torch.bfloat16,enabled=lower):
+    dtype=torch.float16 if lower=='fp16' else torch.bfloat16
+    with torch.autocast('cuda',dtype=dtype,enabled=bool(lower)):
         layers,first=model.inference(x,e,k,empty,empty,[],[] if e is None else [0,1,2])
     z=layers[-1][:,:,first:,:].float().reshape(b*3,16,16,2048)
     y=avg_pool2d(z.permute(0,3,1,2),4).flatten(2).transpose(1,2)
-    return y.reshape(b,*SHAPE).contiguous().bfloat16().cpu()
+    return y.reshape(b,*SHAPE).contiguous().to(dtype).cpu()
 
 
-def write_shard(args,a,b,model,meta):
+def write_shard(args,a,b,model,meta,rows=None):
     import torch
     from safetensors.torch import save_file
     result={k:torch.empty(b-a,dtype=torch.int32) for k in ('episode','frame','task','calibration')}
-    result['feature']=torch.empty((b-a,*SHAPE),dtype=torch.bfloat16)
+    dtype=torch.float16 if args.compute=='fp16' else torch.bfloat16
+    result['feature']=torch.empty((b-a,*SHAPE),dtype=dtype)
     result['key']=torch.arange(a,b)
     cursor=a
-    for row in batches(args.pool,args.calibration,args.batch,start=a,stop=b,measured=args.measured):
+    if rows is None:rows=batches(args.pool,args.calibration,args.batch,start=a,stop=b,measured=args.measured)
+    for row in rows:
         end=cursor+len(row['keys'])
         if end>b or not np.array_equal(row['keys'],np.arange(cursor,end)): raise ValueError(cursor)
         idx=slice(cursor-a,end-a)
@@ -100,7 +103,7 @@ def write_shard(args,a,b,model,meta):
         result['frame'][idx]=torch.as_tensor(row['frames'])
         result['task'][idx]=int(row['task'])
         result['calibration'][idx]=CAL.index(row['calibration'])
-        feats=infer(model,row,args.compute=='bf16')
+        feats=infer(model,row,'fp16' if args.compute=='fp16' else args.compute=='bf16')
         if not torch.isfinite(feats).all(): raise ValueError(f'nonfinite features at key {cursor}')
         result['feature'][idx]=feats
         cursor=end
@@ -140,11 +143,37 @@ def main(args):
         print(dict(start=args.start,stop=args.stop,remaining=sum(b-a for a,b in missing)),flush=True)
         if not missing: return
         model=teacher().cuda()
-        for lo,hi in missing:
-            for a in range(lo,hi,args.shard):
-                start=time.monotonic()
-                info=write_shard(args,a,min(a+args.shard,hi),model,meta)
-                print(json.dumps(dict(info,seconds=time.monotonic()-start)),flush=True)
+        from concurrent.futures import ThreadPoolExecutor
+        import shutil
+        with ThreadPoolExecutor(max_workers=1) as loader:
+            for lo,hi in missing:
+                it=iter(batches(args.pool,args.calibration,args.batch,start=lo,stop=hi,measured=args.measured))
+                future=loader.submit(next,it,None)
+                row=None
+                def block(stop):
+                    nonlocal row,future
+                    while True:
+                        if row is None:
+                            row=future.result()
+                            if row is None:return
+                            future=loader.submit(next,it,None)
+                        n=int(stop-row['keys'][0])
+                        if n<=0:return
+                        if n<len(row['keys']):
+                            def part(r,s):
+                                return {k:(v[s] if isinstance(v,np.ndarray) else v) for k,v in r.items()}
+                            left,row=part(row,slice(None,n)),part(row,slice(n,None))
+                            yield left
+                            return
+                        current,row=row,None
+                        yield current
+                        if int(current['keys'][-1])+1==stop:return
+                for a in range(lo,hi,args.shard):
+                    if shutil.disk_usage(args.out).free<32*2**30:raise RuntimeError('cold label reserve reached')
+                    start=time.monotonic()
+                    end=min(a+args.shard,hi)
+                    info=write_shard(args,a,end,model,meta,block(end))
+                    print(json.dumps(dict(info,seconds=time.monotonic()-start)),flush=True)
 
 
 if __name__=='__main__':
@@ -157,5 +186,5 @@ if __name__=='__main__':
     p.add_argument('--measured',type=Path)
     p.add_argument('--batch',type=int,default=8)
     p.add_argument('--shard',type=int,default=1024)
-    p.add_argument('--compute',choices=['bf16','fp32'],default='fp32')
+    p.add_argument('--compute',choices=['bf16','fp32','fp16'],default='fp32')
     main(p.parse_args())

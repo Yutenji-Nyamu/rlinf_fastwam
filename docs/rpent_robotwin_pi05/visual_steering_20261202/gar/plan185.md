@@ -41,3 +41,7 @@
 ## 复查入口
 
 [分项 CSV](evidence/follow185.csv) · [握把三路对照](evidence/axis185.json) · [暴露次数](evidence/exposure185.json) · [时距表](evidence/horizons185.json) · [窗口上界](evidence/offsets185.json)。从本轮同版本五题索引和示范生成交互页，可用 `python view185.py JOINT_REGISTRY report.html`。页面嵌入 104 号的两条专家示范画面，模型只展示数值。轻量仓库保留[模板](view185.html)与[生成代码](view185.py)。
+
+## 12 月 28 日晚执行修订
+
+以 [185 总表](round185.md) 和 [联合训练交接](pi185/handoff.md) 为准。π₀.₅ 五任务主实验排首位。B64、125k 次优化、100k 留同量对照，25% follow 内 60% 重点分叉。恢复 86 条已验收。FK 与统一空间头一起进入联合试跑，抓姿推迟至 186。X-VLA 的 B128 吞吐收益见 [4096 窗重测](x185/throughput.md)，当前在 3,000 步交接，保留 B64 日程。两种上层 Agent 已有 [32 项真实配对](agent-round185.md)，后续聚焦 1997 与 1097 的成功原因和整局复查。

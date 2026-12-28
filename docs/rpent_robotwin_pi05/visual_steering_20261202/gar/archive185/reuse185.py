@@ -39,8 +39,10 @@ def replay(a, d):
         assert np.array_equal(slots, np.load(folder / 'slots.npy'))
         parts.append(alias[order])
     assert sum(map(len, parts)) == config['cache_slots']
+    caps=tuple(n for n in (970,1000,1050,1100) if n>=config['max_gib'])
+    if not caps: raise ValueError('no requested budget holds one complete segment')
     return dict(draw_sha256=config['draw_sha256'],
-                **bigger182.replay(parts, caps=(970, 1000, 1050, 1100)))
+                **bigger182.replay(parts, caps=caps))
 
 
 if __name__ == '__main__':
