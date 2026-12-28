@@ -1,0 +1,113 @@
+{
+  "optimizer": 64,
+  "warm_steps": [
+    25,
+    500
+  ],
+  "seconds": 59.04,
+  "median": 0.11130000000000001,
+  "last100": 3.74244357585907,
+  "pi": {
+    "batch": 64,
+    "peak": [
+      66.34369659423828,
+      68.91684436798096
+    ],
+    "seconds": 0.6959524640114978,
+    "updates": [
+      {
+        "expert": 1.2665987014770508e-07,
+        "sampled": 77,
+        "step": 5
+      },
+      {
+        "expert": 1.2665987014770508e-07,
+        "marker": 1.2462635368137853e-07,
+        "sampled": 192,
+        "step": 5
+      }
+    ],
+    "windows_sec": 91.96030377003257
+  },
+  "measured": {
+    "samples": 4096,
+    "verified_updates": 4,
+    "cases": [
+      {
+        "method": "original",
+        "batch": 64,
+        "seconds": 6.9797,
+        "windows_s": 586.84,
+        "peak_GiB": [
+          17.324,
+          17.325
+        ],
+        "reserved_GiB": [
+          17.861,
+          17.854
+        ],
+        "exact": null
+      },
+      {
+        "method": "prefetch",
+        "batch": 64,
+        "seconds": 6.7602,
+        "windows_s": 605.9,
+        "peak_GiB": [
+          17.339,
+          17.338
+        ],
+        "reserved_GiB": [
+          17.879,
+          17.867
+        ],
+        "exact": false
+      },
+      {
+        "method": "bucket64",
+        "batch": 64,
+        "seconds": 6.7206,
+        "windows_s": 609.47,
+        "peak_GiB": [
+          17.352,
+          17.352
+        ],
+        "reserved_GiB": [
+          17.814,
+          17.809
+        ],
+        "exact": false
+      },
+      {
+        "method": "prefetch",
+        "batch": 128,
+        "seconds": 5.9754,
+        "windows_s": 685.48,
+        "peak_GiB": [
+          29.38,
+          29.38
+        ],
+        "reserved_GiB": [
+          29.781,
+          29.781
+        ],
+        "exact": null
+      },
+      {
+        "method": "prefetch",
+        "batch": 256,
+        "seconds": 5.6049,
+        "windows_s": 730.79,
+        "peak_GiB": [
+          53.326,
+          53.326
+        ],
+        "reserved_GiB": [
+          53.662,
+          53.662
+        ],
+        "exact": null
+      }
+    ]
+  }
+}

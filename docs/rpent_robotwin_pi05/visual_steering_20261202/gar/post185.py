@@ -12,7 +12,8 @@ def reviews():
     sets={}
     for key,scene in scores['mapping'].items():
         for model in ['pear','fast']:
-            trial=read(C/'blind185-geometry'/model/(key+'.json'))
+            path=C/'blind185-geometry'/model/(key+'.json')
+            trial=read(path) if path.is_file() else dict(verdict='pending',sec=0)
             seq=sets.setdefault(model,[])
             s=scores['scores'][str(scene['seed'])]
             seq.append(dict(**scene,old_success=s.get('success'),decision=trial['verdict'],
@@ -22,6 +23,10 @@ def reviews():
     for model,seq in sets.items():print(model,Counter((r['decision'],r['old_success']) for r in seq),flush=True)
 if __name__=='__main__':
     assert os.environ['CUDA_VISIBLE_DEVICES']==''
+    if 'summary' in sys.argv:
+        assert (C/'blind185-geometry/summary.json').is_file()
+        reviews()
+        sys.exit()
     begin=time.monotonic()
     analyzed=False
     while time.monotonic()-begin<7200:

@@ -38,6 +38,37 @@ def main():
         from loader185 import run
         t.worker=functools.partial(run,types.SimpleNamespace(**vars(t)))
         return t.entry()
+    # Optional single repeat on this checkpoint, while the queue still holds both cards.
+    # No extra model or optimizer is left in the training workers.
+    pending=D/'repeat-once.json'
+    if pending.exists() and not (D.parent/'pi185/ready.json').exists():
+        cfg=read(pending)
+        if cfg==dict(step=t.progress(),inode=int(os.environ['X185_INODE'])):
+            import subprocess,time
+            from xdata import write
+            stamp=time.time_ns()
+            pending.rename(D/f'repeat-{stamp}.started')
+            with (D/'repeat.log').open('ab') as log:
+                r=subprocess.run([t.PY,'-Bu',t.ROOT/'speed185.py','launch'],
+                     cwd=t.ROOT,env=dict(os.environ,X185_DIAG='repeat'),stdout=log,stderr=log)
+            write(D/'repeat-done.json',dict(step=t.progress(),rc=r.returncode,stamp=stamp))
+            encoder=t.ROOT.parent/'pi185/teacher_batch.py'
+            if (D/'labels-once.json').is_file() and not (D.parent/'pi185/ready.json').exists():
+                if read(D/'labels-once.json')==cfg:
+                    (D/'labels-once.json').rename(D/f'labels-{stamp}.started')
+                    with (D/'teacher_batch.log').open('ab') as log:
+                        out=subprocess.run([t.PY,'-Bu',encoder],cwd=encoder.parent,
+                            env=dict(os.environ,PYTHONPATH=''),stdout=log,stderr=log)
+                    write(D/'labels-done.json',dict(step=t.progress(),rc=out.returncode,stamp=stamp))
+            pair=t.ROOT.parent/'agent_round185.py'
+            if (D/'review-once.json').is_file() and not (D.parent/'pi185/ready.json').exists():
+                if read(D/'review-once.json')==cfg:
+                    (D/'review-once.json').rename(D/f'review-{stamp}.started')
+                    py=Path.home()/'venvs/rlinf-7d07-openpi-robotwin/bin/python'
+                    with (D/'agent_round.log').open('ab') as log:
+                        out=subprocess.run([py,'-Bu',pair],cwd=pair.parent,
+                            env=dict(os.environ,PYTHONPATH=''),stdout=log,stderr=log)
+                    write(D/'review-done.json',dict(step=t.progress(),rc=out.returncode,stamp=stamp))
     selection=D/'loader-selection.json'
     if selection.is_file():
         item=read(selection)

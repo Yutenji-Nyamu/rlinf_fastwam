@@ -46,7 +46,8 @@ def launch():
     with socket.socket() as s:
         s.bind(('127.0.0.1',0))
         env=dict(os.environ, MASTER_ADDR='127.0.0.1', MASTER_PORT=str(s.getsockname()[1]))
-    output=D/f'speed-{time.time_ns()}'
+    prefix='repeat' if os.environ.get('X185_DIAG')=='repeat' else 'speed'
+    output=D/f'{prefix}-{time.time_ns()}'
     output.mkdir()
     print('X185 benchmark',output,'cache inode',st.st_ino,'samples/case',SAMPLES,flush=True)
     ps=[]
@@ -164,7 +165,8 @@ def verify(raw,ref,label,record,grads):
 def trial(base,feed,kind,width,ref,rank):
     from xmodel import loss_parts
     from torch.nn.parallel import DistributedDataParallel as DDP
-    fast=kind!='original'
+    fast=kind in ('prefetch','bucket64')
+    record=kind=='original'
     bucket=kind=='bucket64'
     agree=width==64
     raw=copy.deepcopy(base).cuda().train()
@@ -200,7 +202,7 @@ def trial(base,feed,kind,width,ref,rank):
         for i,packet in enumerate(source):
             update(i,packet)
             if agree:
-                diagnostics[str(i+1)]=verify(raw,ref,i,not fast,True)
+                diagnostics[str(i+1)]=verify(raw,ref,i,record,True)
     torch.cuda.synchronize()
     dist.barrier()
     torch.cuda.reset_peak_memory_stats()
@@ -216,8 +218,8 @@ def trial(base,feed,kind,width,ref,rank):
     peak=torch.cuda.max_memory_allocated()/2**30
     reserved=torch.cuda.max_memory_reserved()/2**30
     if agree:
-        diagnostics['final']=verify(raw,ref,'final',not fast,False)
-        if fast:
+        diagnostics['final']=verify(raw,ref,'final',record,False)
+        if not record:
             diagnostics['max_loss_or_norm_delta']=float(np.max(np.abs(np.array(ref['loss'])-np.array(losses))))
             diagnostics['exact']=diagnostics['max_loss_or_norm_delta']==0 and all(
                 not row['changed'] for k in [str(i+1)for i in range(WARM)]+['final']
@@ -255,7 +257,10 @@ def main(rank,fd,out):
     base=GAR(model,200)
     ref={}
     report=dict(samples=SAMPLES,verified_updates=WARM,cache_inode=os.fstat(fd).st_ino,cases=[])
-    for kind,width in [('original',64),('prefetch',64),('bucket64',64),('prefetch',128),('prefetch',256)]:
+    cases=[('original',64),('prefetch',64),('bucket64',64),('prefetch',128),('prefetch',256)]
+    if os.environ.get('X185_DIAG')=='repeat':
+        cases=[('original',64),('repeat',64),('native',128),('native',256)]
+    for kind,width in cases:
         if width>64:
             ref.clear()
         gc.collect()

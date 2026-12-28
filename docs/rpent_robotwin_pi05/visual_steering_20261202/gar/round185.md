@@ -2,6 +2,8 @@
 
 本页取代 185 早期草案。按研究号讨论。182 五题成绩固定，183 是基线接入，184 是实验与文献复核，185 优先训练五题 π₀.₅，186 收纳暂缓方案。
 
+[执行与交接](pi185/handoff.md) · [双卡 B64、128、256 实测](x185/throughput.md) · [实拍特征与时间权重](pi185/targets.md) · [真实修改与原判](agent_decode185.md)
+
 ## 182 终评和里程碑
 
 [逐题成绩、同景风格](archive185/winner.md) · [评测、数据、源码、断点](archive185/README.md) · [follow 分阶段](decision185.md) · [同一场景失败对照](recovery185/README.md)

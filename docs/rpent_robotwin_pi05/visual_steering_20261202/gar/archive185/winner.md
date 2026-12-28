@@ -51,3 +51,5 @@
 - 运行 `python verify.py BENCHMARK_DIR --model EXPERT_DIR`，传入解包后含 size_policy.json 的模型根目录。自动匹配 177.5k 或 180k 的五件文件清单。[177.5k 回执](model-verified185.json) · [180k 锁定清单](winner-files.json) · [准备](winner_prepare.py) · [发布](winner_publish.py)
 - 运行 `python styles.py BENCHMARK_DIR styles-recount.json`，使用同项目 [pairscore182.py](../pairscore182.py) 中的计算函数。直接从已发布 20 个风格卷的状态、物体位置和关节命令重算，再用终评的 pairscore.json 独立汇总，两份输出逐项一致。见 [styles.py](styles.py) 和 [配对汇总](styles.json)。
 - [五题完整训练池](../hub182_pool.json)沿用 2,713 条及 599,683 个训练起点。180k 使用同一 20 万步计划中的前 576 万次抽样。训练配方、冻结基座哈希及引导汇总随模型独立提供，训练、预演、数据和评测快照按 [复现说明](README.md) 共用。
+
+180k 的 5 件文件已于 12 月 28 日 20:49:34 在服务器完成匿名回读，逐件 SHA-256 匹配。[模型下载](https://www.modelscope.cn/models/yutenjiNyamu/SidneyXie-pi05_robotwin-backup/files?path=experts%2Fmultitask%2Fgar182-h160-180000) · [180k 完整核验回执](winner-verified.json)。177.5k 及其风格记录和 200k 续训存档继续保护。
