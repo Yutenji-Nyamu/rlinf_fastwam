@@ -45,6 +45,8 @@ def main():
     result=dict(steps=edges[-1],batch=64,windows=len(seq),segments=len(slots),all_cache_entries=sum(slots),
                 added_draws=ext,valid=avail.tolist(),draw_sha256=a['draw_sha256'],max_gib=schedule['max_gib'])
     if '--labels' in sys.argv:
+        # build182 prepends the historical root, which also contains fk185.py.
+        sys.path.insert(0,str(Path(__file__).resolve().parent))
         from labels185 import Reader
         import torch
         torch.set_num_threads(1)
