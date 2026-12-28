@@ -1,5 +1,7 @@
 # 185 · 从五题终评决定下一步
 
+**12 月 28 日更新**　[当前执行与最新决定](round185.md) · [五题成绩与优胜权重](archive185/winner.md) · [B64 与步数](pi185/README.md) · [空间头和监督取舍](pi185/targets.md)。下文保留当时的判断，批量、进度、优先级以本条为准。
+
 **185 最新进度**　最新[抽样提案与两题复算](run185.md)取 25% follow、内部 60%。以下 20% 方案保留为对照。
 
 [研究总纲](plan185.md) · [各档与各阶段](evidence/final185.csv) · [按同景复算](final185.py) · [10 万步分析](follow185.md) · [原始抽样核对](evidence/exposure185.json) · [配比复算](rates185.py) · [结果](evidence/rates185.json)

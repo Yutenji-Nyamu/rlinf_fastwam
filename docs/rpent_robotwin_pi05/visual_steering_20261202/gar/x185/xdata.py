@@ -22,7 +22,7 @@ WEIGHTS = D / 'base'
 KIN = D / 'kinematics.npz'
 UPSTREAM = '3f16a4b67a1d2675fc1cb0350c6d5617522e452f47359e729d74d76b8aa4835b'
 RAW, BASE, NEW = 13460, 20080, 33540
-STEPS, BATCH = 60000, 128
+STEPS, BATCH = 120000, 64
 read = lambda p: json.loads(p.read_bytes())
 
 
@@ -92,6 +92,16 @@ def prepare():
     import pyarrow.parquet as pq
     import pool182
     t = time.monotonic()
+    if (D/'prepared.json').is_file():
+        meta = read(D/'prepared.json')
+        assert meta['version']==185 and meta['steps']*meta['batch']==STEPS*BATCH
+        assert meta['draws']==digest(D/'draws.npy') and meta['base']==UPSTREAM
+        if not (D/'run/latest.json').exists() and not (D/'probe.json').exists():
+            # Same draw positions, new optimizer boundaries. No regeneration or resampling.
+            meta.update(steps=STEPS,batch=BATCH)
+            write(D/'prepared.json',meta)
+            print('preserved draws',meta)
+            return
     upstream()
     print('base and kinematics ready', time.monotonic()-t)
     fk = FK()

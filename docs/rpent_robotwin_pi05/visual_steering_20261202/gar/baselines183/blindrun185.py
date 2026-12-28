@@ -5,7 +5,8 @@ R=Path(__file__).resolve().parent
 Y=Path.home()/'gar183'
 from gate183 import C as BASE
 SRC=BASE/'blind185a/inputs'
-OUT=BASE/'blind185-responses'
+SECOND=os.environ.get('GAR_REVIEW_SECOND')=='1'
+OUT=BASE/('blind185-geometry' if SECOND else 'blind185-responses')
 def save(p,v):
     t=p.with_suffix('.tmp')
     t.write_text(json.dumps(v,allow_nan=False,indent=2));t.replace(p)
@@ -21,6 +22,8 @@ def parse(text,kind):
         if how=='edit':return [d]
         raise ValueError('decision')
     t=ast.parse(body,mode='eval').body
+    if isinstance(t,ast.Call) and isinstance(t.func,ast.Name) and t.func.id=='print' and not t.keywords and len(t.args)==1:
+        t=t.args[0] # unwrap a single display wrapper without executing model code
     if not (isinstance(t,ast.Call)and isinstance(t.func,ast.Attribute)and isinstance(t.func.value,ast.Name)
             and t.func.value.id=='draft' and not t.keywords):raise ValueError('draft only')
     a=[ast.literal_eval(x) for x in t.args]
@@ -88,6 +91,9 @@ def worker(kind,dry):
         assert re.fullmatch('[0-9a-f]{12}',idx)
         folder=SRC/idx
         messages=load_chat(folder,kind)
+        if SECOND:
+            from inspect185 import focus
+            messages=focus(folder,kind,messages)
         if dry:
             n=dialog.tokenize(chat.proc,messages)['input_ids'].shape[-1]
             assert 0<n<15000 and len(messages)==2
@@ -100,7 +106,7 @@ def worker(kind,dry):
             total=max(n,total);continue
         path=dest/(idx+'.json')
         if path.exists():continue
-        record=chat.respond(dict(turns=messages,system=messages[0]['content'],limit=320,effort='off'))
+        record=chat.respond(dict(turns=messages,system=messages[0]['content'],limit=420 if SECOND else 320,effort='off'))
         try:
             pts=parse(record['answer'],kind)
             record['guides']=guides(folder,kind,pts,arms)

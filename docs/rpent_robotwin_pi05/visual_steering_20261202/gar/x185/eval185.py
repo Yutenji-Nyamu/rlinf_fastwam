@@ -119,7 +119,7 @@ def evaluate(ckpt,root,rev):
 
 def main():
     cli=argparse.ArgumentParser()
-    cli.add_argument('--ckpt',type=Path,default=OUT/'run/step-060000.pt')
+    cli.add_argument('--ckpt',type=Path,default=OUT/'run/step-120000.pt')
     cli.add_argument('--prepare-only',action='store_true')
     args=cli.parse_args()
     if args.prepare_only:

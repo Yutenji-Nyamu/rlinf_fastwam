@@ -10,7 +10,7 @@ from xmodel import encode,load,GAR,loss_parts,features,WINDOW
 
 
 class SampleHead(torch.nn.Module):
-    """Small deterministic policy to test the real 128-window loss on two CPU ranks."""
+    """Small deterministic policy to test the real 64-window loss on two CPU ranks."""
     def __init__(self):
         super().__init__()
         self.proj = torch.nn.Linear(20,20)
@@ -45,7 +45,7 @@ def rank_test(rank, path):
     ref.sum().backward()
     grad=lambda:torch.cat([p.grad.flatten()for p in model.parameters()])
     full=grad().detach().clone()
-    sl=slice(rank*64,(rank+1)*64)
+    sl=slice(rank*32,(rank+1)*32)
     for micro in MICROS:
         ddp.zero_grad(set_to_none=True)
         term=accumulate(ddp,(c[sl],),s[sl],noise[sl],a[sl],m[sl],v[sl],micro)
@@ -55,7 +55,7 @@ def rank_test(rank, path):
         torch.testing.assert_close(term,ref.detach(),rtol=2e-6,atol=1e-5)
         torch.testing.assert_close(result,full,rtol=5e-5,atol=2e-4)
         if rank==0:
-            print('B128 DDP',micro,64//micro,'loss',term.tolist(),'grad_linf',
+            print('B64 DDP',micro,32//micro,'loss',term.tolist(),'grad_linf',
                   float((result-full).abs().max()),'grad_rel_l2',float((result-full).norm()/full.norm()),
                   'lengths',int(v.sum(1).min()),int(v.sum(1).max()),'labels',int(m.sum()))
     dist.destroy_process_group()
@@ -66,11 +66,15 @@ def accumulation_test():
     from unittest.mock import patch
     import train185
     from train185 import DeviceCapacity
+    import os
+    fd=train185.shared_fd()
+    os.ftruncate(fd,4096)
+    os.close(fd)
     with tempfile.TemporaryDirectory(dir=D) as td:
         torch.multiprocessing.spawn(rank_test,args=(td+'/ddp',),nprocs=2)
     with patch('train185.attempt',side_effect=[DeviceCapacity(),DeviceCapacity(),None]) as test:
         train185.supervise('probe')
-        assert [c.args for c in test.call_args_list]==[('probe',64),('probe',32),('probe',16)]
+        assert [c.args for c in test.call_args_list]==[('probe',32),('probe',16),('probe',8)]
     with patch('train185.attempt',side_effect=DeviceCapacity()) as test:
         try:
             train185.supervise('probe')
@@ -132,8 +136,8 @@ def main():
     reader = Block(ids[:4], proc.encode_language(f.prompts)['input_ids'], batch=2)
     batched = DataLoader(reader, batch_size=None, num_workers=2, multiprocessing_context='forkserver')
     assert sum(len(pic) for _,pic,txt in batched if txt.shape[1]==50)==4
-    assert rates(999)[0] == 0 and rates(1000)[0]>0 and np.allclose(rates(1999),rates(2000),atol=1e-14)
-    assert abs(rates(59999)[0]-1e-5)<1e-11
+    assert rates(1999)[0] == 0 and rates(2000)[0]>0 and np.allclose(rates(3999),rates(4000),atol=1e-14)
+    assert abs(rates(119999)[0]-1e-5)<1e-11
     # Verify rank-local receipt logic using an independent tiny CPU checkpoint.
     import tempfile
     import train185
@@ -145,13 +149,17 @@ def main():
         fixture(torch.ones(1,3)).sum().backward()
         opt.step()
         history={}
-        for k,score in [(500,3.),(1000,2.),(1500,5.),(54000,1.5),(60000,3.1)]:
+        for k,score in [(500,3.),(1000,2.),(1500,5.),(108000,1.5),(120000,3.1)]:
             train185.save(k,fixture,opt,score,history)
             assert train185.progress()==k
+            if k==500:
+                train185.handoff(k,'fixture')
+                assert read(train185.RUN/'yielded.json')['step']==k
+                assert not (train185.RUN/'done.json').exists()
             opt.load_state_dict(torch.load(train185.RUN/f'optimizer-{k:06d}.pt',weights_only=True,mmap=True))
             fixture.load_state_dict(torch.load(train185.RUN/f'step-{k:06d}.pt',weights_only=True,mmap=True)['model'])
         train185.publish_done()
-        assert read(train185.RUN/'done.json')['evaluation']==[60000,54000]
+        assert read(train185.RUN/'done.json')['evaluation']==[120000,108000]
     print('reader, scheduler, save/restore pass')
     with torch.no_grad():
         ctx = features(base, front['input_ids'], front['image_input'])

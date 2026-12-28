@@ -1,5 +1,7 @@
 # GAR 185 · 抽屉先审后改，五题从失败改进
 
+**12 月 28 日更新**　[当前执行与最新决定](round185.md) · [五题成绩与优胜权重](archive185/winner.md) · [B64 与步数](pi185/README.md) · [空间头和监督取舍](pi185/targets.md)。下文保留当时的判断，批量、进度、优先级以本条为准。
+
 [182 终评和配比](decision185.md) · [两类 Agent 接口](interaction185.md) · [28 份匿名草稿](reviewkit185.md) · [OraSim](orasim185.md) · [动作专家与时距](network185.md) · [系数依据](weights185.md) · [抓姿和教师](teacher185.md) · [X-VLA](xvla185.md) · [候选库](methodnext182.md)
 
 **本轮更新**　[终评、事故、抽样和队列](run185.md) · [177,500 里程碑](archive185/README.md) · [批量与累积](batch185.md) · [五时刻共享空间头](joint185.md) · [末端原型](fk185.md) · [X-VLA 训练](x185/train.md) · [X-VLA 评测](x185/eval.md)

@@ -7,12 +7,14 @@ here = Path(__file__).resolve().parent
 tasks=['put_object_cabinet','handover_block','place_can_basket','place_cans_plasticbox','scan_object']
 order=['normal','fast','careful','lift_high']
 def check_model(root):
-    info=json.loads((here/'model-pre182.json').read_bytes())
-    assert len(info['files'])==5 and info['weight']==expected[177500]
+    step=json.loads((root/'size_policy.json').read_bytes())['step']
+    filename={177500:'model-pre182.json',180000:'winner-files.json'}[step]
+    info=json.loads((here/filename).read_bytes())
+    assert len(info['files'])==5 and info['weight']==expected[step]
     for name,spec in info['files'].items():
         f=root/Path(name).relative_to(info['path'])
         assert f.stat().st_size==spec['bytes'] and checksum(f)==spec['sha256'],name
-    return {'files':5, 'weights':expected[177500]}
+    return {'files':5, 'weights':expected[step]}
 
 def check(root,partial=False):
     if not partial:assert len(list(root.glob('*.zip')))>=32

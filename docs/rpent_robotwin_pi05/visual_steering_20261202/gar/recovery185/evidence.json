@@ -1,0 +1,4995 @@
+{
+ "weight": 180000,
+ "channel": 5,
+ "tasks": [
+  {
+   "task": "put_object_cabinet",
+   "n": 192,
+   "failure": 5,
+   "alternate": 4,
+   "modes": {
+    "drawer_or_place": 5
+   }
+  },
+  {
+   "task": "handover_block",
+   "n": 192,
+   "failure": 35,
+   "alternate": 10,
+   "modes": {
+    "no_lift": 24,
+    "handover_or_place": 11
+   }
+  },
+  {
+   "task": "place_can_basket",
+   "n": 192,
+   "failure": 28,
+   "alternate": 28,
+   "modes": {
+    "basket_not_lifted": 5,
+    "basket_lift_or_stability": 9,
+    "can_not_near_basket": 14
+   }
+  },
+  {
+   "task": "place_cans_plasticbox",
+   "n": 192,
+   "failure": 0,
+   "alternate": 0,
+   "modes": {}
+  },
+  {
+   "task": "scan_object",
+   "n": 192,
+   "failure": 25,
+   "alternate": 21,
+   "modes": {
+    "object_not_lifted": 8,
+    "scan_alignment_or_hold": 17
+   }
+  }
+ ],
+ "failure_count": 93,
+ "finished": 93,
+ "trials": 245,
+ "eligible": 86,
+ "steps": 22037,
+ "starts": 18001,
+ "modes": {
+  "phase_bridge": 46,
+  "drawer_prevent": 1,
+  "expert_retarget": 29,
+  "center": 1,
+  "scan_retarget": 4,
+  "axis": 5
+ },
+ "by_task": {
+  "put_object_cabinet": 4,
+  "handover_block": 35,
+  "place_can_basket": 27,
+  "scan_object": 20
+ },
+ "rows": [
+  {
+   "key": "repair185-0-877",
+   "t": 0,
+   "seed": 877,
+   "mode": "drawer_or_place",
+   "closes": [
+    98,
+    170
+   ],
+   "lifts_mm": [
+    78.6,
+    0.0
+   ],
+   "trigger": 1,
+   "alternatives": [],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 0,
+   "accepted": false,
+   "tests": []
+  },
+  {
+   "key": "repair185-0-1323",
+   "t": 0,
+   "seed": 1323,
+   "mode": "drawer_or_place",
+   "closes": [
+    53,
+    128
+   ],
+   "lifts_mm": [
+    204.2,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 206,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 25,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 25,
+   "n": 260,
+   "control": "528255b0b7ee08cab10b1a87578150b16006b8d6a757108af16b6c1227e2baa5",
+   "ref": [
+    177500,
+    5
+   ],
+   "prefix_error": 2.9694768866050936e-08
+  },
+  {
+   "key": "repair185-0-1519",
+   "t": 0,
+   "seed": 1519,
+   "mode": "drawer_or_place",
+   "closes": [
+    55,
+    128
+   ],
+   "lifts_mm": [
+    174.8,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 1,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 203,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 203,
+   "n": 228,
+   "control": "24df61eb9300a79ac419a4856114bb3314d6a3c7d58aba4e868efd01a3d95922",
+   "ref": [
+    200000,
+    5
+   ],
+   "prefix_error": 2.9733470130466344e-08
+  },
+  {
+   "key": "repair185-0-1681",
+   "t": 0,
+   "seed": 1681,
+   "mode": "drawer_or_place",
+   "closes": [
+    56,
+    129
+   ],
+   "lifts_mm": [
+    34.2,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     7
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 3,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 15,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 28,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "drawer_prevent",
+     "cut": 41,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "drawer_prevent",
+   "cut": 41,
+   "n": 327,
+   "control": "70711cea0c7d24cace60447b30875c5c469716253b818f7e6752e74e0082fe56",
+   "ref": "x",
+   "prefix_error": 2.9502178811036117e-08
+  },
+  {
+   "key": "repair185-0-1895",
+   "t": 0,
+   "seed": 1895,
+   "mode": "drawer_or_place",
+   "closes": [
+    56,
+    137
+   ],
+   "lifts_mm": [
+    41.1,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 1,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 15,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 15,
+   "n": 283,
+   "control": "1c18cd99787b8ba950a47d9a2c2a58a1045b744c0da874c9961443ed6081c947",
+   "ref": [
+    177500,
+    5
+   ],
+   "prefix_error": 2.9617825192396197e-08
+  },
+  {
+   "key": "repair185-1-4",
+   "t": 1,
+   "seed": 4,
+   "mode": "no_lift",
+   "closes": [
+    64,
+    199
+   ],
+   "lifts_mm": [
+    4.4,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [],
+   "train_scene": true,
+   "attempted": true,
+   "trials": 3,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "center",
+     "cut": 36,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 24,
+   "n": 279,
+   "control": "63f04a9faad74c2e608744377f77ed8173383269fafe8cac41823295925e132a",
+   "ref": 17,
+   "prefix_error": 4.69036691708169e-08
+  },
+  {
+   "key": "repair185-1-15",
+   "t": 1,
+   "seed": 15,
+   "mode": "handover_or_place",
+   "closes": [
+    58,
+    185
+   ],
+   "lifts_mm": [
+    284.1,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [],
+   "train_scene": true,
+   "attempted": true,
+   "trials": 1,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "expert_retarget",
+     "cut": 22,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 22,
+   "n": 277,
+   "control": "a1b95967ea5c2ea07eed30c118b2bf65f59352cdab32b222c4fe79ce5fc7a446",
+   "ref": 15,
+   "prefix_error": 5.926220292273854e-08
+  },
+  {
+   "key": "repair185-1-17",
+   "t": 1,
+   "seed": 17,
+   "mode": "handover_or_place",
+   "closes": [
+    61,
+    180
+   ],
+   "lifts_mm": [
+    185.5,
+    0.0
+   ],
+   "trigger": 1,
+   "alternatives": [
+    [
+     177500,
+     7
+    ]
+   ],
+   "train_scene": true,
+   "attempted": true,
+   "trials": 1,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 96,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 96,
+   "n": 322,
+   "control": "1b9b6d8f1df381ddcb0fc3cfc5b7151f78ffa8a93e300ef6a8d27d4716728398",
+   "ref": [
+    177500,
+    7
+   ],
+   "prefix_error": 5.648364020949259e-08
+  },
+  {
+   "key": "repair185-1-28",
+   "t": 1,
+   "seed": 28,
+   "mode": "handover_or_place",
+   "closes": [
+    58,
+    163
+   ],
+   "lifts_mm": [
+    172.4,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     7
+    ]
+   ],
+   "train_scene": true,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 94,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 30,
+   "n": 266,
+   "control": "7f1eb00e04a47e392ff3e1aab7bb81db340e24b5c7a4b07d393ee0bcaf4ec4d4",
+   "ref": [
+    177500,
+    5
+   ],
+   "prefix_error": 4.4921976138923014e-08
+  },
+  {
+   "key": "repair185-1-31",
+   "t": 1,
+   "seed": 31,
+   "mode": "no_lift",
+   "closes": [
+    58,
+    163
+   ],
+   "lifts_mm": [
+    4.4,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [],
+   "train_scene": true,
+   "attempted": true,
+   "trials": 1,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "center",
+     "cut": 30,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "center",
+   "cut": 30,
+   "n": 365,
+   "control": "a6cd8196344061ea9464d9db34632517d425213cc94431d248e65f13bd9b699a",
+   "ref": 1.0,
+   "prefix_error": 5.8074576037014936e-08
+  },
+  {
+   "key": "repair185-1-36",
+   "t": 1,
+   "seed": 36,
+   "mode": "no_lift",
+   "closes": [
+    62,
+    268
+   ],
+   "lifts_mm": [
+    4.8,
+    0.0
+   ],
+   "trigger": 1,
+   "alternatives": [],
+   "train_scene": true,
+   "attempted": true,
+   "trials": 4,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "center",
+     "cut": 34,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 24,
+   "n": 277,
+   "control": "a7674b28e327ea788740b6741b03fcae1220e8d4a26e9449fad4cc0510754879",
+   "ref": 4,
+   "prefix_error": 5.9108207661751067e-08
+  },
+  {
+   "key": "repair185-1-37",
+   "t": 1,
+   "seed": 37,
+   "mode": "no_lift",
+   "closes": [
+    61,
+    172
+   ],
+   "lifts_mm": [
+    4.4,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [],
+   "train_scene": true,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "center",
+     "cut": 33,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 24,
+   "n": 276,
+   "control": "d5b620b42480d5445ff18f5cfe924d600eb89ad7220fea7231020bd1fb39e3d7",
+   "ref": 37,
+   "prefix_error": 5.6229203737601097e-08
+  },
+  {
+   "key": "repair185-1-49",
+   "t": 1,
+   "seed": 49,
+   "mode": "no_lift",
+   "closes": [
+    61,
+    170
+   ],
+   "lifts_mm": [
+    4.4,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [],
+   "train_scene": true,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "center",
+     "cut": 33,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 24,
+   "n": 274,
+   "control": "0bbf877d1b677d8db7da771d970e951274df49dbcf6c4c1e2f7cd32d2a820793",
+   "ref": 49,
+   "prefix_error": 5.923151502607027e-08
+  },
+  {
+   "key": "repair185-1-58",
+   "t": 1,
+   "seed": 58,
+   "mode": "no_lift",
+   "closes": [
+    62,
+    174
+   ],
+   "lifts_mm": [
+    4.4,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "center",
+     "cut": 34,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 24,
+   "n": 279,
+   "control": "e4113fcb086006688a6b3ffd7906affe0026ed70fdeeeea6377feb896a8ba04a",
+   "ref": 20,
+   "prefix_error": 5.753305920563889e-08
+  },
+  {
+   "key": "repair185-1-70",
+   "t": 1,
+   "seed": 70,
+   "mode": "no_lift",
+   "closes": [
+    62,
+    190
+   ],
+   "lifts_mm": [
+    4.4,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "center",
+     "cut": 33,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 20,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 20,
+   "n": 266,
+   "control": "bf53d22dc5c4bfae955212e9248a44270b38b46bf8da66ca72f09d29675f47d4",
+   "ref": 56,
+   "prefix_error": 5.577917927546139e-08
+  },
+  {
+   "key": "repair185-1-74",
+   "t": 1,
+   "seed": 74,
+   "mode": "no_lift",
+   "closes": [
+    62,
+    189
+   ],
+   "lifts_mm": [
+    4.4,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 4,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "center",
+     "cut": 33,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 24,
+   "n": 279,
+   "control": "b8c1b849d9f080e4cc7e363c1613f029b309f4f6ea7d6e7e5f72cff718b12943",
+   "ref": 17,
+   "prefix_error": 5.7507165251990955e-08
+  },
+  {
+   "key": "repair185-1-77",
+   "t": 1,
+   "seed": 77,
+   "mode": "no_lift",
+   "closes": [
+    68,
+    185
+   ],
+   "lifts_mm": [
+    4.4,
+    0.0
+   ],
+   "trigger": 1,
+   "alternatives": [],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "center",
+     "cut": 40,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 24,
+   "n": 276,
+   "control": "ef01f432652fdc40302d8cf5279d63e493889462e1719095e3200274740e1952",
+   "ref": 37,
+   "prefix_error": 5.846258366304369e-08
+  },
+  {
+   "key": "repair185-1-88",
+   "t": 1,
+   "seed": 88,
+   "mode": "no_lift",
+   "closes": [
+    62,
+    192
+   ],
+   "lifts_mm": [
+    4.4,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "center",
+     "cut": 34,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 24,
+   "n": 305,
+   "control": "b54f4a56ab90513ce7f462892c8f7db0ab45050d3d3100d5793c1b208b6baa33",
+   "ref": 34,
+   "prefix_error": 5.940551561778307e-08
+  },
+  {
+   "key": "repair185-1-93",
+   "t": 1,
+   "seed": 93,
+   "mode": "no_lift",
+   "closes": [
+    63,
+    239
+   ],
+   "lifts_mm": [
+    4.2,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "center",
+     "cut": 34,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 24,
+   "n": 285,
+   "control": "b787e217557626ffb15414fb7505cd0966d015d9faaaa7cc40e7ac5dde1a612b",
+   "ref": 0,
+   "prefix_error": 5.600732833066502e-08
+  },
+  {
+   "key": "repair185-1-106",
+   "t": 1,
+   "seed": 106,
+   "mode": "no_lift",
+   "closes": [
+    56,
+    161
+   ],
+   "lifts_mm": [
+    6.6,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     200000,
+     5
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 4,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 37,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 28,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "center",
+     "cut": 28,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 21,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 21,
+   "n": 265,
+   "control": "ba5215fb75149bde9c626a1eb706cfdd6af076a8a53c92de35763a3176d930b9",
+   "ref": 21,
+   "prefix_error": 5.807810277147496e-08
+  },
+  {
+   "key": "repair185-1-122",
+   "t": 1,
+   "seed": 122,
+   "mode": "handover_or_place",
+   "closes": [
+    58,
+    167
+   ],
+   "lifts_mm": [
+    171.7,
+    0.0
+   ],
+   "trigger": 1,
+   "alternatives": [],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 1,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "expert_retarget",
+     "cut": 22,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 22,
+   "n": 267,
+   "control": "3fa4a3aa6518f6a8a17f444905dd87556544eb8113c1aa62620ce57496f82477",
+   "ref": 43,
+   "prefix_error": 5.7414256460219804e-08
+  },
+  {
+   "key": "repair185-1-124",
+   "t": 1,
+   "seed": 124,
+   "mode": "no_lift",
+   "closes": [
+    66,
+    171
+   ],
+   "lifts_mm": [
+    4.4,
+    0.0
+   ],
+   "trigger": 1,
+   "alternatives": [],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "center",
+     "cut": 38,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 23,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 23,
+   "n": 270,
+   "control": "7539f3c44441e46111ff9b8d4e3665a62b8ea572e895dde498559040ea6eba5a",
+   "ref": 6,
+   "prefix_error": 5.1054167116149074e-08
+  },
+  {
+   "key": "repair185-1-125",
+   "t": 1,
+   "seed": 125,
+   "mode": "no_lift",
+   "closes": [
+    63,
+    190
+   ],
+   "lifts_mm": [
+    4.4,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "center",
+     "cut": 34,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 24,
+   "n": 279,
+   "control": "416163c7ae7eb95de8eb46b00ce27e33c018c4775ab4ddde1c342aaddb9f0207",
+   "ref": 17,
+   "prefix_error": 5.75928467139164e-08
+  },
+  {
+   "key": "repair185-1-126",
+   "t": 1,
+   "seed": 126,
+   "mode": "handover_or_place",
+   "closes": [
+    56,
+    163
+   ],
+   "lifts_mm": [
+    169.1,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     8
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 93,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 28,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 28,
+   "n": 267,
+   "control": "ca7da89277257a524e5118fb942d2e886c29e60228119f5925958c4c37262f65",
+   "ref": [
+    177500,
+    5
+   ],
+   "prefix_error": 5.498980515383778e-08
+  },
+  {
+   "key": "repair185-1-129",
+   "t": 1,
+   "seed": 129,
+   "mode": "no_lift",
+   "closes": [
+    62,
+    188
+   ],
+   "lifts_mm": [
+    4.4,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 3,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "center",
+     "cut": 33,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 24,
+   "n": 279,
+   "control": "a9e14e35940d6b16847c0fccec62f403e09ff3f73ff15f58a2b34f46c9077ecf",
+   "ref": 17,
+   "prefix_error": 5.30160157996562e-08
+  },
+  {
+   "key": "repair185-1-132",
+   "t": 1,
+   "seed": 132,
+   "mode": "no_lift",
+   "closes": [
+    57,
+    163
+   ],
+   "lifts_mm": [
+    4.4,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "center",
+     "cut": 29,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 21,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 21,
+   "n": 267,
+   "control": "61709c8d0811a69fb495209665907a0316280749c7ddccef518d00b1e139796b",
+   "ref": 1,
+   "prefix_error": 5.693535842787867e-08
+  },
+  {
+   "key": "repair185-1-135",
+   "t": 1,
+   "seed": 135,
+   "mode": "handover_or_place",
+   "closes": [
+    58,
+    170
+   ],
+   "lifts_mm": [
+    177.8,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     177500,
+     8
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 94,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 30,
+   "n": 277,
+   "control": "a523ce6afd84640359ad543e51cd972ed4ffbf099bbcec03e910d2457127bd4c",
+   "ref": [
+    177500,
+    5
+   ],
+   "prefix_error": 5.873203545725403e-08
+  },
+  {
+   "key": "repair185-1-142",
+   "t": 1,
+   "seed": 142,
+   "mode": "handover_or_place",
+   "closes": [
+    61,
+    172
+   ],
+   "lifts_mm": [
+    175.8,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     200000,
+     5
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 5,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 97,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 97,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 24,
+   "n": 275,
+   "control": "6dce644754314e44932eae7051f2680843d166fc0188ba063f3ecf1f24935d36",
+   "ref": 52,
+   "prefix_error": 5.8867996033384884e-08
+  },
+  {
+   "key": "repair185-1-148",
+   "t": 1,
+   "seed": 148,
+   "mode": "no_lift",
+   "closes": [
+    61,
+    173
+   ],
+   "lifts_mm": [
+    4.4,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     7
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 4,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 42,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "center",
+     "cut": 33,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 24,
+   "n": 274,
+   "control": "a81cdfaadbfbbba0a5f6b36dcc0578a1fc23396017d1d605f42289711c350bb0",
+   "ref": 49,
+   "prefix_error": 5.916900991387308e-08
+  },
+  {
+   "key": "repair185-1-149",
+   "t": 1,
+   "seed": 149,
+   "mode": "handover_or_place",
+   "closes": [
+    57,
+    166
+   ],
+   "lifts_mm": [
+    174.6,
+    0.0
+   ],
+   "trigger": 1,
+   "alternatives": [
+    [
+     177500,
+     7
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 93,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 29,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 29,
+   "n": 312,
+   "control": "c34536ab6d4cbbb8a97f53cf4ebfe9ff1271913e9bae1cc6f8aa96ee12c78209",
+   "ref": [
+    177500,
+    7
+   ],
+   "prefix_error": 5.7366066119612924e-08
+  },
+  {
+   "key": "repair185-1-157",
+   "t": 1,
+   "seed": 157,
+   "mode": "handover_or_place",
+   "closes": [
+    59,
+    173
+   ],
+   "lifts_mm": [
+    180.5,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     200000,
+     5
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 3,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 94,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 24,
+   "n": 277,
+   "control": "8ed711d0e78ea7d15b9cdf5d75dcd766c22047ab4f2f8e4bd7a7e0b9e140e5a6",
+   "ref": 4,
+   "prefix_error": 5.541337766423737e-08
+  },
+  {
+   "key": "repair185-1-161",
+   "t": 1,
+   "seed": 161,
+   "mode": "handover_or_place",
+   "closes": [
+    57,
+    172
+   ],
+   "lifts_mm": [
+    221.5,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     200000,
+     5
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 3,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 93,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 29,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 23,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 23,
+   "n": 272,
+   "control": "34739a42cfd465ef9123cc13a1e66fffbfa4e217c21498372e72207bee482e29",
+   "ref": 2,
+   "prefix_error": 5.154909588078738e-08
+  },
+  {
+   "key": "repair185-1-168",
+   "t": 1,
+   "seed": 168,
+   "mode": "no_lift",
+   "closes": [
+    68,
+    182
+   ],
+   "lifts_mm": [
+    4.4,
+    0.0
+   ],
+   "trigger": 1,
+   "alternatives": [],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "center",
+     "cut": 40,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 24,
+   "n": 274,
+   "control": "914533c206710864e5548a2bacff8a9bd4a1e1a504d1dc572b67a4ed54861a42",
+   "ref": 49,
+   "prefix_error": 5.9245786943051826e-08
+  },
+  {
+   "key": "repair185-1-194",
+   "t": 1,
+   "seed": 194,
+   "mode": "no_lift",
+   "closes": [
+    61,
+    190
+   ],
+   "lifts_mm": [
+    4.4,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "center",
+     "cut": 32,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 24,
+   "n": 276,
+   "control": "dbc2ad684c7d7f126eb844936e7817d44f408c9fb87e13cc14ee213946761787",
+   "ref": 37,
+   "prefix_error": 5.346363307623392e-08
+  },
+  {
+   "key": "repair185-1-200",
+   "t": 1,
+   "seed": 200,
+   "mode": "handover_or_place",
+   "closes": [
+    64,
+    176
+   ],
+   "lifts_mm": [
+    170.4,
+    0.0
+   ],
+   "trigger": 1,
+   "alternatives": [],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 24,
+   "n": 279,
+   "control": "3acad0c82209ab11b73767db26263862d6e07f7e05974b340228db256d922a0b",
+   "ref": 20,
+   "prefix_error": 5.431625416107977e-08
+  },
+  {
+   "key": "repair185-1-206",
+   "t": 1,
+   "seed": 206,
+   "mode": "no_lift",
+   "closes": [
+    63,
+    193
+   ],
+   "lifts_mm": [
+    4.4,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 4,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "center",
+     "cut": 34,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 24,
+   "n": 285,
+   "control": "46a993e49a3c3eb868e27798cc74b607e2d90172395ce341906b2a59ea9bf5d5",
+   "ref": 0,
+   "prefix_error": 5.824260984610419e-08
+  },
+  {
+   "key": "repair185-1-207",
+   "t": 1,
+   "seed": 207,
+   "mode": "no_lift",
+   "closes": [
+    63,
+    183
+   ],
+   "lifts_mm": [
+    4.4,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "center",
+     "cut": 34,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 24,
+   "n": 279,
+   "control": "0540fe36f86e1e326e3117bacbd080d9b21572829b5a2c2c48cbfd5759fc450b",
+   "ref": 20,
+   "prefix_error": 5.6735545594932546e-08
+  },
+  {
+   "key": "repair185-1-210",
+   "t": 1,
+   "seed": 210,
+   "mode": "no_lift",
+   "closes": [
+    57,
+    162
+   ],
+   "lifts_mm": [
+    4.4,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "center",
+     "cut": 28,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 21,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 21,
+   "n": 267,
+   "control": "ad481e348952dfe8d1f362e322c55945f166aa5998ea668007e629a2b3745f4b",
+   "ref": 1,
+   "prefix_error": 5.744238662508394e-08
+  },
+  {
+   "key": "repair185-1-213",
+   "t": 1,
+   "seed": 213,
+   "mode": "no_lift",
+   "closes": [
+    71,
+    189
+   ],
+   "lifts_mm": [
+    4.4,
+    0.0
+   ],
+   "trigger": 1,
+   "alternatives": [],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "center",
+     "cut": 42,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 24,
+   "n": 283,
+   "control": "0a6320802fb64d0c1cfd263d53161b1f0642deaeafd4511f852b1f0cdd63c9ee",
+   "ref": 23,
+   "prefix_error": 5.8529881385993576e-08
+  },
+  {
+   "key": "repair185-1-215",
+   "t": 1,
+   "seed": 215,
+   "mode": "no_lift",
+   "closes": [
+    61,
+    173
+   ],
+   "lifts_mm": [
+    4.4,
+    0.0
+   ],
+   "trigger": 0,
+   "alternatives": [],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "center",
+     "cut": 33,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "expert_retarget",
+     "cut": 24,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "expert_retarget",
+   "cut": 24,
+   "n": 276,
+   "control": "15903a664762800c82fc7476b81746bccd1bf2436e1517b64020bf6e4b68b944",
+   "ref": 37,
+   "prefix_error": 5.9523707962583217e-08
+  },
+  {
+   "key": "repair185-2-14",
+   "t": 2,
+   "seed": 14,
+   "mode": "basket_not_lifted",
+   "closes": [
+    202,
+    56
+   ],
+   "lifts_mm": [
+    254.0,
+    4.4
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": true,
+   "attempted": true,
+   "trials": 3,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 99,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 28,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 99,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 99,
+   "n": 286,
+   "control": "3efe0149e65f339c13f348944d70f719f3eef030bc484d224a840ec10f2cde73",
+   "ref": [
+    177500,
+    7
+   ],
+   "prefix_error": 5.279549353254254e-08
+  },
+  {
+   "key": "repair185-2-22",
+   "t": 2,
+   "seed": 22,
+   "mode": "basket_lift_or_stability",
+   "closes": [
+    56,
+    194
+   ],
+   "lifts_mm": [
+    435.4,
+    53.1
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": true,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 37,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 28,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 28,
+   "n": 235,
+   "control": "4c3e130d1f6984f4e9e2759a6349817290d3bb10a8f38aa0c0de045135b16838",
+   "ref": [
+    177500,
+    5
+   ],
+   "prefix_error": 2.9502178811036117e-08
+  },
+  {
+   "key": "repair185-2-28",
+   "t": 2,
+   "seed": 28,
+   "mode": "can_not_near_basket",
+   "closes": [
+    66,
+    206
+   ],
+   "lifts_mm": [
+    41.8,
+    52.8
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": true,
+   "attempted": true,
+   "trials": 1,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 47,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 47,
+   "n": 295,
+   "control": "a8a391e122ea8b66816463a2f448477da4f1fc66c984c0c220031af21ade74bb",
+   "ref": [
+    177500,
+    7
+   ],
+   "prefix_error": 5.303684913471329e-08
+  },
+  {
+   "key": "repair185-2-31",
+   "t": 2,
+   "seed": 31,
+   "mode": "basket_not_lifted",
+   "closes": [
+    196,
+    55
+   ],
+   "lifts_mm": [
+    252.6,
+    6.1
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": true,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 98,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 27,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 27,
+   "n": 239,
+   "control": "bbb49119c9a1e5aa650df664a4c9ae69df7c18fa63b0ead517e009bdb62796a4",
+   "ref": [
+    177500,
+    5
+   ],
+   "prefix_error": 2.9768697840104608e-08
+  },
+  {
+   "key": "repair185-2-35",
+   "t": 2,
+   "seed": 35,
+   "mode": "can_not_near_basket",
+   "closes": [
+    64,
+    204
+   ],
+   "lifts_mm": [
+    76.0,
+    51.9
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": true,
+   "attempted": true,
+   "trials": 1,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 45,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 45,
+   "n": 246,
+   "control": "5b3a4f39c34a708b4b456ab04fb82d806cb646706d406f642cbf8f2a036469ba",
+   "ref": [
+    177500,
+    5
+   ],
+   "prefix_error": 3.39742542987409e-08
+  },
+  {
+   "key": "repair185-2-41",
+   "t": 2,
+   "seed": 41,
+   "mode": "can_not_near_basket",
+   "closes": [
+    208,
+    55
+   ],
+   "lifts_mm": [
+    826.2,
+    60.7
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": true,
+   "attempted": true,
+   "trials": 4,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 36,
+     "success": true,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 27,
+     "success": true,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 36,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 27,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 27,
+   "n": 258,
+   "control": "28524725148124582898e6b188b36995061dc24914413f28e21dd802f73801da",
+   "ref": [
+    177500,
+    8
+   ],
+   "prefix_error": 2.9502178811036117e-08
+  },
+  {
+   "key": "repair185-2-58",
+   "t": 2,
+   "seed": 58,
+   "mode": "can_not_near_basket",
+   "closes": [
+    62,
+    201
+   ],
+   "lifts_mm": [
+    76.6,
+    64.1
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     8
+    ]
+   ],
+   "train_scene": true,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 43,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 30,
+   "n": 287,
+   "control": "cf09ad45a519a961f5d6be2815bf67e11147869a5ee885dfd57225ae37c8a06d",
+   "ref": [
+    177500,
+    7
+   ],
+   "prefix_error": 3.442769402894896e-08
+  },
+  {
+   "key": "repair185-2-66",
+   "t": 2,
+   "seed": 66,
+   "mode": "basket_not_lifted",
+   "closes": [
+    198,
+    56
+   ],
+   "lifts_mm": [
+    251.0,
+    15.2
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": true,
+   "attempted": true,
+   "trials": 1,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 100,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 100,
+   "n": 241,
+   "control": "b8af66dbd243053cbd1a3f218a8a3897f4a61c00826b957d22494b9c3a0e066d",
+   "ref": [
+    200000,
+    5
+   ],
+   "prefix_error": 2.9771912601894712e-08
+  },
+  {
+   "key": "repair185-2-80",
+   "t": 2,
+   "seed": 80,
+   "mode": "basket_not_lifted",
+   "closes": [
+    200,
+    55
+   ],
+   "lifts_mm": [
+    253.1,
+    1.3
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 4,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 98,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 27,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 98,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 27,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 27,
+   "n": 282,
+   "control": "490bee8d862c3a4f030a2b9d2c92fb16e5cb733df4e0e651be09ab1fbc742f2b",
+   "ref": [
+    177500,
+    7
+   ],
+   "prefix_error": 2.9790741429280843e-08
+  },
+  {
+   "key": "repair185-2-100",
+   "t": 2,
+   "seed": 100,
+   "mode": "basket_lift_or_stability",
+   "closes": [
+    58,
+    196
+   ],
+   "lifts_mm": [
+    259.6,
+    58.1
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 1,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 39,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 39,
+   "n": 237,
+   "control": "ea967ef57ba3b158a368a0e27ea5eb2185dd6b253e83de5d8cb1cd4032cbfbe3",
+   "ref": [
+    200000,
+    5
+   ],
+   "prefix_error": 2.9685917835031717e-08
+  },
+  {
+   "key": "repair185-2-102",
+   "t": 2,
+   "seed": 102,
+   "mode": "can_not_near_basket",
+   "closes": [
+    59,
+    206
+   ],
+   "lifts_mm": [
+    267.8,
+    54.5
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     8
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 4,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 40,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": true,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 40,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 30,
+   "n": 248,
+   "control": "99d46d157d670b1294c61737aeb737e73c2622afcdc1062f6ea6c95b8b4edb29",
+   "ref": [
+    200000,
+    5
+   ],
+   "prefix_error": 2.9502178811036117e-08
+  },
+  {
+   "key": "repair185-2-108",
+   "t": 2,
+   "seed": 108,
+   "mode": "basket_lift_or_stability",
+   "closes": [
+    56,
+    196
+   ],
+   "lifts_mm": [
+    260.4,
+    58.2
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 37,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 28,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 28,
+   "n": 239,
+   "control": "91840ed35ce7069dadb4b11029a7aa8b88e80239679b48252eb6441b48b1ab12",
+   "ref": [
+    200000,
+    5
+   ],
+   "prefix_error": 2.9785024779904745e-08
+  },
+  {
+   "key": "repair185-2-118",
+   "t": 2,
+   "seed": 118,
+   "mode": "basket_lift_or_stability",
+   "closes": [
+    199,
+    56
+   ],
+   "lifts_mm": [
+    240.8,
+    3153.0
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 1,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 37,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 37,
+   "n": 240,
+   "control": "2d1a723225d6b381f2c86dffa60eabfdfc5ebee74059b398a09a841fd0d2e8c9",
+   "ref": [
+    200000,
+    5
+   ],
+   "prefix_error": 5.085358356637926e-08
+  },
+  {
+   "key": "repair185-2-146",
+   "t": 2,
+   "seed": 146,
+   "mode": "can_not_near_basket",
+   "closes": [
+    213,
+    55
+   ],
+   "lifts_mm": [
+    814.2,
+    68.4
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 1,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 36,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 36,
+   "n": 255,
+   "control": "5d40d355db811374d636cd22b7852bd3afb3c946f0251c083d334f3136bc7341",
+   "ref": [
+    177500,
+    5
+   ],
+   "prefix_error": 2.9502178811036117e-08
+  },
+  {
+   "key": "repair185-2-148",
+   "t": 2,
+   "seed": 148,
+   "mode": "basket_lift_or_stability",
+   "closes": [
+    197,
+    56
+   ],
+   "lifts_mm": [
+    238.2,
+    61.2
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 37,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 28,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 28,
+   "n": 237,
+   "control": "d245e1dd718ac27cc834403288109f1888b862e42a5359e46a182a1c4f0f4de5",
+   "ref": [
+    177500,
+    5
+   ],
+   "prefix_error": 2.9502178811036117e-08
+  },
+  {
+   "key": "repair185-2-166",
+   "t": 2,
+   "seed": 166,
+   "mode": "basket_lift_or_stability",
+   "closes": [
+    200,
+    56
+   ],
+   "lifts_mm": [
+    260.1,
+    151.3
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 3,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 37,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 28,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 37,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 37,
+   "n": 241,
+   "control": "f4361ac2a8e604d09180a3e27d3f287ba7f686fd51f9d5e1c30ba71c6dd523e6",
+   "ref": [
+    177500,
+    8
+   ],
+   "prefix_error": 2.9732566186879694e-08
+  },
+  {
+   "key": "repair185-2-173",
+   "t": 2,
+   "seed": 173,
+   "mode": "can_not_near_basket",
+   "closes": [
+    67,
+    207
+   ],
+   "lifts_mm": [
+    61.8,
+    52.1
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 1,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 48,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 48,
+   "n": 290,
+   "control": "c4770b66e68c6b6a7ca83b2de24806a4515e8b12ee3285c87d916e64244e83e5",
+   "ref": [
+    177500,
+    7
+   ],
+   "prefix_error": 5.079711717925761e-08
+  },
+  {
+   "key": "repair185-2-179",
+   "t": 2,
+   "seed": 179,
+   "mode": "can_not_near_basket",
+   "closes": [
+    201,
+    57
+   ],
+   "lifts_mm": [
+    256.2,
+    59.4
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 1,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 38,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 38,
+   "n": 245,
+   "control": "a31c584c0df3caffe811b15934920cb43a7c6ad98a31525998fff3ba1049b010",
+   "ref": [
+    177500,
+    5
+   ],
+   "prefix_error": 5.093731347827202e-08
+  },
+  {
+   "key": "repair185-2-186",
+   "t": 2,
+   "seed": 186,
+   "mode": "can_not_near_basket",
+   "closes": [
+    66,
+    207
+   ],
+   "lifts_mm": [
+    258.6,
+    62.0
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 1,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 47,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 47,
+   "n": 247,
+   "control": "5e57c0ebbf96787f5d05edd98889bc106fc0a46546f406a6c425c42796a14c93",
+   "ref": [
+    177500,
+    5
+   ],
+   "prefix_error": 4.5983141960803664e-08
+  },
+  {
+   "key": "repair185-2-193",
+   "t": 2,
+   "seed": 193,
+   "mode": "basket_lift_or_stability",
+   "closes": [
+    57,
+    197
+   ],
+   "lifts_mm": [
+    262.6,
+    96.3
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 3,
+   "accepted": false,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 38,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 29,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "place",
+     "cut": 121,
+     "success": false,
+     "stable": false
+    }
+   ]
+  },
+  {
+   "key": "repair185-2-201",
+   "t": 2,
+   "seed": 201,
+   "mode": "basket_not_lifted",
+   "closes": [
+    58,
+    194
+   ],
+   "lifts_mm": [
+    254.0,
+    3.7
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 3,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 101,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 101,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 101,
+   "n": 237,
+   "control": "acc191fe5a400532c39089a2a50940c75b1beb6ac541859fc358ad66493b0885",
+   "ref": [
+    200000,
+    5
+   ],
+   "prefix_error": 2.955651934311021e-08
+  },
+  {
+   "key": "repair185-2-208",
+   "t": 2,
+   "seed": 208,
+   "mode": "can_not_near_basket",
+   "closes": [
+    201,
+    58
+   ],
+   "lifts_mm": [
+    258.2,
+    58.5
+   ],
+   "trigger": 1,
+   "alternatives": [
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     8
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 3,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 39,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 39,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 39,
+   "n": 244,
+   "control": "d4bc69127f0aa1695287671a713aef2aa7b6eea50e92d341f45bbc8541e2bf49",
+   "ref": [
+    177500,
+    8
+   ],
+   "prefix_error": 2.9649771304818273e-08
+  },
+  {
+   "key": "repair185-2-215",
+   "t": 2,
+   "seed": 215,
+   "mode": "basket_lift_or_stability",
+   "closes": [
+    61,
+    203
+   ],
+   "lifts_mm": [
+    252.1,
+    87.7
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 42,
+     "success": true,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 30,
+   "n": 247,
+   "control": "0ad5078fb7ca01b50a1724204312b2658265d260c7b9a571680b25ec4ab39a8c",
+   "ref": [
+    177500,
+    5
+   ],
+   "prefix_error": 2.9502178811036117e-08
+  },
+  {
+   "key": "repair185-2-221",
+   "t": 2,
+   "seed": 221,
+   "mode": "can_not_near_basket",
+   "closes": [
+    70,
+    217
+   ],
+   "lifts_mm": [
+    291.3,
+    44.1
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     8
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 51,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 30,
+   "n": 297,
+   "control": "004dbb5041edcf1b95d16541f1595c99a5a219ae8885e6e6710d35e7e46146b3",
+   "ref": [
+    177500,
+    7
+   ],
+   "prefix_error": 5.5968992995758526e-08
+  },
+  {
+   "key": "repair185-2-222",
+   "t": 2,
+   "seed": 222,
+   "mode": "can_not_near_basket",
+   "closes": [
+    63,
+    202
+   ],
+   "lifts_mm": [
+    96.1,
+    57.6
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 1,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 44,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 44,
+   "n": 243,
+   "control": "db1c1b8a09311ea8ec0f4b8e75204a58852635fee01b8ede771d71dccf09854c",
+   "ref": [
+    177500,
+    5
+   ],
+   "prefix_error": 5.400840463742895e-08
+  },
+  {
+   "key": "repair185-2-223",
+   "t": 2,
+   "seed": 223,
+   "mode": "basket_lift_or_stability",
+   "closes": [
+    66,
+    209
+   ],
+   "lifts_mm": [
+    318.8,
+    49.9
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 47,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 30,
+   "n": 251,
+   "control": "11564c98fc4ebcabc1e72f0ae1e7438c4a686ebecce18ead3f9c514f8d5c645b",
+   "ref": [
+    177500,
+    5
+   ],
+   "prefix_error": 5.7442417489284026e-08
+  },
+  {
+   "key": "repair185-2-243",
+   "t": 2,
+   "seed": 243,
+   "mode": "can_not_near_basket",
+   "closes": [
+    203,
+    55
+   ],
+   "lifts_mm": [
+    844.4,
+    62.5
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 36,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 27,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 27,
+   "n": 248,
+   "control": "62f080357194d2ba6ca234d03cc4d0fb8565d9b7e85ffd4f116eddac691bc996",
+   "ref": [
+    200000,
+    5
+   ],
+   "prefix_error": 2.979114666068483e-08
+  },
+  {
+   "key": "repair185-2-269",
+   "t": 2,
+   "seed": 269,
+   "mode": "can_not_near_basket",
+   "closes": [
+    202,
+    59
+   ],
+   "lifts_mm": [
+    40.9,
+    149.7
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 3,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 40,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 40,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 40,
+   "n": 286,
+   "control": "3df2aaf204abed32ba9f00a53e2139e37663238c951fdd8439ecc20c52c58190",
+   "ref": [
+    177500,
+    7
+   ],
+   "prefix_error": 4.393480201869693e-08
+  },
+  {
+   "key": "repair185-4-56",
+   "t": 4,
+   "seed": 56,
+   "mode": "object_not_lifted",
+   "closes": [
+    63,
+    63
+   ],
+   "lifts_mm": [
+    281.9,
+    11.3
+   ],
+   "trigger": 1,
+   "alternatives": [
+    [
+     177500,
+     8
+    ]
+   ],
+   "train_scene": true,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 44,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 30,
+   "n": 161,
+   "control": "9905dc059d7faf359af963165f6a910334bd1ea67e5af59623f07e37582b77e1",
+   "ref": [
+    177500,
+    8
+   ],
+   "prefix_error": 2.9714742666442362e-08
+  },
+  {
+   "key": "repair185-4-130",
+   "t": 4,
+   "seed": 130,
+   "mode": "object_not_lifted",
+   "closes": [
+    61,
+    61
+   ],
+   "lifts_mm": [
+    231.7,
+    2.1
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": true,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 42,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 30,
+   "n": 163,
+   "control": "bcef59663335fdf09b4ba8af2345823618187c7c9ef3447be26abb4f7fef5c44",
+   "ref": [
+    200000,
+    5
+   ],
+   "prefix_error": 2.9502178811036117e-08
+  },
+  {
+   "key": "repair185-4-187",
+   "t": 4,
+   "seed": 187,
+   "mode": "object_not_lifted",
+   "closes": [
+    61,
+    60
+   ],
+   "lifts_mm": [
+    219.3,
+    5.0
+   ],
+   "trigger": 0,
+   "alternatives": [],
+   "train_scene": true,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "scan_retarget",
+   "cut": 16,
+   "n": 168,
+   "control": "77be50b8c143612f108e556b3f9db789fec94e195039bcddca0fe97b9d41a1cc",
+   "ref": 130,
+   "prefix_error": 2.9628958730931743e-08
+  },
+  {
+   "key": "repair185-4-191",
+   "t": 4,
+   "seed": 191,
+   "mode": "scan_alignment_or_hold",
+   "closes": [
+    57,
+    57
+   ],
+   "lifts_mm": [
+    410.3,
+    70.9
+   ],
+   "trigger": 0,
+   "alternatives": [],
+   "train_scene": true,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "scan_retarget",
+   "cut": 16,
+   "n": 169,
+   "control": "9d3663a9b0614032d9ddc18a01504230bb18ff0ebe6662ef618a69180cd65806",
+   "ref": 56,
+   "prefix_error": 2.9502178811036117e-08
+  },
+  {
+   "key": "repair185-4-224",
+   "t": 4,
+   "seed": 224,
+   "mode": "scan_alignment_or_hold",
+   "closes": [
+    59,
+    59
+   ],
+   "lifts_mm": [
+    212.5,
+    82.1
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 8,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 94,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 94,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "scan_retarget",
+   "cut": 16,
+   "n": 146,
+   "control": "3f152c3ae41ae45a4bfa94314534fc02d3f94289cc093f2e403528ad85967044",
+   "ref": 118,
+   "prefix_error": 2.9502178811036117e-08
+  },
+  {
+   "key": "repair185-4-323",
+   "t": 4,
+   "seed": 323,
+   "mode": "scan_alignment_or_hold",
+   "closes": [
+    58,
+    59
+   ],
+   "lifts_mm": [
+    219.0,
+    71.6
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 96,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 30,
+   "n": 157,
+   "control": "181ad26509c91265ec270770718c52ec707daec614fe1677ac3b0cc2d911aa9c",
+   "ref": [
+    177500,
+    5
+   ],
+   "prefix_error": 2.9502178811036117e-08
+  },
+  {
+   "key": "repair185-4-377",
+   "t": 4,
+   "seed": 377,
+   "mode": "scan_alignment_or_hold",
+   "closes": [
+    57,
+    57
+   ],
+   "lifts_mm": [
+    382.3,
+    679.7
+   ],
+   "trigger": 3,
+   "alternatives": [
+    [
+     177500,
+     8
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 93,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 29,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 29,
+   "n": 447,
+   "control": "53a18d1fdf6818fe5b742670f222c322b7416fd64778c26384e298072b6c31c2",
+   "ref": [
+    177500,
+    8
+   ],
+   "prefix_error": 2.9502178811036117e-08
+  },
+  {
+   "key": "repair185-4-411",
+   "t": 4,
+   "seed": 411,
+   "mode": "object_not_lifted",
+   "closes": [
+    57,
+    57
+   ],
+   "lifts_mm": [
+    218.8,
+    15.0
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 1,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 38,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 38,
+   "n": 158,
+   "control": "bff87fb4d07fbe88c91eaa4e080183d6729b30e2399ea2a63c0ed8fe55461228",
+   "ref": [
+    177500,
+    8
+   ],
+   "prefix_error": 2.9539743873208124e-08
+  },
+  {
+   "key": "repair185-4-427",
+   "t": 4,
+   "seed": 427,
+   "mode": "scan_alignment_or_hold",
+   "closes": [
+    59,
+    58
+   ],
+   "lifts_mm": [
+    214.9,
+    231.4
+   ],
+   "trigger": 1,
+   "alternatives": [
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 95,
+     "success": true,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 30,
+   "n": 313,
+   "control": "4a70ee941dde1544bdd0beb886acb22345186b475e9b7a12b844d856670874cb",
+   "ref": [
+    177500,
+    6
+   ],
+   "prefix_error": 2.978731394875922e-08
+  },
+  {
+   "key": "repair185-4-493",
+   "t": 4,
+   "seed": 493,
+   "mode": "scan_alignment_or_hold",
+   "closes": [
+    57,
+    57
+   ],
+   "lifts_mm": [
+    211.3,
+    75.4
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     7
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 2,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 94,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 29,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 29,
+   "n": 178,
+   "control": "d3b33858e031c6622f12de55eb348fa3c7d49d4f84385c3c073b65c65ccda6da",
+   "ref": [
+    177500,
+    7
+   ],
+   "prefix_error": 2.9502178811036117e-08
+  },
+  {
+   "key": "repair185-4-501",
+   "t": 4,
+   "seed": 501,
+   "mode": "scan_alignment_or_hold",
+   "closes": [
+    56,
+    56
+   ],
+   "lifts_mm": [
+    215.0,
+    75.0
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 4,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 93,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 28,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 93,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 28,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 28,
+   "n": 149,
+   "control": "251f30312bab92c89507567971f16c94cdce61e9189422bab121c393df850415",
+   "ref": [
+    177500,
+    8
+   ],
+   "prefix_error": 2.9502178811036117e-08
+  },
+  {
+   "key": "repair185-4-517",
+   "t": 4,
+   "seed": 517,
+   "mode": "scan_alignment_or_hold",
+   "closes": [
+    56,
+    56
+   ],
+   "lifts_mm": [
+    331.5,
+    732.4
+   ],
+   "trigger": 2,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     177500,
+     7
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 3,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 93,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 28,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 93,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 93,
+   "n": 325,
+   "control": "39306b997263eb63bb33d212444ee777de9c93dab3d4efae059b758bc08d76d9",
+   "ref": [
+    177500,
+    7
+   ],
+   "prefix_error": 2.9766989984025827e-08
+  },
+  {
+   "key": "repair185-4-537",
+   "t": 4,
+   "seed": 537,
+   "mode": "object_not_lifted",
+   "closes": [
+    64,
+    64
+   ],
+   "lifts_mm": [
+    185.7,
+    3.9
+   ],
+   "trigger": 1,
+   "alternatives": [
+    [
+     200000,
+     5
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 1,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 45,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 45,
+   "n": 163,
+   "control": "a73c590aaeae5388b191c15741afafd1ed06d7a3789dcdae693ec08a9cd0690c",
+   "ref": [
+    200000,
+    5
+   ],
+   "prefix_error": 2.972884605156878e-08
+  },
+  {
+   "key": "repair185-4-541",
+   "t": 4,
+   "seed": 541,
+   "mode": "scan_alignment_or_hold",
+   "closes": [
+    61,
+    60
+   ],
+   "lifts_mm": [
+    219.7,
+    55.8
+   ],
+   "trigger": 1,
+   "alternatives": [
+    [
+     200000,
+     5
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 5,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 97,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "axis",
+     "cut": 151,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "axis",
+     "cut": 151,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "axis",
+     "cut": 151,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "axis",
+   "cut": 151,
+   "n": 161,
+   "control": "a0c5b54b34a064e8fffb4012260bc8ec156b75d6e9b6813b994a8858da7bd39d",
+   "ref": 0.25,
+   "prefix_error": 2.958551836851342e-08
+  },
+  {
+   "key": "repair185-4-607",
+   "t": 4,
+   "seed": 607,
+   "mode": "scan_alignment_or_hold",
+   "closes": [
+    62,
+    62
+   ],
+   "lifts_mm": [
+    206.1,
+    275.9
+   ],
+   "trigger": 1,
+   "alternatives": [
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 3,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 99,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "axis",
+     "cut": 181,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "axis",
+   "cut": 181,
+   "n": 188,
+   "control": "ab86f26b7743797022aec023af5a14555ffc8ff7cd9b7cac7eb035c5907ea082",
+   "ref": 0.55,
+   "prefix_error": 2.97291851136805e-08
+  },
+  {
+   "key": "repair185-4-627",
+   "t": 4,
+   "seed": 627,
+   "mode": "scan_alignment_or_hold",
+   "closes": [
+    60,
+    59
+   ],
+   "lifts_mm": [
+    253.1,
+    222.2
+   ],
+   "trigger": 2,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 5,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 97,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 97,
+     "success": true,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": true,
+     "stable": false
+    },
+    {
+     "mode": "axis",
+     "cut": 371,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "axis",
+   "cut": 371,
+   "n": 375,
+   "control": "b7f14fa9269b6dcad842f5f3697fc3193a7a9134e26bef574e997e5a1bdc86fb",
+   "ref": 0.55,
+   "prefix_error": 2.978298718758765e-08
+  },
+  {
+   "key": "repair185-4-731",
+   "t": 4,
+   "seed": 731,
+   "mode": "scan_alignment_or_hold",
+   "closes": [
+    58,
+    58
+   ],
+   "lifts_mm": [
+    180.5,
+    286.1
+   ],
+   "trigger": 1,
+   "alternatives": [
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 6,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 94,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 94,
+     "success": true,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "axis",
+     "cut": 138,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "axis",
+     "cut": 138,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "axis",
+   "cut": 138,
+   "n": 151,
+   "control": "41673ae07e5b1262a66ee72f50b74c1e89126216f9f9824de83cbe96c92b8ba4",
+   "ref": 0.85,
+   "prefix_error": 2.9782324162397344e-08
+  },
+  {
+   "key": "repair185-4-760",
+   "t": 4,
+   "seed": 760,
+   "mode": "scan_alignment_or_hold",
+   "closes": [
+    58,
+    57
+   ],
+   "lifts_mm": [
+    187.7,
+    62.2
+   ],
+   "trigger": 1,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 7,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 94,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 29,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 94,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 29,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "axis",
+     "cut": 313,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "axis",
+     "cut": 313,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "axis",
+     "cut": 313,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "axis",
+   "cut": 313,
+   "n": 324,
+   "control": "a4cbe90bb32d7fc69c6b48360ae74e753367df9174bfe43c42ee9f36222e75b3",
+   "ref": 0.25,
+   "prefix_error": 2.9782729060734425e-08
+  },
+  {
+   "key": "repair185-4-775",
+   "t": 4,
+   "seed": 775,
+   "mode": "object_not_lifted",
+   "closes": [
+    58,
+    58
+   ],
+   "lifts_mm": [
+    207.2,
+    26.5
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     177500,
+     7
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 4,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 39,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": true,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "scan_retarget",
+   "cut": 16,
+   "n": 161,
+   "control": "7f3a25d09a55d8586b2b5f26d3038896b3a1641a1a06bbac57017889eb70d229",
+   "ref": 56,
+   "prefix_error": 2.9671246126738993e-08
+  },
+  {
+   "key": "repair185-4-807",
+   "t": 4,
+   "seed": 807,
+   "mode": "scan_alignment_or_hold",
+   "closes": [
+    57,
+    57
+   ],
+   "lifts_mm": [
+    218.6,
+    81.2
+   ],
+   "trigger": 0,
+   "alternatives": [
+    [
+     200000,
+     5
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 6,
+   "accepted": false,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 93,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 29,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    }
+   ]
+  },
+  {
+   "key": "repair185-4-864",
+   "t": 4,
+   "seed": 864,
+   "mode": "scan_alignment_or_hold",
+   "closes": [
+    62,
+    62
+   ],
+   "lifts_mm": [
+    378.4,
+    88.9
+   ],
+   "trigger": 1,
+   "alternatives": [
+    [
+     200000,
+     5
+    ],
+    [
+     177500,
+     8
+    ],
+    [
+     177500,
+     6
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 11,
+   "accepted": false,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 98,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 98,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "axis",
+     "cut": 83,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "axis",
+     "cut": 83,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "axis",
+     "cut": 83,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    }
+   ]
+  },
+  {
+   "key": "repair185-4-902",
+   "t": 4,
+   "seed": 902,
+   "mode": "object_not_lifted",
+   "closes": [
+    66,
+    67
+   ],
+   "lifts_mm": [
+    217.1,
+    7.6
+   ],
+   "trigger": 1,
+   "alternatives": [],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 4,
+   "accepted": false,
+   "tests": [
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    }
+   ]
+  },
+  {
+   "key": "repair185-4-937",
+   "t": 4,
+   "seed": 937,
+   "mode": "scan_alignment_or_hold",
+   "closes": [
+    64,
+    65
+   ],
+   "lifts_mm": [
+    176.2,
+    37.7
+   ],
+   "trigger": 1,
+   "alternatives": [
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     8
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 8,
+   "accepted": false,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 100,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 100,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "phase_bridge",
+     "cut": 30,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    }
+   ]
+  },
+  {
+   "key": "repair185-4-1055",
+   "t": 4,
+   "seed": 1055,
+   "mode": "object_not_lifted",
+   "closes": [
+    69,
+    69
+   ],
+   "lifts_mm": [
+    230.2,
+    1.5
+   ],
+   "trigger": 1,
+   "alternatives": [],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 4,
+   "accepted": false,
+   "tests": [
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    },
+    {
+     "mode": "scan_retarget",
+     "cut": 16,
+     "success": false,
+     "stable": false
+    }
+   ]
+  },
+  {
+   "key": "repair185-4-1066",
+   "t": 4,
+   "seed": 1066,
+   "mode": "scan_alignment_or_hold",
+   "closes": [
+    57,
+    57
+   ],
+   "lifts_mm": [
+    499.1,
+    784.9
+   ],
+   "trigger": 3,
+   "alternatives": [
+    [
+     177500,
+     5
+    ],
+    [
+     177500,
+     7
+    ],
+    [
+     177500,
+     8
+    ]
+   ],
+   "train_scene": false,
+   "attempted": true,
+   "trials": 1,
+   "accepted": true,
+   "tests": [
+    {
+     "mode": "phase_bridge",
+     "cut": 93,
+     "success": true,
+     "stable": true
+    }
+   ],
+   "mode_teacher": "phase_bridge",
+   "cut": 93,
+   "n": 155,
+   "control": "ba51fb948b117cc7881603ce1d34da619fa6b6d1c894a8fe949be2f9c85c828f",
+   "ref": [
+    177500,
+    5
+   ],
+   "prefix_error": 2.9502178811036117e-08
+  }
+ ]
+}

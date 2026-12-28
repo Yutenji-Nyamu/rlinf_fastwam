@@ -59,11 +59,11 @@ def invoke(label,script,args,env=None):
     return rc,tail
 
 def done(mode):
-    p={'probe':Y/'probe.json','train':Y/'run/done.json','eval':Y/'eval/step-060000/done.json'}[mode]
+    p={'probe':Y/'probe.json','train':Y/'run/done.json','eval':Y/'eval/step-120000/done.json'}[mode]
     if not p.is_file():return False
     r=read(p)
-    if mode=='probe':return r.get('passed') is True
-    if mode=='train':return r.get('step')==60000 and (Y/'run/step-060000.pt').is_file()
+    if mode=='probe':return r.get('passed') is True and r['batch']==64
+    if mode=='train':return r.get('step')==120000 and (Y/'run/step-120000.pt').is_file()
     return r.get('rollouts')==4800 and r.get('groups')==778
 
 def capacity(mode):
@@ -90,6 +90,11 @@ def runx(mode):
         else:
             with exclusive():rc,msg=invoke(mode,X/'train185.py',[mode])
         if not rc and done(mode):break
+        if rc==75 and mode=='train' and (Y/'request-yield').is_file():
+            ck=read(Y/'run/yielded.json')['step']
+            assert ck==read(Y/'run/latest.json')['step'] and ck%500==0
+            stage('x185_yielded',step=ck)
+            return
         if 'X185_CAPACITY_EXHAUSTED' in msg or rc==0 or not transient(rc,msg):
             raise RuntimeError((mode,rc,msg[-800:]))
         progress=max([int(p.stem.split('-')[1]) for p in (Y/'run').glob('step-??????.pt')]+[0])
@@ -99,20 +104,17 @@ def runx(mode):
 
 def replace():
     owner();receipts();Y.mkdir(exist_ok=True)
-    # The original single-task call is intercepted before start(). The two 183 checks use
-    # its unmodified boundary receipt and restore the original training source themselves.
-    if not (R/'fitO1/returned.json').is_file():
-        with exclusive():rc,msg=invoke('ora',R/'after183.py',['run','fitO1'])
-        if rc or not (R/'fitO1/returned.json').is_file():raise RuntimeError(('ora',rc,msg[-420:]))
-    if (R/'blindrun185.py').is_file() and (R/'blind185.armed').exists():
-        stage('review185')
-        with exclusive():rc,_=invoke('review',R/'blindrun185.py',['run'])
-        print('review status',rc,flush=True)
+    # OraSim and blind review have receipts. Retire the output-only Ora diagnostic.
     stage('x185_preflight')
     while not (X/'released185.json').is_file():
         time.sleep(20);owner()
     verify()
-    for mode in ('probe','train','eval'):runx(mode)
+    for mode in ('probe','train','eval'):
+        runx(mode)
+        if not done(mode):return
+    if not (H/'pi185/released-tail.json').is_file():
+        stage('pi185_priority')
+        return
     receipts()
     assert all(done(k)for k in ('probe','train','eval'))
     stage('research_done',replacement='x185')

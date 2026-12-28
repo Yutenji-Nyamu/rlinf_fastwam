@@ -1,7 +1,7 @@
 """Run from review146/x185. The external 182 owner selects CUDA 5,6 and owns retries.
 
 python3 -Bu train185.py prepare   # CPU only
-python3 -Bu train185.py probe     # real 128 batch, both optimizer stages, no published weights
+python3 -Bu train185.py probe     # real 64 batch, both optimizer stages, no published weights
 python3 -Bu train185.py train     # resume atomically at a completed 500-step boundary
 """
 from pathlib import Path
@@ -21,7 +21,25 @@ PY = Path.home()/'venvs/fastwam-7faa-py310-cu128/bin/python'
 VERS = 185
 CACHE_SHAPE = (200, 1024)
 PROBE = 4
-MICROS = (64, 32, 16)
+MICROS = (32, 16, 8)
+def shared_fd():
+    """Python 3.10 in the 183 venv omits os.memfd_create; use the Linux ABI."""
+    import ctypes
+    libc = ctypes.CDLL(None, use_errno=True)
+    if hasattr(libc, 'memfd_create'):
+        fn = libc.memfd_create
+        fn.argtypes = [ctypes.c_char_p, ctypes.c_uint]
+        fn.restype = ctypes.c_int
+        fd = fn(b'x185-prefix', 1)
+    else:
+        if os.uname().machine != 'x86_64':
+            raise RuntimeError('memfd_create ABI unavailable')
+        fd = libc.syscall(319, b'x185-prefix', 1)
+    if fd < 0:
+        err=ctypes.get_errno()
+        raise OSError(err,os.strerror(err))
+    return fd
+
 RUN = ROOT.parents[1]/'handoff182/x185/run'
 
 
@@ -85,7 +103,7 @@ def progress():
     if not latest.is_file():
         return 0
     step = read(latest)['step']
-    assert 0<step<=60000 and step%500==0
+    assert 0<step<=120000 and step%500==0
     for name in ('step','optimizer'):
         p = RUN/f'{name}-{step:06d}.pt'
         assert p.is_file() and p.stat().st_size==read(latest)[name+'_bytes']
@@ -104,6 +122,13 @@ class DeviceCapacity(RuntimeError):
     pass
 
 
+def handoff(step, token):
+    from xdata import write
+    assert step and step==progress()
+    write(RUN/'yielded.json',dict(step=step,token=token,exit=75,time=time.time()))
+    print('X185_YIELD checkpoint',step,flush=True)
+
+
 def supervise(mode):
     from xdata import D, read
     first = MICROS[0] if mode=='probe' else read(D/'probe.json')['micro']
@@ -116,14 +141,14 @@ def supervise(mode):
             return
         except DeviceCapacity:
             print('X185 retry smaller only after device allocation failure',micro)
-    raise RuntimeError('X185_CAPACITY_EXHAUSTED at 16x4, global batch held at 128')
+    raise RuntimeError('X185_CAPACITY_EXHAUSTED at 8x4, global batch held at 64')
 
 
 def attempt(mode, micro):
     from xdata import D,STEPS,read,write,UPSTREAM,digest,WEIGHTS
     RUN.mkdir(exist_ok=True)
     meta = read(D/'prepared.json')
-    assert meta['version']==VERS and meta['draws']==digest(D/'draws.npy')
+    assert meta['batch']==64 and meta['steps']==STEPS and meta['version']==VERS and meta['draws']==digest(D/'draws.npy')
     assert meta['base']==UPSTREAM
     probe = mode=='probe'
     if probe:
@@ -131,11 +156,14 @@ def attempt(mode, micro):
     else:
         test = read(D/'probe.json')
         assert test['passed'] and test['draws']==meta['draws'] and test['base']==UPSTREAM
-        assert test['micro']==micro and test['micro']*test['accumulation']==64
+        assert test['micro']==micro and test['micro']*test['accumulation']==32
     initial = 0 if probe else progress()
     if initial==STEPS:
         publish_done()
         return
+    if not probe and initial and (D/'request-yield').exists():
+        handoff(initial,'preflight')
+        raise SystemExit(75)
     if shutil.disk_usage(D).free < 18*2**30:
         raise OSError('not enough free fast disk for atomic checkpoints')
     count = len(indices(mode, initial))
@@ -143,10 +171,10 @@ def attempt(mode, micro):
     free = int(next(l for l in Path('/proc/meminfo').read_text().splitlines()
                     if l.startswith('MemAvailable:')).split()[1])*1024
     print(mode,'from',initial,'cache keys',count,'GiB',round(size/2**30,2),'available',round(free/2**30,2),
-          'micro',micro,'accumulation',64//micro,'global',128)
+          'micro',micro,'accumulation',32//micro,'global',64)
     if free < size+80*2**30:
         raise MemoryError('insufficient free host RAM for frozen prefix')
-    fd = os.memfd_create('x185-prefix')
+    fd = shared_fd()
     os.ftruncate(fd, size)
     with socket.socket() as port:
         port.bind(('127.0.0.1',0))
@@ -184,11 +212,15 @@ def attempt(mode, micro):
                 p.wait()
     if probe:
         records = [read(D/f'probe-rank{r}.json') for r in (0,1)]
-        assert all(v['passed'] and v['batch']==128 and v['micro']==micro for v in records)
+        assert all(v['passed'] and v['batch']==64 and v['micro']==micro for v in records)
         assert records[0]['sample']==records[1]['sample']
-        write(D/'probe.json',dict(passed=True,version=VERS,draws=meta['draws'],base=UPSTREAM,ranks=records,
-                                  micro=micro,accumulation=64//micro))
+        write(D/'probe.json',dict(passed=True,batch=64,version=VERS,draws=meta['draws'],base=UPSTREAM,ranks=records,
+                                  micro=micro,accumulation=32//micro))
     else:
+        marker=RUN/'yielded.json'
+        if marker.exists() and read(marker)['token']==token:
+            assert read(marker)['step']==progress()
+            raise SystemExit(75)
         publish_done()
 
 
@@ -267,9 +299,9 @@ def optim_groups(model):
 
 def rates(i):
     import math
-    if i<1000:
+    if i<2000:
         return 0.,1e-5,1e-4
-    f = ((i+1-1000)/1000 if i<2000 else .1+.45*(1+math.cos(math.pi*(i+1-2000)/58000)))
+    f = ((i+1-2000)/2000 if i<4000 else .1+.45*(1+math.cos(math.pi*(i+1-4000)/116000)))
     return 1e-4*f,1e-5*f,1e-4*f
 
 
@@ -280,7 +312,7 @@ def save(step, model, opt, loss, history):
     out = RUN/f'optimizer-{step:06d}.pt'
     history[str(step)] = loss
     best = min((int(k) for k in history),key=lambda k:history[str(k)])
-    compare = list(dict.fromkeys([step,best]+([54000] if step>=54000 else [])))
+    compare = list(dict.fromkeys([step,best]+([108000] if step>=108000 else [])))
     for dest,state in ((at,dict(model=model.state_dict(),step=step,context=[100,100],window=160,version=VERS)),
                        (out,opt.state_dict())):
         temp = dest.with_suffix('.part')
@@ -301,12 +333,12 @@ def accumulate(ddp,context,state,noise,target,mask,valid,micro):
     """One rank, one full update. Sample-weight the per-window loss.
 
     loss_parts normalizes each arm / term by its own valid weighted sum,
-    then averages windows. All ranks have 64 windows. DDP averages ranks.
+    then averages windows. All ranks have 32 windows. DDP averages ranks.
     """
     import torch
     from xmodel import loss_parts
     n=len(target)
-    assert n==64 and micro in MICROS and n%micro==0
+    assert n==32 and micro in MICROS and n%micro==0
     total=target.new_zeros(3,dtype=torch.float32)
     for start in range(0,n,micro):
         idx=slice(start,start+micro)
@@ -374,7 +406,7 @@ def worker(mode, rank, fd, micro):
         # Replays are keyed by the original global step, including dropout.
         torch.cuda.manual_seed(18500000+i*2+rank)
         opt.zero_grad(set_to_none=True)
-        lr = rates(([0,999,1499,1999][i]) if probe else i)
+        lr = rates(([0,1999,2999,3999][i]) if probe else i)
         for g,value in zip(opt.param_groups,lr):
             g['lr']=value
         ids,state,action,mask,valid = data.batch(i,rank)
@@ -391,7 +423,7 @@ def worker(mode, rank, fd, micro):
         recent.append(sum(metrics))
         if probe or (i+1)%25==0:
             data_row=dict(step=i+1,parts=metrics,loss=recent[-1],norm=norm.item(),lr=lr,
-                          micro=micro,accumulation=64//micro,global_batch=BATCH,
+                          micro=micro,accumulation=32//micro,global_batch=BATCH,
                           elapsed=round(time.monotonic()-t,3),seconds=round(took,4),
                           peak_GiB=round(torch.cuda.max_memory_allocated()/2**30,3),
                           reserved_GiB=round(torch.cuda.max_memory_reserved()/2**30,3))
@@ -406,11 +438,18 @@ def worker(mode, rank, fd, micro):
             if not rank:
                 save(i+1,raw,opt,float(np.mean(recent[-100:])),history)
             recent.clear()
-            dist.barrier()
+            # Rank 0 alone samples the request after saving. Both ranks must stop together.
+            stop=torch.tensor(int(not rank and i+1<STEPS and (D/'request-yield').exists()),
+                              device='cuda',dtype=torch.int32)
+            dist.broadcast(stop,src=0)
+            if stop.item():
+                if not rank:
+                    handoff(i+1,os.environ['X185_RUN'])
+                break
     if probe:
         assert (old_mask!=raw.mask_proj.weight).any() and (old_core!=raw.tr.blocks[0].norm1.weight).any()
         write(D/f'probe-rank{rank}.json',dict(passed=True,batch=BATCH,rank=rank,steps=step_logs,
-               micro=micro,accumulation=64//micro,
+               micro=micro,accumulation=32//micro,
                sample=raw.mask_proj.weight.detach()[0,:8].tolist()))
     dist.barrier()
     dist.destroy_process_group()
