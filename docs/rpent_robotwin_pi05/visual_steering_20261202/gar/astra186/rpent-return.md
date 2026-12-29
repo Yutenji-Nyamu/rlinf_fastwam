@@ -1,10 +1,12 @@
 # 186 · 先复用已经跑过的 RPent
 
-[历史工具和监视器](../../10_AGENT_TOOLS_AND_RECOVERY.md) · [原版运动工具](../../../../../exports/visual-steering-1202/inference/upstream/robots/robotwin/primitives.py#L312) · [项目扩展](../../../../../exports/visual-steering-1202/inference/agent_tools.py) · [分段接口对照](../astra186.md)
+[历史工具和监视器](../../10_AGENT_TOOLS_AND_RECOVERY.md) · 原版运动工具（本机上游 `robots/robotwin/primitives.py` 第 312 行） · [项目扩展](../../../../../exports/visual-steering-1202/inference/agent_tools.py) · [分段接口对照](../astra186.md)
 
 **直接控制首测优先走原 RPent。** 上层看三机位与双臂状态，调用移动或夹爪工具，环境负责规划、执行和原生判分。后续再接 X-GAR，单独比较同一批目标是否能少发几次。
 
 ## 最新结果 · Astra 直接控制抽屉 0 号成功
+
+[从成功记录中保留哪些工具、五类回执及 24 轮离线复算](feedback.md)
 
 **24 次模型决策，364 / 700 步。** 右手拉开抽屉并保持，左手夹起魔方。直达放置点的规划失败后，Astra 改经抽屉左侧中间点。连续两次腕端未到位，它调整腕姿，再松爪。原始仿真器和 RPent 均判成功。[24 轮模型选择、工具参数、回执与计量](drawer0-final.json)
 
