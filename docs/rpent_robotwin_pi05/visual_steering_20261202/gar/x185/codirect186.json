@@ -1,0 +1,1158 @@
+[
+  {
+    "seed": 1097,
+    "task": "Put the plastic blue stapler with metal parts into the light wood cabinet's drawer once it is opened.",
+    "model": "gpt-6.3-astra",
+    "success": true,
+    "steps": 354,
+    "calls": 21,
+    "init_s": 109.297,
+    "elapsed_s": 828.641,
+    "live_s": 719.344,
+    "model_s": 366.688,
+    "tools_s": 337.53,
+    "turns": [
+      {
+        "turn": 1,
+        "steps": 0,
+        "decision": {
+          "progress": "先测量下层抽屉把手及柜面的三维位置，准备抓住把手拉开抽屉。",
+          "call": {
+            "tool": "sample_world_xyz",
+            "args": {
+              "view": "head",
+              "pixels": [
+                [
+                  69,
+                  120
+                ],
+                [
+                  69,
+                  135
+                ],
+                [
+                  69,
+                  155
+                ],
+                [
+                  69,
+                  170
+                ],
+                [
+                  69,
+                  185
+                ],
+                [
+                  69,
+                  205
+                ],
+                [
+                  69,
+                  218
+                ],
+                [
+                  68,
+                  150
+                ],
+                [
+                  70,
+                  150
+                ],
+                [
+                  75,
+                  150
+                ],
+                [
+                  85,
+                  170
+                ],
+                [
+                  55,
+                  170
+                ],
+                [
+                  2,
+                  165
+                ],
+                [
+                  110,
+                  165
+                ]
+              ]
+            }
+          }
+        },
+        "model_s": 22.281,
+        "tool_s": 0.0042,
+        "feedback": {}
+      },
+      {
+        "turn": 2,
+        "steps": 0,
+        "decision": {
+          "progress": "已定位下层抽屉把手，右臂先移到把手前方，准备上下夹持。",
+          "call": {
+            "tool": "move_to",
+            "args": {
+              "arm": "right",
+              "xyz": [
+                0.035,
+                -0.155,
+                0.868
+              ],
+              "quat": [
+                0.5,
+                0.5,
+                0.5,
+                0.5
+              ]
+            }
+          }
+        },
+        "model_s": 15.547,
+        "tool_s": 37.2831,
+        "feedback": {
+          "executed_steps": 0,
+          "stop_reason": "plan_failed",
+          "completed": false
+        }
+      },
+      {
+        "turn": 3,
+        "steps": 25,
+        "decision": {
+          "progress": "上次接近规划失败，调整右腕朝向并从把手右侧前方接近。",
+          "call": {
+            "tool": "move_to",
+            "args": {
+              "arm": "right",
+              "xyz": [
+                0.065,
+                -0.175,
+                0.88
+              ],
+              "quat": [
+                0.5,
+                -0.5,
+                -0.5,
+                0.5
+              ]
+            }
+          }
+        },
+        "model_s": 18.297,
+        "tool_s": 13.9215,
+        "feedback": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "completed": true
+        }
+      },
+      {
+        "turn": 4,
+        "steps": 50,
+        "decision": {
+          "progress": "右臂已到达把手前方，向前对准下层把手，准备夹紧。",
+          "call": {
+            "tool": "move_to",
+            "args": {
+              "arm": "right",
+              "xyz": [
+                0.065,
+                -0.091,
+                0.869
+              ],
+              "quat": null
+            }
+          }
+        },
+        "model_s": 20.578,
+        "tool_s": 16.4013,
+        "feedback": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "completed": true
+        }
+      },
+      {
+        "turn": 5,
+        "steps": 75,
+        "decision": {
+          "progress": "右夹爪中心距把手约 2 厘米，再向前靠近并对准把手。",
+          "call": {
+            "tool": "move_to",
+            "args": {
+              "arm": "right",
+              "xyz": [
+                0.055,
+                -0.085,
+                0.869
+              ],
+              "quat": null
+            }
+          }
+        },
+        "model_s": 23.891,
+        "tool_s": 16.9133,
+        "feedback": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "completed": true
+        }
+      },
+      {
+        "turn": 6,
+        "steps": 85,
+        "decision": {
+          "progress": "右夹爪已抵近抽屉面板，先闭合夹爪，尝试夹住下层把手。",
+          "call": {
+            "tool": "set_gripper",
+            "args": {
+              "arm": "right",
+              "val": 0
+            }
+          }
+        },
+        "model_s": 18.875,
+        "tool_s": 7.5749,
+        "feedback": {
+          "executed_steps": 10,
+          "stop_reason": "completed",
+          "completed": true,
+          "gripper_val": 0.0
+        }
+      },
+      {
+        "turn": 7,
+        "steps": 110,
+        "decision": {
+          "progress": "右夹爪已闭合，先向后拉动约 8 厘米，确认抽屉是否随动。",
+          "call": {
+            "tool": "move_to",
+            "args": {
+              "arm": "right",
+              "xyz": [
+                0.038,
+                -0.186,
+                0.86
+              ],
+              "quat": null
+            }
+          }
+        },
+        "model_s": 14.406,
+        "tool_s": 17.1147,
+        "feedback": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "completed": true
+        }
+      },
+      {
+        "turn": 8,
+        "steps": 135,
+        "decision": {
+          "progress": "抽屉已随右手拉开。继续向后拉约 8 厘米，给左手放入订书机留出空间。",
+          "call": {
+            "tool": "move_to",
+            "args": {
+              "arm": "right",
+              "xyz": [
+                0.036,
+                -0.267,
+                0.865
+              ],
+              "quat": null
+            }
+          }
+        },
+        "model_s": 15.953,
+        "tool_s": 17.0119,
+        "feedback": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "completed": true
+        }
+      },
+      {
+        "turn": 9,
+        "steps": 135,
+        "decision": {
+          "progress": "抽屉已拉开，右手保持夹持。测量左侧蓝色订书机和抽屉内部的位置，准备左手抓取。",
+          "call": {
+            "tool": "sample_world_xyz",
+            "args": {
+              "view": "head",
+              "pixels": [
+                [
+                  158,
+                  3
+                ],
+                [
+                  168,
+                  5
+                ],
+                [
+                  174,
+                  10
+                ],
+                [
+                  177,
+                  18
+                ],
+                [
+                  181,
+                  5
+                ],
+                [
+                  185,
+                  12
+                ],
+                [
+                  190,
+                  4
+                ],
+                [
+                  195,
+                  10
+                ],
+                [
+                  200,
+                  5
+                ],
+                [
+                  205,
+                  8
+                ],
+                [
+                  210,
+                  3
+                ],
+                [
+                  215,
+                  4
+                ],
+                [
+                  220,
+                  2
+                ],
+                [
+                  220,
+                  20
+                ],
+                [
+                  100,
+                  150
+                ],
+                [
+                  105,
+                  180
+                ]
+              ]
+            }
+          }
+        },
+        "model_s": 19.172,
+        "tool_s": 0.0052,
+        "feedback": {}
+      },
+      {
+        "turn": 10,
+        "steps": 160,
+        "decision": {
+          "progress": "右手保持抽屉打开，左手转为竖直向下，移到订书机上方准备抓取。",
+          "call": {
+            "tool": "move_to",
+            "args": {
+              "arm": "left",
+              "xyz": [
+                -0.31,
+                -0.18,
+                0.98
+              ],
+              "quat": [
+                0.5,
+                -0.5,
+                0.5,
+                0.5
+              ]
+            }
+          }
+        },
+        "model_s": 14.907,
+        "tool_s": 40.5003,
+        "feedback": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "completed": true
+        }
+      },
+      {
+        "turn": 11,
+        "steps": 160,
+        "decision": {
+          "progress": "右手保持抽屉打开。用左腕视角测量订书机两端和中部，确定抓取位置与朝向。",
+          "call": {
+            "tool": "sample_world_xyz",
+            "args": {
+              "view": "left_wrist",
+              "pixels": [
+                [
+                  15,
+                  275
+                ],
+                [
+                  25,
+                  295
+                ],
+                [
+                  40,
+                  270
+                ],
+                [
+                  50,
+                  285
+                ],
+                [
+                  65,
+                  250
+                ],
+                [
+                  75,
+                  275
+                ],
+                [
+                  85,
+                  260
+                ],
+                [
+                  95,
+                  245
+                ],
+                [
+                  100,
+                  280
+                ],
+                [
+                  110,
+                  260
+                ],
+                [
+                  125,
+                  250
+                ],
+                [
+                  135,
+                  270
+                ],
+                [
+                  145,
+                  230
+                ],
+                [
+                  155,
+                  250
+                ],
+                [
+                  165,
+                  265
+                ],
+                [
+                  175,
+                  240
+                ]
+              ]
+            }
+          }
+        },
+        "model_s": 16.563,
+        "tool_s": 0.0053,
+        "feedback": {}
+      },
+      {
+        "turn": 12,
+        "steps": 185,
+        "decision": {
+          "progress": "已定位订书机中部，左手调整角度并下降到抓取位置，右手继续保持抽屉打开。",
+          "call": {
+            "tool": "move_to",
+            "args": {
+              "arm": "left",
+              "xyz": [
+                -0.306,
+                -0.171,
+                0.877
+              ],
+              "quat": [
+                0.565,
+                -0.425,
+                0.565,
+                0.425
+              ]
+            }
+          }
+        },
+        "model_s": 13.485,
+        "tool_s": 19.0172,
+        "feedback": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "completed": true
+        }
+      },
+      {
+        "turn": 13,
+        "steps": 210,
+        "decision": {
+          "progress": "左夹爪已到订书机上方，继续下移约 1.5 厘米并微调中心，右手保持抽屉打开。",
+          "call": {
+            "tool": "move_to",
+            "args": {
+              "arm": "left",
+              "xyz": [
+                -0.305,
+                -0.173,
+                0.88
+              ],
+              "quat": null
+            }
+          }
+        },
+        "model_s": 21.0,
+        "tool_s": 18.9328,
+        "feedback": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "completed": true
+        }
+      },
+      {
+        "turn": 14,
+        "steps": 220,
+        "decision": {
+          "progress": "左夹爪已抵近订书机，闭合夹爪尝试抓取，右手继续保持抽屉打开。",
+          "call": {
+            "tool": "set_gripper",
+            "args": {
+              "arm": "left",
+              "val": 0
+            }
+          }
+        },
+        "model_s": 17.375,
+        "tool_s": 9.4178,
+        "feedback": {
+          "executed_steps": 10,
+          "stop_reason": "completed",
+          "completed": true,
+          "gripper_val": 0.0
+        }
+      },
+      {
+        "turn": 15,
+        "steps": 245,
+        "decision": {
+          "progress": "左夹爪已闭合，先抬高约 8 厘米，确认订书机是否随动。右手保持抽屉打开。",
+          "call": {
+            "tool": "move_to",
+            "args": {
+              "arm": "left",
+              "xyz": [
+                -0.31,
+                -0.17,
+                0.975
+              ],
+              "quat": null
+            }
+          }
+        },
+        "model_s": 14.593,
+        "tool_s": 21.7878,
+        "feedback": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "completed": true
+        }
+      },
+      {
+        "turn": 16,
+        "steps": 245,
+        "decision": {
+          "progress": "左腕仍能看到订书机，测量其当前高度，确认是否已随左手抬起。右手保持抽屉打开。",
+          "call": {
+            "tool": "sample_world_xyz",
+            "args": {
+              "view": "left_wrist",
+              "pixels": [
+                [
+                  125,
+                  260
+                ],
+                [
+                  130,
+                  295
+                ],
+                [
+                  145,
+                  250
+                ],
+                [
+                  150,
+                  280
+                ],
+                [
+                  165,
+                  300
+                ],
+                [
+                  180,
+                  260
+                ],
+                [
+                  195,
+                  285
+                ],
+                [
+                  210,
+                  270
+                ],
+                [
+                  225,
+                  300
+                ]
+              ]
+            }
+          }
+        },
+        "model_s": 17.312,
+        "tool_s": 0.0036,
+        "feedback": {}
+      },
+      {
+        "turn": 17,
+        "steps": 270,
+        "decision": {
+          "progress": "深度确认订书机已随左手抬起。继续抬高，准备越过抽屉侧板，右手保持抽屉打开。",
+          "call": {
+            "tool": "move_to",
+            "args": {
+              "arm": "left",
+              "xyz": [
+                -0.29,
+                -0.16,
+                1.09
+              ],
+              "quat": null
+            }
+          }
+        },
+        "model_s": 16.063,
+        "tool_s": 21.3775,
+        "feedback": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "completed": true
+        }
+      },
+      {
+        "turn": 18,
+        "steps": 295,
+        "decision": {
+          "progress": "订书机已抬高，左手向抽屉开口上方移动，右手保持抽屉打开。",
+          "call": {
+            "tool": "move_to",
+            "args": {
+              "arm": "left",
+              "xyz": [
+                -0.045,
+                -0.047,
+                1.09
+              ],
+              "quat": null
+            }
+          }
+        },
+        "model_s": 16.562,
+        "tool_s": 22.4724,
+        "feedback": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "completed": true
+        }
+      },
+      {
+        "turn": 19,
+        "steps": 320,
+        "decision": {
+          "progress": "订书机已移到抽屉开口上方。左手下移约 10 厘米，右手继续拉住抽屉。",
+          "call": {
+            "tool": "move_to",
+            "args": {
+              "arm": "left",
+              "xyz": [
+                -0.04,
+                -0.056,
+                1.025
+              ],
+              "quat": null
+            }
+          }
+        },
+        "model_s": 14.656,
+        "tool_s": 23.894,
+        "feedback": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "completed": true
+        }
+      },
+      {
+        "turn": 20,
+        "steps": 345,
+        "decision": {
+          "progress": "左腕下降受阻，调整为接近竖直的姿态，将订书机向抽屉开口中央下放。右手保持抽屉打开。",
+          "call": {
+            "tool": "move_to",
+            "args": {
+              "arm": "left",
+              "xyz": [
+                -0.022,
+                -0.052,
+                1.012
+              ],
+              "quat": [
+                0.565,
+                -0.425,
+                0.565,
+                0.425
+              ]
+            }
+          }
+        },
+        "model_s": 19.281,
+        "tool_s": 23.5877,
+        "feedback": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "completed": true
+        }
+      },
+      {
+        "turn": 21,
+        "steps": 354,
+        "decision": {
+          "progress": "订书机已对准抽屉内部，左腕继续下降受阻。松开左夹爪，让订书机落入抽屉，右手保持抽屉打开。",
+          "call": {
+            "tool": "release",
+            "args": {
+              "arm": "left"
+            }
+          }
+        },
+        "model_s": 15.891,
+        "tool_s": 10.3034,
+        "feedback": {
+          "executed_steps": 9,
+          "stop_reason": "native_success",
+          "completed": false,
+          "gripper_val": 0.802
+        }
+      }
+    ]
+  },
+  {
+    "seed": 1997,
+    "task": "Open the cabinet with angled sides's drawer and move the smooth plastic mouse into it.",
+    "model": "gpt-6.3-astra",
+    "success": true,
+    "steps": 254,
+    "calls": 13,
+    "init_s": 103.828,
+    "elapsed_s": 582.656,
+    "live_s": 478.828,
+    "model_s": 215.702,
+    "tools_s": 252.733,
+    "turns": [
+      {
+        "turn": 1,
+        "steps": 0,
+        "decision": {
+          "progress": "先测量抽屉把手和鼠标的位置，准备右手拉开抽屉、左手抓取鼠标。",
+          "call": {
+            "tool": "sample_world_xyz",
+            "args": {
+              "view": "head",
+              "pixels": [
+                [
+                  69,
+                  125
+                ],
+                [
+                  69,
+                  155
+                ],
+                [
+                  69,
+                  175
+                ],
+                [
+                  69,
+                  195
+                ],
+                [
+                  69,
+                  215
+                ],
+                [
+                  65,
+                  195
+                ],
+                [
+                  75,
+                  195
+                ],
+                [
+                  2,
+                  180
+                ],
+                [
+                  175,
+                  62
+                ],
+                [
+                  183,
+                  59
+                ],
+                [
+                  191,
+                  55
+                ],
+                [
+                  185,
+                  80
+                ]
+              ]
+            }
+          }
+        },
+        "model_s": 20.391,
+        "tool_s": 0.0048,
+        "feedback": {}
+      },
+      {
+        "turn": 2,
+        "steps": 25,
+        "decision": {
+          "progress": "已定位下层把手，右手先移动到把手前方，准备夹取。",
+          "call": {
+            "tool": "move_to",
+            "args": {
+              "arm": "right",
+              "xyz": [
+                0.045,
+                -0.15,
+                0.869
+              ],
+              "quat": [
+                0.5,
+                0.5,
+                0.5,
+                0.5
+              ]
+            }
+          }
+        },
+        "model_s": 17.156,
+        "tool_s": 40.8614,
+        "feedback": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "completed": true
+        }
+      },
+      {
+        "turn": 3,
+        "steps": 50,
+        "decision": {
+          "progress": "右手已到把手前方，接下来向前移动，让夹爪上下包住把手。",
+          "call": {
+            "tool": "move_to",
+            "args": {
+              "arm": "right",
+              "xyz": [
+                0.045,
+                -0.087,
+                0.869
+              ],
+              "quat": [
+                0.5,
+                0.5,
+                0.5,
+                0.5
+              ]
+            }
+          }
+        },
+        "model_s": 15.078,
+        "tool_s": 17.2763,
+        "feedback": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "completed": true
+        }
+      },
+      {
+        "turn": 4,
+        "steps": 60,
+        "decision": {
+          "progress": "右手指尖已抵近抽屉面板，闭合夹爪尝试夹住把手。",
+          "call": {
+            "tool": "set_gripper",
+            "args": {
+              "arm": "right",
+              "val": 0
+            }
+          }
+        },
+        "model_s": 18.172,
+        "tool_s": 7.769,
+        "feedback": {
+          "executed_steps": 10,
+          "stop_reason": "completed",
+          "completed": true,
+          "gripper_val": 0.0
+        }
+      },
+      {
+        "turn": 5,
+        "steps": 85,
+        "decision": {
+          "progress": "右夹爪已闭合，向后试拉，确认抽屉是否跟随移动。",
+          "call": {
+            "tool": "move_to",
+            "args": {
+              "arm": "right",
+              "xyz": [
+                0.028,
+                -0.208,
+                0.862
+              ],
+              "quat": null
+            }
+          }
+        },
+        "model_s": 17.688,
+        "tool_s": 17.7675,
+        "feedback": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "completed": true
+        }
+      },
+      {
+        "turn": 6,
+        "steps": 110,
+        "decision": {
+          "progress": "抽屉已拉开，右手保持当前位置，左手移到鼠标上方准备抓取。",
+          "call": {
+            "tool": "move_to",
+            "args": {
+              "arm": "left",
+              "xyz": [
+                -0.214,
+                -0.153,
+                0.96
+              ],
+              "quat": [
+                0.576,
+                -0.411,
+                0.576,
+                0.411
+              ]
+            }
+          }
+        },
+        "model_s": 16.093,
+        "tool_s": 40.3253,
+        "feedback": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "completed": true
+        }
+      },
+      {
+        "turn": 7,
+        "steps": 135,
+        "decision": {
+          "progress": "右手保持抽屉打开，左手根据实测偏差微调并下降到鼠标两侧。",
+          "call": {
+            "tool": "move_to",
+            "args": {
+              "arm": "left",
+              "xyz": [
+                -0.208,
+                -0.154,
+                0.874
+              ],
+              "quat": null
+            }
+          }
+        },
+        "model_s": 13.609,
+        "tool_s": 20.1811,
+        "feedback": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "completed": true
+        }
+      },
+      {
+        "turn": 8,
+        "steps": 145,
+        "decision": {
+          "progress": "左手指尖已到鼠标两侧，闭合夹爪尝试抓取，右手继续保持抽屉打开。",
+          "call": {
+            "tool": "set_gripper",
+            "args": {
+              "arm": "left",
+              "val": 0
+            }
+          }
+        },
+        "model_s": 17.969,
+        "tool_s": 9.1306,
+        "feedback": {
+          "executed_steps": 10,
+          "stop_reason": "completed",
+          "completed": true,
+          "gripper_val": 0.0
+        }
+      },
+      {
+        "turn": 9,
+        "steps": 170,
+        "decision": {
+          "progress": "左手上提，确认鼠标是否随夹爪抬起，右手继续保持抽屉打开。",
+          "call": {
+            "tool": "move_to",
+            "args": {
+              "arm": "left",
+              "xyz": [
+                -0.213,
+                -0.149,
+                1.055
+              ],
+              "quat": null
+            }
+          }
+        },
+        "model_s": 14.953,
+        "tool_s": 20.7595,
+        "feedback": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "completed": true
+        }
+      },
+      {
+        "turn": 10,
+        "steps": 195,
+        "decision": {
+          "progress": "鼠标已随左手抬起。右手保持抽屉打开，左手将鼠标移到抽屉上方。",
+          "call": {
+            "tool": "move_to",
+            "args": {
+              "arm": "left",
+              "xyz": [
+                -0.048,
+                -0.03,
+                1.07
+              ],
+              "quat": null
+            }
+          }
+        },
+        "model_s": 15.875,
+        "tool_s": 22.4076,
+        "feedback": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "completed": true
+        }
+      },
+      {
+        "turn": 11,
+        "steps": 220,
+        "decision": {
+          "progress": "鼠标已移到抽屉上方。左手向前沿方向微调并下降，右手继续保持抽屉打开。",
+          "call": {
+            "tool": "move_to",
+            "args": {
+              "arm": "left",
+              "xyz": [
+                -0.043,
+                -0.047,
+                1.025
+              ],
+              "quat": null
+            }
+          }
+        },
+        "model_s": 14.64,
+        "tool_s": 22.6803,
+        "feedback": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "completed": true
+        }
+      },
+      {
+        "turn": 12,
+        "steps": 245,
+        "decision": {
+          "progress": "左手下降受阻，先将鼠标向抽屉前沿微调两厘米，右手继续保持抽屉打开。",
+          "call": {
+            "tool": "move_to",
+            "args": {
+              "arm": "left",
+              "xyz": [
+                -0.04,
+                -0.065,
+                1.052
+              ],
+              "quat": null
+            }
+          }
+        },
+        "model_s": 15.546,
+        "tool_s": 23.1789,
+        "feedback": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "completed": true
+        }
+      },
+      {
+        "turn": 13,
+        "steps": 254,
+        "decision": {
+          "progress": "鼠标已对准抽屉开口，左手松开鼠标，右手继续保持抽屉打开。",
+          "call": {
+            "tool": "release",
+            "args": {
+              "arm": "left"
+            }
+          }
+        },
+        "model_s": 18.532,
+        "tool_s": 10.3904,
+        "feedback": {
+          "executed_steps": 9,
+          "stop_reason": "native_success",
+          "completed": false,
+          "gripper_val": 0.802
+        }
+      }
+    ]
+  }
+]
