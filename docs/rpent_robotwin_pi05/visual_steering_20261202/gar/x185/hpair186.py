@@ -15,13 +15,13 @@ def run_pair(step,n,task,root,label):
     fast=(HG.__init__,HG.reset)
     rows=[]
     def wrap(fn,side):
-        def solve(*a,**kw):
+        def solve(*args,**kw):
             def run(use):
                 choice=fast if use else old
                 with patch.object(HG,'__init__',choice[0]),patch.object(HG,'reset',choice[1]):
                     torch.cuda.synchronize()
                     tick=time.monotonic()
-                    y=fn(*a,**kw)
+                    y=fn(*(v.copy() if isinstance(v,np.ndarray) else v for v in args),**kw)
                     torch.cuda.synchronize()
                     return {k:v.copy() if isinstance(v,np.ndarray) else v for k,v in y.items()},time.monotonic()-tick
             def match(a,b):
