@@ -66,7 +66,9 @@ def reader(rank):
     from pi185.labels185 import Reader
     import torch.distributed as dist
     home = Path(os.environ.get('GAR185_HOME', HERE.parents[1]/'handoff182'))
-    root = Path(os.environ.get('GAR185_LABELS', Path('/data2')/Path.home().name/'gar183/omni185-fp16'))
+    root = Path(os.environ.get('GAR185_LABELS', Path.home()/'gar183/omni185-fp16'))
+    if root.resolve().stat().st_dev != Path.home().stat().st_dev:
+        raise ValueError('expected teacher shards on the home SSD')
     if not dist.is_initialized() and rank != 0:
         raise ValueError('standalone reader requires rank 0')
     held = _keep_labels(home, root) if rank == 0 else ()
@@ -155,7 +157,7 @@ def restore(model, ck):
 def weights(index):
     """Zero-based optimizer step, irrespective of microbatch size."""
     k = max(0, index+1-500)
-    return .015*min(1.,k/500), .30*min(1.,k/250)
+    return 1.5*min(1.,k/500), .30*min(1.,k/250)
 
 
 def accumulate(ddp, context, state, noise, target, mask, valid, micro, labels, index):
@@ -209,7 +211,7 @@ def check():
     assert rel.isfinite().all() and not rel[[0,3]].any() and (rel[1:3]>0).all()
     assert target.grad is None and not pred.grad[~coop].any() and pred.grad.isfinite().all()
     assert not pred.grad[...,[9,19]].any() and pred.grad[coop].abs().sum()>0
-    assert weights(499)==(0.,0.) and weights(749)==(.0075,.3) and weights(999)==(.015,.3)
+    assert weights(499)==(0.,0.) and weights(749)==(.75,.3) and weights(999)==(1.5,.3)
     layers = [torch.randn(4,160,16,requires_grad=True) for _ in range(24)]
     head = supervision.Space(16,32,48)
     grids = head(layers,valid)

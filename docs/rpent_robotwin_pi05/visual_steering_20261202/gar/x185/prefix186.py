@@ -104,6 +104,37 @@ def _copy(dst,di,src,si):
 
 def reuse_prefix(proc,base,keys,rank,fd,probe,micro,cached):
     t = time.monotonic()
+    # Only the same X186 draw table can take this branch. It is unrelated
+    # to the X185 partial overlap experiment below.
+    same = D/'hold186.json'
+    snapshot = D/'hold186-source.json'
+    if not probe and same.is_file() and snapshot.is_file():
+        table = None
+        try:
+            tag = read(same)
+            meta = read(snapshot)
+            path = Path(tag['path'])
+            assert path.parent == Path('/proc',str(int(tag['pid'])),'fd')
+            assert os.readlink(path) == '/memfd:x185-prefix (deleted)'
+            assert meta['base']==UPSTREAM and meta['draws']==digest(D/'draws.npy')
+            assert np.array_equal(keys,np.unique(np.load(D/'draws.npy',mmap_mode='r')))
+            assert all(digest(D/f)==s for f,s in meta['files'].items())
+            with path.open('rb') as source:
+                st=os.fstat(source.fileno())
+                assert st.st_uid==os.getuid() and st.st_ino==tag['ino']
+                assert st.st_blocks*512>=st.st_size==len(keys)*ROW
+                table=_bind(source.fileno(),len(keys),private=True)
+        except (OSError, KeyError, AssertionError, ValueError):
+            table=None
+        if _both(table is not None):
+            # The cold loader draws one base seed when its iterator opens.
+            torch.empty((),dtype=torch.int64).random_()
+            dist.barrier()
+            write(D/f'prefix-train-{rank}.json',dict(reused=len(keys),built=0,
+                  seconds=round(time.monotonic()-t,3),origin='same-X186',inode=st.st_ino))
+            print('X186 reused identical prefill',rank,len(keys),flush=True)
+            return table
+        del table
     receipt = D/f'prefix-probe-{rank}.json'
     try:
         old,old_keys,token = _attach(proc)

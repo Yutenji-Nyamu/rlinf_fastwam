@@ -89,7 +89,7 @@ def execute(st,mode,cmd,extra=None):
     env=dict(os.environ,PYTHONPATH='',CUDA_VISIBLE_DEVICES='5,6',OPENBLAS_NUM_THREADS='1',MKL_NUM_THREADS='1',
              OMP_NUM_THREADS='1',HF_HUB_OFFLINE='1',X185_PREFIX=st['slot'],X185_KEEPER=str(st['owner']),
              X185_INODE=str(st['ino']),X186_EXTERNAL_PIN='1',GAR185_HOME=str(H),
-             GAR185_LABELS=str(Path('/data2')/Path.home().name/'gar183/omni185-fp16'))
+             GAR185_LABELS=str(Path.home()/'gar183/omni185-fp16'))
     env.update(extra or {})
     with (Z/(mode+'.log')).open('ab') as log:
         ch=subprocess.Popen([sys.executable,'-Bu',*cmd],env=env,cwd=cmd[0].parent,stdin=subprocess.DEVNULL,

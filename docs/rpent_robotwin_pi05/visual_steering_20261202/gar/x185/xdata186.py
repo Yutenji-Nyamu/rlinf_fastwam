@@ -189,6 +189,7 @@ class Windows:
         ids = self.draws[step,rank::2].copy()
         n = self.length[ids,None]
         valid = self.offsets<n
-        mask = guide_mask(self.catalog[ids],valid,rank,step)
+        from semguide186 import mask_for
+        mask = mask_for(self,ids,valid,rank,step)
         index = self.starts[ids,None] + np.minimum(self.offsets,n-1)
         return ids,self.state[ids],self.action[index],mask,valid

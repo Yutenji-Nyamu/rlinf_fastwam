@@ -18,9 +18,7 @@ def replace(code, old, new):
 
 
 PANEL = """
-            # First finish the same five 48-scene panels used by native X.
-            # match changes the caller's ordering only. Store all results in
-            # the normal directories, so the 192 pass reuses the receipts.
+            # All five channels share the same 48 native-X scenes per task.
             compact = []
             for t in range(5):
                 run(t,48,lanes)
@@ -81,7 +79,7 @@ def evaluate():
     record=read(root/'done.json')
     panel=read(root/'scores/panel48.json')
     assert record['revision']==panel['revision']==rev and panel['rollouts']==1200
-    assert (record['rollouts'],record['groups'],record['outputs'])==(4800,778,3215)
+    assert (record['rollouts'],record['groups'],record['outputs'])==(1200,778,3215)
     summary=dict(record,step=30000,version=186,panel48=panel['rollouts'],path=str(root))
     save(OUT/'eval/done186.json',summary)
     return summary
@@ -111,8 +109,15 @@ def build(name, code):
         code=replace(code,'                return w.group(primary,t,',
                      "                with mid.match(t,w.D/'tasks'/w.TASKS[t]/'bank.json'):\n"
                      "                    return w.group(primary,t,")
-        code=replace(code,"            lanes=read(cap)['lanes']\n",
-                     "            lanes=read(cap)['lanes']\n"+PANEL)
+        start=code.index("            lanes=read(cap)['lanes']\n")
+        end=code.index("            save(folder/'done.json'",start)
+        code=code[:start]+"            lanes=read(cap)['lanes']\n"+PANEL+"""
+            rows=[dict(task=i,**s) for i,t in enumerate(compact) for s in t['scores']]
+            n=sum(r['n'] for r in rows)
+            assert n==1200 and len(rows)==25 and all(r['n']==48 for r in rows)
+            save(folder/'scores.json',rows)
+"""+code[end:]
+        code=code.replace('4800','1200')
         code=code[:code.index('def main():')]+ENTRY
     compile(code,name,'exec')
     return code
