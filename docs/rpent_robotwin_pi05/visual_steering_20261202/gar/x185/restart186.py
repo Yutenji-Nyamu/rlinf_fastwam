@@ -39,9 +39,10 @@ def main():
     for name,sha in read(Z/'ready.json').items():
         assert hashlib.sha256((X/name).read_bytes()).hexdigest()==sha,name
     assert read(Z/'recipe0/run/yielded.json')['step']==2500
+    assert read(Z/'recipe15/run/yielded.json')['exit']==75
     assert not (Z/'request-yield').exists()
     probe=read(Z/'calibration186.json')
-    assert probe['weights']==[1.5,.3] and len(probe['rows'])==4
+    assert probe['weights']==[.75,.3] and len(probe['rows'])==4
     print('median gradients',[(k,statistics.median(r[k]['ratio'] for r in probe['rows']))
          for k in ('relative','space')],flush=True)
     assert read(H/'pi185/ordered185.json')['state']=='resident'
@@ -56,13 +57,13 @@ def main():
     note('corrected-wait',role='X186',pid_owner=lease['owner'])
     with patch.object(s,'idle',idle):
         idle()
-        if not (Z/'probe-v2.json').exists():
+        if not (Z/'probe-v3.json').exists():
             note('corrected-probe',loader='prefetch')
             data=job186.run('probe','prefetch')
             assert data['passed'] and data['batch']==256
             assert all(len(r['steps'])==16 for r in data['ranks'])
-            save(Z/'probe-v2.json',data)
-        note('corrected-job',loader='prefetch',worker=os.getpid())
+            save(Z/'probe-v3.json',data)
+        note('corrected-job',relative=.75,loader='prefetch',worker=os.getpid())
         job186.main()
     done=read(Z/'eval/done186.json')
     assert done['rollouts']==1200 and done['outputs']==3215

@@ -157,7 +157,7 @@ def restore(model, ck):
 def weights(index):
     """Zero-based optimizer step, irrespective of microbatch size."""
     k = max(0, index+1-500)
-    return 1.5*min(1.,k/500), .30*min(1.,k/250)
+    return .75*min(1.,k/500), .30*min(1.,k/250)
 
 
 def accumulate(ddp, context, state, noise, target, mask, valid, micro, labels, index):
@@ -211,7 +211,7 @@ def check():
     assert rel.isfinite().all() and not rel[[0,3]].any() and (rel[1:3]>0).all()
     assert target.grad is None and not pred.grad[~coop].any() and pred.grad.isfinite().all()
     assert not pred.grad[...,[9,19]].any() and pred.grad[coop].abs().sum()>0
-    assert weights(499)==(0.,0.) and weights(749)==(.75,.3) and weights(999)==(1.5,.3)
+    assert weights(499)==(0.,0.) and weights(749)==(.375,.3) and weights(999)==(.75,.3)
     layers = [torch.randn(4,160,16,requires_grad=True) for _ in range(24)]
     head = supervision.Space(16,32,48)
     grids = head(layers,valid)

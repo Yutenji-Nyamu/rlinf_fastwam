@@ -1,0 +1,1571 @@
+{
+  "task": "put_object_cabinet",
+  "seed": 0,
+  "model": "gpt-6.3-astra",
+  "instruction": "Place the small plastic rubikscube into the drawer of the gray and wood cabinet after sliding it open.",
+  "control": "RPent native tools",
+  "outcome": true,
+  "extra_settle_steps": 0,
+  "reason": "native-terminal",
+  "steps": 364,
+  "limit": 700,
+  "model_calls": 24,
+  "tool_calls": 24,
+  "counts": {
+    "move_to": 17,
+    "release": 1,
+    "sample_world_xyz": 3,
+    "set_gripper": 3
+  },
+  "unique_model_s": 297.469,
+  "unique_tool_s": 369.1547,
+  "final_run_s": 607.266,
+  "new_decisions_from_step": 120,
+  "prefix_replay_check": {
+    "kind": "measured-replay",
+    "turn": 10,
+    "steps": 110,
+    "distance_mm": 3.5226,
+    "angle_deg": 0.7939,
+    "gripper": 0.35
+  },
+  "timing": "Unique calls exclude replay. Final run includes initialization and prefix replay, then fresh decisions from turn 12. Finish is a simulator bookkeeping call.",
+  "usage": {
+    "input_tokens": 330031,
+    "cached_input_tokens": 0,
+    "output_tokens": 2109,
+    "reasoning_output_tokens": 238
+  },
+  "rows": [
+    {
+      "turn": 1,
+      "before": 0,
+      "after": 0,
+      "model_s": 10.032,
+      "progress": "先测量下层抽屉把手和魔方的位置。",
+      "call": {
+        "tool": "sample_world_xyz",
+        "args": {
+          "view": "head",
+          "pixels": [
+            [
+              69,
+              125
+            ],
+            [
+              69,
+              150
+            ],
+            [
+              69,
+              170
+            ],
+            [
+              69,
+              190
+            ],
+            [
+              69,
+              215
+            ],
+            [
+              70,
+              190
+            ],
+            [
+              74,
+              190
+            ],
+            [
+              85,
+              170
+            ],
+            [
+              155,
+              40
+            ],
+            [
+              162,
+              42
+            ],
+            [
+              172,
+              42
+            ],
+            [
+              184,
+              42
+            ],
+            [
+              200,
+              45
+            ]
+          ]
+        }
+      },
+      "receipt": {
+        "tool": "sample_world_xyz",
+        "seconds": 0.0058,
+        "data": {
+          "samples": [
+            {
+              "pixel": [
+                69,
+                125
+              ],
+              "valid": true,
+              "xyz": [
+                -0.09779801964759827,
+                0.03166940435767174,
+                0.8688215613365173
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                69,
+                150
+              ],
+              "valid": true,
+              "xyz": [
+                -0.0507730171084404,
+                0.03166957572102547,
+                0.8688218593597412
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                69,
+                170
+              ],
+              "valid": true,
+              "xyz": [
+                -0.013226990588009357,
+                0.03166966140270233,
+                0.8688219785690308
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                69,
+                190
+              ],
+              "valid": true,
+              "xyz": [
+                0.024319004267454147,
+                0.03166983276605606,
+                0.8688222169876099
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                69,
+                215
+              ],
+              "valid": true,
+              "xyz": [
+                0.07250242680311203,
+                0.03167000040411949,
+                0.868822455406189
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                70,
+                190
+              ],
+              "valid": true,
+              "xyz": [
+                0.026056945323944092,
+                0.043842777609825134,
+                0.8528124094009399
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                74,
+                190
+              ],
+              "valid": true,
+              "xyz": [
+                0.026795295998454094,
+                0.04385178163647652,
+                0.8417857885360718
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                85,
+                170
+              ],
+              "valid": true,
+              "xyz": [
+                -0.011691289953887463,
+                0.04387810081243515,
+                0.8099635243415833
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                155,
+                40
+              ],
+              "valid": true,
+              "xyz": [
+                -0.24752302467823029,
+                -0.11453592777252197,
+                0.7981614470481873
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                162,
+                42
+              ],
+              "valid": true,
+              "xyz": [
+                -0.24061541259288788,
+                -0.12896671891212463,
+                0.798194944858551
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                172,
+                42
+              ],
+              "valid": true,
+              "xyz": [
+                -0.23671652376651764,
+                -0.1488492488861084,
+                0.797943651676178
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                184,
+                42
+              ],
+              "valid": true,
+              "xyz": [
+                -0.23807954788208008,
+                -0.16357295215129852,
+                0.7818601131439209
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                200,
+                45
+              ],
+              "valid": true,
+              "xyz": [
+                -0.24128559231758118,
+                -0.1748615801334381,
+                0.7404989004135132
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            }
+          ],
+          "view": "head",
+          "pixel_order": "row_col",
+          "coordinate_order": "xyz"
+        }
+      },
+      "usage": {
+        "input_tokens": 10786,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 96,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "turn": 2,
+      "before": 0,
+      "after": 0,
+      "model_s": 9.406,
+      "progress": "已定位下层把手和魔方，右臂先移到把手前方，准备夹住并拉开抽屉。",
+      "call": {
+        "tool": "move_to",
+        "args": {
+          "arm": "right",
+          "xyz": [
+            0.04,
+            -0.145,
+            0.869
+          ],
+          "quat": [
+            0.5,
+            0.5,
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "receipt": {
+        "tool": "move_to",
+        "seconds": 28.0249,
+        "data": {
+          "executed_steps": 0,
+          "stop_reason": "plan_failed",
+          "plan_status": "Fail",
+          "completed": false
+        }
+      },
+      "usage": {
+        "input_tokens": 11849,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 131,
+        "reasoning_output_tokens": 41
+      }
+    },
+    {
+      "turn": 3,
+      "before": 0,
+      "after": 0,
+      "model_s": 14.781,
+      "progress": "右臂首次路径规划失败，换用反向腕姿接近下层把手。",
+      "call": {
+        "tool": "move_to",
+        "args": {
+          "arm": "right",
+          "xyz": [
+            0.04,
+            -0.145,
+            0.869
+          ],
+          "quat": [
+            0.5,
+            -0.5,
+            -0.5,
+            0.5
+          ]
+        }
+      },
+      "receipt": {
+        "tool": "move_to",
+        "seconds": 10.249,
+        "data": {
+          "executed_steps": 0,
+          "stop_reason": "plan_failed",
+          "plan_status": "Fail",
+          "completed": false
+        }
+      },
+      "usage": {
+        "input_tokens": 12070,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 100,
+        "reasoning_output_tokens": 20
+      }
+    },
+    {
+      "turn": 4,
+      "before": 0,
+      "after": 0,
+      "model_s": 9.0,
+      "progress": "两种腕姿均未规划成功，先保持右臂初始姿态接近把手。",
+      "call": {
+        "tool": "move_to",
+        "args": {
+          "arm": "right",
+          "xyz": [
+            0.05,
+            -0.16,
+            0.869
+          ],
+          "quat": null
+        }
+      },
+      "receipt": {
+        "tool": "move_to",
+        "seconds": 9.7288,
+        "data": {
+          "executed_steps": 0,
+          "stop_reason": "plan_failed",
+          "plan_status": "Fail",
+          "completed": false
+        }
+      },
+      "usage": {
+        "input_tokens": 12245,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 79,
+        "reasoning_output_tokens": 12
+      }
+    },
+    {
+      "turn": 5,
+      "before": 0,
+      "after": 25,
+      "model_s": 11.25,
+      "progress": "右臂水平接近未成功，改用向下倾斜的姿态靠近把手。",
+      "call": {
+        "tool": "move_to",
+        "args": {
+          "arm": "right",
+          "xyz": [
+            0.065,
+            -0.135,
+            0.96
+          ],
+          "quat": [
+            0.67438,
+            -0.21263,
+            0.21263,
+            0.67438
+          ]
+        }
+      },
+      "receipt": {
+        "tool": "move_to",
+        "seconds": 33.7031,
+        "data": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "plan_status": "Success",
+          "completed": true,
+          "final_dist_m": 0.0021005259422210345
+        }
+      },
+      "usage": {
+        "input_tokens": 12410,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 111,
+        "reasoning_output_tokens": 24
+      }
+    },
+    {
+      "turn": 6,
+      "before": 25,
+      "after": 50,
+      "model_s": 10.672,
+      "progress": "右臂已到把手前方，调整腕姿，让夹爪上下夹住横杆。",
+      "call": {
+        "tool": "move_to",
+        "args": {
+          "arm": "right",
+          "xyz": [
+            0.064,
+            -0.112,
+            0.938
+          ],
+          "quat": [
+            0.627,
+            0.326,
+            0.627,
+            0.326
+          ]
+        }
+      },
+      "receipt": {
+        "tool": "move_to",
+        "seconds": 17.5726,
+        "data": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "plan_status": "Success",
+          "completed": true,
+          "final_dist_m": 0.0058904902586804685
+        }
+      },
+      "usage": {
+        "input_tokens": 12600,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 119,
+        "reasoning_output_tokens": 37
+      }
+    },
+    {
+      "turn": 7,
+      "before": 50,
+      "after": 50,
+      "model_s": 9.032,
+      "progress": "右夹爪已靠近把手，复测横杆位置，确定夹取点。",
+      "call": {
+        "tool": "sample_world_xyz",
+        "args": {
+          "view": "right_wrist",
+          "pixels": [
+            [
+              105,
+              178
+            ],
+            [
+              125,
+              178
+            ],
+            [
+              150,
+              177
+            ],
+            [
+              180,
+              176
+            ],
+            [
+              210,
+              175
+            ],
+            [
+              230,
+              175
+            ],
+            [
+              125,
+              155
+            ],
+            [
+              150,
+              195
+            ]
+          ]
+        }
+      },
+      "receipt": {
+        "tool": "sample_world_xyz",
+        "seconds": 0.0032,
+        "data": {
+          "samples": [
+            {
+              "pixel": [
+                105,
+                178
+              ],
+              "valid": true,
+              "xyz": [
+                0.08889036625623703,
+                0.03058679960668087,
+                0.868938684463501
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                125,
+                178
+              ],
+              "valid": true,
+              "xyz": [
+                0.08314315974712372,
+                0.030347701162099838,
+                0.8688817024230957
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                150,
+                177
+              ],
+              "valid": true,
+              "xyz": [
+                0.07547970116138458,
+                0.030382266268134117,
+                0.8689266443252563
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                180,
+                176
+              ],
+              "valid": true,
+              "xyz": [
+                0.06561873853206635,
+                0.030392661690711975,
+                0.8689376711845398
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                210,
+                175
+              ],
+              "valid": true,
+              "xyz": [
+                0.05494704842567444,
+                0.030403831973671913,
+                0.8689496517181396
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                230,
+                175
+              ],
+              "valid": true,
+              "xyz": [
+                0.04733604937791824,
+                0.03029029257595539,
+                0.8687908053398132
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                125,
+                155
+              ],
+              "valid": true,
+              "xyz": [
+                0.07942625135183334,
+                0.04057416692376137,
+                0.869416356086731
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                150,
+                195
+              ],
+              "valid": true,
+              "xyz": [
+                0.06412924826145172,
+                0.043380189687013626,
+                0.8506914973258972
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            }
+          ],
+          "view": "right_wrist",
+          "pixel_order": "row_col",
+          "coordinate_order": "xyz"
+        }
+      },
+      "usage": {
+        "input_tokens": 12793,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 112,
+        "reasoning_output_tokens": 26
+      }
+    },
+    {
+      "turn": 8,
+      "before": 50,
+      "after": 75,
+      "model_s": 7.25,
+      "progress": "已确认把手位置，右夹爪向前移动至横杆抓取点。",
+      "call": {
+        "tool": "move_to",
+        "args": {
+          "arm": "right",
+          "xyz": [
+            0.061,
+            -0.066,
+            0.938
+          ],
+          "quat": null
+        }
+      },
+      "receipt": {
+        "tool": "move_to",
+        "seconds": 17.2501,
+        "data": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "plan_status": "Success",
+          "completed": true,
+          "final_dist_m": 0.01995010985821339
+        }
+      },
+      "usage": {
+        "input_tokens": 13527,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 62,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "turn": 9,
+      "before": 75,
+      "after": 85,
+      "model_s": 8.969,
+      "progress": "右夹爪距把手约 1.7 厘米，先收窄夹爪，便于贴近横杆。",
+      "call": {
+        "tool": "set_gripper",
+        "args": {
+          "arm": "right",
+          "val": 0.35
+        }
+      },
+      "receipt": {
+        "tool": "set_gripper",
+        "seconds": 8.0077,
+        "data": {
+          "executed_steps": 10,
+          "stop_reason": "completed",
+          "completed": true,
+          "gripper_val": 0.35
+        }
+      },
+      "usage": {
+        "input_tokens": 13699,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 76,
+        "reasoning_output_tokens": 12
+      }
+    },
+    {
+      "turn": 10,
+      "before": 85,
+      "after": 110,
+      "model_s": 10.406,
+      "progress": "右夹爪已收窄，继续向前下方微调，对准把手横杆。",
+      "call": {
+        "tool": "move_to",
+        "args": {
+          "arm": "right",
+          "xyz": [
+            0.052,
+            -0.067,
+            0.937
+          ],
+          "quat": null
+        }
+      },
+      "receipt": {
+        "tool": "move_to",
+        "seconds": 18.5704,
+        "data": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "plan_status": "Success",
+          "completed": true,
+          "final_dist_m": 0.019112291376257372
+        }
+      },
+      "usage": {
+        "input_tokens": 13845,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 65,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "turn": 11,
+      "before": 110,
+      "after": 120,
+      "model_s": 8.281,
+      "progress": "右夹爪已靠近把手，尝试闭合夹住横杆。",
+      "call": {
+        "tool": "set_gripper",
+        "args": {
+          "arm": "right",
+          "val": 0
+        }
+      },
+      "receipt": {
+        "tool": "set_gripper",
+        "seconds": 8.1626,
+        "data": {
+          "executed_steps": 10,
+          "stop_reason": "completed",
+          "completed": true,
+          "gripper_val": 0.0
+        }
+      },
+      "usage": {
+        "input_tokens": 14019,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 57,
+        "reasoning_output_tokens": 7
+      }
+    },
+    {
+      "turn": 12,
+      "before": 120,
+      "after": 145,
+      "model_s": 10.407,
+      "progress": "右夹爪已闭合，先向后拉动约 6 厘米，检查抽屉是否随动。",
+      "call": {
+        "tool": "move_to",
+        "args": {
+          "arm": "right",
+          "xyz": [
+            0.04575,
+            -0.1397,
+            0.947
+          ],
+          "quat": null
+        }
+      },
+      "receipt": {
+        "tool": "move_to",
+        "seconds": 12.9835,
+        "data": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "plan_status": "Success",
+          "completed": true,
+          "final_dist_m": 0.002774482393921386
+        }
+      },
+      "usage": {
+        "input_tokens": 14548,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 72,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "turn": 13,
+      "before": 145,
+      "after": 170,
+      "model_s": 9.172,
+      "progress": "抽屉已随右臂拉开一段，继续向后拉，扩大魔方放入口。",
+      "call": {
+        "tool": "move_to",
+        "args": {
+          "arm": "right",
+          "xyz": [
+            0.0437,
+            -0.215,
+            0.9487
+          ],
+          "quat": null
+        }
+      },
+      "receipt": {
+        "tool": "move_to",
+        "seconds": 13.7145,
+        "data": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "plan_status": "Success",
+          "completed": true,
+          "final_dist_m": 0.0037409771588093024
+        }
+      },
+      "usage": {
+        "input_tokens": 14740,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 68,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "turn": 14,
+      "before": 170,
+      "after": 195,
+      "model_s": 13.14,
+      "progress": "抽屉已拉开，右臂保持原位，左臂移到魔方正上方准备抓取。",
+      "call": {
+        "tool": "move_to",
+        "args": {
+          "arm": "left",
+          "xyz": [
+            -0.239,
+            -0.134,
+            0.99
+          ],
+          "quat": [
+            0.5,
+            -0.5,
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "receipt": {
+        "tool": "move_to",
+        "seconds": 29.2483,
+        "data": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "plan_status": "Success",
+          "completed": true,
+          "final_dist_m": 0.007012831678769756
+        }
+      },
+      "usage": {
+        "input_tokens": 14923,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 86,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "turn": 15,
+      "before": 195,
+      "after": 220,
+      "model_s": 16.016,
+      "progress": "右臂保持抽屉打开，左夹爪下降至魔方两侧，准备夹取。",
+      "call": {
+        "tool": "move_to",
+        "args": {
+          "arm": "left",
+          "xyz": [
+            -0.24,
+            -0.134,
+            0.89
+          ],
+          "quat": [
+            0.5,
+            -0.5,
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "receipt": {
+        "tool": "move_to",
+        "seconds": 20.981,
+        "data": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "plan_status": "Success",
+          "completed": true,
+          "final_dist_m": 0.008167374303008098
+        }
+      },
+      "usage": {
+        "input_tokens": 15136,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 82,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "turn": 16,
+      "before": 220,
+      "after": 230,
+      "model_s": 10.016,
+      "progress": "左夹爪已降至魔方两侧，闭合夹爪抓取魔方，右臂继续保持抽屉打开。",
+      "call": {
+        "tool": "set_gripper",
+        "args": {
+          "arm": "left",
+          "val": 0
+        }
+      },
+      "receipt": {
+        "tool": "set_gripper",
+        "seconds": 7.9984,
+        "data": {
+          "executed_steps": 10,
+          "stop_reason": "completed",
+          "completed": true,
+          "gripper_val": 0.0
+        }
+      },
+      "usage": {
+        "input_tokens": 14288,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 61,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "turn": 17,
+      "before": 230,
+      "after": 255,
+      "model_s": 14.672,
+      "progress": "左夹爪已闭合，向上提起魔方，检查是否抓稳。右臂继续保持抽屉打开。",
+      "call": {
+        "tool": "move_to",
+        "args": {
+          "arm": "left",
+          "xyz": [
+            -0.246,
+            -0.132,
+            1.075
+          ],
+          "quat": null
+        }
+      },
+      "receipt": {
+        "tool": "move_to",
+        "seconds": 21.3104,
+        "data": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "plan_status": "Success",
+          "completed": true,
+          "final_dist_m": 0.005643497270207351
+        }
+      },
+      "usage": {
+        "input_tokens": 14231,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 73,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "turn": 18,
+      "before": 255,
+      "after": 255,
+      "model_s": 12.312,
+      "progress": "左臂已提起魔方，测量抽屉内部和前沿位置，确定放入点。右臂保持抽屉打开。",
+      "call": {
+        "tool": "sample_world_xyz",
+        "args": {
+          "view": "head",
+          "pixels": [
+            [
+              82,
+              140
+            ],
+            [
+              82,
+              170
+            ],
+            [
+              82,
+              200
+            ],
+            [
+              95,
+              140
+            ],
+            [
+              95,
+              170
+            ],
+            [
+              106,
+              130
+            ],
+            [
+              106,
+              170
+            ],
+            [
+              60,
+              150
+            ]
+          ]
+        }
+      },
+      "receipt": {
+        "tool": "sample_world_xyz",
+        "seconds": 0.0046,
+        "data": {
+          "samples": [
+            {
+              "pixel": [
+                82,
+                140
+              ],
+              "valid": true,
+              "xyz": [
+                -0.07669182866811752,
+                0.09878300875425339,
+                0.759813666343689
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                82,
+                170
+              ],
+              "valid": true,
+              "xyz": [
+                -0.009654087945818901,
+                0.09878292679786682,
+                0.7598137259483337
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                82,
+                200
+              ],
+              "valid": true,
+              "xyz": [
+                0.05534728243947029,
+                0.09878288209438324,
+                0.7598152160644531
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                95,
+                140
+              ],
+              "valid": true,
+              "xyz": [
+                -0.0754111111164093,
+                0.06048283725976944,
+                0.7597962021827698
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                95,
+                170
+              ],
+              "valid": true,
+              "xyz": [
+                -0.010294448584318161,
+                0.06048279628157616,
+                0.7597962617874146
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                106,
+                130
+              ],
+              "valid": true,
+              "xyz": [
+                -0.08202692866325378,
+                -0.07248789072036743,
+                0.8855605125427246
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                106,
+                170
+              ],
+              "valid": true,
+              "xyz": [
+                -0.015324358828365803,
+                -0.07248785346746445,
+                0.8855604529380798
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            },
+            {
+              "pixel": [
+                60,
+                150
+              ],
+              "valid": true,
+              "xyz": [
+                -0.05412701889872551,
+                0.1323506236076355,
+                0.7948028445243835
+              ],
+              "valid_points": 9,
+              "valid_coordinates": [
+                9,
+                9,
+                9
+              ]
+            }
+          ],
+          "view": "head",
+          "pixel_order": "row_col",
+          "coordinate_order": "xyz"
+        }
+      },
+      "usage": {
+        "input_tokens": 14256,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 95,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "turn": 19,
+      "before": 255,
+      "after": 255,
+      "model_s": 12.281,
+      "progress": "左臂将魔方移到抽屉开口上方，右臂继续拉住把手。",
+      "call": {
+        "tool": "move_to",
+        "args": {
+          "arm": "left",
+          "xyz": [
+            -0.045,
+            -0.012,
+            1.085
+          ],
+          "quat": [
+            0.5,
+            -0.5,
+            0.5,
+            0.5
+          ]
+        }
+      },
+      "receipt": {
+        "tool": "move_to",
+        "seconds": 3.3862,
+        "data": {
+          "executed_steps": 0,
+          "stop_reason": "plan_failed",
+          "plan_status": "Fail",
+          "completed": false
+        }
+      },
+      "usage": {
+        "input_tokens": 14880,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 83,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "turn": 20,
+      "before": 255,
+      "after": 280,
+      "model_s": 19.297,
+      "progress": "上次直达开口的规划失败，左臂先将魔方移到抽屉左侧上方，右臂继续拉住把手。",
+      "call": {
+        "tool": "move_to",
+        "args": {
+          "arm": "left",
+          "xyz": [
+            -0.145,
+            -0.065,
+            1.065
+          ],
+          "quat": null
+        }
+      },
+      "receipt": {
+        "tool": "move_to",
+        "seconds": 22.9741,
+        "data": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "plan_status": "Success",
+          "completed": true,
+          "final_dist_m": 0.009263766374921129
+        }
+      },
+      "usage": {
+        "input_tokens": 14857,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 79,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "turn": 21,
+      "before": 280,
+      "after": 305,
+      "model_s": 15.687,
+      "progress": "左臂已到抽屉左侧，调整腕部角度，将魔方移向开口上方。右臂继续拉住把手。",
+      "call": {
+        "tool": "move_to",
+        "args": {
+          "arm": "left",
+          "xyz": [
+            -0.094,
+            -0.021,
+            1.055
+          ],
+          "quat": [
+            0.5792,
+            -0.5792,
+            0.4056,
+            0.4056
+          ]
+        }
+      },
+      "receipt": {
+        "tool": "move_to",
+        "seconds": 26.0419,
+        "data": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "plan_status": "Success",
+          "completed": true,
+          "final_dist_m": 0.042511303855188524
+        }
+      },
+      "usage": {
+        "input_tokens": 14886,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 116,
+        "reasoning_output_tokens": 17
+      }
+    },
+    {
+      "turn": 22,
+      "before": 305,
+      "after": 330,
+      "model_s": 13.656,
+      "progress": "左臂距上次目标约4厘米，改用当前腕部姿态，将魔方移向抽屉开口中央。右臂继续拉住把手。",
+      "call": {
+        "tool": "move_to",
+        "args": {
+          "arm": "left",
+          "xyz": [
+            -0.085,
+            -0.014,
+            1.045
+          ],
+          "quat": null
+        }
+      },
+      "receipt": {
+        "tool": "move_to",
+        "seconds": 25.1398,
+        "data": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "plan_status": "Success",
+          "completed": true,
+          "final_dist_m": 0.05726738331836712
+        }
+      },
+      "usage": {
+        "input_tokens": 14400,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 82,
+        "reasoning_output_tokens": 0
+      }
+    },
+    {
+      "turn": 23,
+      "before": 330,
+      "after": 355,
+      "model_s": 19.687,
+      "progress": "左臂连续两次未到达目标，改用向前倾斜的腕姿，将魔方送入抽屉开口。右臂继续拉住把手。",
+      "call": {
+        "tool": "move_to",
+        "args": {
+          "arm": "left",
+          "xyz": [
+            -0.108,
+            -0.045,
+            1.045
+          ],
+          "quat": [
+            0.6211,
+            -0.4963,
+            0.3108,
+            0.5209
+          ]
+        }
+      },
+      "receipt": {
+        "tool": "move_to",
+        "seconds": 23.971,
+        "data": {
+          "executed_steps": 25,
+          "stop_reason": "completed",
+          "plan_status": "Success",
+          "completed": true,
+          "final_dist_m": 0.01653899675074008
+        }
+      },
+      "usage": {
+        "input_tokens": 14467,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 131,
+        "reasoning_output_tokens": 26
+      }
+    },
+    {
+      "turn": 24,
+      "before": 355,
+      "after": 364,
+      "model_s": 22.047,
+      "progress": "魔方已位于抽屉开口内侧，左夹爪松开魔方，右臂继续保持抽屉打开。",
+      "call": {
+        "tool": "release",
+        "args": {
+          "arm": "left"
+        }
+      },
+      "receipt": {
+        "tool": "release",
+        "seconds": 10.1228,
+        "data": {
+          "executed_steps": 9,
+          "stop_reason": "native_success",
+          "completed": false,
+          "gripper_val": 0.802
+        }
+      },
+      "usage": {
+        "input_tokens": 14576,
+        "cached_input_tokens": 0,
+        "cache_write_input_tokens": 0,
+        "output_tokens": 73,
+        "reasoning_output_tokens": 16
+      }
+    }
+  ]
+}

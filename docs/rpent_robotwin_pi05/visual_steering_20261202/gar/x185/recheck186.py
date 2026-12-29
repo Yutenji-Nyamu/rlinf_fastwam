@@ -1,4 +1,4 @@
-"""Read-only CPU diagnostic at initialization and the first saved full-weight step.
+"""Read-only CPU diagnostic at initialization, 1000 and 2500 steps.
 No device contexts, optimization, checkpoint retention, or writes to the run.
 """
 import gc
@@ -95,31 +95,34 @@ def run():
     gc.collect()
     print('waiting for published checkpoint >=1000',flush=True)
     root = BASE/'run'
-    while True:
-        if not Path('/proc',str(owner)).exists():
-            print('job exited before checkpoint')
-            return
-        path = root/'latest.json'
-        if path.is_file():
-            info=read(path)
-            step=int(info['step'])
-            assert info['version']==186
-            if step >= 1000:
-                ckfile=root/f'step-{step:06d}.pt'
-                try:
-                    assert ckfile.stat().st_size==info['step_bytes']
-                    ck=torch.load(ckfile,map_location='cpu',weights_only=True,mmap=True)
-                except FileNotFoundError:
-                    continue
-                assert ck['step']==step and ck['version']==186 and ck['window']==160
-                break
-        time.sleep(5)
-    _, base = load(WEIGHTS)
-    del base.vlm
-    model = Joint(base,200).eval()
-    restore(model,ck)
-    del ck
-    report(torch,model,rows,step)
+    for minimum in (1000,2500):
+        while True:
+            if not Path('/proc',str(owner)).exists():
+                print('job exited before checkpoint')
+                return
+            path = root/'latest.json'
+            if path.is_file():
+                info=read(path)
+                step=int(info['step'])
+                assert info['version']==186
+                if step >= minimum:
+                    ckfile=root/f'step-{step:06d}.pt'
+                    try:
+                        assert ckfile.stat().st_size==info['step_bytes']
+                        ck=torch.load(ckfile,map_location='cpu',weights_only=True,mmap=True)
+                    except FileNotFoundError:
+                        continue
+                    assert ck['step']==step and ck['version']==186 and ck['window']==160
+                    break
+            time.sleep(5)
+        _, base = load(WEIGHTS)
+        del base.vlm
+        model = Joint(base,200).eval()
+        restore(model,ck)
+        del ck
+        report(torch,model,rows,step)
+        del model,base
+        gc.collect()
     write(REPORT/'done.json',dict(step=step,device='cpu',training_writes=0))
 
 
@@ -127,7 +130,7 @@ if __name__=='__main__':
     if len(sys.argv)==1:
         cfg=trainer.runtime()
         cfg.update(CUDA_VISIBLE_DEVICES='',NVIDIA_VISIBLE_DEVICES='none',
-                   X186_EXTERNAL_PIN='1',OMP_NUM_THREADS='6',MKL_NUM_THREADS='6')
+                   X186_SEM_RATE='0.5',X186_EXTERNAL_PIN='1',OMP_NUM_THREADS='6',MKL_NUM_THREADS='6')
         os.execve(trainer.PY,[str(trainer.PY),'-Bu',str(Path(__file__).resolve()),'inner'],cfg)
     owner=int(json.loads((BASE/'current.json').read_text())['worker'])
     assert b'restart186.py' in (Path('/proc')/str(owner)/'cmdline').read_bytes()
