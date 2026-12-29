@@ -54,6 +54,13 @@ def inspect(label,root,original):
     if not files:raise ValueError('empty')
     return dict(label=label,root=str(root),stamp=d,files=files,dirs=dirs,sources=sources,
                 size=sum(row[-1]*512 for row in files.values()))
+def exited_zombie(proc):
+    # Linux /proc/PID/stat field 3. The parenthesized command may contain ')' and spaces.
+    try:
+        pid_comm,sep,rest=(proc/'stat').read_bytes().rpartition(b') ')
+    except OSError:
+        return False
+    return bool(sep and pid_comm.startswith(proc.name.encode()+b' (') and rest.startswith(b'Z '))
 def busy(groups):
     used=set();index={(x[0],x[1]):r['root']for r in groups for x in r['files'].values()}
     for proc in Path('/proc').glob('[0-9]*'):
@@ -69,6 +76,7 @@ def busy(groups):
                 if os.fsencode(r['root'])in info:used.add(r['root'])
         except (FileNotFoundError,ProcessLookupError,NotADirectoryError):continue
         except PermissionError:
+            if exited_zombie(proc):continue
             # Some login services are non-dumpable. An unreadable user application blocks relief.
             try:comm=(proc/'comm').read_text().strip()
             except (FileNotFoundError,ProcessLookupError):continue
