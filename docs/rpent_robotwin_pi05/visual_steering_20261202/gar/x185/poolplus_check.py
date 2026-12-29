@@ -1,11 +1,21 @@
 """CPU-only fork acceptance on actual old+new X186 inputs and real teacher labels."""
-import os
+import os,hashlib
 from pathlib import Path
+
+
+def forced_groups(catalog,mask,valid):
+    """A required arm target keeps all three translation and six rotation coordinates."""
+    import numpy as np
+    must=(catalog==2)
+    complete=np.stack((mask[:,:,:9].all(2),mask[:,:,10:19].all(2),mask[:,:,9],mask[:,:,19]),-1)
+    assert not must[~valid].any() and complete[must].all()
+    return int(must.sum())
 
 
 def main():
     assert not os.environ.get('CUDA_VISIBLE_DEVICES')
-    from poolplus186 import SRC,E,L,N,read,save,sha,dirs
+    from poolplus186 import SRC,E,L,N,DATA,read,save,sha,dirs
+    from poolplus_times import inspect_row
     import numpy as np
     import torch
     from xdata import D,H,BATCH,STEPS,WEIGHTS,Frames,Windows,GUIDE_SEED,guide_mask
@@ -28,7 +38,7 @@ def main():
     assert cells.held186 and sum(n for _,n in cells.held186)>=meta['added_starts']*3*16*2048*2
     assert np.array_equal(cells.bridge.current,w.starts)
     assert len(w.draws)*BATCH==7680000 and np.sum(w.draws>=L)==meta['added_draws']
-    checked=added=0
+    checked=added=mandatory=0
     groups=[0,15,249,499,500,749,999,15000,STEPS-1]
     for i in groups:
         for rank in (0,1):
@@ -41,12 +51,33 @@ def main():
             def count(g):
                 return np.stack([g[:,:,:9].any(2),g[:,:,10:19].any(2),g[:,:,9],g[:,:,19]],-1)
             assert np.array_equal(count(m).sum((1,2)),count(baseline).sum((1,2)))
-            assert count(m)[c==2].all()
+            mandatory+=forced_groups(c,m,v)
             checked+=len(ids)
             added+=int((ids>=L).sum())
-    for row in recs:
+    additions=read(DATA/('pool.json' if home.name=='full' else 'seed.json'))['items']
+    assert len(recs)==len(additions)
+    target_source=meta.get('new_action_source','registered')
+    assert target_source==('issued' if home.name=='full' else 'registered')
+    if home.name=='full':
+        assert len(recs)==meta['added_episodes']==124 and meta['added_starts']==22226
+        assert len(set(row['key'] for row in recs))==124
+        assert meta['actions_sha256']==sha(D/'actions.npy') and meta['proprio_sha256']==sha(D/'proprio.npy')
+        assert np.array_equal(w.action[:N],np.load(SRC/'actions.npy',mmap_mode='r'))
+        assert np.array_equal(w.state[:L],np.load(SRC/'proprio.npy',mmap_mode='r'))
+        assert np.array_equal(w.catalog[:L],np.load(SRC.parent/'joint185/catalog.npy',mmap_mode='r'))
+    verified=0
+    for row,admitted in zip(recs,additions):
         k=row['start']
         n=row['starts']
+        assert admitted['key']==row['key']
+        checked_row=inspect_row(admitted,frame,w,k,target_source)
+        assert checked_row['steps']==n and checked_row['final']==row['n']-1
+        if target_source=='issued':
+            ref=read(DATA/'issued'/(row['key']+'.json'))
+            assert ref['key']==row['key']
+            assert ref['encoded']==hashlib.sha256(w.action[row['physical']:row['physical']+n].tobytes()).hexdigest()
+            assert ref['observed']==hashlib.sha256(w.state[k:k+n].tobytes()).hexdigest()
+            verified+=1
         ix=np.array([k,k+n//2,k+n-1])
         rgb,lang=frame[k]
         assert rgb.shape==(3,224,224,3) and lang>=0
@@ -58,6 +89,7 @@ def main():
         assert not visible[2,1:].any() and row['draws']>0
         assert np.array_equal(w.starts[ix],row['physical']+ix-k)
     loader185.adapted(train185,loader185.Lookahead(None,0),False)
+    loader185.adapted(train185,loader185.Lookahead(None,0),True)
     keys=np.unique(w.draws)
     proc=XVLAProcessor.from_pretrained(str(WEIGHTS),local_files_only=True)
     try:
@@ -80,7 +112,16 @@ def main():
          by_task=meta['added_by_task'],rank_windows=checked,rank_new=added,teacher_keys=len(cells.bridge.frame),
          receipt=read(home/'pi185/labels185.json'),rgb_episodes=len(recs),holdout=meta['independent'],
          checked_labels=len(recs)*3,shared=len(src),build=len(need),
+         new_action_source=target_source,checked_rgb=len(recs)*3,checked_actions=meta['added_starts'],
+         checked_issued_pairs=verified,checked_forced_groups=mandatory,
+         semantic_sha256=hashlib.sha256(w.semantic186).hexdigest(),
+         actions_sha256=sha(D/'actions.npy'),proprio_sha256=sha(D/'proprio.npy'),
          locked_bytes=sum(n for _,n in cells.held186),passed=True)
+    assert mandatory>0
+    if home.name=='full':
+        assert target_source=='issued' and verified==124 and info['checked_labels']==372
+        assert info['episodes']==2923 and info['starts']==info['teacher_keys']==639910
+        assert info['added_in_probe']>0 and info['added_draws']>0
     save(D/'check_poolplus.json',info)
     print(info,flush=True)
 

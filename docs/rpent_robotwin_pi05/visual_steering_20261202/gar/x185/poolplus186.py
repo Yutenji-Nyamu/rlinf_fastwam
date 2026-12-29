@@ -67,17 +67,29 @@ def claims(name):
     return extra,sha(path)
 
 
-def merge(name):
+def merge(name,*,rehearsal=None):
     assert not os.environ.get('CUDA_VISIBLE_DEVICES')
     t=time.monotonic()
-    extra,fingerprint=claims(name)
-    home,labels=dirs(name)
+    if rehearsal is None:
+        home,_=dirs(name)
+        extra,fingerprint=claims(name)
+    else:
+        home,extra=rehearsal
+        assert name=='rehearsal' and home.resolve().parent==BASE and home.name.startswith('rehearsal-')
+        fingerprint=sha(DATA/'frozen.json')
+    # The 3-episode seed receipt stays reproducible. Full admission, including
+    # the same three seed episodes, always uses the sent action after takeover.
+    source='registered' if name=='seed' else 'issued'
     joint=home/'joint185'
     dest=home/'x186'
     joint.mkdir(parents=True,exist_ok=True)
     dest.mkdir(exist_ok=True)
     if (dest/'prepared.json').is_file():
-        assert read(dest/'prepared.json')['extra_sha256']==fingerprint
+        prior=read(dest/'prepared.json')
+        assert prior['extra_sha256']==fingerprint and prior.get('new_action_source','registered')==source
+        if source=='issued':
+            assert sha(dest/'actions.npy')==prior['actions_sha256']
+            assert sha(dest/'proprio.npy')==prior['proprio_sha256']
         print('already built',read(dest/'prepared.json'))
         return
     assert not (dest/'run').exists()
@@ -85,6 +97,7 @@ def merge(name):
     sys.path.append(str(G.parents[2]/'rlinf/docs/rpent_robotwin_pi05/visual_steering_20261202/gar'))
     from xdata import FK
     from xmodel import encode
+    from recoverwide_action import aligned
     from schedule import pool
     from pi185.fk185 import collaboration
     # Preserve all base manifests and old IDs. The old physical mapper checks
@@ -127,19 +140,24 @@ def merge(name):
     fk=FK(SRC/'kinematics.npz')
     count=N
     # Do not train on the failed prefix. The observation at cut predicts the
-    # first teacher action. The n-th state is the target, not an RGB index.
+    # first teacher action. State n is a terminal observation, not an RGB index.
     for r in extra:
         d=Path(r['folder'])
-        q=np.load(d/'q.npy')
         a,b=r['cut'],r['n']
-        assert q.shape==(b+1,14) and np.isfinite(q).all() and a<b
-        with np.load(d/'execution.npz') as z:
-            assert np.array_equal(q,z['q']) and z['robot'].shape[0]==b+1
-            assert z['extrinsic'].shape==(b,3,3,4) and z['intrinsic'].shape==(3,3,3)
-            assert np.isfinite(z['extrinsic']).all() and np.isfinite(z['intrinsic']).all()
-        ee=encode(fk.ee(q[a:b+1]))
-        assert ee.shape==(b-a+1,20) and np.isfinite(ee).all()
+        dry=rehearsal is not None and len(sources)>=E+3
+        raw=DATA/'candidate'/(r['key']+'.npz') if dry else d/'execution.npz'
+        with np.load(raw) as z:
+            q=z['q']
+            if not dry:
+                assert np.array_equal(q,np.load(d/'q.npy')) and z['robot'].shape[0]==b+1
+                assert z['extrinsic'].shape==(b,3,3,4) and z['intrinsic'].shape==(3,3,3)
+                assert np.isfinite(z['extrinsic']).all() and np.isfinite(z['intrinsic']).all()
+            assert hashlib.sha256(z['act'][a:b].tobytes()).hexdigest()==r['suffix']
+            state,goal=aligned(r,z,fk,encode,source)
+        assert np.isfinite(state).all() and np.isfinite(goal).all()
         if (d/'xlabels.npz').exists():
+            # This legacy diagnostic was created from the registered targets.
+            ee=encode(fk.ee(q[a:b+1]))
             with np.load(d/'xlabels.npz') as z:
                 assert np.array_equal(ee[:-1],z['proprio20']) and np.array_equal(ee[1:],z['action20'])
         if r['text'] not in prompts:prompts.append(r['text'])
@@ -147,7 +165,7 @@ def merge(name):
         table[:,0],table[:,1]=len(sources),np.arange(a,b)
         table[:,2],table[:,3]=prompts.index(r['text']),np.arange(count,count+b-a)
         sources.append([r['source'],str(d)])
-        tables.append(table);states.append(ee[:-1]);actions.append(ee[1:])
+        tables.append(table);states.append(state);actions.append(goal)
         count+=b-a
     assert count==N+new and len(sources)==pop['episodes']
     lookup=np.concatenate(tables)
@@ -209,6 +227,7 @@ def merge(name):
              coop=list(collaboration(r)),draws=int((ep[ids[added]]==E+i).sum()))for i,r in enumerate(extra)]
     save(home/'admitted.json',recs)
     meta=dict(src,version=186,variant='poolplus186',episodes=len(sources),starts=count,windows=len(ids),
+              new_action_source=source,actions_sha256=sha(dest/'actions.npy'),proprio_sha256=sha(dest/'proprio.npy'),
               added_episodes=len(extra),added_starts=new,added_draws=int(added.sum()),added_by_task=bytask.tolist(),
               parent_draws=src['draws'],draws=sha(dest/'draws.npy'),manifest=sha(joint/'dense158/manifest159.json'),
               extra_sha256=fingerprint,active=len(active),reusable=shared,build=len(active)-shared,
