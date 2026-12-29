@@ -118,6 +118,7 @@ def run(owner, root):
     assert limit==resource.RLIM_INFINITY or limit>=total+PAGE*len(files)
     start=time.time()
     last=0
+    readers=6
     def alive():
         if not proc.exists() or proc.stat().st_ino!=identity or (P/'release-ordered185').exists():
             return False
@@ -128,7 +129,7 @@ def run(owner, root):
         last=time.time()
         rss=int(Path('/proc/self/status').read_text().split('RssFile:')[1].split()[0])
         row=dict(local=time.strftime('%m-%d %H:%M:%S'),owner=owner,pid=os.getpid(),
-                 state=state,through=through,elapsed=round(last-start,1),
+                 state=state,through=through,readers=readers,elapsed=round(last-start,1),
                  mapped_file_gib=round(rss/1048576,3),available_gib=round(available()/GIB,2))
         tmp=P/'ordered185.tmp'
         tmp.write_text(json.dumps(row))
@@ -154,6 +155,8 @@ def run(owner, root):
     bridge=build(H)
     draws=np.load(H/'joint185/draws64.npy',mmap_mode='r').reshape(-1,64)
     assert len(draws)==125000
+    edges=read(H/'joint185/draws64.json')['edges']
+    assert edges[0]==0 and edges[-1]==len(draws)
     def progress():
         return read(J/'train143-0.json')['step']
     at=max(progress(),read(A/'foreground.json')['at'])
@@ -162,9 +165,18 @@ def run(owner, root):
         part,i,j=job
         part.fetch(i,j)
     def fill(jobs,through):
+        nonlocal readers
         for pos in range(0,len(jobs),128):
             if not safe():return False
-            list(pool.map(fetch,jobs[pos:pos+128]))
+            # Once this and the next training part are covered, spare the disk queue.
+            fg=read(A/'foreground.json')
+            ahead=fg.get('phase')=='run' and through>=edges[min(fg['part']+2,len(edges)-1)]
+            readers=1 if ahead else 6
+            batch=jobs[pos:pos+128]
+            if ahead:
+                for job in batch:fetch(job)
+            else:
+                list(pool.map(fetch,batch))
             if time.time()-last>=15:emit('warming',through)
         return True
     with cf.ThreadPoolExecutor(max_workers=6) as pool:
