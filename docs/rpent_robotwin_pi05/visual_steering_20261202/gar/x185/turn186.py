@@ -102,7 +102,11 @@ def full():
         rows=[json.loads(s)for s in (path/'resources.jsonl').read_text().splitlines()]
         other=[]
         for old in again:
-            r=read(T/'check/4/5'/str(old['seed'])/'result.json')
+            receipt=T/'check/4/5'/str(old['seed'])/'result.json'
+            if not receipt.exists():
+                other.append(dict(seed=old['seed'],match=None,missing=True))
+                continue
+            r=read(receipt)
             other.append(dict(seed=old['seed'],match=all(r.get(k)==old[k]for k in ('success','steps','stable','hashes'))))
         save(T/'render.json',dict(lanes=24,time=time.time(),again=other,status=read(path/'current.json'),
                      peak=[max(r['gpu'][i][1]for r in rows)for i in range(2)]))

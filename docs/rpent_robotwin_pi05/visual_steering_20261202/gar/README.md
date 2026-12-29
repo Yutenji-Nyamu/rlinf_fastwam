@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+**186 · 五题 240 景已完成**　[原生 X 结果和完整 24 路实测](x185/turn186.md) · [与 π 同景查错](x185/failuremap186.md) · [接管尝试](x185/xresume186.md) · [稀疏教师逐景索引](x185/semextra186_index.md) · [双卡训练、预取和梯度](x185/traincheck186.md) · [恢复原 RPent](astra186/rpent-return.md) · [复盘](x185/incident186.md)
+
 **186 · 12 月 29 日晚**　[前三题成绩、24 路压力与加速对照](x185/eeprobe186.md) · [稀疏目标和训练抽样](x185/selection186.md) · [Astra 直接控制](astra186.md) · [当前优先级](plan186.md) · [187 再做三个 RUA](agents187.md)
 
 **186 · 12 月 29 日**　[原始 X 抽屉 48 景与失败明细](x185/drawer186.md) · [新队列、B256 × 30k 和双卡验证方法](x185/live186.md) · [新引导接口](x185/xdata186.md) · [187 的 Ora 主动给点与三个对照](agentplan186.md)
