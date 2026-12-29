@@ -1,0 +1,68 @@
+{
+  "stage": "proposal_only",
+  "batch": 256,
+  "updates": 31250,
+  "save_every": 250,
+  "accumulation_by_rank_micro": {
+    "128": 1,
+    "64": 2,
+    "32": 4
+  },
+  "proposal_at_update": {
+    "500": {
+      "rates": [
+        0.0,
+        1e-05,
+        0.0001
+      ],
+      "spatial": 0.0,
+      "relative_tcp": 0.0
+    },
+    "750": {
+      "rates": [
+        5e-05,
+        5e-06,
+        5e-05
+      ],
+      "spatial": 0.3,
+      "relative_tcp": 0.0075
+    },
+    "1000": {
+      "rates": [
+        0.0001,
+        1e-05,
+        0.0001
+      ],
+      "spatial": 0.3,
+      "relative_tcp": 0.015
+    },
+    "31250": {
+      "rates": [
+        1.0000000000000004e-05,
+        1.0000000000000004e-06,
+        1.0000000000000004e-05
+      ],
+      "spatial": 0.3,
+      "relative_tcp": 0.015
+    }
+  },
+  "windows": 8000000,
+  "old_X_budget_steps": 30000,
+  "receipts": {
+    "pool_size": 2799,
+    "starts": 617684,
+    "draw_sha256": "b922f68a66bcf441cc50183b16550058e73767cab562b8e9c93e610fa20403a8",
+    "new_samples": 154816,
+    "follow": 1999610,
+    "branch": 1551933,
+    "distinct_ids": 736077
+  },
+  "estimated_context_GiB": 280.791,
+  "previous_short_test": {
+    "throughput_gain_pct": 6.61,
+    "seconds_saved_at_7680000": 694.65
+  },
+  "synthetic_windows": 2048,
+  "mask_seed": 1000,
+  "real_inputs": false
+}
