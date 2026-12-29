@@ -17,7 +17,8 @@ def load(p):return json.loads(p.read_bytes())
 def main():
     start=time.monotonic()
     dest=Z/'testconst/serial'
-    dest.mkdir(exist_ok=False)
+    dest.mkdir(exist_ok=True)
+    assert not any(dest.iterdir())
     lease=load(Z/'current.json')
     def idle_stage():
         return (time.monotonic()-start<7200 and

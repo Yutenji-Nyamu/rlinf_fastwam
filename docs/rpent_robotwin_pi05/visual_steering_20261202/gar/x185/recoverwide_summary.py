@@ -29,6 +29,9 @@ def build():
         name='recoverwide_'+stem
         return {address(v):v for v in load(name)['items']}if (root/(name+'.json')).exists()else {}
     times,issued,terminal,origin,quality,clipped=map(optional,('timing','issued','terminal','origin','quality','clipped'))
+    impulse={address(v):v for v in load('recoverwide_impulse')['items']if not v['old']}
+    drops={address(v):v for v in load('recoverwide_drops')['items']if not v['old']}
+    assert len(impulse)==124 and len(drops)==12
     prefix={address(v):v for v in load('recoverwide_prefix')['items']}
     for r in data['items']:
         ix=address(r)
@@ -126,6 +129,15 @@ def build():
                     entry['gripper_clip_change']=p['max_delta']
                     for key in ('clipped','open32'):
                         entry[key]=int(p[key]['ok']and p[key]['stable'])
+        v=impulse[ix]
+        assert v['control']==r['control']and v['max_endpoint_error']==0 and v['replay']['stable']
+        step=drops.get(ix)
+        if step:
+            assert step['control']==r['control']and v['at']==step['at']and step['release'][0]<v['at']
+            assert abs(step['peak']-v['peak_mm'])<1e-4
+        entry.update(physical_steps=v['steps'],peak_object=v['object'],peak_action=v['at'],peak_mm_4ms=round(v['peak_mm'],4),
+                     release_action=step['release'][0]if step else '',max_wrist_mm_at_peak=round(max(step['step']['tcp_mm']),4)if step else '',
+                     disposition='replace_self_collision'if ix==(0,53)else'post_release'if step else'keep')
         rows.append(entry)
     assert sorted(map(address,rows))==sorted(k for k,v in full.items()if not v['x'])
     assert len(rows)==124 and sum(v['starts']for v in rows)==22226

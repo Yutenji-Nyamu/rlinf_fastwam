@@ -20,6 +20,12 @@ def install():
             s=s.replace(a,b)
         if fn=='eval185.py':
             patch("OUT=H/'x186'","OUT=H/'poolplus186/full/x186'")
+            # Twelve live EE lanes completed the native panel. A 24-lane
+            # rendered trial lost three clients to OOM. Use the first 12
+            # official seeds for calibration, count them in the 48 as usual.
+            patch("for probes in (4,12,24):","for probes in (12,):")
+            patch("if lanes<24:","if lanes<22:")
+            patch("while lanes<24 and max(","while lanes<22 and max(")
             patch("                        if reference:", """                        fresh=set(read(OUT.parent/'holdout.json')[t]['after'])
                         assert fresh.issubset(seeds)
                         item.update(independent=len(fresh),
@@ -36,7 +42,9 @@ def install():
         "    ep=make(t,seed,row['episode_info'])\n    _plans.bind(ep.task,t,seed)")
     s=edit(s,"            seed,channels=job['jobs'][ix]",
         "            global _plans\n            from memo186 import ScenePlans\n"
-        "            seed,channels=job['jobs'][ix]\n            _plans=ScenePlans(t,seed)")
+        "            seed,channels=job['jobs'][ix]")
+    s=edit(s,"                for index,ch in channels:",
+        "                for index,ch in channels:\n                    _plans=ScenePlans(t,seed)")
     s=edit(s,"    ep.policy=client;ep.out=path","    ep.policy=client;ep.out=path\n    previous=_plans.stats.copy()")
     s=edit(s,"result=dict(stable=stable","result=dict(planner=dict(_plans.stats-previous),stable=stable")
     emit('evalworker.py',src,s)""")

@@ -4,6 +4,7 @@ On CPU, finish a full manifest and remap verified cache records by stable key
 into exact global [start,stop) shards. Prefer the original physical suffix IDs.
 """
 from poolplus186 import *
+from poolplus_variant import folder,KEY
 import argparse,fcntl,subprocess
 from safetensors import safe_open
 from safetensors.torch import save_file
@@ -20,8 +21,8 @@ BATCH=8
 
 
 def inputs(r):
-    d=DATA/'frames'/r['key']
-    assert d==Path(r['folder']) and r['key']==f"xrecover186-{r['t']}-{r['seed']}"
+    d=folder(r)
+    assert d==Path(r['folder'])
     assert d.resolve().stat().st_dev in (Path.home().stat().st_dev,BASE.stat().st_dev)
     assert r['source']=='replayed' and r['success'] and r['stable'] and r['style']=='recovery'
     assert r['n']==r['frames'] and r['starts']==list(range(r['cut'],r['n']))
@@ -104,10 +105,13 @@ def pack():
     from poolplus_teacher import prepare
     home,labels=dirs('full')
     seed,first=dirs('seed')
-    extra=read(DATA/'pool.json')['items']
+    extra=read(home/'effective.json')['items']
     assert extra[:len(SEED)]==SEED
     meta=read(home/'x186/prepared.json')
     assert meta['extra_sha256']==sha(DATA/'pool.json')
+    assert meta['effective_sha256']==sha(home/'effective.json')
+    while not (BASE/'poolplus_smooth_teacher.json').is_file():
+        time.sleep(2.)
     a=read(seed/'pi185/labels185.json')['keys']
     args=SimpleNamespace(pool='all',start=a,stop=meta['starts'],calibration='available',compute='fp16',measured=None)
     identity=enc.identity(args,home,teacher.DIGEST)
@@ -119,6 +123,8 @@ def pack():
     for j,r in enumerate(extra[len(SEED):],len(SEED)):
         d,frames,k,e,expected=inputs(r)
         f=LOCAL/(r['key']+'.safetensors')
+        if r['key']==KEY:
+            assert sha(f)==read(BASE/'poolplus_smooth_teacher.json')['sha256']
         b=a+len(frames)
         dest=out/f'keys-{a:09d}-{b:09d}.safetensors'
         with safe_open(str(f),framework='pt',device='cpu') as z:

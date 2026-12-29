@@ -47,6 +47,7 @@ def link(file,target):
 
 
 def claims(name):
+    from poolplus_variant import folder,replace
     path=DATA/('pool.json' if name=='full' else 'seed.json')
     doc=read(path)
     extra=doc['items']
@@ -55,9 +56,10 @@ def claims(name):
     if name=='full':
         base=read(DATA/'seed.json')['items']
         assert extra[:len(base)]==base
+        extra=replace(extra,camera=True)
     for r in extra:
         d=Path(r['folder'])
-        assert d==DATA/'frames'/r['key'] and r['key']==f"xrecover186-{r['t']}-{r['seed']}"
+        assert d==folder(r)
         assert r['success'] and r['stable'] and r['source']=='replayed' and r['style']=='recovery'
         assert r['starts']==list(range(r['cut'],r['n'])) and r['n']==r['stop']==r['frames']
         receipt=read(d/'pass.json')
@@ -68,6 +70,7 @@ def claims(name):
 
 
 def merge(name,*,rehearsal=None):
+    from poolplus_variant import KEY,OLD_KEY,CONTROL,BEFORE,location
     assert not os.environ.get('CUDA_VISIBLE_DEVICES')
     t=time.monotonic()
     if rehearsal is None:
@@ -88,6 +91,7 @@ def merge(name,*,rehearsal=None):
         prior=read(dest/'prepared.json')
         assert prior['extra_sha256']==fingerprint and prior.get('new_action_source','registered')==source
         if source=='issued':
+            assert prior['replacement']['key']==KEY and prior['replacement']['control']==CONTROL
             assert sha(dest/'actions.npy')==prior['actions_sha256']
             assert sha(dest/'proprio.npy')==prior['proprio_sha256']
         print('already built',read(dest/'prepared.json'))
@@ -145,7 +149,7 @@ def merge(name,*,rehearsal=None):
         d=Path(r['folder'])
         a,b=r['cut'],r['n']
         dry=rehearsal is not None and len(sources)>=E+3
-        raw=DATA/'candidate'/(r['key']+'.npz') if dry else d/'execution.npz'
+        raw=location(r['key'])/'candidate'/(r['key']+'.npz') if dry else d/'execution.npz'
         with np.load(raw) as z:
             q=z['q']
             if not dry:
@@ -233,6 +237,14 @@ def merge(name,*,rehearsal=None):
               extra_sha256=fingerprint,active=len(active),reusable=shared,build=len(active)-shared,
               mean_valid=float(lengths[ids].mean()),prefix_gib=round(len(active)*409600/2**30,3),
               independent=sum(len(v['after'])for v in audit),seconds=round(time.monotonic()-t,2))
+    if name!='seed':
+        assert meta['episodes']==2923 and meta['starts']==640086 and new==22402
+        branch,=[v for v in recs if v['key']==KEY]
+        assert branch['draws']>0 and not any(v['key']==OLD_KEY for v in recs)
+        meta['replacement']=dict(branch,control=CONTROL,old_key=OLD_KEY,old_control=BEFORE)
+        if rehearsal is None:
+            save(home/'effective.json',dict(items=extra,starts=new,episodes=len(extra)))
+            meta['effective_sha256']=sha(home/'effective.json')
     save(dest/'prepared.json',meta)
     print('X186 plus',json.dumps(meta),flush=True)
 

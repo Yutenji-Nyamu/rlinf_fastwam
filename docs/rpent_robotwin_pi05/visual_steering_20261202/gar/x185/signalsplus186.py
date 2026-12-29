@@ -25,7 +25,7 @@ if __name__=='__main__':
         time.sleep(10)
     if not active():raise SystemExit('job gone')
     audit=json.loads((root/'ready_poolplus.json').read_text())
-    assert audit['passed'] and audit['added']==124 and audit['starts']==639910
+    assert audit['passed'] and audit['added']==124 and audit['starts']==640086
     import recheck186 as rc
     rc.BASE=root
     rc.REPORT=root/'recheck186'

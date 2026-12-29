@@ -134,6 +134,10 @@ from pi185.fk185 import collaboration
         restore(raw,ck)""")
     s=one(s,'version=VERS,evaluation=compare','version=VERS,pool="poolplus186",draws=read(RUN.parent/"prepared.json")["draws"],evaluation=compare')
     store('train185.py',s)
+    guard="    if args.mode=='train' and os.getenv('X186_POOLSET','full')!='full':"
+    probe=one(s,guard,"    if args.mode!='probe':raise ValueError('diagnostic only')\n"+guard)
+    probe=one(probe,"            from loader185 import run","            from buckets186 import run")
+    store('benchtrain186.py',probe)
     (D/'source_recipe.json').write_text(json.dumps(hist,sort_keys=True,indent=1))
     print('generated',len(hist),'source and output hashes')
 

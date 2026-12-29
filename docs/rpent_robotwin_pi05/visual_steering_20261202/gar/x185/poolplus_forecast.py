@@ -8,6 +8,7 @@ from poolplus186 import *
 import poolplus186 as p
 import xdata,semguide186,prefix186
 from poolplus_check import forced_groups
+from poolplus_variant import replace,location,folder,reference,KEY,OLD_KEY
 
 
 def compare(w,items,rows):
@@ -23,7 +24,7 @@ def compare(w,items,rows):
         test.action=w.action.copy()
         for i,(r,row) in enumerate(zip(items,rows)):
             assert r['key']==row['key']
-            raw=DATA/'frames'/r['key']/'execution.npz' if i<3 else DATA/'candidate'/(r['key']+'.npz')
+            raw=folder(r)/'execution.npz' if i<3 else location(r['key'])/'candidate'/(r['key']+'.npz')
             with np.load(raw) as z:
                 state,goal=aligned(r,z,fk,encode,source)
             a,k,c=row['start'],row['physical'],row['starts']
@@ -51,7 +52,7 @@ def compare(w,items,rows):
         count=integral[hi]-integral[lo]
         return dict(rows=int(diff.sum()),last=int(diff[terminal].sum()),
                     windows=int((count>0).sum()),tokens=int(count.sum()))
-    log.update(offline=True,source='frozen_124',sampled_windows=int(len(pick)),
+    log.update(offline=True,source='smooth_124',sampled_windows=int(len(pick)),
          supervised_steps=int(np.sum(hi-lo)),steps=len(delta),all_differences=stats(delta.any(1)),
          any_coordinate_over_0_00001=stats((delta>1e-5).any(1)),
          changed_semantic_flags=stats((features[N:]!=prev[N:]).any(1)),
@@ -62,11 +63,11 @@ def compare(w,items,rows):
 
 def rehearsal():
     plan=read(DATA/'frozen.json')
-    items=plan['items']
-    assert len(items)==plan['episodes'] and plan['starts']==sum(len(r['starts']) for r in items)
+    items=replace(plan['items'],camera=False)
+    assert len(items)==plan['episodes'] and plan['starts']+176==sum(len(r['starts']) for r in items)
     assert all(r['success'] and r['stable'] and r['starts']==list(range(r['cut'],r['n']))for r in items)
     for r in items:
-        r['folder']=str(DATA/'frames'/r['key'])
+        r['folder']=str(folder(r))
     with tempfile.TemporaryDirectory(dir=BASE,prefix='rehearsal-') as tmp:
         root=Path(tmp)
         p.merge('rehearsal',rehearsal=(root,items))
@@ -86,10 +87,10 @@ def rehearsal():
         w=xdata.Windows()
         for row in rows:
             k,c,a=row['physical'],row['starts'],row['start']
-            reference=read(DATA/'issued'/(row['key']+'.json'))
-            assert reference['key']==row['key']
-            assert reference['encoded']==hashlib.sha256(w.action[k:k+c].tobytes()).hexdigest()
-            assert reference['observed']==hashlib.sha256(w.state[a:a+c].tobytes()).hexdigest()
+            ref=reference(row['key'])
+            assert ref['key']==row['key']
+            assert ref['encoded']==hashlib.sha256(w.action[k:k+c].tobytes()).hexdigest()
+            assert ref['observed']==hashlib.sha256(w.state[a:a+c].tobytes()).hexdigest()
         idx=np.flatnonzero((w.draws>=L).any(1))
         n=mandatory=0
         assert report['new_action_source']=='issued'
@@ -130,7 +131,14 @@ def rehearsal():
         assert len(src)==report['reusable'] and np.array_equal(active[need],unseen)
         sub=src[::max(1,len(src)//128)]
         assert torch.isfinite(old[sub]).all() and old[sub].count_nonzero()
-        info=dict(offline_rehearsal=True,ready_for_training=False,
+        new=report['replacement']
+        ii=new['start']
+        hit=np.flatnonzero((w.draws.ravel()>=ii)&(w.draws.ravel()<ii+new['starts']))
+        assert len(hit)==new['draws'] and new['key']==KEY and all(r['key']!=OLD_KEY for r in rows)
+        key_data=dict(new,first_update=int(hit[0]//256+1),first_frame=int(new['cut']+w.draws.ravel()[hit[0]]-ii),
+          active_keys=len(np.unique(w.draws.ravel()[hit])),encoded_sha256=reference(KEY)['encoded'],
+          old_encoded_sha256=reference(OLD_KEY)['encoded'],old_draws=0)
+        info=dict(offline_rehearsal=True,ready_for_training=False,replacement=key_data,
                   attached_old_rows=len(old),checked_old_rows=len(sub),covered_episodes=len(covered),
                   checked_issued_pairs=len(rows),checked_forced_groups=mandatory,
                   new_action_source=report['new_action_source'],actions_sha256=report['actions_sha256'],

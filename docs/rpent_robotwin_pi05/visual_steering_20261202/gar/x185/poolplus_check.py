@@ -15,6 +15,7 @@ def forced_groups(catalog,mask,valid):
 def main():
     assert not os.environ.get('CUDA_VISIBLE_DEVICES')
     from poolplus186 import SRC,E,L,N,DATA,read,save,sha,dirs
+    from poolplus_variant import KEY,OLD_KEY,CONTROL,reference
     from poolplus_times import inspect_row
     import numpy as np
     import torch
@@ -25,6 +26,10 @@ def main():
     from models.processing_xvla import XVLAProcessor
     home,labels=dirs(os.getenv('X186_POOLSET','full'))
     assert home==H and D==home/'x186' and train185.RUN==D/'run'
+    excluded=[]
+    if home.name=='full':
+        from poolplus_exclusion import apply_approved
+        excluded=apply_approved(home)
     meta=read(D/'prepared.json')
     recs=read(home/'admitted.json')
     assert meta['variant']=='poolplus186' and len(recs)==meta['added_episodes']
@@ -54,13 +59,20 @@ def main():
             mandatory+=forced_groups(c,m,v)
             checked+=len(ids)
             added+=int((ids>=L).sum())
-    additions=read(DATA/('pool.json' if home.name=='full' else 'seed.json'))['items']
+    additions=read(home/'effective.json' if home.name=='full' else DATA/'seed.json')['items']
     assert len(recs)==len(additions)
     target_source=meta.get('new_action_source','registered')
     assert target_source==('issued' if home.name=='full' else 'registered')
     if home.name=='full':
-        assert len(recs)==meta['added_episodes']==124 and meta['added_starts']==22226
+        assert len(recs)==meta['added_episodes']==124 and meta['added_starts']==22402
+        assert sha(home/'effective.json')==meta['effective_sha256']
+        assert meta['replacement']['control']==CONTROL and meta['replacement']['key']==KEY
+        assert all(r['key']!=OLD_KEY for r in recs)
         assert len(set(row['key'] for row in recs))==124
+        assert sorted(r['key'] for r in recs if not r['draws'])==excluded
+        touched=w.draws[w.draws>=L]
+        episodes=np.load(D/'lookup.npy',mmap_mode='r')[touched,0]-E
+        assert np.array_equal(np.bincount(episodes,minlength=124),[r['draws'] for r in recs])
         assert meta['actions_sha256']==sha(D/'actions.npy') and meta['proprio_sha256']==sha(D/'proprio.npy')
         assert np.array_equal(w.action[:N],np.load(SRC/'actions.npy',mmap_mode='r'))
         assert np.array_equal(w.state[:L],np.load(SRC/'proprio.npy',mmap_mode='r'))
@@ -73,7 +85,7 @@ def main():
         checked_row=inspect_row(admitted,frame,w,k,target_source)
         assert checked_row['steps']==n and checked_row['final']==row['n']-1
         if target_source=='issued':
-            ref=read(DATA/'issued'/(row['key']+'.json'))
+            ref=reference(row['key'])
             assert ref['key']==row['key']
             assert ref['encoded']==hashlib.sha256(w.action[row['physical']:row['physical']+n].tobytes()).hexdigest()
             assert ref['observed']==hashlib.sha256(w.state[k:k+n].tobytes()).hexdigest()
@@ -86,7 +98,7 @@ def main():
         assert np.all(spans==row['coop'])
         assert y.shape==(3,5,3,16,2048) and np.isfinite(y).all() and visible[:,0].all()
         assert (np.abs(y[:,0]).sum((1,2,3),dtype='f4')>0).all()
-        assert not visible[2,1:].any() and row['draws']>0
+        assert not visible[2,1:].any() and (row['draws']>0)==(row['key']not in excluded)
         assert np.array_equal(w.starts[ix],row['physical']+ix-k)
     loader185.adapted(train185,loader185.Lookahead(None,0),False)
     loader185.adapted(train185,loader185.Lookahead(None,0),True)
@@ -119,8 +131,24 @@ def main():
          locked_bytes=sum(n for _,n in cells.held186),passed=True)
     assert mandatory>0
     if home.name=='full':
+        info.update(exclusion=meta.get('exclusion',{}),excluded_keys=excluded,
+                    eligible_added_episodes=verified-len(excluded),
+                    eligible_added_starts=sum(r['starts']for r in recs if r['draws']))
         assert target_source=='issued' and verified==124 and info['checked_labels']==372
-        assert info['episodes']==2923 and info['starts']==info['teacher_keys']==639910
+        assert info['episodes']==2923 and info['starts']==info['teacher_keys']==640086
+        new,=[row for row in recs if row['key']==KEY]
+        n=new['starts']
+        i=new['start']
+        k=new['physical']
+        drawn=w.draws.ravel()
+        hits=np.flatnonzero((drawn>=i)&(drawn<i+n))
+        assert n==234 and len(hits)==new['draws']>0
+        assert np.array_equal(w.action[k:k+n],w.action[w.starts[i:i+n]])
+        shard,=[s for s in read(home/'pi185/delta_checksums.json') if s['key']==KEY]
+        assert shard['first']==k and shard['stop']==k+n
+        info.update(replacement=dict(meta['replacement'],first_update=int(hits[0]//256+1),
+           first_frame=int(new['cut']+drawn[hits[0]]-i),active_keys=int(len(np.unique(drawn[hits]))),
+           old_draws=0,encoded_sha256=reference(KEY)['encoded'],teacher=shard))
         assert info['added_in_probe']>0 and info['added_draws']>0
     save(D/'check_poolplus.json',info)
     print(info,flush=True)

@@ -9,10 +9,13 @@ from recoverwide_signals import check
 def read(p):return json.loads(p.read_bytes())
 def sha(u):return hashlib.sha256(u.tobytes()).hexdigest()
 
-def inspect(h):
+def inspect(h,smooth=False):
     d=h/'recoverwide'
-    original=h/'xremedy186'
     rows=read(d/'frozen.json')['items']
+    if smooth:
+        rows=read(d/'alternative/frozen.json')['items']
+        assert len(rows)==1 and rows[0]['key']=='xrecover186-0-53-smooth'
+        d=d/'alternative'
     out=[]
     for r in rows:
         t=r['t'];s=r['seed'];k=r['key'];cut=r['cut'];n=r['n']
@@ -57,7 +60,7 @@ def inspect(h):
             max_state_error=err,max_object_mm=float(b.max()*1000),
             max_tcp_mm=float(a[:,[26,27,28,33,34,35]].max()*1000))
         out.append(selected)
-    assert len({r['control']for r in out})==len(out)==124
+    assert len({r['control']for r in out})==len(out)==(1 if smooth else 124)
     return dict(items=out,roles=dict(Counter(r['role']for r in out)))
 if __name__=='__main__':
-    print(json.dumps(inspect(Path(sys.argv[1])),separators=(',',':')))
+    print(json.dumps(inspect(Path(sys.argv[1]),'--smooth' in sys.argv[2:]),separators=(',',':')))

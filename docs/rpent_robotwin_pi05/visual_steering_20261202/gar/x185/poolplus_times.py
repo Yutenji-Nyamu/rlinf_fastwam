@@ -67,7 +67,7 @@ if __name__=='__main__':
         from xdata import Windows,Frames
         w,src=Windows(),Frames()
         source=read(home/'x186/prepared.json').get('new_action_source','registered')
-        rows=read(DATA/('pool.json' if name=='full' else 'seed.json'))['items']
+        rows=read(home/'effective.json' if name=='full' else DATA/'seed.json')['items']
         added=read(home/'admitted.json')
         assert len(rows)==len(added)
         results=[inspect_row(r,src,w,a['start'],source)for r,a in zip(rows,added)]

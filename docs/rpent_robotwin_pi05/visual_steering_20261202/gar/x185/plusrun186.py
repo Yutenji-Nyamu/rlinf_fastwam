@@ -31,13 +31,14 @@ def idle():
         check()
 
 def full():
-    receipt=out/'check_poolplus.json'
+    receipt=out/'ready_poolplus.json'
     while not receipt.exists():
         check()
         time.sleep(5)
     audit=read(receipt)
-    assert audit['passed'] and audit['episodes']==2923 and audit['starts']==639910
-    assert audit['added']==124 and audit['added_starts']==22226
+    assert audit['passed'] and audit['episodes']==2923 and audit['starts']==640086
+    assert audit['added']==124 and audit['added_starts']==22402
+    assert audit['new_action_source']=='issued' and audit['checked_issued_pairs']==124
     assert audit['checked_labels']==372 and audit['teacher_keys']==audit['starts']
     assert audit['added_draws'] and audit['added_in_probe']
     assert audit['draws']==read(out/'prepared.json')['draws']
