@@ -1,5 +1,7 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
+**186 · 12 月 29 日**　[原始 X 抽屉 48 景与失败明细](x185/drawer186.md) · [新队列、B256 × 30k 和双卡验证方法](x185/live186.md) · [新引导接口](x185/xdata186.md) · [Ora 主动给点与三个对照](agentplan186.md)
+
 - [186 第三轮五题讨论](plan186.md) · [X-VLA 基座对照](x185/base186.md) · [三个 Agent 和夹爪接口](rua186.md) · [185 在线耗时及提速](pi185/io185.md)
 
 - [182 终评新结果与 185 优先级](decision185.md) · [Fast-RUA 与 PEAR 审阅动作](interaction185.md) · [OraSim 关节版](orasim185.md) · [时距和监督](network185.md)
