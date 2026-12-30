@@ -10,8 +10,8 @@ def route():
         'pi187 three checkpoints reactive 5x48 and follow, select top; autonomous+styles',
         'pi187 selected Astra 5x48 bounded review plus diagnostic panels',
         'pi182 180k Astra re-eval 5x48 bounded review plus same diagnostics',
-        'hold X186 50k Astra remaining 116 (old protocol separate)',
-        'hold X186 50k styles remaining 495; 30k and 48500 reactive 5x48 each',
+        'hold X186 50k new budget10: fresh 240 Astra, reuse same baseline, 104 style remaining',
+        'hold previous X186 onepass 124, pending 116, and other historical diagnostics',
         'remaining eligible queue','multi181 fallback only']
 def paused():
     p=read(H/'astra187/v2/serial187/phase.json')

@@ -36,6 +36,8 @@ def diagnose(n,ck,rev,out):
         m,rows=w.receipts(plain,t,[5],p['seeds'],rev,mid.bank(t))
         assert not m and len(rows)==48 and all(len(v['events'])==len(v['calls'])==(v['steps']+159)//160 for v in rows)
         pure.append(sum(int(v['success'])for v in rows))
+    from three187 import compare
+    w.save(out/'paired-report.json',compare(out,plain,normal,mid.PANEL,rev))
     w.save(out/'diagnostics.json',dict(version=rev,autonomous=pure,styles=score,joint_follow=short))
 def complete182(out,path,rev):
     assert rev==styles.expected['pi']
