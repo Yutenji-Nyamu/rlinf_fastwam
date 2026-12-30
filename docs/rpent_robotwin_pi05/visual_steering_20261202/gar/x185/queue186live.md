@@ -1,5 +1,7 @@
 # X186 运行与排期 · 12 月 29 日晚
 
+**12 月 30 日上午**　[50k 五题结果和同口径 follow](morning186.md) · [RoboScope 与 cuRobo 适配](execution186.md)。原速自主 177/240，反应式 184/240。三风格尚在执行。
+
 **12 月 30 日**　[已切换 50,000 步与两档优先的终评](overnight50_186.md)。原 30k 预算和对应统计保留作历史对照。
 
 [现场核验](queue186live.json) · [启动与评测交接](plusrun186.py) · [训练池及掩码](samplinglive186.md) · [服务器恢复与重训](restartplus186.md)

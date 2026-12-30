@@ -1,5 +1,7 @@
 # GAR 186 · 第三次五任务训练讨论单
 
+**12 月 30 日上午**　[50k 五题结果和同口径 follow](x185/morning186.md) · [RoboScope 与 cuRobo 适配](x185/execution186.md)。原速自主 177/240，反应式 184/240。三风格尚在执行。
+
 **12 月 30 日**　[已切换 50,000 步与两档优先的终评](x185/overnight50_186.md)。原 30k 预算和对应统计保留作历史对照。 [执行器 720 次复验](x185/eesmooth186.md) · [两景归档](x185/paired186/README.md) · [磁盘触发](x185/diskproof186.md)
 
 **12 月 29 日深夜**　[正式进度及队列](x185/queue186live.md) · [五题六类和 0–20 组掩码](x185/samplinglive186.md) · [124 条增量归档](x185/msplus186.md) · [Astra 和 π-GAR 整局对照](x185/co186.md) · [首次规划与复验](x185/eedeep186.md) · [选择依据](x185/decisions186.md)
