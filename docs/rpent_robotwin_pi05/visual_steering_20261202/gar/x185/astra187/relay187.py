@@ -11,11 +11,24 @@ def progress_feedback(plan):
     previous=int(re.search(r'Executed \d+ commands\..*?Draft v(\d+)\.',plan)[1])-1
     if previous<4:return ''
     return f'当前观察已连续修改 {previous} 次，期间现场没有推进。仿真一旦判定任务成功就立即停止。请优先判断当前阶段能否有效推进。若反复重画无法改善且本段已能推进，可以接受；若此前仍有实质风险，继续修正。'
-def tool_feedback(x):
-    before=progress_feedback(x['plan'])
-    if before and x.get('issue') and 'unreachable' in x['issue'].lower():
-        before+='\n上次修改整组未生效。报错仅列出第一个不可达点，其他目标尚未全部检查。当前看到的草稿没有应用这组目标。仅给位置时会沿用草稿当步的手腕朝向。可以去掉报错点和非必要的远期目标，只保留当前阶段必要的可达目标，或配合改变腕姿。是否接受由你判断。'
-    return before
+def review_delta(x):
+    # Only compare present proposal with preceding goals, never with future state or reference labels.
+    prior=x.get('prior') or {}
+    if not isinstance(prior,dict):return ''
+    rows={int(row[0]):row for row in map(json.loads,(line for line in x['plan'].splitlines() if re.match(r'^\[\d+,\[',line)))}
+    if x.get('issue'):
+        bad=x.get('_ik',[])
+        labels=', '.join(f'{side}@{slot}'for slot,side,_ in bad)
+        return '上组未应用。'+('逐点逆解未通过 '+labels+'。去掉这些位姿或换腕姿，其他目标需要重新提交。' if labels else '检查输入错误，仅重提可行目标。')
+    delta=[]
+    for e in prior.get('edits',[]):
+        if e['slot'] not in rows:continue
+        a=rows[e['slot']][1 if e['arm']=='left' else 2]
+        if e['target']=='xyz':
+            diff=sum((u-v)**2 for u,v in zip(a[:3],e['values']))**.5
+            if diff>.02:delta.append(f"{e['arm']}@{e['slot']} {round(diff*1000)}mm")
+        if e['target']=='opening' and abs(e['values'][0]-a[6])>.25:delta.append(f"{e['arm']}@{e['slot']} opening {a[6]:.2f}")
+    return ('本次草稿仍偏离上次目标 '+', '.join(delta)+'.' if delta else '')
 def ask(x,folder,t):
     folder.mkdir(parents=True,exist_ok=True)
     (folder/'schema.json').write_text(json.dumps(schema))
@@ -24,9 +37,22 @@ def ask(x,folder,t):
         b=base64.b64decode(p,validate=True)
         assert b.startswith(b'\x89PNG') and len(b)<2000000
         img=folder/f'{i}.png';img.write_bytes(b);cmd+=['--image',str(img)]
-    prompt='\n'.join((x['context'],briefing(t),RULES,x['plan'],'Preceding decision and any execution issue '+json.dumps([x['prior'],x['issue']],ensure_ascii=False)))
-    feedback=tool_feedback(x)
-    if feedback:prompt+='\n'+feedback
+    prompt='\n'.join((x['context'],briefing(t),RULES,x['plan'],'Preceding decision and any execution issue '+json.dumps([x['prior'],x['issue']],ensure_ascii=False,separators=(',',':'))))
+    single=x['plan'].startswith('ONE_PASS_187')
+    if single:
+        from rpent187 import TASKS
+        decision='每次观察只决策一次。GAR 先给 160 步草稿。accept 直接执行。edit 可改风格或给任意所需目标，GAR 以相同噪声重画一次后直接执行。下一次观察来自执行后的新现场。不可达的同手同时刻目标一起剔除，其余目标保留，均无效则执行原稿。请只改关键错误，不必在本段做完整个任务。'
+        prompt='\n'.join([x['context'],decision,TASKS[t],RULES.split(' Each edit REPLACES')[0], 'Brief Chinese reason. Use only visible evidence.', x['plan'], json.dumps(x['prior'],ensure_ascii=False)])
+        feedback=''
+    else:
+        feedback=progress_feedback(x['plan'])
+        if feedback:
+            feedback+=(' 这是有物理步数预算的仿真试验。接受表示实际试跑当前草稿并重新观测，不表示你认为任务会成功。'
+                       '重画沿用相同画面和随机噪声，不会更新机器人位置。若已经换过多种目标仍无改善，优先接受试跑以获取新观察。'
+                       '预计抓空、未对准、夹爪不听从、可能无法完成任务，均可通过试跑验证。'
+                       '若要继续修改，请只采用有新证据的不同策略，说明它为何能改变前几次无效的结果。')
+        feedback=(feedback+' '+review_delta(x)).strip()
+        if feedback:prompt+='\n'+feedback
     (folder/'input.txt').write_text(prompt,encoding='utf8')
     begin=time.monotonic()
     p=subprocess.run(cmd+['-'],cwd=folder,input=prompt.encode(),capture_output=True,timeout=220)
@@ -38,6 +64,7 @@ def ask(x,folder,t):
         if v.get('type')=='turn.completed':usage=v.get('usage',{})
     if p.returncode or len(msgs)!=1:raise RuntimeError('no valid response')
     a=json.loads(msgs[0]);a.update(model=MODEL,seconds=round(time.monotonic()-begin,3),usage=usage,prompt_sha=hashlib.sha256(prompt.encode()).hexdigest())
+    a['protocol']='onepass187' if single else 'free-v2-retry-observe'
     if feedback:a['progress_feedback']=feedback
     return a
 def transmit(w,target,data):
@@ -51,7 +78,7 @@ def transmit(w,target,data):
             s.rename(tmp,p);prior=w.read(s,p)
         assert prior==payload
     w.transfer(send)
-def cycle(w,side,mode,cooldown):
+def cycle(w,side,mode,cooldown,busy,pool,cap):
     prefix=mode+'/spool/'
     marker=re.compile(r'([0-4])-([0-9]+)-'+side+r'\.([0-9a-f]{64})\.query')
     def pending(s):
@@ -59,14 +86,10 @@ def cycle(w,side,mode,cooldown):
         names={r.filename for r in entries}
         return [x.filename for x in sorted(entries,key=lambda z:z.st_mtime)if marker.fullmatch(x.filename)and x.filename[:-5]+'answer'not in names]
     jobs=[j for j in w.transfer(pending)if cooldown.get(j,0)<=time.monotonic()]
-    if not jobs:return False
-    file=jobs[0]
-    try:send_one(w,marker,file,prefix,side,mode)
-    except Exception:
-        cooldown[file]=time.monotonic()+45
-        raise
-    cooldown.pop(file,None)
-    return True
+    for file in jobs:
+        if len(busy)>=cap:break
+        if file in busy:continue
+        busy[file]=pool.submit(send_one,w,marker,file,prefix,side,mode)
 def send_one(w,marker,file,prefix,side,mode):
     t,n,h=marker.fullmatch(file).groups()
     key=f'{t}-{n}-{side}'
@@ -81,7 +104,13 @@ def send_one(w,marker,file,prefix,side,mode):
         if mode=='v1':
             co.advice=advice+'\n'+rules[int(t)]
             response=co.plan(x,p,MODEL)
-        else:response=ask(x,p,int(t))
+        else:
+            if side=='pi' and x.get('issue'):
+                try:
+                    check=json.loads(get(w,prefix+file[:-5]+'ik'))
+                    if check['sha']==h:x['_ik']=check['bad']
+                except FileNotFoundError:pass
+            response=ask(x,p,int(t))
         response['input_sha']=h;put(record,response)
     transmit(w,prefix+file[:-5]+'answer',response)
     print(key,h[:8],response['decision'],response.get('style'),len(response['edits']),response['seconds'],response['note'],flush=True)
@@ -111,15 +140,27 @@ def serve(side,mode):
     w=SingleChannel()
     done=threading.Event()
     pulse=threading.Thread(target=heartbeat,args=(w,side,mode,done),daemon=True)
-    cooldown={}
+    from concurrent.futures import ThreadPoolExecutor
+    cooldown={};busy={}
+    cap={'pi':2,'x':3}[side] if mode=='v2' else 1
     pulse.start()
+    print('review threads',cap,'mode',mode,flush=True)
     try:
-        while not done.is_set() and not(CACHE/mode/('stop-'+side)).exists():
-            try:
-                if not cycle(w,side,mode,cooldown):done.wait(1.5)
-            except Exception as exc:
-                print(type(exc).__name__,str(exc)[:72],flush=True)
-                done.wait(3)
+        with ThreadPoolExecutor(max_workers=cap) as pool:
+            while not done.is_set() and not(CACHE/mode/('stop-'+side)).exists():
+                for item,f in list(busy.items()):
+                    if not f.done():continue
+                    del busy[item]
+                    try:f.result()
+                    except Exception as exc:
+                        cooldown[item]=time.monotonic()+45
+                        print(type(exc).__name__,str(exc)[:72],flush=True)
+                if len(busy)<cap:
+                    try:cycle(w,side,mode,cooldown,busy,pool,cap)
+                    except Exception as exc:
+                        print(type(exc).__name__,str(exc)[:72],flush=True)
+                        done.wait(2)
+                done.wait(.65)
     finally:
         done.set()
         pulse.join()
