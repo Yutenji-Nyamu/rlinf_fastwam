@@ -96,7 +96,8 @@ def verify(rows,rev):
             assert b['episode_call']==j+1 and b['block_call']==z['version']<=3
             assert not j or (hist[j-1]['next']=='review_updated_plan')==(hist[j-1]['start']==z['start'])
         assert hist[-1]['next'] in ('budget','accept')
-    return dict(all=used(rows),by_task=[used([r for r in rows if r['t']==i])for i in range(5)],
+    from tokens187 import overview
+    return dict(budget_audit=overview(rows),all=used(rows),by_task=[used([r for r in rows if r['t']==i])for i in range(5)],
                 exhausted=sum(r['calls']==10 for r in rows),block_limit=sum(z['next']=='budget'for r in rows for z in r['history']))
 def review(path,rev,out):
     keys=manifest()

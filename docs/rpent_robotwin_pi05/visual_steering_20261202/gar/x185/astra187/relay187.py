@@ -2,7 +2,7 @@
 from desktop187 import *
 from free187 import STYLE
 from rpent187 import briefing
-import re,secrets,base64,shutil,threading
+import re,secrets,base64,shutil,threading,tempfile
 EXCHANGE=os.environ.get('GAR187_EXCHANGE','spool')
 assert EXCHANGE in ('spool','spoolpi187','spoolx187','budget187','round10pi')
 RULES="""World x right, y forward, z up. Each row lists step then left and right [x,y,z in metres at finger pad center, pitch,yaw,roll in degrees, opening 0..1, u,v]. All edits are absolute. For target xyz, use values [x,y,z]. For rotation use [pitch,yaw,roll]. For opening use [fraction]. Combine targets by using the same slot and arm, one entry per field. You choose how many. Accept the shown draft with style keep and empty edits. To regenerate, choose edit with style keep or a new style (normal, fast, careful, lift_high), adding any needed goals. A style-only edit is allowed. Each edit REPLACES all previous goals, so include every goal you want retained. Use only visible evidence. Give a brief observable reason in Chinese."""
@@ -32,6 +32,7 @@ def review_delta(x):
         if e['target']=='opening' and abs(e['values'][0]-a[6])>.25:delta.append(f"{e['arm']}@{e['slot']} opening {a[6]:.2f}")
     return ('本次草稿仍偏离上次目标 '+', '.join(delta)+'.' if delta else '')
 def ask(x,folder,t):
+    folder=folder.resolve()
     folder.mkdir(parents=True,exist_ok=True)
     (folder/'schema.json').write_text(json.dumps(schema))
     cmd=[shutil.which('codex.exe'),'exec','--ignore-user-config','--ephemeral','--skip-git-repo-check','--sandbox','read-only','--disable','apps','--disable','plugins','--disable','shell_tool','--disable','memories','--no-read-memories','--no-subagents','--web-search','disabled','--model',MODEL,'--effort','low','--color','never','--json','--output-schema',str(folder/'schema.json')]
@@ -71,7 +72,10 @@ def ask(x,folder,t):
         if feedback:prompt+='\n'+feedback
     (folder/'input.txt').write_text(prompt,encoding='utf8')
     begin=time.monotonic()
-    p=subprocess.run(cmd+['-'],cwd=folder,input=prompt.encode(),capture_output=True,timeout=220)
+    # Keep durable packets under the experiment. The stateless reviewer needs only the
+    # explicit task, four images and schema, with no repository task history.
+    with tempfile.TemporaryDirectory(prefix='gar187-review-') as d:
+        p=subprocess.run(cmd+['-'],cwd=d,input=prompt.encode(),capture_output=True,timeout=220)
     msgs=[];usage={}
     for line in p.stdout.splitlines():
         try:v=json.loads(line)
@@ -80,6 +84,7 @@ def ask(x,folder,t):
         if v.get('type')=='turn.completed':usage=v.get('usage',{})
     if p.returncode or len(msgs)!=1:raise RuntimeError('no valid response')
     a=json.loads(msgs[0]);a.update(model=MODEL,seconds=round(time.monotonic()-begin,3),usage=usage,prompt_sha=hashlib.sha256(prompt.encode()).hexdigest())
+    a['workspace']='isolated-v1'
     a['protocol']='budget10' if v3 else 'bounded187' if bounded else ('onepass187' if single else 'free-v2-retry-observe')
     if feedback:a['progress_feedback']=feedback
     return a
@@ -197,7 +202,7 @@ def standby():
             print(type(e).__name__,flush=True)
             time.sleep(60)
             continue
-        print(time.strftime('%Y-%m-%d %H:%M:%S'),status,MODEL,flush=True)
+        print(time.strftime('%Y-%m-%d %H:%M:%S'),status,MODEL,'isolated-v1',flush=True)
         if status=='ready':
             return serve('pi','v2',w)
         if status=='done':break
