@@ -1,0 +1,2866 @@
+{
+ "server": "2026-12-30 11:27:17",
+ "pairs": 240,
+ "identical_first_images": 240,
+ "v1": {
+  "pi": {
+   "reviewed": 28,
+   "decisions": 46,
+   "outcomes": {
+    "accepted_recording": 14,
+    "regenerate": 13,
+    "execute": 1
+   },
+   "first": {
+    "accept": 21,
+    "edit": 7
+   },
+   "replays_ok": 14,
+   "tasks": {
+    "0": 6,
+    "1": 6,
+    "2": 6,
+    "3": 5,
+    "4": 5
+   }
+  },
+  "x": {
+   "reviewed": 23,
+   "decisions": 45,
+   "outcomes": {
+    "accepted_recording": 11,
+    "regenerate": 12
+   },
+   "first": {
+    "accept": 19,
+    "edit": 4
+   },
+   "replays_ok": 11,
+   "tasks": {
+    "0": 5,
+    "1": 5,
+    "2": 5,
+    "3": 4,
+    "4": 4
+   }
+  }
+ },
+ "v1_receipts": [
+  {
+   "t": 0,
+   "seed": 816,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "左夹爪对准牌盒短边闭合并保持，右夹爪沿竖直方向夹住横向把手后向外拉，时序合理。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 11.75,
+     "input_sha": "6619cd750906ac84e199ffbf939f517c9cd11ea9d590a1dc133ec3885a88ac4e",
+     "prompt_sha": "5d8370287819cce35fd52c11b9815b32de5bcb29b299e2df8d7368cf9166fd5e"
+    },
+    {
+     "note": "右手持续拉住抽屉，左手抬高越过前沿后在抽屉内松开，开度达到0.917后才开始撤离。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 9.922,
+     "input_sha": "8fae54febacbb75f83a937f2cd2d020d0d7e57c3f2bc731556a5e0f2f32cbb27",
+     "prompt_sha": "5d8370287819cce35fd52c11b9815b32de5bcb29b299e2df8d7368cf9166fd5e"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 251,
+   "recorded_stable": null,
+   "calls": 2,
+   "seconds": 21.672
+  },
+  {
+   "t": 0,
+   "seed": 816,
+   "policy": "x",
+   "ckpt": "d5fcac4287d8b7639108054dfb09bb6bf02a4a6a9323f56265034c53f88400c1",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "左爪对准牌盒短边闭合并保持，右爪在下层把手处闭合后开始回拉。本段尚未进入放置阶段。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 11.562,
+     "input_sha": "40d23320fafd0f0fe110b3a8c95548fec99668eb9d685c4ae9167d99fb604582",
+     "prompt_sha": "5d8370287819cce35fd52c11b9815b32de5bcb29b299e2df8d7368cf9166fd5e"
+    },
+    {
+     "note": "右手持续拉开并稳住抽屉，左手闭合抬升越过前沿，在抽屉内第94步完全张开，随后保持张开再撤离。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 14.485,
+     "input_sha": "05f6f98c7848256f8925ead30c211e0e2fdcd781df2ee7b37783ae80d5c578f7",
+     "prompt_sha": "5d8370287819cce35fd52c11b9815b32de5bcb29b299e2df8d7368cf9166fd5e"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 254,
+   "recorded_stable": true,
+   "calls": 2,
+   "seconds": 26.047
+  },
+  {
+   "t": 1,
+   "seed": 152,
+   "policy": "x",
+   "ckpt": "d5fcac4287d8b7639108054dfb09bb6bf02a4a6a9323f56265034c53f88400c1",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "左夹爪在红块上端闭合，随后保持闭合并抬向交接位。右夹爪张开接近下端，左手尚未松开，可在下一段确认接稳后释放。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 11.484,
+     "input_sha": "4dbb574fc25328361e2e0cfec2f631bbc2e0a5d96f34c6fb587beecafdc15886",
+     "prompt_sha": "3cc0c2d72c8229ade74c26d4ec33c4ea2618d2465065186e7fbc6fb6bf4c3598"
+    },
+    {
+     "note": "红块仍在桌面，左夹爪悬空，右夹爪第21步也会在红块上方空抓。先让左臂重新抓取红块。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "left",
+       "slot": 1,
+       "opening": 1
+      },
+      {
+       "arm": "left",
+       "slot": 45,
+       "xyz": [
+        -0.09,
+        0.075,
+        0.84
+       ]
+      },
+      {
+       "arm": "left",
+       "slot": 70,
+       "xyz": [
+        -0.09,
+        0.075,
+        0.765
+       ]
+      },
+      {
+       "arm": "left",
+       "slot": 73,
+       "opening": 0
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 19.234,
+     "input_sha": "4d96077e7e358d6962f3d1353918013791e0a598df010e2eba653d6f8d01f105",
+     "prompt_sha": "3cc0c2d72c8229ade74c26d4ec33c4ea2618d2465065186e7fbc6fb6bf4c3598"
+    }
+   ],
+   "calls": 2,
+   "seconds": 30.718
+  },
+  {
+   "t": 1,
+   "seed": 152,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "左爪对准红块上部后闭合、抬升并保持夹紧，右爪张开接近交接位置。后续需确认右爪夹稳再松开左爪。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 11.672,
+     "input_sha": "480f4a35fff9af455dac1d3449810f2a5292138a0caf01b1e541a4776f87cba0",
+     "prompt_sha": "3cc0c2d72c8229ade74c26d4ec33c4ea2618d2465065186e7fbc6fb6bf4c3598"
+    },
+    {
+     "note": "右夹爪已对准红块，先闭合再由左手松开，交接时序合理。到达蓝区后应持续张开，避免反复夹取。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "right",
+       "slot": 113,
+       "opening": 1
+      },
+      {
+       "arm": "right",
+       "slot": 120,
+       "opening": 1
+      },
+      {
+       "arm": "right",
+       "slot": 140,
+       "opening": 1
+      },
+      {
+       "arm": "right",
+       "slot": 160,
+       "opening": 1
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 13.422,
+     "input_sha": "456f6b6009b0799d811d7d0fe5a484cba22d43728eb60a782239cda79cd71b0d",
+     "prompt_sha": "3cc0c2d72c8229ade74c26d4ec33c4ea2618d2465065186e7fbc6fb6bf4c3598"
+    }
+   ],
+   "calls": 2,
+   "seconds": 25.094
+  },
+  {
+   "t": 2,
+   "seed": 129,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "右手闭合位置对准罐身，但第100步附近轨迹突跳，容易丢罐。调整为夹紧后平稳抬升并移向篮口。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "right",
+       "slot": 80,
+       "xyz": [
+        0.217,
+        0.067,
+        0.91
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 95,
+       "xyz": [
+        0.17,
+        0.05,
+        1.02
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 105,
+       "xyz": [
+        0.09,
+        0.03,
+        1.035
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 115,
+       "xyz": [
+        0.01,
+        0.01,
+        1.03
+       ]
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 13.625,
+     "input_sha": "eaf9947de11b1d0d8055b039be55d3df6ed92b4170992d50697c24278c0f681c",
+     "prompt_sha": "0d1239e2853659c28b6de9a49cc8de9a437306aecb4c6be521af24f42e456783"
+    }
+   ],
+   "calls": 1,
+   "seconds": 13.625
+  },
+  {
+   "t": 2,
+   "seed": 129,
+   "policy": "x",
+   "ckpt": "d5fcac4287d8b7639108054dfb09bb6bf02a4a6a9323f56265034c53f88400c1",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "右手闭合后在第88至100步大幅翻转并甩出画面，容易掉罐。改为先竖直提起，再平稳移向篮口。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "right",
+       "slot": 80,
+       "xyz": [
+        0.209,
+        0.059,
+        0.9
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 90,
+       "xyz": [
+        0.19,
+        0.055,
+        0.99
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 100,
+       "xyz": [
+        0.125,
+        0.04,
+        1.02
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 110,
+       "xyz": [
+        0.045,
+        0.025,
+        1.015
+       ]
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 14.297,
+     "input_sha": "5b102bb5b82e044e7454c8844b95880365dadf3cc2b407ae2f6e2027aecd9a2b",
+     "prompt_sha": "0d1239e2853659c28b6de9a49cc8de9a437306aecb4c6be521af24f42e456783"
+    }
+   ],
+   "calls": 1,
+   "seconds": 14.297
+  },
+  {
+   "t": 3,
+   "seed": 151,
+   "policy": "x",
+   "ckpt": "d5fcac4287d8b7639108054dfb09bb6bf02a4a6a9323f56265034c53f88400c1",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "双爪对准罐身后闭合并抬升。左爪越过箱沿、下降至箱内后松开，右爪保持闭合，可在下一段放置金盖罐。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 37.375,
+     "input_sha": "ce7d00c7d27f5a7e24322f94023203bd5c61bee3f3b91b70aab5dee9a4d947ce",
+     "prompt_sha": "57b8a10698f82685ece590b2f9a5e7d66d1cbeefa2263a94e91fa8f09caed123"
+    },
+    {
+     "note": "青柠罐已在箱内直立，右爪夹持金盖罐移至箱内空位，下降后再松爪，随后向上撤离。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 20.157,
+     "input_sha": "95a751203051b409925f45cb84b59f6d386b7b140dd016f5b2b50b8d00f64735",
+     "prompt_sha": "57b8a10698f82685ece590b2f9a5e7d66d1cbeefa2263a94e91fa8f09caed123"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 215,
+   "recorded_stable": true,
+   "calls": 2,
+   "seconds": 57.532
+  },
+  {
+   "t": 3,
+   "seed": 151,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "双爪对准罐身后闭合并抬升，左爪越过箱沿后在箱内松开，右爪保持闭合等待下一段。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 10.109,
+     "input_sha": "17125f3c796633249a1a481b8264a1ea1c879ba6e1f2464c06789ec3fa875bb8",
+     "prompt_sha": "57b8a10698f82685ece590b2f9a5e7d66d1cbeefa2263a94e91fa8f09caed123"
+    },
+    {
+     "note": "青柠罐已在盒内，右爪闭合移向盒内后侧空位，下降后再松开，与前罐及盒沿有间隙。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 16.656,
+     "input_sha": "5003281cbad13a34eebbdf31068725a8852fd66b4ecd1f8be7b8d334948e5bfd",
+     "prompt_sha": "57b8a10698f82685ece590b2f9a5e7d66d1cbeefa2263a94e91fa8f09caed123"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 233,
+   "recorded_stable": null,
+   "calls": 2,
+   "seconds": 26.765
+  },
+  {
+   "t": 4,
+   "seed": 258,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "左爪横跨扫描器手柄，右爪对准金叶方块，两爪在接触位置闭合，随后保持夹紧并相向调整姿态，可继续扫描。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 11.719,
+     "input_sha": "191ff9a1a5ee2a1d245a26038837b2a1a1c0371346ebc30b2adf5cc68ae3e570",
+     "prompt_sha": "57452bf36e9e6e1b37679de2df86ad832644fa59d62d5d9438b230160bf5bc5f"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 155,
+   "recorded_stable": null,
+   "calls": 1,
+   "seconds": 11.719
+  },
+  {
+   "t": 4,
+   "seed": 258,
+   "policy": "x",
+   "ckpt": "d5fcac4287d8b7639108054dfb09bb6bf02a4a6a9323f56265034c53f88400c1",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "左爪对准扫描器手柄，右爪对准方块，两爪闭合后持续夹持并抬升，末段相向靠近，符合扫描准备动作。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 10.219,
+     "input_sha": "d823e61d1b46997da21677cca7c722035e89dccebe4f80221ae472b00f2c364b",
+     "prompt_sha": "57452bf36e9e6e1b37679de2df86ad832644fa59d62d5d9438b230160bf5bc5f"
+    },
+    {
+     "note": "左手保持夹紧扫描器，右手向扫描头靠近并维持闭合，双手相对高度趋于对齐，未出现提前释放。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 12.078,
+     "input_sha": "1a5dac3a15f19c5f7ba7cf1a909517de63f333e6e90652001b13c647cf40a8ef",
+     "prompt_sha": "57452bf36e9e6e1b37679de2df86ad832644fa59d62d5d9438b230160bf5bc5f"
+    },
+    {
+     "note": "左手夹持扫描器，右手夹爪闭合却未见金叶方块，原轨迹基本静止。右手先张开并下探，准备重新抓取。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "right",
+       "slot": 20,
+       "opening": 1
+      },
+      {
+       "arm": "right",
+       "slot": 100,
+       "xyz": [
+        0.13,
+        -0.02,
+        0.82
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 160,
+       "xyz": [
+        0.15,
+        -0.02,
+        0.77
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 160,
+       "opening": 1
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 16.844,
+     "input_sha": "e3815e3f7ae0e3462402c30dfd4c4703b7e01f5f47659882ae4da580f44676d6",
+     "prompt_sha": "57452bf36e9e6e1b37679de2df86ad832644fa59d62d5d9438b230160bf5bc5f"
+    }
+   ],
+   "calls": 3,
+   "seconds": 39.141
+  },
+  {
+   "t": 0,
+   "seed": 1619,
+   "policy": "x",
+   "ckpt": "d5fcac4287d8b7639108054dfb09bb6bf02a4a6a9323f56265034c53f88400c1",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "左夹爪对准鼠标闭合并保持，右夹爪竖向夹住抽屉横把手后开始向外拉，当前阶段动作合理。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 10.75,
+     "input_sha": "8e428017365201baae7c966175a4317f8d266bd31991969c884d20a4fda6d50a",
+     "prompt_sha": "5d8370287819cce35fd52c11b9815b32de5bcb29b299e2df8d7368cf9166fd5e"
+    },
+    {
+     "note": "右手保持夹紧并继续拉开抽屉，左手抬高越过前沿，在抽屉内上方于第90步完全张开，随后再抬起。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 12.141,
+     "input_sha": "35ee3bf1bdf82181a2b106485726e9d261879aa64ece144b06d0ba2ff43cf2c5",
+     "prompt_sha": "5d8370287819cce35fd52c11b9815b32de5bcb29b299e2df8d7368cf9166fd5e"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 250,
+   "recorded_stable": true,
+   "calls": 2,
+   "seconds": 22.891
+  },
+  {
+   "t": 0,
+   "seed": 1619,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "左夹爪对准鼠标后闭合并保持，右夹爪竖向夹住横把手后向后拉，当前段可推进开屉。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 13.266,
+     "input_sha": "972ce585b9fc512cb5d7691d0693fd1d9e934525a94ead9705633f73e8165b1f",
+     "prompt_sha": "5d8370287819cce35fd52c11b9815b32de5bcb29b299e2df8d7368cf9166fd5e"
+    },
+    {
+     "note": "右手继续拉开抽屉并保持，左手闭合抬升越过前沿，在抽屉内张开至0.969后再撤离，轨迹合理。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 12.406,
+     "input_sha": "9542e5ab56526f37ce9043c4c8c93135f6b4b24b4582495df945b5df6448c0c7",
+     "prompt_sha": "5d8370287819cce35fd52c11b9815b32de5bcb29b299e2df8d7368cf9166fd5e"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 254,
+   "recorded_stable": null,
+   "calls": 2,
+   "seconds": 25.672
+  },
+  {
+   "t": 1,
+   "seed": 22,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "左爪对准红块上部闭合并持续夹紧，右爪张开接近下部，左爪尚未释放。下一段确认右爪夹稳后再松左爪。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 10.75,
+     "input_sha": "9362680eb0b06c25d4c5e45c16ed2be37914bb04b855c78cd0fc91ec7f2779be",
+     "prompt_sha": "3cc0c2d72c8229ade74c26d4ec33c4ea2618d2465065186e7fbc6fb6bf4c3598"
+    },
+    {
+     "note": "右手先闭合接握，左手随后松开，交接时序合理。右手在蓝垫上方释放后又原地闭合，可能重新夹住红块，保持张开。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "right",
+       "slot": 141,
+       "opening": 1
+      },
+      {
+       "arm": "right",
+       "slot": 160,
+       "opening": 1
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 10.954,
+     "input_sha": "f5acafb6d012a3545641ef970836847c372a056fb5ca200be39a61d67c0a2dac",
+     "prompt_sha": "3cc0c2d72c8229ade74c26d4ec33c4ea2618d2465065186e7fbc6fb6bf4c3598"
+    }
+   ],
+   "calls": 2,
+   "seconds": 21.704
+  },
+  {
+   "t": 1,
+   "seed": 22,
+   "policy": "x",
+   "ckpt": "d5fcac4287d8b7639108054dfb09bb6bf02a4a6a9323f56265034c53f88400c1",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "左爪对准红块上部闭合并保持夹紧，右爪张开接近下部，尚未交接放手，可继续观察接抓。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 13.735,
+     "input_sha": "f72900aecd29ab8bd0643ca81b5bef854f2be4410ce914ad79a9bcd558afe16c",
+     "prompt_sha": "3cc0c2d72c8229ade74c26d4ec33c4ea2618d2465065186e7fbc6fb6bf4c3598"
+    },
+    {
+     "note": "右爪对准红块下部，第12步闭合并保持，左爪第30步才松开。右爪随后移至蓝垫上方，下降后再释放，交接时序合理。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 11.187,
+     "input_sha": "d23e5219f0a82a56273ce3edf0397d3633c108404b2ce9169ce5302b72ab6f38",
+     "prompt_sha": "3cc0c2d72c8229ade74c26d4ec33c4ea2618d2465065186e7fbc6fb6bf4c3598"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 268,
+   "recorded_stable": true,
+   "calls": 2,
+   "seconds": 24.922
+  },
+  {
+   "t": 2,
+   "seed": 230,
+   "policy": "x",
+   "ckpt": "d5fcac4287d8b7639108054dfb09bb6bf02a4a6a9323f56265034c53f88400c1",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "左夹爪对准罐身后闭合，搬运期间保持夹紧，到篮口上方再松开。右臂随后开始接近，便于下一段抓提手。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 11.641,
+     "input_sha": "7a4be067e8a7b74fbd8ca4af5364ed04c581a81578afe632ed444c1752cea9fb",
+     "prompt_sha": "0d1239e2853659c28b6de9a49cc8de9a437306aecb4c6be521af24f42e456783"
+    },
+    {
+     "note": "罐子已在篮内。右爪对准提手闭合后，第101步过早松开，应保持夹紧并继续上提。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "right",
+       "slot": 101,
+       "opening": 0
+      },
+      {
+       "arm": "right",
+       "slot": 130,
+       "opening": 0
+      },
+      {
+       "arm": "right",
+       "slot": 140,
+       "xyz": [
+        0.025,
+        -0.063,
+        0.985
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 160,
+       "xyz": [
+        0.025,
+        -0.063,
+        1.035
+       ]
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 12.875,
+     "input_sha": "4beef30f53d5906dbdb6892394e8a702b64792c505c5e52387ecceddd7cdb91c",
+     "prompt_sha": "0d1239e2853659c28b6de9a49cc8de9a437306aecb4c6be521af24f42e456783"
+    }
+   ],
+   "calls": 2,
+   "seconds": 24.516
+  },
+  {
+   "t": 2,
+   "seed": 230,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "execute",
+   "decisions": [
+    {
+     "note": "左爪对准罐身后闭合，保持夹紧移至篮口上方再松开，随后撤离，右臂开始接近篮子。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 12.234,
+     "input_sha": "69c55f94022756757a93608feb202eebd8f7ef99ad86d4852259af0b1aeb28a5",
+     "prompt_sha": "0d1239e2853659c28b6de9a49cc8de9a437306aecb4c6be521af24f42e456783"
+    }
+   ],
+   "calls": 1,
+   "seconds": 12.234
+  },
+  {
+   "t": 3,
+   "seed": 95,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "双爪对准罐身后闭合并抬升。左爪越过盒沿，在盒内中央张开，周围留有间隙；右爪保持闭合，等待后续放置。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 9.719,
+     "input_sha": "c75db7a8830f9f83eb401eb59402d15855379111af8df29685183a0858ca6642",
+     "prompt_sha": "57b8a10698f82685ece590b2f9a5e7d66d1cbeefa2263a94e91fa8f09caed123"
+    },
+    {
+     "note": "红绿罐已直立在箱内，左手张开撤离。右手保持夹紧，将小罐移至箱内后侧，避开已有罐和箱沿后再松开。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 11.062,
+     "input_sha": "85f8c0fdda9cc675b64085b72d9a904728de66d8356ae66665f80e7b1c1039ad",
+     "prompt_sha": "57b8a10698f82685ece590b2f9a5e7d66d1cbeefa2263a94e91fa8f09caed123"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 222,
+   "recorded_stable": null,
+   "calls": 2,
+   "seconds": 20.781
+  },
+  {
+   "t": 3,
+   "seed": 95,
+   "policy": "x",
+   "ckpt": "d5fcac4287d8b7639108054dfb09bb6bf02a4a6a9323f56265034c53f88400c1",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "双爪对准各自罐身后闭合并抬升，左爪越过盒沿、降至盒内再松开，右爪保持闭合等待后续放置。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 12.766,
+     "input_sha": "aaedb644dbe8a8a7c5f03b3d46586d43bc860c962987d3e974a7d520121f0b43",
+     "prompt_sha": "57b8a10698f82685ece590b2f9a5e7d66d1cbeefa2263a94e91fa8f09caed123"
+    },
+    {
+     "note": "红绿罐已在盒内，左手张开撤离。右手保持夹紧，将小罐降至盒内后侧空位，停稳后松开并上抬，轨迹合理。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 17.578,
+     "input_sha": "868b6c189d043ce797518ce11251c3d9a582346663e81565ff4d5cc2eee71786",
+     "prompt_sha": "57b8a10698f82685ece590b2f9a5e7d66d1cbeefa2263a94e91fa8f09caed123"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 214,
+   "recorded_stable": true,
+   "calls": 2,
+   "seconds": 30.344
+  },
+  {
+   "t": 4,
+   "seed": 890,
+   "policy": "x",
+   "ckpt": "d5fcac4287d8b7639108054dfb09bb6bf02a4a6a9323f56265034c53f88400c1",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "左爪对准扫描器手柄，右爪对准茶盒，两爪下降到位后闭合，抬升和相向调整期间保持闭合，可继续执行。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 12.703,
+     "input_sha": "0fddf9159a91a473158148f5198563d1113c0b993eaa3328dda624d04dc6fa9f",
+     "prompt_sha": "57452bf36e9e6e1b37679de2df86ad832644fa59d62d5d9438b230160bf5bc5f"
+    },
+    {
+     "note": "左腕转动调整扫描器朝向，右手持茶盒略向左靠近，双侧夹爪持续闭合，符合扫描对准动作。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 13.688,
+     "input_sha": "a7268252ec05c3e952e88ae7455168fb9c3660473498b675118fe3174f65f360",
+     "prompt_sha": "57452bf36e9e6e1b37679de2df86ad832644fa59d62d5d9438b230160bf5bc5f"
+    },
+    {
+     "note": "双爪保持闭合，但扫描头与茶盒条码仍有间距，原轨迹几乎原地摆动。左手向右靠近条码并保持扫描姿态。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "left",
+       "slot": 60,
+       "xyz": [
+        -0.063,
+        -0.036,
+        0.902
+       ]
+      },
+      {
+       "arm": "left",
+       "slot": 110,
+       "xyz": [
+        -0.052,
+        -0.035,
+        0.902
+       ]
+      },
+      {
+       "arm": "left",
+       "slot": 160,
+       "xyz": [
+        -0.052,
+        -0.035,
+        0.902
+       ]
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 18.125,
+     "input_sha": "2f70ee244fe1de3d3a6e63fee141de1d3e4725250755c32f04d55154a840f851",
+     "prompt_sha": "57452bf36e9e6e1b37679de2df86ad832644fa59d62d5d9438b230160bf5bc5f"
+    }
+   ],
+   "calls": 3,
+   "seconds": 44.516
+  },
+  {
+   "t": 4,
+   "seed": 890,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "双爪分别对准扫描器手柄和茶盒，下降后闭合，抬起及相向调整时持续夹紧，可继续接近扫描。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 9.703,
+     "input_sha": "4b687293c7b8b25b717afb46596c822eaa57fcf731207e0df07ad961ab8e401b",
+     "prompt_sha": "57452bf36e9e6e1b37679de2df86ad832644fa59d62d5d9438b230160bf5bc5f"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 156,
+   "recorded_stable": null,
+   "calls": 1,
+   "seconds": 9.703
+  },
+  {
+   "t": 0,
+   "seed": 53,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "左夹爪对准鼠标，右夹爪闭合点偏高约10像素，下调约2厘米以夹住抽屉把手。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "right",
+       "slot": 120,
+       "xyz": [
+        -0.0163,
+        0.0498,
+        0.855
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 131,
+       "xyz": [
+        -0.0201,
+        0.049,
+        0.855
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 140,
+       "xyz": [
+        -0.0225,
+        0.0504,
+        0.855
+       ]
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 14.609,
+     "input_sha": "c60e7b3d890f166ff6f8407bd2147542aee0df13aa6e713eaf48561746f14f30",
+     "prompt_sha": "5d8370287819cce35fd52c11b9815b32de5bcb29b299e2df8d7368cf9166fd5e"
+    }
+   ],
+   "calls": 1,
+   "seconds": 14.609
+  },
+  {
+   "t": 0,
+   "seed": 53,
+   "policy": "x",
+   "ckpt": "d5fcac4287d8b7639108054dfb09bb6bf02a4a6a9323f56265034c53f88400c1",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "左夹爪对准鼠标横向闭合并保持，右夹爪对准抽屉把手闭合后向外拉，当前段可以推进。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 11.047,
+     "input_sha": "30f0a1737625586930895785da8bd31d0d9c265b8b65261007d616abaeaa007a",
+     "prompt_sha": "5d8370287819cce35fd52c11b9815b32de5bcb29b299e2df8d7368cf9166fd5e"
+    },
+    {
+     "note": "右手继续拉开抽屉，左手闭合抬升越过前沿，在抽屉内部降下并于第96步完全张开，随后保持张开再抬起。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 13.375,
+     "input_sha": "fa327f9919be412525292afa6cbff28b8489d00f273fec438fd8afabf2cf0379",
+     "prompt_sha": "5d8370287819cce35fd52c11b9815b32de5bcb29b299e2df8d7368cf9166fd5e"
+    },
+    {
+     "note": "左夹爪闭合点偏向鼠标左下端，向右前方微调至鼠标中部，保留原有抬升和抽屉内释放动作。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "left",
+       "slot": 60,
+       "xyz": [
+        -0.17,
+        -0.052,
+        0.7768
+       ]
+      },
+      {
+       "arm": "left",
+       "slot": 65,
+       "xyz": [
+        -0.17,
+        -0.052,
+        0.7768
+       ]
+      },
+      {
+       "arm": "left",
+       "slot": 71,
+       "xyz": [
+        -0.17,
+        -0.052,
+        0.7886
+       ]
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 17.328,
+     "input_sha": "a8837454c5d34c8197e410126e7a924cdf108fb7df16c6755e49d4a25c47a708",
+     "prompt_sha": "5d8370287819cce35fd52c11b9815b32de5bcb29b299e2df8d7368cf9166fd5e"
+    }
+   ],
+   "calls": 3,
+   "seconds": 41.75
+  },
+  {
+   "t": 1,
+   "seed": 34,
+   "policy": "x",
+   "ckpt": "d5fcac4287d8b7639108054dfb09bb6bf02a4a6a9323f56265034c53f88400c1",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "左爪对准红块上部后闭合，随后保持夹紧移向交接区。右爪开始接近，左爪尚未松开，后续需确认右爪夹稳再释放。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 20.859,
+     "input_sha": "630bef4be5a8a02e61644a6b1458a58466e7924636f9074baaa08da76a47a5b9",
+     "prompt_sha": "3cc0c2d72c8229ade74c26d4ec33c4ea2618d2465065186e7fbc6fb6bf4c3598"
+    },
+    {
+     "note": "红块仍在桌上，左夹爪已空合，右爪闭合点也偏离红块。先张开左爪，重新靠近红块，右爪保持张开。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "left",
+       "slot": 20,
+       "opening": 1
+      },
+      {
+       "arm": "left",
+       "slot": 100,
+       "xyz": [
+        -0.095,
+        0.18,
+        0.92
+       ]
+      },
+      {
+       "arm": "left",
+       "slot": 160,
+       "xyz": [
+        -0.095,
+        0.2,
+        0.82
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 160,
+       "opening": 1
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 29.89,
+     "input_sha": "3b05d190a19ffe88985a381be3735b8adc1e02b7a0a0d0285286fcd56f76f3c9",
+     "prompt_sha": "3cc0c2d72c8229ade74c26d4ec33c4ea2618d2465065186e7fbc6fb6bf4c3598"
+    }
+   ],
+   "calls": 2,
+   "seconds": 50.749
+  },
+  {
+   "t": 1,
+   "seed": 34,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "左爪对准红块上部闭合，随后保持闭合向交接位置移动。右爪张开接近，左爪尚未释放，可继续观察接握。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 16.391,
+     "input_sha": "dd0560909324214e30496168d59cfbb2d034fd5e8c8346dff6e18d7bd5f8d3a7",
+     "prompt_sha": "3cc0c2d72c8229ade74c26d4ec33c4ea2618d2465065186e7fbc6fb6bf4c3598"
+    },
+    {
+     "note": "右爪对准红块下部，第44步基本闭合，左爪第59步才松开。右爪随后保持闭合，移至蓝垫上方再释放，交接时序合理。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 13.0,
+     "input_sha": "cc2947b74bf3f48fe7e17118e1027262fd8fdf7829ec2587f2751efdb559a933",
+     "prompt_sha": "3cc0c2d72c8229ade74c26d4ec33c4ea2618d2465065186e7fbc6fb6bf4c3598"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 303,
+   "recorded_stable": null,
+   "calls": 2,
+   "seconds": 29.391
+  },
+  {
+   "t": 2,
+   "seed": 109,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "左夹爪对准罐身后闭合，搬运期间保持夹紧，到达篮口上方后松开，右臂随后接近提篮区域。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 11.0,
+     "input_sha": "62916728d0ddfe6922283626290392321dd16f1abcb660704bc617427b3beef0",
+     "prompt_sha": "0d1239e2853659c28b6de9a49cc8de9a437306aecb4c6be521af24f42e456783"
+    },
+    {
+     "note": "红罐已在篮内，右爪从上方接近提手，夹爪横跨提手后闭合并保持闭合上提，轨迹合理。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 11.219,
+     "input_sha": "492276981d3ebb92c18d7a33bc76661cc996dfb673e18d1e1b52ae6fd02c7538",
+     "prompt_sha": "0d1239e2853659c28b6de9a49cc8de9a437306aecb4c6be521af24f42e456783"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 244,
+   "recorded_stable": null,
+   "calls": 2,
+   "seconds": 22.219
+  },
+  {
+   "t": 2,
+   "seed": 109,
+   "policy": "x",
+   "ckpt": "d5fcac4287d8b7639108054dfb09bb6bf02a4a6a9323f56265034c53f88400c1",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "左爪下探至罐身后闭合，搬运途中保持夹紧，到篮口上方再松开，右臂随后开始接近。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 27.297,
+     "input_sha": "6f8aaa182769e4f3e04bcdf01c6ccd245f36cdd5a0d7fb98e515cb1ae7216b33",
+     "prompt_sha": "0d1239e2853659c28b6de9a49cc8de9a437306aecb4c6be521af24f42e456783"
+    },
+    {
+     "note": "右爪第50步闭合后上提约5厘米，第112步又松开，容易丢失提手。保持闭合至段末。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "right",
+       "slot": 112,
+       "opening": 0
+      },
+      {
+       "arm": "right",
+       "slot": 149,
+       "opening": 0
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 16.125,
+     "input_sha": "13eb9d570edf77f2350471eb71df456a4fbc307ff4e6d2734ea5d81f1d730898",
+     "prompt_sha": "0d1239e2853659c28b6de9a49cc8de9a437306aecb4c6be521af24f42e456783"
+    }
+   ],
+   "calls": 2,
+   "seconds": 43.422
+  },
+  {
+   "t": 3,
+   "seed": 66,
+   "policy": "x",
+   "ckpt": "d5fcac4287d8b7639108054dfb09bb6bf02a4a6a9323f56265034c53f88400c1",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "双臂下探对准罐身后闭合并抬升，左臂越过箱沿、降至箱内再松开，右臂保持闭合等待后续放置。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 20.484,
+     "input_sha": "a474385cda47c7a3be51008bcf5f21a345a5059df290451e67a0d7ef3f7116f2",
+     "prompt_sha": "57b8a10698f82685ece590b2f9a5e7d66d1cbeefa2263a94e91fa8f09caed123"
+    },
+    {
+     "note": "青柠罐已在箱内，右爪保持闭合移至箱内后侧空位，下降停稳后再张开，随后上撤，路径合理。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 15.063,
+     "input_sha": "3a8f312560b4b806b89d01845900cefd60d82d32b234ad2f65f4e5901302a723",
+     "prompt_sha": "57b8a10698f82685ece590b2f9a5e7d66d1cbeefa2263a94e91fa8f09caed123"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 213,
+   "recorded_stable": true,
+   "calls": 2,
+   "seconds": 35.547
+  },
+  {
+   "t": 3,
+   "seed": 66,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "双爪对准罐身后闭合并抬升，左爪越过箱沿、下降至箱内后松开，右爪保持闭合等待后续放置。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 10.563,
+     "input_sha": "fedaa75aecbbd3a12549de9683c8bfc87118ec2012074823e04939ae4f91fe51",
+     "prompt_sha": "57b8a10698f82685ece590b2f9a5e7d66d1cbeefa2263a94e91fa8f09caed123"
+    },
+    {
+     "note": "第一罐已立在箱内，右爪保持闭合移至箱内另一侧，避开第一罐后下降松爪，再抬升撤离。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 17.656,
+     "input_sha": "538eeae5e0b8b2d949f5963c7b7c594ddf969f3fda7842a28dbed1b4870a406c",
+     "prompt_sha": "57b8a10698f82685ece590b2f9a5e7d66d1cbeefa2263a94e91fa8f09caed123"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 224,
+   "recorded_stable": null,
+   "calls": 2,
+   "seconds": 28.219
+  },
+  {
+   "t": 4,
+   "seed": 490,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "左夹爪闭合中心偏向扫描器手柄左侧，右夹爪偏向茶盒右侧，微调两手抓取中心，保持原有闭合和抬升时序。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "left",
+       "slot": 61,
+       "xyz": [
+        -0.073,
+        -0.1155,
+        0.7751
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 60,
+       "xyz": [
+        0.076,
+        -0.0364,
+        0.7771
+       ]
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 13.297,
+     "input_sha": "ecd6f5d53b633cb70eb59934d128fc0e446e7528fa2faf1b3cb66c311e217e1b",
+     "prompt_sha": "57452bf36e9e6e1b37679de2df86ad832644fa59d62d5d9438b230160bf5bc5f"
+    }
+   ],
+   "calls": 1,
+   "seconds": 13.297
+  },
+  {
+   "t": 4,
+   "seed": 490,
+   "policy": "x",
+   "ckpt": "d5fcac4287d8b7639108054dfb09bb6bf02a4a6a9323f56265034c53f88400c1",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "左夹爪闭合点偏在扫描器手柄左侧，向右移约两厘米，使夹爪对准手柄中部。右手抓盒和后续闭合保持合理。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "left",
+       "slot": 58,
+       "xyz": [
+        -0.076,
+        -0.1143,
+        0.7649
+       ]
+      },
+      {
+       "arm": "left",
+       "slot": 70,
+       "xyz": [
+        -0.076,
+        -0.1138,
+        0.7649
+       ]
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 14.281,
+     "input_sha": "a7cfdf34b34cf80e427a5998e2713f39d4f0fd425c46f9f5e3288ae0ad931015",
+     "prompt_sha": "57452bf36e9e6e1b37679de2df86ad832644fa59d62d5d9438b230160bf5bc5f"
+    }
+   ],
+   "calls": 1,
+   "seconds": 14.281
+  },
+  {
+   "t": 0,
+   "seed": 120,
+   "policy": "x",
+   "ckpt": "d5fcac4287d8b7639108054dfb09bb6bf02a4a6a9323f56265034c53f88400c1",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "左手对准肥皂短边闭合并保持，右手对准抽屉横把手闭合后向外拉，当前段动作合理。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 10.672,
+     "input_sha": "08e4694ae2080255801bcb3ed010039d0f08d3013be0c72e52dfd97ebe5ededb",
+     "prompt_sha": "5d8370287819cce35fd52c11b9815b32de5bcb29b299e2df8d7368cf9166fd5e"
+    },
+    {
+     "note": "右手继续拉开抽屉，左手闭合抬升越过前沿，抵达抽屉内侧后于第91步完全张开，保持释放后再抬起。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 15.734,
+     "input_sha": "8c9494c7fa97aceffc0828e1c402ffd598a4878fead9e4e046067cd57d3f85f5",
+     "prompt_sha": "5d8370287819cce35fd52c11b9815b32de5bcb29b299e2df8d7368cf9166fd5e"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 251,
+   "recorded_stable": true,
+   "calls": 2,
+   "seconds": 26.406
+  },
+  {
+   "t": 0,
+   "seed": 120,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "左夹爪对准肥皂。右夹爪闭合中心偏高，下移约2厘米对准抽屉横把手，再保持闭合向外拉。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "right",
+       "slot": 120,
+       "xyz": [
+        -0.0359,
+        0.0553,
+        0.853
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 128,
+       "xyz": [
+        -0.0365,
+        0.0544,
+        0.853
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 140,
+       "xyz": [
+        -0.0433,
+        0.0487,
+        0.853
+       ]
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 15.797,
+     "input_sha": "308a033672c0d06c415452d98a463029cb8b5243f3e96525d039caf7151e37c5",
+     "prompt_sha": "5d8370287819cce35fd52c11b9815b32de5bcb29b299e2df8d7368cf9166fd5e"
+    }
+   ],
+   "calls": 1,
+   "seconds": 15.797
+  },
+  {
+   "t": 1,
+   "seed": 194,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "左爪对准红块上部闭合，随后保持闭合移向交接位。右爪张开接近下部，左爪尚未松开，下一段需确认右爪夹稳。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 11.312,
+     "input_sha": "ac80b944e059221c82d9d6d74053b7df3ea222b65c19c8c869e4f4ca532881ba",
+     "prompt_sha": "3cc0c2d72c8229ade74c26d4ec33c4ea2618d2465065186e7fbc6fb6bf4c3598"
+    },
+    {
+     "note": "右夹爪先闭合，左夹爪随后松开。放下后右夹爪又在原位闭合，需保持张开，避免再次夹动红块。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "right",
+       "slot": 140,
+       "opening": 1
+      },
+      {
+       "arm": "right",
+       "slot": 160,
+       "opening": 1
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 17.344,
+     "input_sha": "266c39b38e445a334b0ef22ea0451248cb167f92a9eb5a6b26f9a1892582ea70",
+     "prompt_sha": "3cc0c2d72c8229ade74c26d4ec33c4ea2618d2465065186e7fbc6fb6bf4c3598"
+    }
+   ],
+   "calls": 2,
+   "seconds": 28.656
+  },
+  {
+   "t": 1,
+   "seed": 194,
+   "policy": "x",
+   "ckpt": "d5fcac4287d8b7639108054dfb09bb6bf02a4a6a9323f56265034c53f88400c1",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "左爪对准红块上部闭合后持续保持，右爪张开接近交接位置。左爪尚未释放，可在下一段确认右爪接稳。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 19.297,
+     "input_sha": "f5a6dbc2a30cf7e977c3faf624f6604bd56697fd211ee8963efc929e8a9ba957",
+     "prompt_sha": "3cc0c2d72c8229ade74c26d4ec33c4ea2618d2465065186e7fbc6fb6bf4c3598"
+    },
+    {
+     "note": "右夹爪对准红块下部，第14步闭合并保持，左夹爪第31步才松开。右臂随后移向蓝色区域，下降并停稳后释放，交接时序合理。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 20.063,
+     "input_sha": "605ae80b6c9409965057cd5c446da4f584f277dc1757cdd7973ef48584bbf4bc",
+     "prompt_sha": "3cc0c2d72c8229ade74c26d4ec33c4ea2618d2465065186e7fbc6fb6bf4c3598"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 269,
+   "recorded_stable": true,
+   "calls": 2,
+   "seconds": 39.36
+  },
+  {
+   "t": 2,
+   "seed": 210,
+   "policy": "x",
+   "ckpt": "d5fcac4287d8b7639108054dfb09bb6bf02a4a6a9323f56265034c53f88400c1",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "左夹爪闭合点偏罐身左上，略向右后方修正，使夹指对准罐身中心。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "left",
+       "slot": 64,
+       "xyz": [
+        -0.213,
+        0.043,
+        0.7884
+       ]
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 18.094,
+     "input_sha": "152979c7955f70bd99b1b3056ac78e9e61855baf65fbe96a63a935750bb380e1",
+     "prompt_sha": "0d1239e2853659c28b6de9a49cc8de9a437306aecb4c6be521af24f42e456783"
+    }
+   ],
+   "calls": 1,
+   "seconds": 18.094
+  },
+  {
+   "t": 2,
+   "seed": 210,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "左夹爪对准罐身后闭合，转运期间保持夹紧，到达篮口上方再松开。右臂随后开始靠近篮子，可继续下一段。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 12.093,
+     "input_sha": "ffc0e66a706b956f856624d38e1c6eec5e8fdb5a3907cf53230d5dbf0bb88b6a",
+     "prompt_sha": "0d1239e2853659c28b6de9a49cc8de9a437306aecb4c6be521af24f42e456783"
+    },
+    {
+     "note": "红罐已在篮内，右夹爪对准提手中段，闭合后保持夹紧并上提。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 16.844,
+     "input_sha": "cc279f953b4e4c37de880e9e185626d818383c9b121f5d30a473cc3ac6ebfcac",
+     "prompt_sha": "0d1239e2853659c28b6de9a49cc8de9a437306aecb4c6be521af24f42e456783"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 239,
+   "recorded_stable": null,
+   "calls": 2,
+   "seconds": 28.937
+  },
+  {
+   "t": 3,
+   "seed": 148,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "双臂对准罐身后闭合并垂直抬升，左臂越过盒沿后在盒内松开，右臂保持闭合等待后续放置。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 22.593,
+     "input_sha": "5084bdfce4591193454c4b3a9498f578ea43aea0a2360743452fdeceb9266a1e",
+     "prompt_sha": "57b8a10698f82685ece590b2f9a5e7d66d1cbeefa2263a94e91fa8f09caed123"
+    },
+    {
+     "note": "左爪已松开并撤离，右爪保持闭合移至盒内另一罐后方，下降后再松开，两罐有间距。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 80.297,
+     "input_sha": "d1b08c7a5327340a39de49ada2582688b1af7c12fa6e997894552494acefbe45",
+     "prompt_sha": "57b8a10698f82685ece590b2f9a5e7d66d1cbeefa2263a94e91fa8f09caed123"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 221,
+   "recorded_stable": null,
+   "calls": 2,
+   "seconds": 102.89
+  },
+  {
+   "t": 3,
+   "seed": 148,
+   "policy": "x",
+   "ckpt": "d5fcac4287d8b7639108054dfb09bb6bf02a4a6a9323f56265034c53f88400c1",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "双爪闭合位置与罐身基本对齐，抬升后左爪越过箱沿，在箱内留有余量再松开，右爪保持闭合等待后续放置。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 24.078,
+     "input_sha": "a7f20b324410b0f835a7d7d640b4016b38480790e38fafdf8a2397708ac10f11",
+     "prompt_sha": "57b8a10698f82685ece590b2f9a5e7d66d1cbeefa2263a94e91fa8f09caed123"
+    },
+    {
+     "note": "左臂先撤离，右夹爪保持闭合，将第二罐降至盒内靠后空位，与已有罐留有间距后再松开。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 18.047,
+     "input_sha": "00de1a8259b0f89b837180d6c2866ad0485292b24797c1369302b217f4a6a8a1",
+     "prompt_sha": "57b8a10698f82685ece590b2f9a5e7d66d1cbeefa2263a94e91fa8f09caed123"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 213,
+   "recorded_stable": true,
+   "calls": 2,
+   "seconds": 42.125
+  },
+  {
+   "t": 4,
+   "seed": 564,
+   "policy": "x",
+   "ckpt": "d5fcac4287d8b7639108054dfb09bb6bf02a4a6a9323f56265034c53f88400c1",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "左手对准扫码器手柄，右手对准茶盒，两手下降到位后闭合并保持夹紧，随后抬升靠拢，抓取和扫描准备动作合理。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 19.484,
+     "input_sha": "5a265a82079f0c21a1af1d92328636bff38b9473026b9e03057ef3530149c05e",
+     "prompt_sha": "57452bf36e9e6e1b37679de2df86ad832644fa59d62d5d9438b230160bf5bc5f"
+    },
+    {
+     "note": "左手已夹住扫描器，右手空夹且轨迹远离茶盒。右手先张开并移到茶盒上方，左手保持夹紧。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "right",
+       "slot": 25,
+       "opening": 1
+      },
+      {
+       "arm": "right",
+       "slot": 100,
+       "xyz": [
+        0.135,
+        -0.155,
+        0.87
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 160,
+       "xyz": [
+        0.145,
+        -0.19,
+        0.81
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 160,
+       "opening": 1
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 29.938,
+     "input_sha": "f6d5104afab5787a66478f928996bd889ec79ce274512a81436df684b338770a",
+     "prompt_sha": "57452bf36e9e6e1b37679de2df86ad832644fa59d62d5d9438b230160bf5bc5f"
+    }
+   ],
+   "calls": 2,
+   "seconds": 49.422
+  },
+  {
+   "t": 4,
+   "seed": 564,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "双手分别对准扫描器手柄和茶盒，下降到位后闭合，抬升及相向调整期间持续夹紧，可继续执行。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 12.953,
+     "input_sha": "ff490b86a926ef19545d0b4625d4d778cbb34a27b312d165e51c3ceb166ea82f",
+     "prompt_sha": "57452bf36e9e6e1b37679de2df86ad832644fa59d62d5d9438b230160bf5bc5f"
+    },
+    {
+     "note": "第51步双手突然反向升降，容易破坏扫码对准。修平该步轨迹，保持双手夹紧。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "left",
+       "slot": 51,
+       "xyz": [
+        -0.0824,
+        -0.0454,
+        0.9206
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 51,
+       "xyz": [
+        0.0525,
+        0,
+        0.953
+       ]
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 15.985,
+     "input_sha": "22057181433634cfc0ef011332694b01c33503179f9bf32b44ea51275ca0cd60",
+     "prompt_sha": "57452bf36e9e6e1b37679de2df86ad832644fa59d62d5d9438b230160bf5bc5f"
+    }
+   ],
+   "calls": 2,
+   "seconds": 28.938
+  },
+  {
+   "t": 0,
+   "seed": 281,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "左爪对准魔方后闭合并保持，右爪以竖直夹持方向接近横向把手，闭合后向后拉。本段动作合理。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 13.36,
+     "input_sha": "5890acfc9d8c827e1ed3bde229cb00ead915a4e58f076dd58d96a1831d42efa8",
+     "prompt_sha": "5d8370287819cce35fd52c11b9815b32de5bcb29b299e2df8d7368cf9166fd5e"
+    },
+    {
+     "note": "左手闭合抬升越过抽屉前沿，在放置点张开至0.913后再撤离，右手保持拉开姿态。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 16.141,
+     "input_sha": "e2e865f9a94716c709cb123660bc9c2eabe12bdc047ac84887b735485589c422",
+     "prompt_sha": "5d8370287819cce35fd52c11b9815b32de5bcb29b299e2df8d7368cf9166fd5e"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 264,
+   "recorded_stable": null,
+   "calls": 2,
+   "seconds": 29.501
+  },
+  {
+   "t": 0,
+   "seed": 281,
+   "policy": "x",
+   "ckpt": "d5fcac4287d8b7639108054dfb09bb6bf02a4a6a9323f56265034c53f88400c1",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "左夹爪对准魔方闭合并保持，右夹爪对准抽屉把手闭合后向后拉，符合当前阶段目标。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 11.14,
+     "input_sha": "93546fe7299bc6a6c1bbce489d0d7bbf3fceef434f75b9a8c47d1e480d995727",
+     "prompt_sha": "5d8370287819cce35fd52c11b9815b32de5bcb29b299e2df8d7368cf9166fd5e"
+    },
+    {
+     "note": "右手拉开并保持抽屉，左手闭合抬升越过前沿，在抽屉内第103步完全张开，保持释放后再抬起。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 14.625,
+     "input_sha": "0b7d38832853f2c17d9bf07cd230cbaf0d7174429ea41f3c27be38eeee8b7ffe",
+     "prompt_sha": "5d8370287819cce35fd52c11b9815b32de5bcb29b299e2df8d7368cf9166fd5e"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 263,
+   "recorded_stable": true,
+   "calls": 2,
+   "seconds": 25.765
+  },
+  {
+   "t": 1,
+   "seed": 70,
+   "policy": "x",
+   "ckpt": "d5fcac4287d8b7639108054dfb09bb6bf02a4a6a9323f56265034c53f88400c1",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "左夹爪对准红块上部后闭合并保持夹紧，右夹爪张开接近交接位置。左手尚未松开，可在下一段确认右手接稳后再释放。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 20.953,
+     "input_sha": "ac8ca8ea18cb4e55921e2fda8e4881e32fbf77c085bd9d735c301943c698b584",
+     "prompt_sha": "3cc0c2d72c8229ade74c26d4ec33c4ea2618d2465065186e7fbc6fb6bf4c3598"
+    },
+    {
+     "note": "右夹爪已对准红块下部，第13步闭合并保持，左夹爪第30步才松开，交接时序合理。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 27.734,
+     "input_sha": "c02287e46da6d4d2f0096b5e4d9b7c8b3de1995f2a799706d0b2064b20cc121a",
+     "prompt_sha": "3cc0c2d72c8229ade74c26d4ec33c4ea2618d2465065186e7fbc6fb6bf4c3598"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 268,
+   "recorded_stable": true,
+   "calls": 2,
+   "seconds": 48.687
+  },
+  {
+   "t": 1,
+   "seed": 70,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "左夹爪对准红块上部后闭合，随后保持夹紧并抬升。右夹爪张开接近红块下部，左手尚未松开，可在下一段确认接稳后再释放。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 23.187,
+     "input_sha": "87da2a41606e6aa544a60cfad8d9aa28357c4243288b66beeca068ffe0e229c0",
+     "prompt_sha": "3cc0c2d72c8229ade74c26d4ec33c4ea2618d2465065186e7fbc6fb6bf4c3598"
+    },
+    {
+     "note": "右夹爪闭合位置偏高，指垫中心在红块上沿，需下移对准块身，夹稳后再让左手松开。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "right",
+       "slot": 20,
+       "xyz": [
+        -0.02,
+        0.01,
+        0.9
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 36,
+       "xyz": [
+        -0.024,
+        0.01,
+        0.895
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 55,
+       "xyz": [
+        -0.024,
+        0.01,
+        0.895
+       ]
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 18.812,
+     "input_sha": "8f1bbaa03b2e8add81b657e7b863471286830249c5f9d0dcd176e32d91d2f8b5",
+     "prompt_sha": "3cc0c2d72c8229ade74c26d4ec33c4ea2618d2465065186e7fbc6fb6bf4c3598"
+    }
+   ],
+   "calls": 2,
+   "seconds": 41.999
+  },
+  {
+   "t": 2,
+   "seed": 41,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "右手抓罐后在第80至100步大幅翻转并冲出视野，容易失去夹持。改为先竖直提起，再平稳移向篮口。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "right",
+       "slot": 80,
+       "xyz": [
+        0.212,
+        0.01,
+        0.945
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 91,
+       "xyz": [
+        0.16,
+        0.005,
+        0.99
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 100,
+       "xyz": [
+        0.09,
+        0,
+        0.99
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 115,
+       "xyz": [
+        0.005,
+        -0.01,
+        0.975
+       ]
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 18.859,
+     "input_sha": "45bdfd5d0090737e97203a2c6874d97ddd87fb64c1208f6ff6a23fd6ea1f0643",
+     "prompt_sha": "0d1239e2853659c28b6de9a49cc8de9a437306aecb4c6be521af24f42e456783"
+    }
+   ],
+   "calls": 1,
+   "seconds": 18.859
+  },
+  {
+   "t": 2,
+   "seed": 41,
+   "policy": "x",
+   "ckpt": "d5fcac4287d8b7639108054dfb09bb6bf02a4a6a9323f56265034c53f88400c1",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "右夹爪闭合后几乎未抬升就横移，容易拖倒罐子。提前抬高，越过篮沿后沿原计划释放。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "right",
+       "slot": 77,
+       "xyz": [
+        0.202,
+        0.002,
+        0.893
+       ]
+      },
+      {
+       "arm": "right",
+       "slot": 80,
+       "xyz": [
+        0.185,
+        0.008,
+        0.927
+       ]
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 17.828,
+     "input_sha": "83b2d93b5cdb2abdc406df73d21c270a41a476e2db0ed5dc647dcd7943304e9e",
+     "prompt_sha": "0d1239e2853659c28b6de9a49cc8de9a437306aecb4c6be521af24f42e456783"
+    }
+   ],
+   "calls": 1,
+   "seconds": 17.828
+  },
+  {
+   "t": 3,
+   "seed": 227,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "双臂对准罐身后闭合并抬升，左臂越过盒沿、下降至盒内再松爪，右臂保持闭合等待后续放置。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 11.625,
+     "input_sha": "80f64efe317d847ab386c62bb57d27850ea390174ba097abe8bb8842c43b28b4",
+     "prompt_sha": "57b8a10698f82685ece590b2f9a5e7d66d1cbeefa2263a94e91fa8f09caed123"
+    },
+    {
+     "note": "红罐已在盒内直立，左手张开撤离。右手保持夹紧，将红绿罐移至盒内后侧空位，下降后松爪并上撤。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 19.578,
+     "input_sha": "d9db10a99de3a542f35af440a48efed9e4652f7bff0e1d22a59b2a5f7f1311ed",
+     "prompt_sha": "57b8a10698f82685ece590b2f9a5e7d66d1cbeefa2263a94e91fa8f09caed123"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 227,
+   "recorded_stable": null,
+   "calls": 2,
+   "seconds": 31.203
+  },
+  {
+   "t": 4,
+   "seed": 1047,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "accepted_recording",
+   "decisions": [
+    {
+     "note": "左夹爪对准扫描器握柄，右夹爪对准茶盒，两手均在下降到位后闭合并持续夹紧，随后抬升并相向调整姿态。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 35.579,
+     "input_sha": "a2831febb87e90328b9368e6c46a5c7eaaf942109484663c363355d180235aa7",
+     "prompt_sha": "57452bf36e9e6e1b37679de2df86ad832644fa59d62d5d9438b230160bf5bc5f"
+    },
+    {
+     "note": "双手已分别夹住扫描器和茶盒，保持闭合，左腕转动调整扫描方向，右手配合展示茶盒。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 13.031,
+     "input_sha": "7bcca6d76a205873e06d4b90f021d0f756afa9db6e3ebe6dd07feef44188ed6b",
+     "prompt_sha": "57452bf36e9e6e1b37679de2df86ad832644fa59d62d5d9438b230160bf5bc5f"
+    }
+   ],
+   "recorded_success": true,
+   "recorded_steps": 162,
+   "recorded_stable": null,
+   "calls": 2,
+   "seconds": 48.61
+  },
+  {
+   "t": 0,
+   "seed": 871,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "左爪对准肥皂短边闭合并保持，右爪接近抽屉把手后闭合向外拉，当前阶段动作合理。",
+     "decision": "accept",
+     "edits": [],
+     "model": "gpt-6.3-astra",
+     "seconds": 9.485,
+     "input_sha": "006ff485fbbfa4a4d6c64ad0681079369e7650198a77ab177d3258209cee0c30",
+     "prompt_sha": "5d8370287819cce35fd52c11b9815b32de5bcb29b299e2df8d7368cf9166fd5e"
+    },
+    {
+     "note": "左手越过抽屉前沿后下降至放置点，第94步开度仅0.559，改为完全张开，确保撤手前释放肥皂。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "left",
+       "slot": 94,
+       "opening": 1
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 37.828,
+     "input_sha": "10f5e3a647b9f41047a8a2fc3713d9a2f7821cb37728ba994e98aab04f20a655",
+     "prompt_sha": "5d8370287819cce35fd52c11b9815b32de5bcb29b299e2df8d7368cf9166fd5e"
+    }
+   ],
+   "calls": 2,
+   "seconds": 47.313
+  },
+  {
+   "t": 1,
+   "seed": 36,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "左爪闭合位置偏红块左后方，调整接近和闭合位置。右爪尚未接稳，左爪继续保持闭合。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "left",
+       "slot": 40,
+       "xyz": [
+        -0.245,
+        0.205,
+        0.91
+       ]
+      },
+      {
+       "arm": "left",
+       "slot": 56,
+       "xyz": [
+        -0.245,
+        0.235,
+        0.885
+       ]
+      },
+      {
+       "arm": "left",
+       "slot": 65,
+       "xyz": [
+        -0.245,
+        0.235,
+        0.865
+       ]
+      },
+      {
+       "arm": "left",
+       "slot": 80,
+       "xyz": [
+        -0.245,
+        0.235,
+        0.91
+       ]
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 29.578,
+     "input_sha": "7c82b850c3ff5251554b98fa35f75b09d8210a28fe76d2098d805fefd9208043",
+     "prompt_sha": "3cc0c2d72c8229ade74c26d4ec33c4ea2618d2465065186e7fbc6fb6bf4c3598"
+    }
+   ],
+   "calls": 1,
+   "seconds": 29.578
+  },
+  {
+   "t": 2,
+   "seed": 119,
+   "policy": "pi",
+   "ckpt": "c2d99248a76653a7852ce88008757ca48e0f73ee5362eff279f8d5fb1964e27e",
+   "status": "regenerate",
+   "decisions": [
+    {
+     "note": "左爪闭合后到第80步已横移约7厘米，高度几乎不变，容易拖倒罐子。先抬高再向篮筐移动。",
+     "decision": "edit",
+     "edits": [
+      {
+       "arm": "left",
+       "slot": 80,
+       "xyz": [
+        -0.225,
+        0.045,
+        0.9
+       ]
+      }
+     ],
+     "model": "gpt-6.3-astra",
+     "seconds": 17.062,
+     "input_sha": "d3ba04048142b1a163aced868f5dee924a064443576e89e96ce3393a4d1a96e2",
+     "prompt_sha": "0d1239e2853659c28b6de9a49cc8de9a437306aecb4c6be521af24f42e456783"
+    }
+   ],
+   "calls": 1,
+   "seconds": 17.062
+  }
+ ],
+ "v1_cpu_probes": [
+  {
+   "key": "0-816-pi",
+   "original_steps": 251,
+   "original_success": true,
+   "audit": {},
+   "physics": {
+    "original": {
+     "t": 0,
+     "i": 816,
+     "seed": 816,
+     "n": 251,
+     "full": 320,
+     "success": true,
+     "stable": true,
+     "info_ok": true,
+     "drift": 0.00921088457107544,
+     "start": 160,
+     "elapsed": 14.742,
+     "history_match_steps": 251,
+     "history_max": 2.945588217784234e-08,
+     "terminal": true,
+     "source": "accepted_recording"
+    }
+   }
+  },
+  {
+   "key": "1-152-x",
+   "original_steps": 800,
+   "original_success": false,
+   "audit": {
+    "key": "1-152-x",
+    "source": "4d96077e7e358d6962f3d1353918013791e0a598df010e2eba653d6f8d01f105",
+    "draft_index": 1,
+    "noise": 9073304147064930274,
+    "edits": [
+     {
+      "arm": "left",
+      "slot": 1,
+      "opening": 1
+     },
+     {
+      "arm": "left",
+      "slot": 45,
+      "xyz": [
+       -0.09,
+       0.075,
+       0.84
+      ]
+     },
+     {
+      "arm": "left",
+      "slot": 70,
+      "xyz": [
+       -0.09,
+       0.075,
+       0.765
+      ]
+     },
+     {
+      "arm": "left",
+      "slot": 73,
+      "opening": 0
+     }
+    ],
+    "goals": [
+     {
+      "slot": 1,
+      "arm": "left",
+      "opening": 1.0,
+      "role": "review_astra"
+     },
+     {
+      "slot": 45,
+      "arm": "left",
+      "xyz": [
+       -0.21908741662409545,
+       0.0134774670292769,
+       0.8406456052845884
+      ],
+      "role": "review_astra"
+     },
+     {
+      "slot": 70,
+      "arm": "left",
+      "xyz": [
+       -0.21268283200747085,
+       0.001543097108345215,
+       0.766416385608753
+      ],
+      "role": "review_astra"
+     },
+     {
+      "slot": 73,
+      "arm": "left",
+      "opening": 0.0,
+      "role": "review_astra"
+     }
+    ],
+    "errors": [
+     {
+      "target": "opening",
+      "slot": 1,
+      "arm": "left",
+      "errors": {
+       "saved": 1.0,
+       "control": 1.0,
+       "guided": 1.0
+      }
+     },
+     {
+      "target": "xyz",
+      "slot": 45,
+      "arm": "left",
+      "errors": {
+       "saved": 252.953,
+       "control": 250.8341,
+       "guided": 247.706
+      }
+     },
+     {
+      "target": "xyz",
+      "slot": 70,
+      "arm": "left",
+      "errors": {
+       "saved": 314.9348,
+       "control": 313.7471,
+       "guided": 302.0998
+      }
+     },
+     {
+      "target": "opening",
+      "slot": 73,
+      "arm": "left",
+      "errors": {
+       "saved": 1.0,
+       "control": 1.0,
+       "guided": 1.0
+      }
+     }
+    ]
+   },
+   "physics": {}
+  },
+  {
+   "key": "1-152-pi",
+   "original_steps": 272,
+   "original_success": true,
+   "audit": {
+    "key": "1-152-pi",
+    "source": "456f6b6009b0799d811d7d0fe5a484cba22d43728eb60a782239cda79cd71b0d",
+    "draft_index": 1,
+    "noise": 9073304147064930274,
+    "edits": [
+     {
+      "arm": "right",
+      "slot": 113,
+      "opening": 1
+     },
+     {
+      "arm": "right",
+      "slot": 120,
+      "opening": 1
+     },
+     {
+      "arm": "right",
+      "slot": 140,
+      "opening": 1
+     },
+     {
+      "arm": "right",
+      "slot": 160,
+      "opening": 1
+     }
+    ],
+    "goals": [
+     {
+      "slot": 113,
+      "offset": 13,
+      "values": [
+       1.0
+      ],
+      "role": "review_astra"
+     },
+     {
+      "slot": 120,
+      "offset": 13,
+      "values": [
+       1.0
+      ],
+      "role": "review_astra"
+     },
+     {
+      "slot": 140,
+      "offset": 13,
+      "values": [
+       1.0
+      ],
+      "role": "review_astra"
+     },
+     {
+      "slot": 160,
+      "offset": 13,
+      "values": [
+       1.0
+      ],
+      "role": "review_astra"
+     }
+    ],
+    "errors": [
+     {
+      "target": "opening",
+      "slot": 113,
+      "arm": "right",
+      "errors": {
+       "saved": 0.2383,
+       "control": 0.2695,
+       "guided": 0.1697
+      }
+     },
+     {
+      "target": "opening",
+      "slot": 120,
+      "arm": "right",
+      "errors": {
+       "saved": 0.8097,
+       "control": 0.8197,
+       "guided": 0.4405
+      }
+     },
+     {
+      "target": "opening",
+      "slot": 140,
+      "arm": "right",
+      "errors": {
+       "saved": 0.3095,
+       "control": 0.3449,
+       "guided": 0.1704
+      }
+     },
+     {
+      "target": "opening",
+      "slot": 160,
+      "arm": "right",
+      "errors": {
+       "saved": 0.8649,
+       "control": 0.8568,
+       "guided": 0.9256
+      }
+     }
+    ]
+   },
+   "physics": {
+    "control": {
+     "t": 1,
+     "i": 152,
+     "seed": 152,
+     "n": 292,
+     "full": 320,
+     "success": true,
+     "stable": true,
+     "info_ok": true,
+     "drift": 0.00048007071018218994,
+     "start": 160,
+     "elapsed": 10.905,
+     "history_match_steps": 160,
+     "history_max": 2.9761313635745523e-08,
+     "terminal": true,
+     "source": "regenerate"
+    },
+    "guided": {
+     "t": 1,
+     "i": 152,
+     "seed": 152,
+     "n": 273,
+     "full": 320,
+     "success": true,
+     "stable": true,
+     "info_ok": true,
+     "drift": 0.0011837035417556763,
+     "start": 160,
+     "elapsed": 10.324,
+     "history_match_steps": 160,
+     "history_max": 2.9761313635745523e-08,
+     "terminal": true,
+     "source": "regenerate"
+    },
+    "original": {
+     "t": 1,
+     "i": 152,
+     "seed": 152,
+     "n": 272,
+     "full": 320,
+     "success": true,
+     "stable": true,
+     "info_ok": true,
+     "drift": 0.002235516905784607,
+     "start": 160,
+     "elapsed": 12.068,
+     "history_match_steps": 272,
+     "history_max": 2.9761313635745523e-08,
+     "terminal": true,
+     "source": "regenerate"
+    }
+   }
+  }
+ ],
+ "v2_first": [
+  {
+   "key": "0-816-pi",
+   "note": "左手对准牌盒短边闭合后原地等待，右手以竖直夹爪接近横向把手，闭合后向后拉。可执行本段，再观察牌盒抓持和抽屉开度。",
+   "decision": "accept",
+   "style": "keep",
+   "edits": [],
+   "model": "gpt-6.3-astra",
+   "seconds": 27.156,
+   "prompt_sha": "78e8f9f8c95b9d59fa0a27d6f89d400070b1d156876b1aec5082e13f543ce45e",
+   "input_sha": "2de9a6d7381d3f77bd9973aef4dd09bf309b33f3c9f7eb2732dd23db7e0addfb"
+  },
+  {
+   "key": "0-816-x",
+   "note": "左手对准牌盒短轴闭合并原地等待，右手竖向夹住把手后向外拉，动作顺序合理。执行后再确认抓取和开屉结果。",
+   "decision": "accept",
+   "style": "keep",
+   "edits": [],
+   "model": "gpt-6.3-astra",
+   "seconds": 12.718,
+   "prompt_sha": "5839579c7538d04193af38d1234fd799f623abdbb1e1b383b973c9806b0b15c1",
+   "input_sha": "9fc2de0f5c40c192c63affc90dcf06444d73d054cb30ad8854a13961c7633939"
+  },
+  {
+   "key": "1-152-x",
+   "note": "左爪闭合点偏向红块右上缘，向积木中心微调，保留原有夹持方向和闭合时机。",
+   "decision": "edit",
+   "style": "keep",
+   "edits": [
+    {
+     "slot": 60,
+     "arm": "left",
+     "target": "xyz",
+     "values": [
+      -0.198,
+      0.016,
+      0.915
+     ]
+    },
+    {
+     "slot": 64,
+     "arm": "left",
+     "target": "xyz",
+     "values": [
+      -0.198,
+      0.016,
+      0.915
+     ]
+    },
+    {
+     "slot": 64,
+     "arm": "left",
+     "target": "opening",
+     "values": [
+      0
+     ]
+    }
+   ],
+   "model": "gpt-6.3-astra",
+   "seconds": 20.391,
+   "prompt_sha": "04992fcdaf4933b713a8f5933953a59b7d7d634f0d5450abf93b0b5079250fba",
+   "input_sha": "29799f7c75ed80c2195049f7fccc86e1e1c20802bfc0c009cac047abded42e37"
+  },
+  {
+   "key": "1-152-pi",
+   "note": "左爪闭合中心偏向红块右缘，向左修正约1.7厘米，减少推偏风险，保留后续抬升和交接动作。",
+   "decision": "edit",
+   "style": "keep",
+   "edits": [
+    {
+     "slot": 51,
+     "arm": "left",
+     "target": "xyz",
+     "values": [
+      -0.2,
+      0.0157,
+      0.9068
+     ]
+    },
+    {
+     "slot": 63,
+     "arm": "left",
+     "target": "xyz",
+     "values": [
+      -0.2,
+      0.0196,
+      0.9066
+     ]
+    }
+   ],
+   "model": "gpt-6.3-astra",
+   "seconds": 20.14,
+   "prompt_sha": "de4b033508e573b1008538c1d383e805230c51b21b5496760318bc2f79a99ece",
+   "input_sha": "e4971cf5a4bbff82fcf514b862d62d2542246d556129901c7e6b64318d612959"
+  },
+  {
+   "key": "2-129-pi",
+   "note": "右爪抓罐位置基本对准，但第100步突然远离桌面并翻腕。改为闭爪竖直提起，保持抓取姿态移到篮内上方再松开。",
+   "decision": "edit",
+   "style": "keep",
+   "edits": [
+    {
+     "slot": 67,
+     "arm": "right",
+     "target": "xyz",
+     "values": [
+      0.217,
+      0.067,
+      0.788
+     ]
+    },
+    {
+     "slot": 67,
+     "arm": "right",
+     "target": "opening",
+     "values": [
+      0
+     ]
+    },
+    {
+     "slot": 85,
+     "arm": "right",
+     "target": "xyz",
+     "values": [
+      0.217,
+      0.067,
+      0.975
+     ]
+    },
+    {
+     "slot": 85,
+     "arm": "right",
+     "target": "rotation",
+     "values": [
+      90,
+      43,
+      0
+     ]
+    },
+    {
+     "slot": 100,
+     "arm": "right",
+     "target": "xyz",
+     "values": [
+      0.125,
+      0.035,
+      1.005
+     ]
+    },
+    {
+     "slot": 100,
+     "arm": "right",
+     "target": "rotation",
+     "values": [
+      90,
+      43,
+      0
+     ]
+    },
+    {
+     "slot": 100,
+     "arm": "right",
+     "target": "opening",
+     "values": [
+      0
+     ]
+    },
+    {
+     "slot": 125,
+     "arm": "right",
+     "target": "xyz",
+     "values": [
+      -0.023,
+      -0.035,
+      0.99
+     ]
+    },
+    {
+     "slot": 125,
+     "arm": "right",
+     "target": "rotation",
+     "values": [
+      90,
+      43,
+      0
+     ]
+    },
+    {
+     "slot": 138,
+     "arm": "right",
+     "target": "xyz",
+     "values": [
+      -0.023,
+      -0.035,
+      0.935
+     ]
+    },
+    {
+     "slot": 138,
+     "arm": "right",
+     "target": "rotation",
+     "values": [
+      90,
+      43,
+      0
+     ]
+    },
+    {
+     "slot": 138,
+     "arm": "right",
+     "target": "opening",
+     "values": [
+      0
+     ]
+    },
+    {
+     "slot": 150,
+     "arm": "right",
+     "target": "opening",
+     "values": [
+      1
+     ]
+    }
+   ],
+   "model": "gpt-6.3-astra",
+   "seconds": 22.75,
+   "prompt_sha": "131bef46f90bcee510f1218e11ac4e64dab2758c46dd2e086a9fd6618c51ace1",
+   "input_sha": "5dddd13fdb7eba6f1c7f10cb2917a8459f35b3c345e97b2e3d9354014bf07d5c"
+  },
+  {
+   "key": "2-129-x",
+   "note": "右爪闭合后第80至100步大幅甩出视野并翻腕，改为保持抓取姿态竖直提罐，再平稳移向篮口。",
+   "decision": "edit",
+   "style": "keep",
+   "edits": [
+    {
+     "slot": 80,
+     "arm": "right",
+     "target": "xyz",
+     "values": [
+      0.209,
+      0.059,
+      0.89
+     ]
+    },
+    {
+     "slot": 80,
+     "arm": "right",
+     "target": "rotation",
+     "values": [
+      90,
+      44,
+      0
+     ]
+    },
+    {
+     "slot": 95,
+     "arm": "right",
+     "target": "xyz",
+     "values": [
+      0.185,
+      0.05,
+      0.98
+     ]
+    },
+    {
+     "slot": 95,
+     "arm": "right",
+     "target": "rotation",
+     "values": [
+      90,
+      44,
+      0
+     ]
+    },
+    {
+     "slot": 110,
+     "arm": "right",
+     "target": "xyz",
+     "values": [
+      0.085,
+      0.025,
+      0.99
+     ]
+    },
+    {
+     "slot": 110,
+     "arm": "right",
+     "target": "rotation",
+     "values": [
+      90,
+      44,
+      0
+     ]
+    },
+    {
+     "slot": 125,
+     "arm": "right",
+     "target": "xyz",
+     "values": [
+      -0.015,
+      0.001,
+      0.98
+     ]
+    },
+    {
+     "slot": 125,
+     "arm": "right",
+     "target": "rotation",
+     "values": [
+      90,
+      44,
+      0
+     ]
+    },
+    {
+     "slot": 140,
+     "arm": "right",
+     "target": "xyz",
+     "values": [
+      -0.026,
+      0.001,
+      0.931
+     ]
+    },
+    {
+     "slot": 140,
+     "arm": "right",
+     "target": "rotation",
+     "values": [
+      90,
+      44,
+      0
+     ]
+    },
+    {
+     "slot": 140,
+     "arm": "right",
+     "target": "opening",
+     "values": [
+      0
+     ]
+    },
+    {
+     "slot": 142,
+     "arm": "right",
+     "target": "opening",
+     "values": [
+      1
+     ]
+    }
+   ],
+   "model": "gpt-6.3-astra",
+   "seconds": 27.344,
+   "prompt_sha": "67742dc6214f7914d1202f794fe0425f771f1ae47d86a3379ad9b1b9892ac16a",
+   "input_sha": "bd9ff1eea38be9cc2b99f61436887a8ce61c15d44ea58dbe90381300f07f1002"
+  },
+  {
+   "key": "3-151-x",
+   "note": "双手闭合位置均对准罐身，左手计划抬高越过盒沿后在盒内松开，右手保持高举等待。可先执行，再观察两罐是否跟手。",
+   "decision": "accept",
+   "style": "keep",
+   "edits": [],
+   "model": "gpt-6.3-astra",
+   "seconds": 13.094,
+   "prompt_sha": "46d91d985c588c87b0033b3db68a967dba556e475fbd3d0d796bf496f0552db9",
+   "input_sha": "26d051eebe96d82155467da4aaaec79b119e693fc2ccc42f153b0e93ed711229"
+  },
+  {
+   "key": "4-258-pi",
+   "note": "左爪对准扫码器手柄，夹持方向与手柄近垂直，右爪对准方块两侧。两爪均在下降到位后闭合，随后保持夹紧抬升，执行后再确认物品是否跟手。",
+   "decision": "accept",
+   "style": "keep",
+   "edits": [],
+   "model": "gpt-6.3-astra",
+   "seconds": 17.25,
+   "prompt_sha": "6673635b43321ae47a35cae1c49b93c9fc1dea82859a7dc8d06a103d000d061c",
+   "input_sha": "7866991ea0e040f695a11c56dc47bfd5feb7bb736ddeb2b92193dbff4d27cfee"
+  }
+ ],
+ "v2_live": [],
+ "v1_review_after_edit": {
+  "1-152-pi": {
+   "note": "右手先闭合、左手后松开，交接时序合理。右手到达蓝区后仍反复闭合，需保持张开，避免再次夹起红块。",
+   "decision": "edit",
+   "edits": [
+    {
+     "arm": "right",
+     "slot": 113,
+     "opening": 1
+    },
+    {
+     "arm": "right",
+     "slot": 122,
+     "opening": 1
+    },
+    {
+     "arm": "right",
+     "slot": 145,
+     "opening": 1
+    },
+    {
+     "arm": "right",
+     "slot": 160,
+     "opening": 1
+    }
+   ],
+   "model": "gpt-6.3-astra",
+   "seconds": 18.328,
+   "usage": {
+    "input_tokens": 17758,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 178,
+    "reasoning_output_tokens": 0
+   },
+   "input_sha": "70bb79550a10997e5ecb06b9583dd5f41423b61f85f5b96011424bef74bbab8f",
+   "prompt_sha": "3cc0c2d72c8229ade74c26d4ec33c4ea2618d2465065186e7fbc6fb6bf4c3598"
+  },
+  "1-152-x": {
+   "note": "红块仍在桌面，左夹爪悬空，右爪第36步会在红块上方空抓。先让左臂重新抓取并提起红块。",
+   "decision": "edit",
+   "edits": [
+    {
+     "arm": "left",
+     "slot": 1,
+     "opening": 1
+    },
+    {
+     "arm": "left",
+     "slot": 70,
+     "xyz": [
+      -0.09,
+      0.075,
+      0.765
+     ]
+    },
+    {
+     "arm": "left",
+     "slot": 75,
+     "opening": 0
+    },
+    {
+     "arm": "left",
+     "slot": 110,
+     "xyz": [
+      -0.075,
+      0.06,
+      0.91
+     ]
+    }
+   ],
+   "model": "gpt-6.3-astra",
+   "seconds": 18.281,
+   "usage": {
+    "input_tokens": 17093,
+    "cached_input_tokens": 0,
+    "cache_write_input_tokens": 0,
+    "output_tokens": 251,
+    "reasoning_output_tokens": 56
+   },
+   "input_sha": "3d4d92ded78cc22413c5b70d0e95b2eda260cc7ea248c0cfe4d851f0d853ad92",
+   "prompt_sha": "3cc0c2d72c8229ade74c26d4ec33c4ea2618d2465065186e7fbc6fb6bf4c3598"
+  }
+ }
+}

@@ -1,0 +1,109 @@
+"""Run after the existing owner dispatcher has acquired its GPU lease. No queue mutation."""
+import sys,os,time,tempfile,hashlib,fcntl,collections,signal,contextlib,json
+from pathlib import Path
+here=Path(__file__).resolve().parent
+G=here.parents[1];X=G/'review146/xlong186'
+sys.path[:0]=[str(X)]
+import eval185 as ev
+w=ev.w
+def launch_pi(dest,rev):
+    cfg=w.environment(5);cfg.update(GAR182_REVISION=rev,GAR182_TRIAL_ROWS='12',GAR_BUDGET='4')
+    rules=dest/'control5.json'
+    w.save(rules,dict(routes={str(k):str(dest/f'net5-channel{k}.jsonl')for k in (5,6,7,8)}))
+    ck=w.JOBS/'gar182-five/checkpoints/global_step_180000'
+    assert w.revision(ck)==rev
+    if w.ready(58205):raise RuntimeError('GAR port is in use')
+    cmd=[w.setting('--pi05-python'),'-Bu',here/'pi_serve187.py','serve',w.O,rules,'--model-path',ck,
+         '--rlinf-repo',w.setting('--pi05-rlinf-repo'),'--max-batch','16','--wait-ms','30','--port',58205,
+         '--metrics',dest/'setup5.jsonl']
+    return w.launch(False,cmd,cfg,dest/'service5.log')
+def launch_x(dest,rev):
+    ck=ev.OUT/'run/step-050000.pt'
+    with ck.open('rb')as f:assert hashlib.file_digest(f,'sha256').hexdigest()==rev
+    return ev.parallel(ck,rev,None,6,'infer185.py',dest/'service6.log')
+def work(card,key,root):
+    cfg=w.environment(card);t=int(key[0])
+    cfg.update(SIM_TWIN_TASK=w.TASKS[t],X185_SOCKET=os.environ['X185_SOCKET'],
+               SOLVER_CACHE_VERIFIED=str(ev.M.parents[2]/'solver-cache-verified.json'))
+    cfg['PYTHONPATH']+=os.pathsep+str(ev.M/'multi181')
+    return w.launch(True,[w.AP,'-Bu',here/'live187.py',key,root/'spool'],cfg,root/(key+'.log'))
+def online(spool,sides=('pi','x')):
+    return all((spool/('pc-'+side)).exists() and time.time()-(spool/('pc-'+side)).stat().st_mtime<180 for side in sides)
+def activity(root,key):
+    folder=root/'live'/key
+    return max([p.stat().st_mtime for p in [root/(key+'.log'),folder/'trace.json',folder/'executed.npz',folder] if p.exists()]+[0])
+def stop_signal(signum,fr):
+    raise InterruptedError(signum)
+def run(mode,pilot):
+    root=here/mode
+    spool=root/'spool'
+    panel=w.read(here/'bank.json')
+    assert len(panel)==480
+    revision={i['policy']:i['ckpt'] for i in panel}
+    cards={'pi':5,'x':6}
+    queues={k:collections.deque()for k in cards}
+    for i in panel:
+        side=i['policy']
+        key=f"{i['t']}-{i['seed']}-{side}"
+        if pilot and (i['t'],i['seed'])!=(0,816):continue
+        if not (root/'live'/key/'result.json').exists():queues[side].append(key)
+    assert mode in ('v1','v2')
+    if not any(queues.values()):return
+    if not online(spool,[s for s in cards if queues[s]]):raise RuntimeError('desktop reviewer disconnected')
+    w.idle()
+    services={};active={};attempt=collections.Counter()
+    for c in cards.values():(root/f'card{c}.released').unlink(missing_ok=True)
+    signal.signal(signal.SIGTERM,stop_signal)
+    try:
+        if queues['x']:services['x']=launch_x(root,revision['x'])
+        if queues['pi']:services['pi']=launch_pi(root,revision['pi'])
+        began=time.monotonic()
+        while ('pi'in services and not w.ready(58205))or('x'in services and not(Path(os.environ['X185_SOCKET'])/'6').is_socket()):
+            if any(pr.poll()!=None for pr in services.values())or time.monotonic()-began>500:raise RuntimeError('service failed')
+            time.sleep(1)
+        while active or any(queues.values()):
+            if any(pr.poll()!=None for pr in services.values()):raise RuntimeError('service exited')
+            for key,(side,pr) in list(active.items()):
+                if pr.poll()==None:continue
+                del active[key]
+                if not (root/'live'/key/'result.json').exists():
+                    if attempt[key]>=2:raise RuntimeError('incomplete '+key)
+                    queues[side].appendleft(key)
+                print(time.ctime(),key,pr.returncode,'pending',[len(v) for v in queues.values()],flush=True)
+            for s in list(services):
+                if not queues[s] and all(k!=s for k,v in active.values()):
+                    w.end(services.pop(s))
+                    w.save(root/f'card{cards[s]}.released',dict(time=time.time(),pilot=pilot,side=s))
+            if not online(spool,services):raise RuntimeError('reviewer disconnected')
+            for s in services:
+                stale=[activity(root,key)for key,(side,_) in active.items() if side==s]
+                if stale and time.time()-max(stale)>360:raise TimeoutError('no execution or review progress '+s)
+            if int(time.time())%5==0:
+                w.save(root/'progress.json',dict(time=time.time(),pilot=pilot,active={k:p.pid for k,(_,p)in active.items()},
+                    remaining={s:len(q)for s,q in queues.items()},services={k:p.pid for k,p in services.items()}))
+            for side,card in cards.items():
+                n=sum(k==side for k,v in active.values())
+                if queues[side] and n<dict(x=6,pi=2)[side]:
+                    key=queues[side].popleft()
+                    attempt[key]+=1
+                    active[key]=(side,work(card,key,root))
+                    print(time.ctime(),key,'live',flush=True)
+            time.sleep(1)
+        w.save(root/'progress.json',dict(time=time.time(),pilot=pilot,active={},remaining={'pi':0,'x':0},services={}))
+        if not pilot:(spool/'done').touch()
+    finally:
+        signal.signal(signal.SIGTERM,signal.SIG_IGN)
+        for k,pr in list(active.values()):w.end(pr)
+        for pr in services.values():w.end(pr)
+def main():
+    assert sys.argv[1] in ('v1','v2') and sys.argv[2:] in ([],['pilot'],['audit'])
+    mode=sys.argv[1]
+    assert w.CARDS==(5,6) and len(w.TASKS)==5
+    if sys.argv[2:]==['audit']:
+        print('audit',online(here/mode/'spool'),w.JOBS,ev.OUT,len(w.read(here/'bank.json')))
+        return
+    with (here/'lease.lock').open('a+')as l,tempfile.TemporaryDirectory(prefix='astra187-')as socket:
+        fcntl.flock(l,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        os.environ['X185_SOCKET']=socket
+        run(mode,sys.argv[2:]==['pilot'])
+if __name__=='__main__':main()
