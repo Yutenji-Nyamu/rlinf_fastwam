@@ -31,7 +31,7 @@ def collect(v):
     def per(sh):
         rows=[h for r in sh for h in r['history']]
         totals={k:sum(h['answer']['usage'].get(k,0)for h in rows if not h.get('cached'))for k in ('input_tokens','cached_input_tokens','output_tokens')}
-        return dict(n=len(sh),ok=sum(r['success'] for r in sh),hold=sum(r['success']and r['stable']for r in sh),
+        return dict(n=len(sh),ok=sum(r['success'] for r in sh),hold=sum(bool(r['success']and r['stable'])for r in sh),settle_checked=sum(r.get('stable')is not None for r in sh),
                     calls=len(rows),hits=sum(bool(h.get('cached'))for h in rows),tokens=totals,
                     mean_seconds=avg([r['wall'] for r in sh]),mean_calls=avg([len(r['history'])for r in sh]),
                     decisions=dict(Counter(h['commit']['status'] for h in rows)),
@@ -63,7 +63,7 @@ def collect(v):
             sample=[table[k]for k in ids]
             repeated=[r['calls']-len(set(h['start']for h in r['history']))for r in sample]
             by_side[label]=dict(n=len(sample),ok=sum(r['success']for r in sample),
-                    stable=sum(r['success']and r['stable']for r in sample),calls=sum(r['calls']for r in sample),
+                    stable=sum(bool(r['success']and r['stable'])for r in sample),settle_checked=sum(r.get('stable')is not None for r in sample),calls=sum(r['calls']for r in sample),
                     repeats=sum(repeated),wall_sum_s=round(sum(r['wall']for r in sample),2),
                     input_tokens=sum(h['answer']['usage']['input_tokens']for r in sample for h in r['history']))
         by_side['rescued']=[k for k in ids if not old[k]['success'] and found[k]['success']]

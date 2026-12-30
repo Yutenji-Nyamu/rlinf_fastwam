@@ -3,6 +3,8 @@ from desktop187 import *
 from free187 import STYLE
 from rpent187 import briefing
 import re,secrets,base64,shutil,threading
+EXCHANGE=os.environ.get('GAR187_EXCHANGE','spool')
+assert EXCHANGE in ('spool','spoolpi187','spoolx187','budget187')
 RULES="""World x right, y forward, z up. Each row lists step then left and right [x,y,z in metres at finger pad center, pitch,yaw,roll in degrees, opening 0..1, u,v]. All edits are absolute. For target xyz, use values [x,y,z]. For rotation use [pitch,yaw,roll]. For opening use [fraction]. Combine targets by using the same slot and arm, one entry per field. You choose how many. Accept the shown draft with style keep and empty edits. To regenerate, choose edit with style keep or a new style (normal, fast, careful, lift_high), adding any needed goals. A style-only edit is allowed. Each edit REPLACES all previous goals, so include every goal you want retained. Use only visible evidence. Give a brief observable reason in Chinese."""
 point=co.obj(slot={'type':'integer','minimum':1,'maximum':160},arm={'type':'string','enum':['left','right']},target={'type':'string','enum':['opening','xyz','rotation']},values={'type':'array','items':{'type':'number'}})
 schema=co.obj(note={'type':'string'},decision={'type':'string','enum':['accept','edit']},style={'type':'string','enum':['keep',*STYLE]},edits={'type':'array','items':point})
@@ -39,7 +41,14 @@ def ask(x,folder,t):
         img=folder/f'{i}.png';img.write_bytes(b);cmd+=['--image',str(img)]
     prompt='\n'.join((x['context'],briefing(t),RULES,x['plan'],'Preceding decision and any execution issue '+json.dumps([x['prior'],x['issue']],ensure_ascii=False,separators=(',',':'))))
     single=x['plan'].startswith('ONE_PASS_187')
-    if single:
+    bounded=x['plan'].startswith('BOUNDED_187')
+    if bounded:
+        from rpent187 import TASKS
+        info=x['prior']
+        decision='在同一现场最多审阅三次，整局最多八次。accept 立即执行当前稿。edit 用所给完整目标重画，只有有实质变化且还有复审额度才再看，否则直接执行。只给位置时手腕可调整。指定腕姿时严格检查。优先让本段推进，勿重复提出已失败目标。'
+        prompt='\n'.join([x['context'],decision,TASKS[t],RULES,x['plan'],json.dumps(info,ensure_ascii=False,separators=(',',':'))])
+        feedback=''
+    elif single:
         from rpent187 import TASKS
         decision='每次观察只决策一次。GAR 先给 160 步草稿。accept 直接执行。edit 可改风格或给任意所需目标，GAR 以相同噪声重画一次后直接执行。下一次观察来自执行后的新现场。不可达的同手同时刻目标一起剔除，其余目标保留，均无效则执行原稿。请只改关键错误，不必在本段做完整个任务。'
         prompt='\n'.join([x['context'],decision,TASKS[t],RULES.split(' Each edit REPLACES')[0], 'Brief Chinese reason. Use only visible evidence.', x['plan'], json.dumps(x['prior'],ensure_ascii=False)])
@@ -64,7 +73,7 @@ def ask(x,folder,t):
         if v.get('type')=='turn.completed':usage=v.get('usage',{})
     if p.returncode or len(msgs)!=1:raise RuntimeError('no valid response')
     a=json.loads(msgs[0]);a.update(model=MODEL,seconds=round(time.monotonic()-begin,3),usage=usage,prompt_sha=hashlib.sha256(prompt.encode()).hexdigest())
-    a['protocol']='onepass187' if single else 'free-v2-retry-observe'
+    a['protocol']='bounded187' if bounded else ('onepass187' if single else 'free-v2-retry-observe')
     if feedback:a['progress_feedback']=feedback
     return a
 def transmit(w,target,data):
@@ -79,7 +88,7 @@ def transmit(w,target,data):
         assert prior==payload
     w.transfer(send)
 def cycle(w,side,mode,cooldown,busy,pool,cap):
-    prefix=mode+'/spool/'
+    prefix=mode+'/'+EXCHANGE+'/'
     marker=re.compile(r'([0-4])-([0-9]+)-'+side+r'\.([0-9a-f]{64})\.query')
     def pending(s):
         entries=s.listdir_attr(REMOTE+prefix)
@@ -123,7 +132,7 @@ class SingleChannel:
         with self.guard:return self.wire.transfer(operation)
     def read(self,s,p):return self.wire.read(s,p)
 def heartbeat(w,side,mode,done):
-    prefix=REMOTE+mode+'/spool/'
+    prefix=REMOTE+mode+'/'+EXCHANGE+'/'
     while not done.is_set():
         def ping(s):
             try:s.stat(prefix+'done');return True
@@ -142,7 +151,8 @@ def serve(side,mode):
     pulse=threading.Thread(target=heartbeat,args=(w,side,mode,done),daemon=True)
     from concurrent.futures import ThreadPoolExecutor
     cooldown={};busy={}
-    cap={'pi':2,'x':3}[side] if mode=='v2' else 1
+    cap=int(os.environ.get('GAR187_REVIEWS',{'pi':2,'x':3}[side])) if mode=='v2' else 1
+    assert cap>0
     pulse.start()
     print('review threads',cap,'mode',mode,flush=True)
     try:
