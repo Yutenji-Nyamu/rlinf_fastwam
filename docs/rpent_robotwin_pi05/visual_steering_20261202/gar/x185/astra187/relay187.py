@@ -4,7 +4,7 @@ from free187 import STYLE
 from rpent187 import briefing
 import re,secrets,base64,shutil,threading
 EXCHANGE=os.environ.get('GAR187_EXCHANGE','spool')
-assert EXCHANGE in ('spool','spoolpi187','spoolx187','budget187')
+assert EXCHANGE in ('spool','spoolpi187','spoolx187','budget187','round10pi')
 RULES="""World x right, y forward, z up. Each row lists step then left and right [x,y,z in metres at finger pad center, pitch,yaw,roll in degrees, opening 0..1, u,v]. All edits are absolute. For target xyz, use values [x,y,z]. For rotation use [pitch,yaw,roll]. For opening use [fraction]. Combine targets by using the same slot and arm, one entry per field. You choose how many. Accept the shown draft with style keep and empty edits. To regenerate, choose edit with style keep or a new style (normal, fast, careful, lift_high), adding any needed goals. A style-only edit is allowed. Each edit REPLACES all previous goals, so include every goal you want retained. Use only visible evidence. Give a brief observable reason in Chinese."""
 point=co.obj(slot={'type':'integer','minimum':1,'maximum':160},arm={'type':'string','enum':['left','right']},target={'type':'string','enum':['opening','xyz','rotation']},values={'type':'array','items':{'type':'number'}})
 schema=co.obj(note={'type':'string'},decision={'type':'string','enum':['accept','edit']},style={'type':'string','enum':['keep',*STYLE]},edits={'type':'array','items':point})
@@ -42,7 +42,14 @@ def ask(x,folder,t):
     prompt='\n'.join((x['context'],briefing(t),RULES,x['plan'],'Preceding decision and any execution issue '+json.dumps([x['prior'],x['issue']],ensure_ascii=False,separators=(',',':'))))
     single=x['plan'].startswith('ONE_PASS_187')
     bounded=x['plan'].startswith('BOUNDED_187')
-    if bounded:
+    v3=x.get('protocol')=='budget10'
+    if v3:
+        from rpent187 import TASKS
+        sys.path.insert(0,str(Path(__file__).resolve().parents[2]/'pi187'))
+        from reviewlimit187 import decision
+        prompt='\n'.join([x['context'],decision(x['budget']),TASKS[t],RULES,x['plan'],json.dumps(x['prior'],ensure_ascii=False,separators=(',',':'))])
+        feedback=''
+    elif bounded:
         from rpent187 import TASKS
         info=x['prior']
         decision='在同一现场最多审阅三次，整局最多八次。accept 立即执行当前稿。edit 用所给完整目标重画，只有有实质变化且还有复审额度才再看，否则直接执行。只给位置时手腕可调整。指定腕姿时严格检查。优先让本段推进，勿重复提出已失败目标。'
@@ -73,7 +80,7 @@ def ask(x,folder,t):
         if v.get('type')=='turn.completed':usage=v.get('usage',{})
     if p.returncode or len(msgs)!=1:raise RuntimeError('no valid response')
     a=json.loads(msgs[0]);a.update(model=MODEL,seconds=round(time.monotonic()-begin,3),usage=usage,prompt_sha=hashlib.sha256(prompt.encode()).hexdigest())
-    a['protocol']='bounded187' if bounded else ('onepass187' if single else 'free-v2-retry-observe')
+    a['protocol']='budget10' if v3 else 'bounded187' if bounded else ('onepass187' if single else 'free-v2-retry-observe')
     if feedback:a['progress_feedback']=feedback
     return a
 def transmit(w,target,data):
@@ -144,9 +151,9 @@ def heartbeat(w,side,mode,done):
         except Exception as e:
             print('heartbeat',type(e).__name__,str(e)[:72],flush=True)
         done.wait(20)
-def serve(side,mode):
+def serve(side,mode,channel=None):
     assert mode in ('v1','v2') and side in ('x','pi')
-    w=SingleChannel()
+    w=channel or SingleChannel()
     done=threading.Event()
     pulse=threading.Thread(target=heartbeat,args=(w,side,mode,done),daemon=True)
     from concurrent.futures import ThreadPoolExecutor
@@ -175,4 +182,27 @@ def serve(side,mode):
         done.set()
         pulse.join()
         w.wire.close()
-if __name__=='__main__':serve(sys.argv[1],sys.argv[2])
+def standby():
+    # Only serve the new paired comparison. No inference during the training period.
+    assert EXCHANGE=='round10pi' and os.environ.get('GAR187_REVIEWS')=='8'
+    folder=CACHE/'v2'
+    folder.mkdir(parents=True,exist_ok=True)
+    w=SingleChannel()
+    def state(s):
+        files=s.listdir(REMOTE+'v2/'+EXCHANGE+'/')
+        return 'done' if 'done' in files else 'ready' if 'ready' in files else 'waiting'
+    while not (folder/'stop-pi').exists():
+        try:status=w.transfer(state)
+        except Exception as e:
+            print(type(e).__name__,flush=True)
+            time.sleep(60)
+            continue
+        print(time.strftime('%Y-%m-%d %H:%M:%S'),status,MODEL,flush=True)
+        if status=='ready':
+            return serve('pi','v2',w)
+        if status=='done':break
+        time.sleep(120)
+    w.wire.close()
+if __name__=='__main__':
+    if sys.argv[1:]==['standby']:standby()
+    else:serve(sys.argv[1],sys.argv[2])

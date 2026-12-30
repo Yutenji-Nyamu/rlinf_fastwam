@@ -7,7 +7,9 @@ HERE=Path(__file__).resolve().parent
 G=HERE.parents[1]
 M=G/'review146';X=M/'xlong186'
 def run(key,spool,limited=False):
-    protocol="bounded187" if limited else "onepass187"
+    v3=limited and os.environ.get('GAR187_REVIEW')=='ten'
+    protocol='budget10' if v3 else ('bounded187' if limited else 'onepass187')
+    if v3:from reviewlimit187 import budget,feedback
     if limited:from bounded187 import allowance,meaningful,grouped
     t,seed,side=key.split('-'); t=int(t);seed=int(seed)
     assert side in ('pi','x')
@@ -37,6 +39,9 @@ def run(key,spool,limited=False):
     row=bank['by_seed'][str(seed)]
     manifest=read(HERE/'packets'/key/'manifest.json')
     assert manifest['t']==t and manifest['seed']==seed and manifest['ckpt']==CKPT[side]
+    # Packets supply the immutable scene identity only. The new policy is bound by its own server digest.
+    revision=os.environ['GAR187_EVAL_SHA'] if v3 else CKPT[side]
+    if v3:assert side=='pi' and len(revision)==64 and revision==read(spool.parent/os.environ['ASTRA187_LEDGER']/'model187.json')['sha256']
     from free187 import STYLE,convert
     mode=spool.parent.name
     assert mode=='v2'
@@ -71,14 +76,25 @@ def run(key,spool,limited=False):
             act=np.asarray(rsp['action'])
             assert rsp['request']==req and act.shape==(160,16 if side=='x' else 14) and np.isfinite(act).all()
             latency=time.monotonic()-tic
-            rounds=allowance(ep.step,ep.limit,len(history)) if limited else 1
+            rounds=(1+budget(ep.step,ep.limit,len(history))['remaining_here'] if v3 else
+                    allowance(ep.step,ep.limit,len(history)) if limited else 1)
             seen=[]
             for version in range(1,rounds+1):
                 prior_act=act
                 previous_channel=channel
                 data,err=frame(row['text'],ep.step,ep.limit,img,rt.trace(ep)[0],act,intr,extr,prior=prior,issue=issue,version=version)
                 if mode=='v2':data['plan']='Current style '+next(k for k,v in STYLE.items() if v==channel)+'\n'+data['plan']
-                if limited:
+                if v3:
+                    data['protocol']=protocol
+                    data['panel_revision']=revision
+                    data['context']=data['context'].replace('No motion is executed by this review.','Review before execution.')
+                    data['budget']=budget(ep.step,ep.limit,len(history),version)
+                    prev=history[-1]['commit'] if history else {}
+                    data['prior']=dict(same_observation=version>1,last=prev.get('status'),
+                        rejected=prev.get('rejected',[]),adjusted=prev.get('adjusted',[]),
+                        last_edits=history[-1]['answer']['edits'] if version>1 else [],
+                        feedback=prev.get('feedback') if version>1 else '')
+                elif limited:
                     data['plan']='BOUNDED_187\n'+data['plan']
                     data['context']=data['context'].replace('No motion is executed by this review.','Review before execution.')
                     prior=history[-1]['commit'] if history else {}
@@ -105,13 +121,14 @@ def run(key,spool,limited=False):
                         time.sleep(.2)
                 ans=read(response)
                 assert ans['input_sha']==digest
-                transport=rsp.get('gar_audit',{})
+                transport=rsp.get('gar_audit',{}) if not v3 or version==1 or 'repair_latency' in history[-1] else {}
                 if side=='pi'and 'count'in transport:assert transport['count']==len(changes)
                 rec=dict(version=version,call=call,input=digest,start=ep.step,noise=noise,latency=latency,
                        service=rt.clean(transport),cached=response.stat().st_mtime<path.stat().st_mtime,
                        channel=channel,goals=changes,answer=ans,wall=time.monotonic()-tic)
                 adjusted=[]
                 if limited:assert ans['protocol']==protocol
+                if v3:assert len(history)<10 and version<=3
                 if ans['decision']=='accept':
                     assert not ans['edits'] and ans.get('style','keep')=='keep'
                     status='accepted';bad=[]
@@ -150,7 +167,12 @@ def run(key,spool,limited=False):
                 if limited:
                     rec['commit']['adjusted']=adjusted
                     signature=(channel,sorted(json.dumps(x,sort_keys=True)for x in ans['edits']))
-                    if ans['decision']=='accept':reason='accept'
+                    if v3:
+                        rec['budget']=data['budget']
+                        changed=channel!=previous_channel or meaningful(side,prior_act,act,ep.limit-ep.step)
+                        rec['commit']['feedback']=feedback(status,signature in seen,changed,bad) if ans['decision']=='edit' else ''
+                        reason='accept' if ans['decision']=='accept' else 'budget' if version==rounds else 'review_updated_plan'
+                    elif ans['decision']=='accept':reason='accept'
                     elif status=='unchanged_invalid':reason='no_valid_changes'
                     elif signature in seen:reason='same_edit'
                     elif version==rounds:reason='budget'
@@ -161,7 +183,7 @@ def run(key,spool,limited=False):
                 history.append(rec)
                 put(out/'trace.json',history)
                 if not limited or reason!='review_updated_plan':break
-                latency=rec['repair_latency']
+                latency=rec.get('repair_latency',0.)
                 tic=time.monotonic()-latency
             with patch.object(task,'_update_render',lambda:None):
                 for a in act:
@@ -179,7 +201,7 @@ def run(key,spool,limited=False):
         if os.environ.get("ASTRA187_SETTLE")=="200":
             for _ in range(200):task.scene.step()
             hold=bool(task.check_success())
-        put(out/'result.json',dict(t=t,seed=seed,policy=side,revision=CKPT[side],state='official',protocol=protocol,steps=ep.step,
+        put(out/'result.json',dict(t=t,seed=seed,policy=side,revision=revision,state='official',protocol=protocol,steps=ep.step,
             success=success,stable=hold,settle=(200 if hold is not None else 0),wall=time.monotonic()-start,calls=len(history),windows=call,history=history))
     finally:rt.close(ep)
 if __name__=='__main__':
