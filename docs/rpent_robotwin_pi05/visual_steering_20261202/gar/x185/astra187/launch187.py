@@ -32,6 +32,14 @@ def online(spool,sides=('pi','x')):
 def activity(root,key):
     folder=root/'live'/key
     return max([p.stat().st_mtime for p in [root/(key+'.log'),folder/'trace.json',folder/'executed.npz',folder] if p.exists()]+[0])
+def expired(root,key,started,active,now):
+    # The reviewer may be busy serving other pending scenes. Do not penalize a queued
+    # case until its own 900s transport deadline. Retain the 360s no-progress guard
+    # for an entire side but release just the oldest blocked case, not its siblings.
+    def changed(k):return max(started[k],activity(root,k))
+    if now-changed(key)>900:return True
+    same=[k for k,(s,_)in active.items()if s==active[key][0]]
+    return now-max(map(changed,same))>360 and key==min(same,key=changed)
 def stop_signal(signum,fr):
     raise InterruptedError(signum)
 def run(mode,pilot):
@@ -52,6 +60,21 @@ def run(mode,pilot):
     if not online(spool,[s for s in cards if queues[s]]):raise RuntimeError('desktop reviewer disconnected')
     w.idle()
     services={};active={};attempt=collections.Counter()
+    started={};unresolved={}
+    screen=None
+    if not pilot and mode=='v2' and (X/'checks187/fast_panel187.py').exists():
+        sys.path.append(str(X/'checks187'))
+        from fast_panel187 import Screen
+        screen=Screen(ev)
+    stamp=time.time_ns()
+    def defer(side,key,reason):
+        retry=attempt[key]<2
+        if retry:queues[side].append(key)
+        else:unresolved[key]=reason
+        entry=dict(time=time.time(),run=stamp,side=side,key=key,attempt=attempt[key],reason=reason,retry=retry)
+        with (root/'worker-errors.jsonl').open('a')as stream:print(json.dumps(entry),file=stream)
+        w.save(root/'incomplete.json',dict(run=stamp,unresolved=unresolved))
+        print(time.ctime(),key,reason,'retry at tail'if retry else 'preserved for resume',flush=True)
     for c in cards.values():(root/f'card{c}.released').unlink(missing_ok=True)
     signal.signal(signal.SIGTERM,stop_signal)
     try:
@@ -64,20 +87,22 @@ def run(mode,pilot):
         while active or any(queues.values()):
             if any(pr.poll()!=None for pr in services.values()):raise RuntimeError('service exited')
             for key,(side,pr) in list(active.items()):
-                if pr.poll()==None:continue
+                timeout=False
+                if pr.poll() is None:
+                    if not expired(root,key,started,active,time.time()):continue
+                    timeout=True
+                    w.end(pr)
                 del active[key]
+                started.pop(key)
                 if not (root/'live'/key/'result.json').exists():
-                    if attempt[key]>=2:raise RuntimeError('incomplete '+key)
-                    queues[side].appendleft(key)
+                    defer(side,key,'stalled worker' if timeout else f'worker returned {pr.returncode}')
                 print(time.ctime(),key,pr.returncode,'pending',[len(v) for v in queues.values()],flush=True)
             for s in list(services):
                 if not queues[s] and all(k!=s for k,v in active.values()):
                     w.end(services.pop(s))
                     w.save(root/f'card{cards[s]}.released',dict(time=time.time(),pilot=pilot,side=s))
+            if screen is not None:screen.tick(root,queues['x'],services)
             if not online(spool,services):raise RuntimeError('reviewer disconnected')
-            for s in services:
-                stale=[activity(root,key)for key,(side,_) in active.items() if side==s]
-                if stale and time.time()-max(stale)>360:raise TimeoutError('no execution or review progress '+s)
             if int(time.time())%5==0:
                 w.save(root/'progress.json',dict(time=time.time(),pilot=pilot,active={k:p.pid for k,(_,p)in active.items()},
                     remaining={s:len(q)for s,q in queues.items()},services={k:p.pid for k,p in services.items()}))
@@ -86,13 +111,32 @@ def run(mode,pilot):
                 if queues[side] and n<dict(x=6,pi=2)[side]:
                     key=queues[side].popleft()
                     attempt[key]+=1
-                    active[key]=(side,work(card,key,root))
+                    # Preserve interrupted evidence before retrying. Only a live scene
+                    # with no terminal outcome can ever be in this queue.
+                    previous=root/'live'/key
+                    if previous.exists():
+                        assert not (previous/'result.json').exists()
+                        archive=root/'partial'/f'{key}-{stamp}-{attempt[key]}'
+                        archive.mkdir(parents=True,exist_ok=False)
+                        previous.rename(archive/'live')
+                        log=root/(key+'.log')
+                        if log.exists():log.rename(archive/'worker.log')
+                    try:
+                        started[key]=time.time()
+                        active[key]=(side,work(card,key,root))
+                    except Exception as exc:
+                        started.pop(key,None)
+                        defer(side,key,'launch '+type(exc).__name__+' '+str(exc)[:120])
+                        continue
                     print(time.ctime(),key,'live',flush=True)
             time.sleep(1)
         w.save(root/'progress.json',dict(time=time.time(),pilot=pilot,active={},remaining={'pi':0,'x':0},services={}))
+        w.save(root/'incomplete.json',dict(run=stamp,unresolved=unresolved))
+        if unresolved:raise RuntimeError(f'{len(unresolved)} incomplete. See {root}/incomplete.json')
         if not pilot:(spool/'done').touch()
     finally:
         signal.signal(signal.SIGTERM,signal.SIG_IGN)
+        if screen is not None:screen.close()
         for k,pr in list(active.values()):w.end(pr)
         for pr in services.values():w.end(pr)
 def main():

@@ -1,5 +1,5 @@
 {
- "server": "2026-12-30 11:41:08",
+ "server": "2026-12-30 11:42:30",
  "counts": {
   "pi": {
    "started": 1,
@@ -13,10 +13,10 @@
   "x": {
    "started": 1,
    "first_accept": 1,
-   "calls": 2,
-   "accept": 1,
-   "requests": 1,
-   "applied": 0,
+   "calls": 5,
+   "accept": 2,
+   "requests": 3,
+   "applied": 3,
    "invalid": 0
   }
  },
@@ -40,9 +40,29 @@
    "edited_cases": 0,
    "accepted_without_edits": 1,
    "invalid_edits": 0
+  },
+  "x": {
+   "complete": 1,
+   "success": 1,
+   "stable": 1,
+   "kept_success": 1,
+   "decisions": 5,
+   "edited_cases": 1,
+   "accepted_without_edits": 0,
+   "invalid_edits": 0
+  },
+  "x-0": {
+   "complete": 1,
+   "success": 1,
+   "stable": 1,
+   "kept_success": 1,
+   "decisions": 5,
+   "edited_cases": 1,
+   "accepted_without_edits": 0,
+   "invalid_edits": 0
   }
  },
- "fully_paired": 0,
+ "fully_paired": 1,
  "staged_not_live": 12,
  "receipts": [
   {
@@ -75,28 +95,33 @@
    "key": "0-816-x",
    "inputs": [
     "9fc2de0f5c40c192c63affc90dcf06444d73d054cb30ad8854a13961c7633939",
-    "ea94ef8fe9b492bf5f7656c02d7c05e01745d9aa6564a0ac1f1cd5d9b4d5426f"
+    "ea94ef8fe9b492bf5f7656c02d7c05e01745d9aa6564a0ac1f1cd5d9b4d5426f",
+    "274413aa25041a8acdc551baba012d53c2f0d45245c53410b15f2e0f4464bcfc",
+    "8023a84df54d631d90438c4d238da5f2c5f83607849ce3aeebfa82ffc104b1ea",
+    "dc35d9207ee1810dadfae71fe0122753368111d2b77356bbb8ed47bb8941b8a6"
    ],
    "first": "accept",
-   "calls": 2,
-   "seconds": 35.202,
-   "net_seconds": 0.842,
-   "edits": 1,
+   "calls": 5,
+   "seconds": 128.108,
+   "net_seconds": 1.43,
+   "edits": 3,
    "requested_fields": {
-    "opening": 2,
-    "xyz": 2
+    "opening": 10,
+    "xyz": 9
    },
    "style_requests": {},
-   "applied": 0,
-   "accepted": 1,
+   "applied": 3,
+   "accepted": 2,
    "accepted_styles": {
-    "5": 1
+    "5": 2
    },
    "issues": [],
-   "status": "awaiting_physics_or_decision",
+   "status": "kept_success",
    "baseline": true,
-   "success": null,
-   "stable": null
+   "success": true,
+   "stable": true,
+   "steps": 256,
+   "wall": 198.68612405913882
   }
  ],
  "offline_probe": [
@@ -918,6 +943,73 @@
    "plan_start": "160"
   },
   {
+   "note": "右手拉开后保持，左手第90步松开后仍在抽屉内横移，第149步再次闭合。提前上抬退出并保持张开。",
+   "decision": "edit",
+   "style": "keep",
+   "edits": [
+    {
+     "slot": 90,
+     "arm": "left",
+     "target": "opening",
+     "values": [
+      1
+     ]
+    },
+    {
+     "slot": 105,
+     "arm": "left",
+     "target": "xyz",
+     "values": [
+      -0.018,
+      -0.04,
+      0.93
+     ]
+    },
+    {
+     "slot": 125,
+     "arm": "left",
+     "target": "xyz",
+     "values": [
+      -0.018,
+      -0.04,
+      0.95
+     ]
+    },
+    {
+     "slot": 125,
+     "arm": "left",
+     "target": "opening",
+     "values": [
+      1
+     ]
+    },
+    {
+     "slot": 160,
+     "arm": "left",
+     "target": "xyz",
+     "values": [
+      -0.16,
+      -0.08,
+      0.96
+     ]
+    },
+    {
+     "slot": 160,
+     "arm": "left",
+     "target": "opening",
+     "values": [
+      1
+     ]
+    }
+   ],
+   "model": "gpt-6.3-astra",
+   "seconds": 40.015,
+   "prompt_sha": "7c9f8d5a1e423ebcca8b23b5c8269a00003d9142e2050ced759477fd9a88a524",
+   "input_sha": "274413aa25041a8acdc551baba012d53c2f0d45245c53410b15f2e0f4464bcfc",
+   "key": "0-816-x",
+   "plan_start": "160"
+  },
+  {
    "note": "右手拉开后持续夹持把手，左手先抬高再移入抽屉，第94步张开。当前画面尚不能确认牌盒会跟手，先按草稿推进。",
    "decision": "accept",
    "style": "keep",
@@ -926,6 +1018,99 @@
    "seconds": 17.906,
    "prompt_sha": "98eadd3bc411da96b4c931182d21a546dcfbd14c03b4ecf2b4d7f565cdf8e4d5",
    "input_sha": "572c77362025baf9e117ea7aa2d6cd6f611b3bee32b9b89e0f0cde9698310f96",
+   "key": "0-816-x",
+   "plan_start": "160"
+  },
+  {
+   "note": "右手拉开后保持。左手预计第96步松开，但随后仍在抽屉内横移并再次闭合，需提前抬起并张开退出。",
+   "decision": "edit",
+   "style": "keep",
+   "edits": [
+    {
+     "slot": 90,
+     "arm": "left",
+     "target": "opening",
+     "values": [
+      1
+     ]
+    },
+    {
+     "slot": 98,
+     "arm": "left",
+     "target": "xyz",
+     "values": [
+      -0.018,
+      -0.04,
+      0.91
+     ]
+    },
+    {
+     "slot": 98,
+     "arm": "left",
+     "target": "opening",
+     "values": [
+      1
+     ]
+    },
+    {
+     "slot": 115,
+     "arm": "left",
+     "target": "xyz",
+     "values": [
+      -0.018,
+      -0.04,
+      0.96
+     ]
+    },
+    {
+     "slot": 115,
+     "arm": "left",
+     "target": "opening",
+     "values": [
+      1
+     ]
+    },
+    {
+     "slot": 140,
+     "arm": "left",
+     "target": "xyz",
+     "values": [
+      -0.11,
+      -0.06,
+      0.96
+     ]
+    },
+    {
+     "slot": 140,
+     "arm": "left",
+     "target": "opening",
+     "values": [
+      1
+     ]
+    },
+    {
+     "slot": 160,
+     "arm": "left",
+     "target": "xyz",
+     "values": [
+      -0.16,
+      -0.08,
+      0.96
+     ]
+    },
+    {
+     "slot": 160,
+     "arm": "left",
+     "target": "opening",
+     "values": [
+      1
+     ]
+    }
+   ],
+   "model": "gpt-6.3-astra",
+   "seconds": 30.703,
+   "prompt_sha": "faf051d97f096fa9c42a435f1d65c7a35b089d6d3546e8ac021c38686a769dfa",
+   "input_sha": "8023a84df54d631d90438c4d238da5f2c5f83607849ce3aeebfa82ffc104b1ea",
    "key": "0-816-x",
    "plan_start": "160"
   },
@@ -940,6 +1125,18 @@
    "input_sha": "9fc2de0f5c40c192c63affc90dcf06444d73d054cb30ad8854a13961c7633939",
    "key": "0-816-x",
    "plan_start": "0"
+  },
+  {
+   "note": "右手拉开后保持，左手越过前沿后在抽屉内张开，随后抬起。可执行本段，再观察牌盒是否随手移动并落入抽屉。",
+   "decision": "accept",
+   "style": "keep",
+   "edits": [],
+   "model": "gpt-6.3-astra",
+   "seconds": 22.188,
+   "prompt_sha": "8039b19818f1a6a740c32f1548694a1f6a1c1915f989a8c2a595f6a70436af48",
+   "input_sha": "dc35d9207ee1810dadfae71fe0122753368111d2b77356bbb8ed47bb8941b8a6",
+   "key": "0-816-x",
+   "plan_start": "160"
   },
   {
    "note": "右手拉开后保持，左手计划在抽屉内松开，但随后又在开口处闭合。改为松开后保持张开并向上退出。",

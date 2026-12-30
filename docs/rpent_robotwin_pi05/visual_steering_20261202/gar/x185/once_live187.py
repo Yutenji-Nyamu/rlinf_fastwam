@@ -43,7 +43,7 @@ def pilot():
             assert rc==[0]*5
         finally:
             for p in reversed(procs):w.end(p)
-def worker(t):
+def worker(t,index=0,extra=False):
     sys.path[:0]=[str(l/'evalext'),str(m/'five182')]
     import evalworker as rt
     from memo186 import ScenePlans
@@ -54,12 +54,12 @@ def worker(t):
     import numpy as np
     arms=ee.arm183.load(h/'x185/kinematics.npz')
     card=int(os.environ['CUDA_VISIBLE_DEVICES'])
-    assert card==5+t%2==read(Path(os.environ['RLINF_OPENDW_GPU_SCOPE_MANIFEST']))['physical_gpu']
-    seed=read(source/f'eval/step-050000/scores/core-{t}.json')['rows'][0]['seed']
+    assert card==(5 if extra else 5+t%2)==read(Path(os.environ['RLINF_OPENDW_GPU_SCOPE_MANIFEST']))['physical_gpu']
+    seed=read(source/f'eval/step-050000/scores/core-{t}.json')['rows'][index]['seed']
     name=rt.tasks[t]
     bank=read(rt.D/'tasks'/name/'bank.json')
     row=bank['by_seed'][str(seed)]
-    out=dest/str(t)/str(seed)
+    out=(d/'fast_panel'if extra else dest)/str(t)/str(seed)
     rt._plans=ScenePlans(t,seed)
     client=rt.Tracer(rt.Client(card,rev))
     chunks=[]
@@ -83,5 +83,11 @@ def worker(t):
 if __name__=='__main__':
     if len(sys.argv)==1:pilot()
     else:
-        try:worker(int(sys.argv[1]));os._exit(0)
+        try:
+            if len(sys.argv)==3:
+                t,j=map(int,sys.argv[1:])
+                assert 0<=t<5 and 1<=j<48
+                worker(t,j,True)
+            else:worker(int(sys.argv[1]))
+            os._exit(0)
         except BaseException:traceback.print_exc();os._exit(1)

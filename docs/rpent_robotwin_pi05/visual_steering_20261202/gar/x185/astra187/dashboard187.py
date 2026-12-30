@@ -25,9 +25,11 @@ for t,seed in enumerate(selected):
                 img=dest/f'{display}-{j}.png'
                 if not img.exists():shutil.copyfile(d/f'{j}.png',img)
             cases.append(dict(start=start,version=version,prefix=display,actual=data['input_sha']in record.get('inputs',[]),
+                              round=record.get('inputs',[]).index(data['input_sha'])+1 if data['input_sha']in record.get('inputs',[]) else None,
+                              crossings=re.search(r'Crossings left/right (.+?)\.\s*(?:\n|$)',inp)[1] if 'Crossings left/right' in inp else None,
                               **{k:data[k]for k in ('edits','decision','style','note','seconds')}))
         case[side]=dict(score={k:record.get(k)for k in ('success','stable','calls','seconds','steps')},
-                        views=sorted(cases,key=lambda x:(x['start'],x['version'],not x['actual'])))
+                        views=sorted(cases,key=lambda x:(not x['actual'],x['start'],x['version'])))
     items.append(case)
 view=r'''<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Astra × GAR · 五题同景审阅</title>
@@ -47,16 +49,19 @@ img{width:100%;height:auto;display:block;border-radius:8px}.media{display:grid;g
 <footer>首段基于同一组三机位，后续只用本侧真实观测。离线预审不计成败。任务结束后以官方判分和静置 200 个物理小步复核结果为准。<br>决策计时只含 Astra 调用。更新于 __TIME__。</footer>
 <script>
 const rows=__DATA__, $=s=>document.getElementById(s),clean=t=>String(t).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
-const guide=['两边都接受了第一段。π 的第二段直接通过。X 在现场被要求松爪后保持张开并抬起。预审和现场的第二段不同，点击标签可查看当时的判断。','两份草稿第一段就被指出左手偏右。展开目标表可见两边选择的修正时刻不同。','两边都想纠正右手高举和翻腕。该轨迹的旧版本在原生执行下都曾成功，是检验过度干预的例子。','查看第二段时，先看左侧罐是否已经放入，再核对右手的移动和释放。','观察右腕图，检查物品是否仍然跟手。两边可能在不同步数结束。'];
+const guide=['两边原本就能成功。π 两次都接受。X 的第二段重画三次，左爪最后计划在第 96 步松开、第 158 步再闭合。实际第 96 步已成功，之后的动作没有执行。','两份草稿第一段就被指出左手偏右。展开目标表可见两边选择的修正时刻不同。','两边都想纠正右手高举和翻腕。该轨迹的旧版本在原生执行下都曾成功，是检验过度干预的例子。','查看第二段时，先看左侧罐是否已经放入，再核对右手的移动和释放。','观察右腕图，检查物品是否仍然跟手。两边可能在不同步数结束。'];
 const styles={keep:'沿用',normal:'原速',fast:'快速',careful:'小心',lift_high:'高举'};
 const field={xyz:'位置 · 米',rotation:'旋转 · 度',opening:'开度'};
 function panel(i,k,n){let r=rows[i][k],a=r.views[n],s=r.score;
-let flag=s.success==null?'终局待核':(s.success?'官方成功':'官方失败')+' · '+s.steps+'步 · '+s.calls+' 次审阅 · '+(s.stable?'静置仍成功':'静置未通过');
+let flag=s.success==null?'终局待核':(s.success?'官方成功':'官方失败')+' · '+s.steps+'步 · '+s.calls+' 次审阅 '+s.seconds.toFixed(1)+' 秒 · '+(s.stable?'静置仍成功':'静置未通过');
 let head='<div class="row"><h2>'+(k=='pi'?'π182 · 180k':'X186 · 50k')+'</h2><span class="quiet">'+flag+'</span></div>';
-let tabs=r.views.map((q,j)=>'<button class="'+(n===j?'on':'')+'" onclick="panel('+i+',\''+k+'\','+j+')">'+(q.start?'已执行 '+q.start+' 步':'初始画面')+(q.actual?' · 现场':' · 预审')+(q.version>1?' · 重画 '+(q.version-1):'')+'</button>').join('');
+let tabs=r.views.map((q,j)=>'<button class="'+(n===j?'on':'')+'" onclick="panel('+i+',\''+k+'\','+j+')">'+(q.actual?'第 '+q.round+' 轮 · ':'预审 · ')+(q.start?'已走 '+q.start+' 步':'首段')+(q.version>1?' · 重画 '+(q.version-1):'')+'</button>').join('');
 if(!a){$(k).innerHTML=head+'等待首份判定';return}
 let photo=j=>'<a href="'+a.prefix+'-'+j+'.png" target="_blank"><img src="'+a.prefix+'-'+j+'.png" alt="现场图 '+j+'"></a>';
 let body=photo(3)+'<div class="media">'+[0,1,2].map((j)=>'<div>'+photo(j)+['头相机','左腕','右腕'][j]+'</div>').join('')+'</div>';
+let crossing=q=>q.map(x=>x[0]+'步'+(x[1]==='C'?'闭':'开')).join('、')||'维持';
+if(a.crossings){let c=JSON.parse(a.crossings);body+='<div class="quiet">夹爪计划　左 '+crossing(c[0])+'　右 '+crossing(c[1])+'</div>'}
+if(i===0&&k==='x'&&a.round===5)body+='<aside>第 4 轮要求左爪第 90 步松开，重画后仍是第 96 步。其余 8 项要求都在第 96 步以后，任务提前完成。</aside>';
 let edit=a.decision==='edit',targets=a.edits.map(z=>'<tr><td>'+z.slot+'</td><td>'+(z.arm==='left'?'左':'右')+'</td><td>'+field[z.target]+'</td><td>'+z.values.map(Number).join('　')+'</td></tr>').join('');
 let decision='<div class="row call"><span class="tag '+(edit?'edit':'')+'">'+(edit?'修改 · '+a.edits.length+' 项':'接受草稿')+'</span><span class="quiet">'+(a.actual?'现场回执':'预审回执')+'　'+styles[a.style]+'　'+a.seconds.toFixed(1)+' 秒</span></div><p>'+clean(a.note)+'</p>';
 if(targets)decision+='<details open><summary>目标明细</summary><table><tr><th>段内步</th><th>手</th><th>约束</th><th>数值</th></tr>'+targets+'</table><label>位置 x / y / z　旋转 俯仰 / 偏航 / 滚转　开度 0 闭 1 开</label></details>';
