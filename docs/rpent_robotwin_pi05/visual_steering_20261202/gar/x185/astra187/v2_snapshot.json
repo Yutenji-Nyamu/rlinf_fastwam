@@ -1,10 +1,104 @@
 {
- "server": "2026-12-30 11:30:30",
- "counts": {},
- "totals": {},
+ "server": "2026-12-30 11:41:08",
+ "counts": {
+  "pi": {
+   "started": 1,
+   "first_accept": 1,
+   "calls": 2,
+   "accept": 2,
+   "requests": 0,
+   "applied": 0,
+   "invalid": 0
+  },
+  "x": {
+   "started": 1,
+   "first_accept": 1,
+   "calls": 2,
+   "accept": 1,
+   "requests": 1,
+   "applied": 0,
+   "invalid": 0
+  }
+ },
+ "totals": {
+  "pi": {
+   "complete": 1,
+   "success": 1,
+   "stable": 1,
+   "kept_success": 1,
+   "decisions": 2,
+   "edited_cases": 0,
+   "accepted_without_edits": 1,
+   "invalid_edits": 0
+  },
+  "pi-0": {
+   "complete": 1,
+   "success": 1,
+   "stable": 1,
+   "kept_success": 1,
+   "decisions": 2,
+   "edited_cases": 0,
+   "accepted_without_edits": 1,
+   "invalid_edits": 0
+  }
+ },
  "fully_paired": 0,
- "staged_not_live": 15,
- "receipts": [],
+ "staged_not_live": 12,
+ "receipts": [
+  {
+   "key": "0-816-pi",
+   "inputs": [
+    "2de9a6d7381d3f77bd9973aef4dd09bf309b33f3c9f7eb2732dd23db7e0addfb",
+    "8bef31b6f6c35422ee759a47b7eec183b5439c732990dfd2294dfc75412d8966"
+   ],
+   "first": "accept",
+   "calls": 2,
+   "seconds": 39.844,
+   "net_seconds": 1.222,
+   "edits": 0,
+   "requested_fields": {},
+   "style_requests": {},
+   "applied": 0,
+   "accepted": 2,
+   "accepted_styles": {
+    "5": 2
+   },
+   "issues": [],
+   "status": "kept_success",
+   "baseline": true,
+   "success": true,
+   "stable": true,
+   "steps": 251,
+   "wall": 19.756495592184365
+  },
+  {
+   "key": "0-816-x",
+   "inputs": [
+    "9fc2de0f5c40c192c63affc90dcf06444d73d054cb30ad8854a13961c7633939",
+    "ea94ef8fe9b492bf5f7656c02d7c05e01745d9aa6564a0ac1f1cd5d9b4d5426f"
+   ],
+   "first": "accept",
+   "calls": 2,
+   "seconds": 35.202,
+   "net_seconds": 0.842,
+   "edits": 1,
+   "requested_fields": {
+    "opening": 2,
+    "xyz": 2
+   },
+   "style_requests": {},
+   "applied": 0,
+   "accepted": 1,
+   "accepted_styles": {
+    "5": 1
+   },
+   "issues": [],
+   "status": "awaiting_physics_or_decision",
+   "baseline": true,
+   "success": null,
+   "stable": null
+  }
+ ],
  "offline_probe": [
   {
    "kind": "requested",
@@ -846,6 +940,55 @@
    "input_sha": "9fc2de0f5c40c192c63affc90dcf06444d73d054cb30ad8854a13961c7633939",
    "key": "0-816-x",
    "plan_start": "0"
+  },
+  {
+   "note": "右手拉开后保持，左手计划在抽屉内松开，但随后又在开口处闭合。改为松开后保持张开并向上退出。",
+   "decision": "edit",
+   "style": "keep",
+   "edits": [
+    {
+     "slot": 94,
+     "arm": "left",
+     "target": "opening",
+     "values": [
+      1
+     ]
+    },
+    {
+     "slot": 125,
+     "arm": "left",
+     "target": "xyz",
+     "values": [
+      -0.018,
+      -0.04,
+      0.95
+     ]
+    },
+    {
+     "slot": 160,
+     "arm": "left",
+     "target": "xyz",
+     "values": [
+      -0.16,
+      -0.08,
+      0.96
+     ]
+    },
+    {
+     "slot": 160,
+     "arm": "left",
+     "target": "opening",
+     "values": [
+      1
+     ]
+    }
+   ],
+   "model": "gpt-6.3-astra",
+   "seconds": 22.484,
+   "prompt_sha": "c7a313a8233ee1540d5369b88d2cc976c3ccc89b75f8472fbf4c3aadbd9e403e",
+   "input_sha": "ea94ef8fe9b492bf5f7656c02d7c05e01745d9aa6564a0ac1f1cd5d9b4d5426f",
+   "key": "0-816-x",
+   "plan_start": "160"
   },
   {
    "note": "左爪闭合中心偏向红块右缘，向左修正约1.7厘米，减少推偏风险，保留后续抬升和交接动作。",

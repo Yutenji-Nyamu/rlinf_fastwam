@@ -43,4 +43,5 @@ def one(ticket):
         np.savez_compressed(out/(k+'.npz'),**actual)
         print(ticket.stem,k,info,flush=True)
         sim.write(report,info)
-for file in sorted((here/'reviews').glob('*-pi.json'),key=lambda p:(p.stem not in ('0-816-pi','1-152-pi'),p.stem)):one(file)
+if __name__=='__main__':
+    for file in sorted((here/'reviews').glob('*-pi.json'),key=lambda p:(p.stem not in ('0-816-pi','1-152-pi'),p.stem)):one(file)

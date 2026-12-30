@@ -36,7 +36,7 @@ def summary():
                 edits+=1;types.update(edit['target']for edit in a['edits'])
                 if a['style']!='keep':style_asked[a['style']]+=1
             else:accepted+=1;style[h['channel']]+=1
-        item=dict(key=key,first=first['decision'],calls=len(records),seconds=round(seconds,3),net_seconds=round(net,3),
+        item=dict(key=key,inputs=[r['input'] for r in records],first=first['decision'],calls=len(records),seconds=round(seconds,3),net_seconds=round(net,3),
                 edits=edits,requested_fields=types,style_requests=style_asked,applied=applied,
                 accepted=accepted,accepted_styles=style,issues=issues,status='awaiting_physics_or_decision',
                 baseline=baseline,success=None,stable=None)

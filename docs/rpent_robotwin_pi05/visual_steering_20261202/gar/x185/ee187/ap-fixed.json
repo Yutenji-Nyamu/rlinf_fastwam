@@ -1,0 +1,36 @@
+{
+  "variant": "fixed",
+  "version": "0.7.8",
+  "arch": "9.0",
+  "torch": "2.7.1+cu126",
+  "cuda_build": "12.6",
+  "flags": [
+    "--threads=2",
+    "-O3",
+    "--ftz=true",
+    "--fmad=true",
+    "--prec-div=false",
+    "--prec-sqrt=false"
+  ],
+  "inputs": {
+    "lbfgs_step_cuda.cpp": "1b5863f904884cedc053d707a6a326259de754a446f5852c468bfd1ce6667e15",
+    "lbfgs_step_kernel.cu": "003e00595933837e601514accdce51deac33558a9f99bc8072ad9fe2b2ec9a95",
+    "helper_math.h": "6520a4fb82705d44abdfc23e3155f986dfbef06f517545d910ca3366f21be214",
+    "line_search_cuda.cpp": "3970487f13db2dfb3f9930c3121a0d2cd218344d4e217820345e3591c6000eb5",
+    "line_search_kernel.cu": "a4c15937d153bb602e01917c650d773074227c1a9dd237ab2579242b189e0748",
+    "update_best_kernel.cu": "c92337bf96d383ccb2e3fb930bb21243b8836aff23aca4f82759f15d292eaa00"
+  },
+  "modules": {
+    "lbfgs_step": {
+      "sha256": "82f41ee97ad19b0ccdc8a40fb0e04767741b45fb05787be08eed0c915fb39acb",
+      "path": "fixed/lbfgs_step/lbfgs_step_cu.so",
+      "seconds": 89.447
+    },
+    "line_search": {
+      "sha256": "3e789a5b4c3db7415c155ba966c3d2371eeacf571439fc8fbe2ba582d18a05d1",
+      "path": "fixed/line_search/line_search_cu.so",
+      "seconds": 97.881
+    }
+  },
+  "compiler": "Build cuda_12.9.r12.9/compiler.36037853_0"
+}

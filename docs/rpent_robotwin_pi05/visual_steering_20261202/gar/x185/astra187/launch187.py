@@ -106,4 +106,13 @@ def main():
         fcntl.flock(l,fcntl.LOCK_EX|fcntl.LOCK_NB)
         os.environ['X185_SOCKET']=socket
         run(mode,sys.argv[2:]==['pilot'])
+    if sys.argv[2:]==['pilot'] and all((here/mode/'live'/('0-816-'+side)/'result.json').exists()for side in ['pi','x']):
+        fast=X/'checks187/once_live187.py'
+        if fast.is_file():
+            import subprocess
+            cfg=dict(os.environ)
+            cfg.pop('X185_SOCKET',None)
+            with (fast.parent/'fast.log').open('ab') as stream:
+                rc=subprocess.run([sys.executable,'-Bu',str(fast)],cwd=fast.parent,env=cfg,stdout=stream,stderr=stream)
+            print('fast diagnostic',rc,flush=True)
 if __name__=='__main__':main()

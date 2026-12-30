@@ -1,5 +1,7 @@
 # GAR 186 · 第三次五任务训练讨论单
 
+**12 月 30 日 · 187 主评测**　[Astra＋GAR 评测方案](x185/panel187.md) · [五题函数如何交给 RPent](x185/tools187.md) · [50k 下载与曲线](x185/milestone187.md) · [58 条恢复](x185/recover187/DATA.md) · [局部引导诊断](x185/follow187/README.md) · [整段执行](x185/throughput187.md)。
+
 **12 月 30 日上午**　[50k 五题结果和同口径 follow](x185/morning186.md) · [RoboScope 与 cuRobo 适配](x185/execution186.md)。原速自主 177/240，反应式 184/240。三风格尚在执行。
 
 **12 月 30 日**　[已切换 50,000 步与两档优先的终评](x185/overnight50_186.md)。原 30k 预算和对应统计保留作历史对照。 [执行器 720 次复验](x185/eesmooth186.md) · [两景归档](x185/paired186/README.md) · [磁盘触发](x185/diskproof186.md)
