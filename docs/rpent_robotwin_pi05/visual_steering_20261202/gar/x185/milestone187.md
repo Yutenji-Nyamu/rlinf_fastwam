@@ -1,5 +1,11 @@
 # X186 50k · 里程碑与复现
 
+## 12 月 30 日 12:45 · 联评与归档
+
+[资产总表和还原流程](archive187/README.md) · [最终重算回执](archive187/verified186.json) · [早期版本映射](archive187/initial/map.json)
+
+原模型目录含 4 项。已补发 15 项训练及评测包、5 项初始脚本及复算材料。启动版本 35/35，延长训练部署 23/23。核对 1,280 万实际抽样、三份权重 follow 和 480 局原速完整记录。187 的 58 条纠正单独发布 14 项，未用于这份权重。
+
 [ModelScope 公开目录](https://www.modelscope.cn/models/yutenjiNyamu/SidneyXie-pi05_robotwin-backup/files/master/experts/multitask/xgar186-h160-050000) · [模型文件](https://www.modelscope.cn/models/yutenjiNyamu/SidneyXie-pi05_robotwin-backup/resolve/master/experts/multitask/xgar186-h160-050000/step-050000.pt) · [公开回读与副本哈希](archive187.json) · [交互损失曲线](loss187.html) · [训练记录](curve187.json)
 
 ## 归档

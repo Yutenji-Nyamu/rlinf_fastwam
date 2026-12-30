@@ -1,5 +1,9 @@
 # GAR 186 · 第三次五任务训练讨论单
 
+## 12 月 30 日 12:45 · 联评与归档
+
+[现场队列](x185/queue186live.md) · [主评及专项](x185/panel187.md) · [X186 与 187 公开资产](x185/archive187/README.md) · [时序实验](x185/throughput187.md)。Astra 同景两份主权重均在跑。187 新池 2,981 条未开训。
+
 **12 月 30 日中午**　[按 Astra＋GAR 组织主表](x185/panel187.md) · [187 恢复池](x185/recover187/DATA.md) · [当前交接](x185/queue186live.md)。50k 原始评测与新主表分别计分。
 
 **12 月 30 日 · 187 主评测**　[Astra＋GAR 评测方案](x185/panel187.md) · [五题函数如何交给 RPent](x185/tools187.md) · [50k 下载与曲线](x185/milestone187.md) · [58 条恢复](x185/recover187/DATA.md) · [局部引导诊断](x185/follow187/README.md) · [整段执行](x185/throughput187.md)。

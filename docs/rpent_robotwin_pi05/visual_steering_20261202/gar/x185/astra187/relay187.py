@@ -11,6 +11,11 @@ def progress_feedback(plan):
     previous=int(re.search(r'Executed \d+ commands\..*?Draft v(\d+)\.',plan)[1])-1
     if previous<4:return ''
     return f'当前观察已连续修改 {previous} 次，期间现场没有推进。仿真一旦判定任务成功就立即停止。请优先判断当前阶段能否有效推进。若反复重画无法改善且本段已能推进，可以接受；若此前仍有实质风险，继续修正。'
+def tool_feedback(x):
+    before=progress_feedback(x['plan'])
+    if before and x.get('issue') and 'unreachable' in x['issue'].lower():
+        before+='\n上次修改整组未生效。报错仅列出第一个不可达点，其他目标尚未全部检查。当前看到的草稿没有应用这组目标。仅给位置时会沿用草稿当步的手腕朝向。可以去掉报错点和非必要的远期目标，只保留当前阶段必要的可达目标，或配合改变腕姿。是否接受由你判断。'
+    return before
 def ask(x,folder,t):
     folder.mkdir(parents=True,exist_ok=True)
     (folder/'schema.json').write_text(json.dumps(schema))
@@ -20,7 +25,7 @@ def ask(x,folder,t):
         assert b.startswith(b'\x89PNG') and len(b)<2000000
         img=folder/f'{i}.png';img.write_bytes(b);cmd+=['--image',str(img)]
     prompt='\n'.join((x['context'],briefing(t),RULES,x['plan'],'Preceding decision and any execution issue '+json.dumps([x['prior'],x['issue']],ensure_ascii=False)))
-    feedback=progress_feedback(x['plan'])
+    feedback=tool_feedback(x)
     if feedback:prompt+='\n'+feedback
     (folder/'input.txt').write_text(prompt,encoding='utf8')
     begin=time.monotonic()
