@@ -32,7 +32,7 @@ def plan():
     assert mid.ev is w and w.CARDS==(5,6)
     assert (BASE/'halfroll182.py').is_file()
     return dict(ck=STEP,review=240,autonomous=240,reactive=240,extra_styles=144,physics=864,
-        follow_pairs=len(labels),follow_generations=sum(1+e['branches']for e in labels),caps=[3,10],gpu=list(w.CARDS))
+        follow_pairs=len(labels),follow_generations=sum(1+e['branches']for e in labels),caps=[3,10],gpu=list(w.CARDS),sim=a.RESIDENT_LANES,requests=a.REQUEST_CAP)
 def pin():
     assert w.read(CK/'size_complete.json')['step']==STEP
     rev=w.revision(CK)

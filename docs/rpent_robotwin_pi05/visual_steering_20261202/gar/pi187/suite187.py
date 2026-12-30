@@ -7,6 +7,8 @@ sys.path[:0]=[str(M/'five182'),str(M/'ms187')]
 import half182 as mid
 import styles187 as styles
 from reviewlimit187 import budget, decision, feedback
+RESIDENT_LANES=16
+REQUEST_CAP=8
 SPOOL=V/'round10pi'
 FINAL=H/'pi187/final'
 def manifest():
@@ -122,7 +124,7 @@ def review(path,rev,out):
         for attempt in range(3):
             todo=[k for k in keys if not file(k).exists()]
             if not todo:break
-            for slot in range(min(10,len(todo))):
+            for slot in range(min(RESIDENT_LANES,len(todo))):
                 cfg=w.environment(5+slot%2)
                 cfg.update(SIM_TWIN_TASK=w.TASKS[int(todo[slot][0])],X185_SOCKET='',
                     SOLVER_CACHE_VERIFIED=str(ev.M.parents[2]/'solver-cache-verified.json'),
@@ -139,11 +141,11 @@ def review(path,rev,out):
     finally:
         for p in workers+main:w.end(p)
     res=verify([w.read(file(k))for k in keys],rev)
-    res.update(start=t0,end=time.time(),seconds=time.time()-t0,workers=10,request_cap=8)
+    res.update(start=t0,end=time.time(),seconds=time.time()-t0,workers=RESIDENT_LANES,request_cap=REQUEST_CAP)
     return res
 def audit():
     assert w.CARDS==(5,6) and w.schedule('joint')==(24,16)
-    assert len(manifest())==240
+    assert len(manifest())==240 and RESIDENT_LANES==16 and REQUEST_CAP==8
     ck=w.JOBS/'gar182-five/checkpoints/global_step_180000'
     assert w.revision(ck)==styles.expected['pi']
     print('offline',shortfollow(H/'joint/follow/180000.json')['hits_joint'],[len(styles.bank(t))for t in range(5)])
