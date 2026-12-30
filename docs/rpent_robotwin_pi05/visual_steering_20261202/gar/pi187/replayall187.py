@@ -1,4 +1,25 @@
 """Replay all native autonomous X186 50k commands, separately from policy-in-the-loop tests."""
+import sys,os
+# During physics-only replays, SAPIEN's two optional graphics discovery calls
+# would otherwise start nvidia-smi twice for every new process.
+def physics_imports():
+    if os.environ.get('CUDA_VISIBLE_DEVICES')!='' or os.environ.get('VK_DRIVER_FILES')!='/dev/null':
+        return
+    run=os.system
+    def discover(cmd):
+        if cmd=='nvidia-smi > /dev/null 2>&1' and sys._getframe(1).f_globals.get('__name__')=='sapien._vulkan_tricks':
+            discover.skipped+=1
+            return 1
+        return run(cmd)
+    discover.skipped=0
+    os.system=discover
+    try:
+        import sapien
+    finally:
+        os.system=run
+    print('physics_only_discovery_skipped',discover.skipped,flush=True)
+if len(sys.argv)>1 and os.path.basename(sys.argv[0]) in ('replayall187.py','lastchunk187.py'):
+    physics_imports()
 from jointpath187 import *
 import fcntl
 out=D/'all187'
