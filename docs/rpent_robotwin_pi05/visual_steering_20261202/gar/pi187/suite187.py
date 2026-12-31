@@ -12,11 +12,11 @@ w.idle=wait_for_both
 RESIDENT_LANES=16
 REQUEST_CAP=8
 SPOOL=V/'round10pi'
-REVIEW_PROFILE='task-reobserve-v1-budget'
+REVIEW_PROFILE='task-reobserve-v2-tail'
 def live_driver():
     # Keep the same production exchange and request cap. No edits to existing result directories.
     sys.path.insert(0,str(R.parent/'work188'))
-    from trial189 import driver
+    from trial190 import driver
     driver()
     import review10driver
     return review10driver
@@ -109,6 +109,10 @@ def verify(rows,rev):
             for h in hist:
                 assert 'asked' in h and h['start']==position
                 position+=h.get('executed',0)
+                for block in h.get('autonomous_tail',[]):
+                    assert h is hist[-1] and len(hist)==10 and block['start']==position
+                    assert 0<block['executed']<=160
+                    position+=block['executed']
             assert position==r['steps']
         else:
             assert all('asked' not in h for h in hist)
@@ -120,6 +124,8 @@ def verify(rows,rev):
         assert hist[-1]['next'] in ('budget','accept')
     from tokens187 import overview
     return dict(review_profile=profile,
+                autonomous_tail_episodes=sum(bool(r['history'][-1].get('autonomous_tail'))for r in rows),
+                autonomous_tail_actions=sum(z['executed']for r in rows for z in r['history'][-1].get('autonomous_tail',[])),
                 budget_audit=overview(rows),all=used(rows),by_task=[used([r for r in rows if r['t']==i])for i in range(5)],
                 exhausted=sum(r['calls']==10 for r in rows),block_limit=sum(z['next']=='budget'for r in rows for z in r['history']))
 class ReviewerOffline(Exception):
@@ -243,10 +249,10 @@ def drain(n,selected,prior,once,wait):
         wait()
 
 def execute(n,selected):
-    import mid100
+    import mid100,mid150
     def prior():
-        if mid100.pending():
-            return mid100.resume()
+        for panel in (mid100,mid150):
+            if panel.pending() and not panel.resume():return False
         return True
     def wait():
         w.save(FINAL/'offline187.json',dict(at=time.time(),local_complete=True,waiting='pc-pi'))
