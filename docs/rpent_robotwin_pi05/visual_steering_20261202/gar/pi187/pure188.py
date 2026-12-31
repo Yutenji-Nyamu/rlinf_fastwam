@@ -37,6 +37,11 @@ def make(cfg,gpu,live):
         worker=worker[:worker.index('def emit(')]+(W/'rpc188.py').read_text()+'\n'+worker[worker.index('if not live:\n    import inspect'):]
         worker=worker.replace('if not live:\n    import inspect','if not live:\n    import inspect')
     ctx=dict(gpu=gpu,live=live,cold=False,TASK=cfg['text'],OPTIONS=src['options'],NAMES=src['names'],scene=cfg,root=str(dest),channel=str(S))
+    if live:
+        # Final result is published from emit, followed by kit.close and facade.close.
+        # Avoid running the renderer's process-global destructors a second time.
+        assert worker.rstrip().endswith('finally:facade.close()')
+        worker+="\nimport sys\nsys.stdout.flush();sys.stderr.flush();os._exit(0)\n"
     pre='\n'.join(f'{k}={v!r}'for k,v in ctx.items())+'\n'
     full=pre+src['validate']+'\n'+worker
     compile(full,'native188','exec')

@@ -2,10 +2,10 @@
 from pathlib import Path
 import os,subprocess,sys,time,shutil,msvcrt
 root=Path(__file__).resolve().parents[5]
-relay=Path(__file__).resolve().parents[1]/'x185/astra187/relay187.py'
+relay=Path(__file__).resolve().with_name('pc189.py')
 folder=root/'exports/visual-steering-1202/private/astra187'
 def active():
-    command="Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | Where-Object {$_.CommandLine -like '*\\astra187\\relay187.py*standby*'} | Select-Object -ExpandProperty ProcessId"
+    command="Get-CimInstance Win32_Process -Filter \"Name='python.exe'\" | Where-Object {$_.CommandLine -like '*pc189.py*serve-main*'} | Select-Object -ExpandProperty ProcessId"
     return subprocess.check_output(['powershell.exe','-NoProfile','-NonInteractive','-Command',command],
         text=True,creationflags=subprocess.CREATE_NO_WINDOW).split()
 def main():
@@ -33,7 +33,7 @@ def main():
             for delay in (0,30,90,180,300):
                 if delay:time.sleep(delay)
                 if active() or (folder/'v2/stop-pi').exists():return
-                child=subprocess.Popen([str(exe),'-X','utf8','-Bu',str(relay),'standby'],cwd=root,env=env,
+                child=subprocess.Popen([str(exe),'-X','utf8','-Bu',str(relay),'serve-main'],cwd=root,env=env,
                     creationflags=subprocess.CREATE_NO_WINDOW,stdin=subprocess.DEVNULL,stdout=stream,stderr=stream)
                 (folder/'isolated10.pid').write_text(str(child.pid))
                 if child.wait()==0:return

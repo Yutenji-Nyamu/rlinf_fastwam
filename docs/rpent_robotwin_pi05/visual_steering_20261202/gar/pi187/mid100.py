@@ -40,7 +40,7 @@ def resume():
     w.save(ROOT/'paired-report.json',compare(OUT,panel.AUTO,panel.REG,panel.mid.PANEL,rev))
     hits=w.read(ROOT/'hits.json')
     assert hits['pairs']==48 and hits['probes']==188
-    w.save(ROOT/'done.json',dict(**panel.plan(),sha256=rev,time=time.time(),follow=hits))
+    w.save(ROOT/'done.json',dict(**panel.plan(),review_profile=a.REVIEW_PROFILE,sha256=rev,time=time.time(),follow=hits))
     (OUT/'standby.json').unlink(missing_ok=True)
     return True
 def run():
@@ -53,7 +53,7 @@ def run():
     rev=panel.pin()
     assert rev==w.revision(PIN)
     if (OUT/'model187.json').exists():assert w.read(OUT/'model187.json')['sha256']==rev
-    w.save(OUT/'model187.json',dict(sha256=rev,ck=100000,model='gar187-five'))
+    w.save(OUT/'model187.json',dict(sha256=rev,ck=100000,model='gar187-five',review_profile=a.REVIEW_PROFILE))
     with (ROOT/'follow.log').open('ab') as f:
         p=subprocess.Popen([sys.executable,'-Bu',Path(__file__).resolve(),'follow'],cwd=a.R,
             env=dict(os.environ,CUDA_VISIBLE_DEVICES=''),stdout=f,stderr=f)
