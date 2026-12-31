@@ -13,8 +13,10 @@ def one(v):
     source=work/'astra187/v2'/key/code
     old=json.loads((source/'result.json').read_text(encoding='utf8'))
     assert old['protocol']=='budget10' and old['input_sha']==code
+    return reread(source,old,v,ADDITION,out,dry)
+def reread(source,old,v,addition,out,dry):
     body=(source/'input.txt').read_text(encoding='utf8')
-    prompt=body+'\n'+ADDITION
+    prompt=body+('\n'+addition if addition else '')
     tag=hashlib.sha256(prompt.encode()).hexdigest()
     dest=out/(tag+'.json')
     if dest.exists():return json.loads(dest.read_bytes())

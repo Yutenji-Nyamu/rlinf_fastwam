@@ -18,7 +18,7 @@ def row(k):
         ct=len(h['commit']['goals'])
         sym='退' if ans.get('original')else '收' if ans['decision']=='accept' else str(ct)
         segments.setdefault(h['start'],[]).append(sym)
-        rev.append(dict(v=h['version'],begin=h['start'],decision=sym,reason=ans['note'][:165]))
+        rev.append(dict(v=h['version'],begin=h['start'],decision=sym,reason=ans['note'][:165],input=h['input']))
         assert h['version']<=6 and h['budget']['episode_call']==j+1<=18
     f=read(d/'focus.json')if (d/'focus.json').is_file()else None
     return dict(task=r['t'],seed=r['seed'],old=old['success'],new=r['success'],old_calls=old['calls'],calls=r['calls'],
