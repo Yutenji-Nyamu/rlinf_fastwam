@@ -7,6 +7,8 @@ sys.path[:0]=[str(M/'five182'),str(M/'ms187')]
 import half182 as mid
 import styles187 as styles
 from reviewlimit187 import budget, decision, feedback
+from idle188 import idle as wait_for_both
+w.idle=wait_for_both
 RESIDENT_LANES=16
 REQUEST_CAP=8
 SPOOL=V/'round10pi'
@@ -232,6 +234,21 @@ def execute(n,selected):
     if n==3:
         (FINAL/'offline187.json').unlink(missing_ok=True)
         (SPOOL/'done').touch()
+        # The native RPent baseline has a distinct PC spool. Never count these
+        # calls as GAR reviews or overlap the two workloads.
+        w.idle()
+        native=H/'pi187/pure188'
+        direct=V/'pure188'
+        assert len(w.read(native/'panel.json'))==240 and direct!=SPOOL
+        if not (native/'done.json').exists():
+            from midwatch187 import F,Q,save,read
+            stage=dict(read(F/'foreground.json'),name='pi188_native_astra',phase='eval',time=time.time())
+            save(F/'foreground.json',stage)
+            save(Q,dict(read(Q),**stage,stage='gar188_native_astra'))
+            (native/'gate').write_text(str(os.getpid()))
+            (direct/'ready').touch()
+            subprocess.run([sys.executable,'-Bu',R.parent/'work188/pure188.py','run'],check=True)
+        assert w.read(native/'done.json')['cases']==240
 if __name__=='__main__':
     if sys.argv[1]=='check':audit()
     elif sys.argv[1]=='client':

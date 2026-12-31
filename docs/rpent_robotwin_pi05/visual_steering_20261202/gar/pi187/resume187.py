@@ -16,9 +16,7 @@ def main():
         msvcrt.locking(lock.fileno(),msvcrt.LK_NBLCK,1)
         if (folder/'v2/stop-pi').exists():return
         ids=active()
-        if ids:
-            print('existing reviewer',ids)
-            return
+        # The native baseline may have its own unfinished work after GAR exits.
         app=Path(os.environ['LOCALAPPDATA'])/'OpenAI/Codex/bin'
         binary=max(app.glob('*/codex.exe'),key=lambda f:f.stat().st_mtime)
         env=dict(os.environ,CODEX_HOME=str(home),GAR187_EXCHANGE='round10pi',GAR187_REVIEWS='8',
@@ -26,6 +24,10 @@ def main():
         exe=Path(sys.executable).with_name('python.exe')
         assert exe.exists() and shutil.which('codex.exe',path=env['PATH'])
         if sys.argv[2:]==['check']:print('standby entry available');return
+        with (folder/'native188.log').open('ab') as stream:
+            subprocess.Popen([str(exe),'-X','utf8','-Bu',str(Path(__file__).with_name('purepc188.py')),'standby'],cwd=root,env=env,
+                creationflags=subprocess.CREATE_NO_WINDOW,stdin=subprocess.DEVNULL,stdout=stream,stderr=stream)
+        if ids:return
         log=folder/'sign-in.log'
         with log.open('ab') as stream:
             for delay in (0,30,90,180,300):

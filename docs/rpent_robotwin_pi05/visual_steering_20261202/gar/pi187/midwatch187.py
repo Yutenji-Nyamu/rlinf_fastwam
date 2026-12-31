@@ -35,6 +35,7 @@ def schedules():
        'pi187 three candidates reactive 720 + full follow; winner pure 240 + styles 720',
        'pi187 winner Astra 240 budget10, paired report',
        'pi182 180k Astra 240 budget10 + pure 240 + 144 style, paired report',
+       'pure Astra 5x48 native RPent; no GAR, task mean calls and paired scores',
        'hold X186 50k new budget10 suite; old onepass 124 isolated',
        'hold legacy X186 regressions, no fast controller','remaining eligible queue','multi181 fallback only']
 def boundary(fg,step):
