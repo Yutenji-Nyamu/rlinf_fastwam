@@ -99,6 +99,12 @@ def verify(rows,rev):
     from tokens187 import overview
     return dict(budget_audit=overview(rows),all=used(rows),by_task=[used([r for r in rows if r['t']==i])for i in range(5)],
                 exhausted=sum(r['calls']==10 for r in rows),block_limit=sum(z['next']=='budget'for r in rows for z in r['history']))
+class ReviewerOffline(Exception):
+    """Keep every answer and completed result, then release both cards."""
+def need_reviewer(out):
+    if not launch.online(SPOOL,('pi',)):
+        w.save(out/'standby.json',dict(at=time.time(),needs='pc-pi',pending=True))
+        raise ReviewerOffline
 def review(path,rev,out):
     keys=manifest()
     if not (out/'keys.json').exists():
@@ -111,9 +117,7 @@ def review(path,rev,out):
     if all(file(k).exists() for k in keys):return verify([w.read(file(k))for k in keys],rev)
     SPOOL.mkdir(exist_ok=True)
     (SPOOL/'ready').touch()
-    while not launch.online(SPOOL,('pi',)):
-        w.save(out/'standby.json',dict(at=time.time(),needs='official desktop reviewer'))
-        time.sleep(12)
+    need_reviewer(out)
     main=[];workers=[];samples=[]
     t0=time.time()
     try:
@@ -134,6 +138,8 @@ def review(path,rev,out):
                 workers.append(w.launch(True,[w.AP,'-Bu',Path(__file__).resolve(),'client',out,slot],cfg,out/f'lane-{attempt}-{slot}.log'))
             while any(p.poll() is None for p in workers):
                 assert all(p.poll()is None for p in main)
+                if not all(file(k).exists() for k in todo):
+                    need_reviewer(out)
                 try:samples.append(dict(at=round(time.time()-t0,2),**memory()))
                 except subprocess.TimeoutExpired:pass
                 w.save(out/'watch.json',dict(active=[p.pid for p in workers if p.poll() is None],
@@ -165,7 +171,7 @@ def audit():
             left=after
         assert max(left)==min(10,(limit+159)//160*3)
     print('unique budget states',len(valid),'cases',len(manifest()),'controllers import OK')
-def execute(n,selected):
+def run_one(n,selected,local_only=False):
     assert n in (2,3) and w.CARDS==(5,6)
     done=w.read(FINAL/'done48.json')
     assert done['selected']==selected and done['rollouts']==1680
@@ -179,14 +185,53 @@ def execute(n,selected):
     w.save(meta,dict(sha256=rev,ck=ck,model=path.parents[1].name))
     if n==3:assert rev==styles.expected['pi']
     else:assert rev==w.read(FINAL/'normal'/str(ck)/'model.json')['sha256']
-    totals=review(path,rev,out)
-    w.save(out/'usage.json',totals)
-    w.idle()
-    if n==3:
-        (SPOOL/'done').touch()
-        complete182(out,path,rev)
+    if (out/'done.json').is_file():
+        assert w.read(out/'done.json')['sha256']==rev and w.read(out/'done.json')['cohort']==240
+        return True
+    if local_only:
+        assert n==3
+        if not (out/'local-ready.json').is_file():
+            complete182(out,path,rev)
+            w.save(out/'local-ready.json',dict(sha256=rev,autonomous=240,extra_styles=144))
+        assert w.read(out/'local-ready.json')['sha256']==rev
+        return True
+    if not (out/'usage.json').is_file():
+        try:totals=review(path,rev,out)
+        except ReviewerOffline:
+            w.idle()
+            return False
+        w.save(out/'usage.json',totals)
+        w.idle()
+    if n==3:run_one(n,selected,local_only=True)
     diagnose(n,ck,rev,out)
     w.save(out/'done.json',dict(sha256=rev,protocol='budget10',cohort=240,report='usage.json',details='diagnostics.json'))
+    (out/'standby.json').unlink(missing_ok=True)
+    return True
+
+def drain(n,selected,prior,once,wait):
+    # The front controller owns both cards. Unattended work must precede any wait.
+    if n==2:
+        if prior():once(2,selected)
+        return
+    assert n==3
+    while True:
+        if prior() and once(2,selected) and once(3,selected):return
+        once(3,selected,local_only=True)
+        wait()
+
+def execute(n,selected):
+    import mid100
+    def prior():
+        if mid100.pending():
+            return mid100.resume()
+        return True
+    def wait():
+        w.save(FINAL/'offline187.json',dict(at=time.time(),local_complete=True,waiting='pc-pi'))
+        while not launch.online(SPOOL,('pi',)):time.sleep(15)
+    drain(n,selected,prior,run_one,wait)
+    if n==3:
+        (FINAL/'offline187.json').unlink(missing_ok=True)
+        (SPOOL/'done').touch()
 if __name__=='__main__':
     if sys.argv[1]=='check':audit()
     elif sys.argv[1]=='client':
