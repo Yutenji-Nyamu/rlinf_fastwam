@@ -32,7 +32,7 @@ def plan():
     assert mid.ev is w and w.CARDS==(5,6)
     assert (BASE/'halfroll182.py').is_file()
     return dict(ck=STEP,review=240,autonomous=240,reactive=240,extra_styles=144,physics=864,
-        follow_pairs=len(labels),follow_generations=sum(1+e['branches']for e in labels),caps=[3,10],gpu=list(w.CARDS),sim=a.RESIDENT_LANES,requests=a.REQUEST_CAP)
+        follow_pairs=len(labels),follow_generations=sum(1+e['branches']for e in labels),caps=[3,12 if STEP>=150000 else 10],gpu=list(w.CARDS),sim=a.RESIDENT_LANES,requests=a.REQUEST_CAP)
 def pin():
     assert w.read(CK/'size_complete.json')['step']==STEP
     rev=w.revision(CK)
@@ -82,7 +82,7 @@ def verify(rev):
             assert not (d/'reaction.jsonl').stat().st_size
             auto=w.read(d/'result.json');react=w.read(REG/str(t)/'5'/str(s)/'result.json')
             agent=w.read(OUT/f'{t}-{s}-pi/result.json')
-            assert agent['revision']==auto['checkpoint']==react['checkpoint']==rev and agent['protocol']=='budget10'
+            assert agent['revision']==auto['checkpoint']==react['checkpoint']==rev and agent['protocol']==('budget12' if STEP>=150000 else 'budget10')
             assert auto['complete'] and react['complete'] and auto['seed']==react['seed']==agent['seed']==s
             assert len(auto['events'])==len(auto['calls'])==(auto['steps']+159)//160
             style=[int(react['success'])] if s in styles.bank(t) else []

@@ -12,10 +12,13 @@ w.idle=wait_for_both
 RESIDENT_LANES=16
 REQUEST_CAP=8
 SPOOL=V/'round10pi'
-REVIEW_PROFILE='task-reobserve-v2-tail'
-def live_driver():
+REVIEW_PROFILE='task-reobserve-v3-12-depth'
+def live_driver(extended=False):
     # Keep the same production exchange and request cap. No edits to existing result directories.
     sys.path.insert(0,str(R.parent/'work188'))
+    if extended:
+        from trial192 import install
+        return install('production')
     from trial190 import driver
     driver()
     import review10driver
@@ -82,7 +85,7 @@ def server(c,path,rev,out):
 def resident(out,slot):
     from vulkan182 import init_sapien
     init_sapien(out)
-    live=live_driver()
+    live=live_driver(out.name.startswith('ten-') and out.name not in ('ten-mid-gar187-five-50000','ten-mid-gar187-five-100000'))
     keys=w.read(out/'keys.json')
     for k in keys:
         d=out/k
@@ -97,20 +100,21 @@ def resident(out,slot):
             live.run(k,SPOOL,limited=True)
             gc.collect()
 def verify(rows,rev):
+    cap=12 if rows[0]['protocol']=='budget12' else 10
     modern='asked' in rows[0]['history'][0]
     fallback='task-reobserve-v1' if modern else 'original-3x10'
     profile=rows[0]['history'][0].get('review_profile',fallback)
     for r in rows:
-        assert r['protocol']=='budget10' and r['revision']==rev and r['settle']==0
+        assert r['protocol']=='budget'+str(cap) and r['revision']==rev and r['settle']==0
         hist=r['history']
-        assert 1<=len(hist)==r['calls']<=10 and all(h.get('review_profile',fallback)==profile for h in hist)
+        assert 1<=len(hist)==r['calls']<=cap and all(h.get('review_profile',fallback)==profile for h in hist)
         if modern:
             position=0
             for h in hist:
                 assert 'asked' in h and h['start']==position
                 position+=h.get('executed',0)
                 for block in h.get('autonomous_tail',[]):
-                    assert h is hist[-1] and len(hist)==10 and block['start']==position
+                    assert h is hist[-1] and len(hist)==cap and block['start']==position
                     assert 0<block['executed']<=160
                     position+=block['executed']
             assert position==r['steps']
@@ -119,7 +123,7 @@ def verify(rows,rev):
             assert len({z['start']for z in hist})==(r['steps']+159)//160
         for j,z in enumerate(hist):
             b=z['budget']
-            assert b['episode_call']==j+1 and b['block_call']==z['version']<=3
+            assert b['episode_max']==cap and b['episode_call']==j+1 and b['block_call']==z['version']<=3
             assert not j or (hist[j-1]['next']=='review_updated_plan')==(hist[j-1]['start']==z['start'])
         assert hist[-1]['next'] in ('budget','accept')
     from tokens187 import overview
@@ -127,7 +131,7 @@ def verify(rows,rev):
                 autonomous_tail_episodes=sum(bool(r['history'][-1].get('autonomous_tail'))for r in rows),
                 autonomous_tail_actions=sum(z['executed']for r in rows for z in r['history'][-1].get('autonomous_tail',[])),
                 budget_audit=overview(rows),all=used(rows),by_task=[used([r for r in rows if r['t']==i])for i in range(5)],
-                exhausted=sum(r['calls']==10 for r in rows),block_limit=sum(z['next']=='budget'for r in rows for z in r['history']))
+                exhausted=sum(r['calls']==cap for r in rows),block_limit=sum(z['next']=='budget'for r in rows for z in r['history']))
 class ReviewerOffline(Exception):
     """Keep every answer and completed result, then release both cards."""
 def need_reviewer(out):
@@ -233,7 +237,7 @@ def run_one(n,selected,local_only=False):
         w.idle()
     if n==3:run_one(n,selected,local_only=True)
     diagnose(n,ck,rev,out)
-    w.save(out/'done.json',dict(sha256=rev,protocol='budget10',review_profile=REVIEW_PROFILE,cohort=240,report='usage.json',details='diagnostics.json'))
+    w.save(out/'done.json',dict(sha256=rev,protocol='budget12',review_profile=REVIEW_PROFILE,cohort=240,report='usage.json',details='diagnostics.json'))
     (out/'standby.json').unlink(missing_ok=True)
     return True
 

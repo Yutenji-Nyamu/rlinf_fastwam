@@ -57,7 +57,7 @@ def overview(episodes):
             previous=h['start']
     return dict(**stats,segments=segments,extra_calls=spent-segments,per_episode_uncached=round(stats['uncached_inputs']/len(episodes),2),
       reviews_per_episode=round(spent/len(episodes),3),per_call_input=round(used(episodes)['tally']['input_tokens']/spent,2) if spent else 0,
-      tail_calls=max(r['calls']for r in episodes),at_limit=sum(r['calls']==10 for r in episodes))
+      tail_calls=max(r['calls']for r in episodes),at_limit=sum(r['calls']==(12 if r.get('protocol')=='budget12' else 10)for r in episodes))
 
 def run():
     data={}

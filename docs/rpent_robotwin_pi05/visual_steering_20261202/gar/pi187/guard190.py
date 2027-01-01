@@ -37,11 +37,15 @@ def validate(k,t,s,b):
     if modern:
         keys.update(('kind','experiment'))
         allow(b['experiment'].startswith('ten-' if k=='round10pi' else 'learn188-'))
-    allow(set(b)==keys and (k=='round10pi' or modern) and b['protocol']=='budget10')
+    limit=12 if b['protocol']=='budget12' else 10
+    if limit==12:
+        allow(modern and ((k=='learn188' and re.fullmatch(r'learn188-dev192-[a-z0-9]+',b['experiment'])) or
+                          (k=='round10pi' and b['experiment'].startswith('ten-'))))
+    allow(set(b)==keys and (k=='round10pi' or modern) and b['protocol']=='budget'+str(limit))
     allow(len(b['images'])==4 and b['context'].startswith('Review one unexecuted dual-arm GAR draft.'))
     allow(re.fullmatch('[0-9a-f]{64}',b['panel_revision']))
     x=b['budget']
-    allow(x['episode_max']==10 and x['block_max']==3 and 1<=x['episode_call']<=10 and 1<=x['block_call']<=3)
+    allow(x['episode_max']==limit and x['block_max']==3 and 1<=x['episode_call']<=limit and 1<=x['block_call']<=3)
 def read(f):
     k=f.parent.name
     allow(k in DIRS and f.parent==V/k and f.resolve()==f)
@@ -109,6 +113,12 @@ def test():
     allow(len(good)==3 and good==expected)
     b,t,s=pack['learn188'];z=dict(b,experiment='ten-mid-gar187-five-100000')
     validate('round10pi',t,s,z)
+    v12=dict(b,experiment='learn188-dev192-brief',protocol='budget12',budget=dict(b['budget'],episode_max=12,episode_call=12))
+    validate('learn188',t,s,v12)
+    for bad in (dict(v12,budget=dict(v12['budget'],episode_call=13)),dict(v12,experiment='learn188-any')):
+        try:validate('learn188',t,s,bad)
+        except ValueError:continue
+        raise RuntimeError('experiment scope')
     for k,i,j,r in [('outside',t,s,b),('pure188',t,s,b),('learn188',t,-1,b),('learn188',t,s,dict(b,model='other')),('learn188',t,s,dict(b,context='free chat')),('learn188',t,s,dict(b,budget=dict(b['budget'],episode_max=80)))]:
         try:validate(k,i,j,r)
         except ValueError:continue

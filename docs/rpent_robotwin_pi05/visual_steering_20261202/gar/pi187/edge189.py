@@ -20,7 +20,7 @@ def yes():
     return (HOME.is_dir() and not HOME.is_symlink() and HOME.stat().st_uid==os.getuid() and HOME.stat().st_mode&0o777==0o700
             and subprocess.run([BIN,'login','status'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=10).returncode==0)
 def execute(body,t,folder,probe=False):
-    assert body.get('kind')=='native188' or body.get('protocol')=='budget10'
+    assert body.get('kind')=='native188' or body.get('protocol') in ('budget10','budget12')
     if body.get('kind')=='native188':
         c=body['scene']
         ns=dict(vars(forms),PCROOT=folder,TASK=c['text'],BIN=BIN,planner_history=planner_history)
@@ -51,7 +51,14 @@ def execute(body,t,folder,probe=False):
     else:
         decision=reviewlimit187.decision
     ns.update(decision=decision,TASKS=TASKS)
-    exec(compile(forms.ASK,'GAR review','exec'),ns)
+    request=forms.ASK
+    if body.get('protocol')=='budget12':
+        assert body.get('kind')=='learn188' and body['budget']['episode_max']==12
+        assert request.count("v3=x.get('protocol')=='budget10'")==1
+        assert request.count("a['protocol']='budget10' if v3")==1
+        request=request.replace("v3=x.get('protocol')=='budget10'","v3=x.get('protocol')=='budget12'")
+        request=request.replace("a['protocol']='budget10' if v3","a['protocol']='budget12' if v3")
+    exec(compile(request,'GAR review','exec'),ns)
     return ns['ask'](body,folder,t)
 def packet(f):
     key=keypattern.fullmatch(f.name)
