@@ -1,6 +1,7 @@
 """Serial pi evaluation after the production panel. One two-card pool, two disjoint ledgers."""
 from lanes187 import *
 import gc, traceback
+import astra193 as astra
 from unittest.mock import patch
 from receipt187 import used
 sys.path[:0]=[str(M/'five182'),str(M/'ms187')]
@@ -12,7 +13,7 @@ w.idle=wait_for_both
 RESIDENT_LANES=16
 REQUEST_CAP=8
 SPOOL=V/'round10pi'
-REVIEW_PROFILE='task-reobserve-v3-12-depth'
+REVIEW_PROFILE=astra.PROFILE
 def live_driver(extended=False):
     # Keep the same production exchange and request cap. No edits to existing result directories.
     sys.path.insert(0,str(R.parent/'work188'))
@@ -85,7 +86,8 @@ def server(c,path,rev,out):
 def resident(out,slot):
     from vulkan182 import init_sapien
     init_sapien(out)
-    live=live_driver(out.name.startswith('ten-') and out.name not in ('ten-mid-gar187-five-50000','ten-mid-gar187-five-100000'))
+    extended=astra.current(out)
+    live=live_driver(extended)
     keys=w.read(out/'keys.json')
     for k in keys:
         d=out/k
@@ -96,7 +98,9 @@ def resident(out,slot):
             if (d/'result.json').exists():continue
             if d.exists():d.rename(out/f'incomplete-{time.time_ns()}-{k}')
             d.mkdir()
-            w.save(d/'slot.json',dict(slot=slot,at=time.time(),gpu=5+slot%2))
+            slot_info=dict(slot=slot,at=time.time(),gpu=5+slot%2)
+            if extended:slot_info['review_version']=astra.REVIEW
+            w.save(d/'slot.json',slot_info)
             live.run(k,SPOOL,limited=True)
             gc.collect()
 def verify(rows,rev):
@@ -127,7 +131,7 @@ def verify(rows,rev):
             assert not j or (hist[j-1]['next']=='review_updated_plan')==(hist[j-1]['start']==z['start'])
         assert hist[-1]['next'] in ('budget','accept')
     from tokens187 import overview
-    return dict(review_profile=profile,
+    return dict(review_profile=profile,review_version=astra.REVIEW if profile==REVIEW_PROFILE else profile,
                 autonomous_tail_episodes=sum(bool(r['history'][-1].get('autonomous_tail'))for r in rows),
                 autonomous_tail_actions=sum(z['executed']for r in rows for z in r['history'][-1].get('autonomous_tail',[])),
                 budget_audit=overview(rows),all=used(rows),by_task=[used([r for r in rows if r['t']==i])for i in range(5)],
@@ -139,6 +143,7 @@ def need_reviewer(out):
         w.save(out/'standby.json',dict(at=time.time(),needs='pc-pi',pending=True))
         raise ReviewerOffline
 def review(path,rev,out):
+    if astra.current(out):astra.bind(out,w.save)
     keys=manifest()
     if not (out/'keys.json').exists():
         # Longest prior episodes first. Only the task and seed reach workers.
@@ -215,7 +220,7 @@ def run_one(n,selected,local_only=False):
     out.mkdir(exist_ok=True)
     meta=out/'model187.json'
     if meta.exists():assert w.read(meta)['sha256']==rev
-    w.save(meta,dict(sha256=rev,ck=ck,model=path.parents[1].name,review_profile=REVIEW_PROFILE))
+    w.save(meta,dict(sha256=rev,ck=ck,model=path.parents[1].name,review_profile=REVIEW_PROFILE,review_version=astra.REVIEW))
     if n==3:assert rev==styles.expected['pi']
     else:assert rev==w.read(FINAL/'normal'/str(ck)/'model.json')['sha256']
     if (out/'done.json').is_file():
@@ -237,7 +242,7 @@ def run_one(n,selected,local_only=False):
         w.idle()
     if n==3:run_one(n,selected,local_only=True)
     diagnose(n,ck,rev,out)
-    w.save(out/'done.json',dict(sha256=rev,protocol='budget12',review_profile=REVIEW_PROFILE,cohort=240,report='usage.json',details='diagnostics.json'))
+    w.save(out/'done.json',dict(sha256=rev,protocol='budget12',review_profile=REVIEW_PROFILE,review_version=astra.REVIEW,cohort=240,report='usage.json',details='diagnostics.json'))
     (out/'standby.json').unlink(missing_ok=True)
     return True
 
@@ -278,7 +283,7 @@ def execute(n,selected):
             save(Q,dict(read(Q),**stage,stage='gar188_native_astra'))
             (native/'gate').write_text(str(os.getpid()))
             (direct/'ready').touch()
-            subprocess.run([sys.executable,'-Bu',R.parent/'work188/pure188.py','run'],check=True)
+            subprocess.run([sys.executable,'-Bu',R.parent/'work188/native192.py','tail'],check=True)
         assert w.read(native/'done.json')['cases']==240
 if __name__=='__main__':
     if sys.argv[1]=='check':audit()
