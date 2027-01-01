@@ -69,9 +69,17 @@ def answer(f):
     if cached.exists():data=cached.read_bytes()
     else:
         try:claim.touch(exist_ok=False)
-        except FileExistsError:return
+        except FileExistsError:
+            # One manual recovery ticket per digest, only after checking both ledgers.
+            ticket=ROOT/'retry190'/h
+            if not ticket.is_file() or dest.exists() or cached.exists() or not active(f.parent):return
+            own(ticket,0o077)
+            if ticket.read_text().strip()!=h:return
+            try:ticket.rename(ticket.with_suffix('.used'))
+            except FileNotFoundError:return
+            audit('manual_retry',k,h,task=t)
         if dest.exists() or not active(f.parent):claim.unlink();return
-        audit('request',k,h,task=t)
+        if not (ROOT/'retry190'/(h+'.used')).exists():audit('request',k,h,task=t)
         try:
             with tempfile.TemporaryDirectory(dir=ROOT) as d:result=engine.execute(b,t,Path(d))
             usage=result.get('usage') or result.get('stats',{}).get('usage') or {}
@@ -133,7 +141,9 @@ def serve():
             for f,x in list(live.items()):
                 if x.done():
                     del live[f]
-                    if x.exception():raise RuntimeError('check protected ledger')
+                    if x.exception():
+                        # Isolate the failed scene. Unrelated tasks continue to get receipts.
+                        print('pending review',f.parent.name,f.name.split('.')[1][:10],type(x.exception()).__name__,flush=True)
                     if not f.with_suffix('.answer').exists():ignored.add(f)
             for k in DIRS:
                 d=V/k

@@ -25,6 +25,13 @@ def execute(body,t,folder,probe=False):
         c=body['scene']
         ns=dict(vars(forms),PCROOT=folder,TASK=c['text'],BIN=BIN,planner_history=planner_history)
         src=forms.PLANNER.replace('Maximum native actions 700.',f"Maximum native actions {c['limit']}.")
+        # The Linux CLI can emit item.completed/error before turn.started.
+        # Require successful completion and exactly one agent message, as for GAR.
+        src=src.replace('e["item"]["type"]!="reasoning"', 'e["item"]["type"]=="agent_message"')
+        src=src.replace("    replies=[]", "    completed=False\n    replies=[]")
+        src=src.replace('if e.get("type")=="turn.completed":usage=', 'if e.get("type")=="turn.completed":completed=True;usage=')
+        src=src.replace("if proc.returncode or len(replies)!=1", "if proc.returncode or not completed or len(replies)!=1")
+        assert 'not completed or len(replies)' in src and 'e["item"]["type"]=="agent_message"' in src
         if t:src=src.replace('Keep the drawer open during placement. ','')
         exec(compile(src,'direct planner','exec'),ns)
         obj,stats=ns['planner'](body['obs'],body['trace'],True)
