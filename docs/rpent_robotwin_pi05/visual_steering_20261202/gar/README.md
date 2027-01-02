@@ -1,6 +1,6 @@
 # GAR · Generative Action Renderer for Agentic Robot Manipulation
 
-[CAR 研究设计](../car/README.md) · [RoboTwin 50 题清单和五题同景结果](../car/evaluation.md) · [HL 开发方法](../car/learning.md)
+[CAR 研究设计](../car/README.md) · [一页 HL 学习原则](../car/HL_SHEET.md) · [每轮评估和 50 题清单](../car/evaluation.md)
 
 **186 · 当前入口**　[六项复查与证据](x185/action186.md) · [0.75 正式训练](x185/scale186.md) · [删点与采样](x185/semguide186.md) · [每题 48 景](x185/panelcheck186.md) · [五题 124 个失败及接管](x185/xremedy186.md) · [Astra 抽屉 24 轮](astra186/rpent-return.md)
 

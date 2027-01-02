@@ -1,4 +1,4 @@
-"""Read-only CAR pilot panel. Never screens, scores, or schedules jobs."""
+"""Read-only CAR inventory and proposed study split. Never schedules jobs."""
 import argparse
 import csv
 import hashlib
@@ -9,6 +9,13 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 GAR = ROOT.parent / "gar"
 SORT = "blocks_ranking_size"
+# Proposal for this study only. Choose before development and version any change.
+# Eight names overlap UniCraft Table 5. Keep scan and size ranking for development.
+TEST = {
+    "handover_mic", "place_bread_basket", "move_pillbottle_pad", "place_a2b_left",
+    "place_empty_cup", "place_fan", "place_mouse_pad", "stack_bowls_three",
+    "stack_bowls_two", "turn_switch",
+}
 
 
 def read(file):
@@ -22,12 +29,6 @@ def require(condition, label):
 
 def digest(value):
     return hashlib.sha256(json.dumps(value, sort_keys=True).encode()).hexdigest()
-
-
-def roles(task, dev):
-    if task in dev:
-        return "development"
-    return "validation" if task == SORT else "held_out"
 
 
 def new48(ids, training):
@@ -73,16 +74,16 @@ def make_panel(snapshot, dev, ranking, tasks_dir=None):
     inventory = snapshot["inventory"]
     names = [r["task"] for r in inventory]
     require(len(set(names)) == len(names) == 50 and names[:5] == list(dev), "task order")
-    require(SORT in names[5:], "validation task")
+    require(SORT in names[5:] and TEST <= set(names) - set(dev) - {SORT}, "study split")
     items = []
     for info in inventory:
         task = info["task"]
-        group = roles(task, dev)
+        group = "test" if task in TEST else "pool"
         bank_sha = info.get("bank_sha256", "")
-        if group == "development":
+        if task in dev:
             seeds = dev[task]["seeds"]
             require(bank_sha == dev[task]["sha256"], task)
-        elif group == "validation":
+        elif task == SORT:
             require(bank_sha == ranking["sha256"], task)
             seeds = new48(ranking["ids"], ranking["train_ids"])
             require(len(seeds) == 48, task)
@@ -127,7 +128,7 @@ def main():
         ap.error("requires a complete, verified 50 x 48 bank")
     if opt.save:
         with opt.save.open("x", encoding="utf-8", newline="\n") as out:
-            json.dump(dict(version="car-plan-0.1", tasks=panel), out, ensure_ascii=False, indent=1)
+            json.dump(dict(version="car-plan-0.2", tasks=panel), out, ensure_ascii=False, indent=1)
             out.write("\n")
 
 
