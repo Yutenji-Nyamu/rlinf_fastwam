@@ -1,5 +1,7 @@
 # GAR v1 抽屉评测归档
 
+**[补档与原路径恢复](pi187/review198.md)**　117 引导版的 15 卷已按原编码重建，21,540 份快照均可从原仓恢复。
+
 [ModelScope 原始评测](https://www.modelscope.cn/datasets/yutenjiNyamu/RoboTwin-pi05-Evaluations-261214/files?path=gar-v1%2Fput_object_cabinet-261221) · [当次结果](64_matrix.md) · [逐局复盘方法](cases136.py) · [新版一步 GAR 录像说明](record142.md)
 
 ## 这批数据是什么
