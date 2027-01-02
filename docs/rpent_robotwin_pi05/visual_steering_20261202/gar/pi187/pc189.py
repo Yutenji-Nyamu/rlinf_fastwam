@@ -33,7 +33,7 @@ def send(w,marker,file,prefix,side,mode):
     r.transmit(w,prefix+file[:-5]+'answer',result)
     print(t,s,h[:9],result['decision'],result['until'],flush=True)
 if __name__=='__main__':
-    os.environ['GAR187_REVIEWS']='8'
+    os.environ['GAR187_REVIEWS']='16'
     assert sys.argv[1] in ('serve','serve-main')
     r.EXCHANGE='learn188' if sys.argv[1]=='serve' else 'round10pi'
     r.send_one=send

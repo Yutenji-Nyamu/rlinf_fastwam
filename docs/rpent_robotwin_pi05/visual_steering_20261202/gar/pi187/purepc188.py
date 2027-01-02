@@ -72,7 +72,7 @@ def main():
         f.seek(0)
         try:msvcrt.locking(f.fileno(),msvcrt.LK_NBLCK,1)
         except OSError:return
-        os.environ['GAR187_REVIEWS']='8'
+        os.environ['GAR187_REVIEWS']='16'
         relay.EXCHANGE='pure188'
         relay.send_one=send
         while not (DEST/'stop').exists():

@@ -163,7 +163,7 @@ def serve(side,mode,channel=None):
     pulse=threading.Thread(target=heartbeat,args=(w,side,mode,done),daemon=True)
     from concurrent.futures import ThreadPoolExecutor
     cooldown={};busy={}
-    cap=int(os.environ.get('GAR187_REVIEWS',{'pi':2,'x':3}[side])) if mode=='v2' else 1
+    cap=int(os.environ.get('GAR187_REVIEWS',{'pi':16,'x':3}[side])) if mode=='v2' else 1
     assert cap>0
     pulse.start()
     print('review threads',cap,'mode',mode,flush=True)
@@ -189,7 +189,7 @@ def serve(side,mode,channel=None):
         w.wire.close()
 def standby():
     # Only serve the new paired comparison. No inference during the training period.
-    assert EXCHANGE=='round10pi' and os.environ.get('GAR187_REVIEWS')=='8'
+    assert EXCHANGE=='round10pi' and os.environ.get('GAR187_REVIEWS')=='16'
     folder=CACHE/'v2'
     folder.mkdir(parents=True,exist_ok=True)
     w=SingleChannel()

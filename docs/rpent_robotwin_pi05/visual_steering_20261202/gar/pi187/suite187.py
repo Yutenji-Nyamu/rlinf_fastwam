@@ -11,7 +11,7 @@ from reviewlimit187 import budget, decision, feedback
 from idle188 import idle as wait_for_both
 w.idle=wait_for_both
 RESIDENT_LANES=16
-REQUEST_CAP=8
+REQUEST_CAP=RESIDENT_LANES
 SPOOL=V/'round10pi'
 REVIEW_PROFILE=astra.PROFILE
 def live_driver(extended=False):
@@ -190,7 +190,7 @@ def review(path,rev,out):
     return res
 def audit():
     assert w.CARDS==(5,6) and w.schedule('joint')==(24,16)
-    assert len(manifest())==240 and RESIDENT_LANES==16 and REQUEST_CAP==8
+    assert len(manifest())==240 and RESIDENT_LANES==16 and REQUEST_CAP==RESIDENT_LANES
     ck=w.JOBS/'gar182-five/checkpoints/global_step_180000'
     assert w.revision(ck)==styles.expected['pi']
     print('offline',shortfollow(H/'joint/follow/180000.json')['hits_joint'],[len(styles.bank(t))for t in range(5)])

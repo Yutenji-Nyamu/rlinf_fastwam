@@ -19,7 +19,7 @@ def main():
         # The native baseline may have its own unfinished work after GAR exits.
         app=Path(os.environ['LOCALAPPDATA'])/'OpenAI/Codex/bin'
         binary=max(app.glob('*/codex.exe'),key=lambda f:f.stat().st_mtime)
-        env=dict(os.environ,CODEX_HOME=str(home),GAR187_EXCHANGE='round10pi',GAR187_REVIEWS='8',
+        env=dict(os.environ,CODEX_HOME=str(home),GAR187_EXCHANGE='round10pi',GAR187_REVIEWS='16',
                  PATH=str(binary.parent)+os.pathsep+os.environ['PATH'])
         exe=Path(sys.executable).with_name('python.exe')
         assert exe.exists() and shutil.which('codex.exe',path=env['PATH'])

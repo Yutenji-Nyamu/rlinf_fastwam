@@ -137,13 +137,35 @@ def report():
                 done.add(a['request'])
                 for k in ['input_tokens','cached_input_tokens','output_tokens']:usage[k]+=a[k]
     print('project GAR only',DIRS,'events',dict(events),'duplicate',events['request']-len(sent),'unresolved',len(sent-done),'tokens',dict(usage))
+# One outstanding review per simulated scene. Same capacity for direct and GAR.
+SCENES = 16
+
+
+def pending(d, live, ignored):
+    # Directory order is unrelated to submission time. A busy scene can starve.
+    names = set(os.listdir(d))
+    waiting = []
+    for name in names:
+        if not name.endswith('.query') or name[:-6]+'.answer' in names:
+            continue
+        f = d/name
+        if f in live or f in ignored or not keypattern.fullmatch(name):
+            continue
+        try:
+            waiting.append((f.lstat().st_mtime_ns, f))
+        except FileNotFoundError:
+            continue
+    return [f for _, f in sorted(waiting)]
+
+
 def serve():
     stop=ROOT/'pause190'
     for k in ('receipts190','claims190'):(ROOT/k).mkdir(exist_ok=True,mode=0o700)
-    with (ROOT/'guard190.lock').open('a') as lf, ThreadPoolExecutor(8)as pool:
+    with (ROOT/'guard190.lock').open('a') as lf, ThreadPoolExecutor(SCENES)as pool:
         fcntl.flock(lf,fcntl.LOCK_EX|fcntl.LOCK_NB)
         (ROOT/'guard190.pid').write_text(str(os.getpid()))
         live={};ignored=set();tick=0
+        scanned={}
         while not stop.exists():
             if time.monotonic()>=tick:
                 ready();tick=time.monotonic()+300
@@ -162,13 +184,16 @@ def serve():
                 if pulse.exists() and pulse.read_bytes()!=b'gar190' and time.time()-pulse.stat().st_mtime<180:continue
                 if not pulse.exists() or time.time()-pulse.stat().st_mtime>15:
                     p=d/'ping190.tmp';p.write_bytes(b'gar190');p.replace(pulse)
-                if len(live)>=8:continue
-                for f in d.glob('*.query'):
-                    if f in ignored or f in live or f.with_suffix('.answer').exists():continue
-                    if not keypattern.fullmatch(f.name):continue
+                if len(live)>=SCENES:continue
+                # New requests arrive by atomic rename. Skip unchanged directories.
+                stamp=d.stat().st_mtime_ns
+                if scanned.get(d)==stamp:continue
+                for f in pending(d, live, ignored):
+                    if len(live)>=SCENES:break
                     live[f]=pool.submit(answer,f)
-                    if len(live)>=8:break
-            time.sleep(1.2)
+                else:
+                    scanned[d]=stamp
+            time.sleep(.05)
 if __name__=='__main__':
     ready()
     {'test':test,'status':report,'serve':serve}[sys.argv[1]]()
