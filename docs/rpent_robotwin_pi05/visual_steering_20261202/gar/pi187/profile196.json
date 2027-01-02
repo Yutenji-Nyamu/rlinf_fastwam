@@ -1,0 +1,252 @@
+{
+  "segments": [
+    {
+      "span": [
+        125000,
+        129000
+      ],
+      "timed": 4000,
+      "regular_steps": 3991,
+      "avg_step": 0.76961,
+      "median": 0.743,
+      "p95": 0.951,
+      "timed_regular_s": 3071.53,
+      "prefill_s": 951.55,
+      "run_s": 3472.63,
+      "save_count": 8,
+      "save_s": 171.87,
+      "rest_s": 229.24,
+      "checkpoint_parts_rank0_s": {
+        "prepare": 4.51,
+        "fsdp": 79.6,
+        "pack_write": 73.59,
+        "release_sync": 14.15,
+        "publish_sync": 0.03
+      },
+      "mean_all_s": 1.106
+    },
+    {
+      "span": [
+        129000,
+        133500
+      ],
+      "timed": 4500,
+      "regular_steps": 4490,
+      "avg_step": 0.76907,
+      "median": 0.738,
+      "p95": 0.957,
+      "timed_regular_s": 3453.12,
+      "prefill_s": 1077.92,
+      "run_s": 3868.18,
+      "save_count": 9,
+      "save_s": 188.62,
+      "rest_s": 226.45,
+      "checkpoint_parts_rank0_s": {
+        "prepare": 4.55,
+        "fsdp": 86.4,
+        "pack_write": 80.17,
+        "release_sync": 17.47,
+        "publish_sync": 0.03
+      },
+      "mean_all_s": 1.0991
+    },
+    {
+      "span": [
+        133500,
+        137500
+      ],
+      "timed": 4000,
+      "regular_steps": 3991,
+      "avg_step": 0.74263,
+      "median": 0.715,
+      "p95": 0.959,
+      "timed_regular_s": 2963.84,
+      "prefill_s": 1006.32,
+      "run_s": 3318.13,
+      "save_count": 8,
+      "save_s": 145.76,
+      "rest_s": 208.54,
+      "checkpoint_parts_rank0_s": {
+        "prepare": 4.58,
+        "fsdp": 56.97,
+        "pack_write": 68.15,
+        "release_sync": 16.03,
+        "publish_sync": 0.02
+      },
+      "mean_all_s": 1.0811
+    }
+  ],
+  "gpu_ordinary_94s": [
+    {
+      "samples": 368,
+      "average_util_pct": 48.62
+    },
+    {
+      "samples": 368,
+      "average_util_pct": 48.96
+    }
+  ],
+  "trainer_stack": {
+    "steps": [
+      137129,
+      137197
+    ],
+    "count": 4873,
+    "forward_pct": 42.3,
+    "backward_pct": 42.2,
+    "data_pct": 8.4,
+    "optimizer_pct": 4.8,
+    "metrics_pct": 1.6,
+    "other_pct": 0.8
+  },
+  "prebuild_gpu_21s_pct": [
+    41.1,
+    46.5
+  ],
+  "cache": {
+    "range": [
+      133500,
+      137500
+    ],
+    "batches_each_rank": 8000,
+    "warm_each": 7999,
+    "prefix_to_gpu_bytes_each_rank": 2283513053184,
+    "prefetch_wait_through_137000_s": [
+      0.02775828,
+      0.02842378
+    ]
+  },
+  "adjacent": [
+    "next_segment",
+    "slots",
+    "shared",
+    "complete_groups_32"
+  ],
+  "overlap": [
+    [
+      31,
+      46561,
+      6565,
+      0
+    ],
+    [
+      32,
+      42554,
+      6779,
+      0
+    ],
+    [
+      33,
+      42621,
+      6729,
+      0
+    ],
+    [
+      34,
+      47183,
+      6777,
+      0
+    ],
+    [
+      35,
+      42667,
+      6751,
+      0
+    ],
+    [
+      36,
+      42812,
+      6665,
+      0
+    ],
+    [
+      37,
+      47128,
+      6681,
+      0
+    ],
+    [
+      38,
+      42601,
+      6717,
+      0
+    ],
+    [
+      39,
+      42778,
+      6584,
+      0
+    ],
+    [
+      40,
+      47250,
+      6806,
+      0
+    ],
+    [
+      41,
+      42776,
+      6759,
+      0
+    ],
+    [
+      42,
+      42797,
+      6704,
+      0
+    ],
+    [
+      43,
+      46891,
+      6669,
+      0
+    ],
+    [
+      44,
+      42355,
+      6700,
+      0
+    ],
+    [
+      45,
+      42226,
+      6623,
+      0
+    ],
+    [
+      46,
+      46568,
+      6660,
+      0
+    ],
+    [
+      47,
+      40404,
+      6549,
+      0
+    ]
+  ],
+  "gradient": {
+    "steps": [
+      113500,
+      117500,
+      122000,
+      126000,
+      130000,
+      134500
+    ],
+    "median_by_checkpoint": {
+      "space": 4.75306,
+      "absolute": 0.05911,
+      "relative": 0.00426
+    },
+    "median_by_batch": 3.95023,
+    "above_one": 18,
+    "negative_cos": 2,
+    "batches": 18,
+    "angle_action_plus_space_degrees": {
+      "0.30": 74.43,
+      "0.05_same_gradients": 33.18
+    }
+  }
+}
