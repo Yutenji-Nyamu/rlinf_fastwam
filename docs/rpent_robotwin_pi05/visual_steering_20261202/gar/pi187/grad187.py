@@ -33,7 +33,7 @@ dc=op.data.create(op.assets_dirs,op.model)
 info=manifest(cfg)
 src=Sources(info,table(info),None)
 ds=dl.transform_dataset(src,dc)
-base=H/'joint185'
+base=(H/'continuation200' if ck>125000 else H)/'joint185'
 from openpi.models_pytorch.pi0_pytorch import create_sinusoidal_pos_embedding
 from openpi.models_pytorch.gemma_pytorch import modeling_gemma as gg
 from supervision import Space,spatial

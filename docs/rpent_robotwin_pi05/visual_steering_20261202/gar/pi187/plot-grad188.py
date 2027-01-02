@@ -23,12 +23,12 @@ for j,(tag,title,unit,c) in enumerate([('space','空间',300,'#145399'),('absolu
   line(146,y(100),963,y(100),'#8a9bab')
   text(145,y(100)+4,'动作 100%',12,'#617389','end')
  for i,r in enumerate(rows):
-  x=196+i*119
+  x=round(172+i*770/max(1,len(rows)-1),1)
   vals=[100*z[tag][0]for z in r['measurements']]
   line(x,y(min(vals)),x,y(max(vals)),c,2)
   out.append(f'<circle cx="{x}" cy="{y(v(r))}" r="5" fill="{c}"/>')
-  text(x,y(max(vals))-9,f'{v(r):.{0 if j==0 else j}f}%',15,c,'middle')
-  if j==2:text(x,bottom+25,f"{r['step']/1000:g}k",14,'#344864','middle')
+  text(x,y(max(vals))-9,f'{v(r):.{0 if j==0 else j}f}%',11,c,'middle')
+  if j==2:text(x,bottom+22+(i%2)*15,f"{r['step']/1000:g}k",11,'#344864','middle')
 text(29,518,'横轴按观测次序等距排列。每次数据有变化，点之间未测。训练系数 0.30 / 0.15 / 0.015。',14,'#5f7288')
 out.append('</g></svg>')
-(base/'gradients188.svg').write_text('\n'.join(out)+'\n',encoding='utf8')
+(base/'gradients188.svg').write_bytes(('\n'.join(out)+'\n').encode('utf8'))

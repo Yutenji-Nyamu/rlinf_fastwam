@@ -198,6 +198,15 @@ def continue_full():
             publish(9)
             owner.stage('pi187_complete',completed=True)
             status('complete',winner=result['selected'])
+def previous_live(path,identity):
+    # The parent can leave an exited process in /proc until it collects the exit code.
+    try:
+        if path.stat().st_ino!=identity:return False
+        state=(path/'stat').read_text().rsplit(')',1)[1].split()[0]
+        return state not in ('Z','X')
+    except FileNotFoundError:
+        return False
+
 def transfer():
     # Existing controller has a fixed 125k loop in RAM. Release that wrapper only
     # after a clean final child exit, publication by both ranks and an independent full copy.
@@ -239,10 +248,9 @@ def transfer():
         notify(signal.SIGTERM)
     finally:
         os.close(wr);os.waitpid(guard,0)
-    for _ in range(120):
-        if not h.P.exists():break
+    while previous_live(h.P,h.INO):
         time.sleep(.25)
-    assert not h.P.exists()
+    # continue_full still requires both foreground locks, an idle card pair and the owner lease.
     h.save(T/'production/completed29.json',dict(at=fg['at'],stop=125000,prefill=fg['fill_s'],
         hits=[r['cache']['warm_batches']for r in rows],peak=[r['allocated']for r in rows],wall=round(time.time()-fg['time'],2)))
     continue_full()
